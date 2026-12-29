@@ -8,7 +8,7 @@ import { awaitsPracticeConfirmation, sameAiActInputs, type AiActInputs } from '@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { normalizeOutputTypes } from '@/lib/ai-systems/output-types';
-import { deploymentWarning, prohibitedStatusError } from '@/lib/evaluation-status/deployment';
+import { productionConfirmationNeeded, productionHistory, prohibitedStatusError } from '@/lib/evaluation-status/deployment';
 import { loadSystemStages } from '@/lib/evaluation-status/load';
 import { registerReevaluation } from '@/lib/evaluation-status/reevaluation-server';
 import { syncCeaseUseTasks } from '@/lib/ai-act/cease-use-server';
@@ -219,6 +219,23 @@ export async function updateAISystem(formData: Record<string, any>) {
     return { error: 'Antes de guardar los cambios en los supuestos AI Act, confirma las prácticas prohibidas nuevas (paso 3).' };
   }
 
+  // C-30: paso a Producción con el plan de despliegue incompleto. Se calcula con
+  // los datos editados, se piden confirmación y motivo antes de guardar y no
+  // bloquea (B18b, decisión 2). Si los datos editados dan alto riesgo, cuenta ya.
+  const pasaAProduccion = formData.status === 'produccion' && previo?.status !== 'produccion';
+  const [fila] = pasaAProduccion
+    ? await loadSystemStages(fluxion, membership.organization_id, [systemId], {
+        [systemId]: {
+          ...payload,
+          ...(formData.aiactInputs ? { aiact_inputs: formData.aiactInputs } : {}),
+          ...(cls.level === 'high' ? { aiact_result: cls, aiact_risk_level: 'high' } : {}),
+        },
+      })
+    : [];
+  const confirmacion = productionConfirmationNeeded(fila?.deployment ?? null, formData.productionReason);
+  if (confirmacion) return { productionConfirmation: confirmacion };
+  const constancia = productionHistory(fila?.deployment ?? null, formData.productionReason);
+
   const { data, error } = await fluxion
     .from('ai_systems')
     .update({
@@ -319,23 +336,16 @@ export async function updateAISystem(formData: Record<string, any>) {
     });
   }
 
-  // B18b (decisión 2): pasar a Producción sin completar el plan de despliegue
-  // avisa, no bloquea. Queda en el historial con lo que faltaba.
-  let aviso: string | null = null;
-  if (formData.status === 'produccion' && previo?.status !== 'produccion') {
-    const [fila] = await loadSystemStages(fluxion, membership.organization_id, [systemId]);
-    aviso = deploymentWarning(fila?.deployment ?? null);
-    if (aviso && fila?.deployment) {
-      await insertAiSystemHistoryEvents(fluxion, [{
-        ai_system_id: systemId,
-        organization_id: membership.organization_id,
-        event_type: 'deployment_plan_incomplete',
-        event_title: 'Paso a producción sin completar el plan de despliegue',
-        event_summary: `Faltaba: ${fila.deployment.missing.map((i) => i.label).join('; ')}.`,
-        payload: { missing: fila.deployment.missing.map((i) => i.key) },
-        actor_user_id: user.id,
-      }]);
-    }
+  if (constancia) {
+    await insertAiSystemHistoryEvents(fluxion, [{
+      ai_system_id: systemId,
+      organization_id: membership.organization_id,
+      event_type: 'deployment_plan_incomplete',
+      event_title: 'Paso a producción sin completar el plan de despliegue',
+      event_summary: constancia.summary,
+      payload: constancia.payload,
+      actor_user_id: user.id,
+    }]);
   }
 
   // B27: abre o completa la tarea «Cesar el uso» (práctica prohibida, estado Retirado).
@@ -343,5 +353,5 @@ export async function updateAISystem(formData: Record<string, any>) {
 
   revalidatePath('/inventario');
   revalidatePath(`/inventario/${systemId}`);
-  return { success: true, id: data.id, reclasificacion, deploymentWarning: aviso };
+  return { success: true, id: data.id, reclasificacion };
 }

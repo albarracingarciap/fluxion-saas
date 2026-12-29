@@ -6,17 +6,17 @@ import { pickReferenceEvaluation } from '@/lib/fmea/lifecycle-rules'
 import { getReviewStatus, type TreatmentOption } from '@/lib/fmea/treatment-plan'
 import { obligationStatuses, summarizeObligations } from '@/lib/obligations/summary'
 import { createComplianceClient } from '@/lib/supabase/compliance'
-import { deploymentPlan, deploymentPlanApplies, type DeploymentObligation, type DeploymentPlan } from './deployment'
+import { deploymentPlan, deploymentPlanApplies, providerRegistrationRequired, type DeploymentObligation, type DeploymentPlan } from './deployment'
 import { loadOversightStatus } from '@/lib/governance/oversight-server'
 import { loadOperationStatuses } from '@/lib/governance/operation-server'
 import { pendingReevaluations } from './reevaluation'
 import { loadOpenTriggers, loadReevaluationFacts } from './reevaluation-server'
-import { systemStage, type RequiredDocumentFact, type SystemStage } from './stages'
+import { systemStage, type OptionalDocumentFact, type RequiredDocumentFact, type SystemStage } from './stages'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FluxionClient = any
 
-/** Documentos del expediente que cuentan para «Evaluado» (DP-02), además de la AISIA. */
+/** Documentos del expediente que cuentan para «Documentar», además de la AISIA. */
 const DOCUMENTOS_ETAPA = ['annex_iv', 'eu_registry', 'post_market_plan', 'fria'] as const
 const PLAN_APROBADO = new Set(['approved', 'in_progress', 'closed'])
 /** Como en Planes de tratamiento: el plazo cuenta también antes de aprobar el plan. */
@@ -48,19 +48,21 @@ type Sistema = Record<string, unknown> & {
 }
 
 /**
- * Etapa de cada sistema de la organización (B18a). Consultas por lotes para
+ * Recorrido de cada sistema de la organización (B18a). Consultas por lotes para
  * la organización entera; con `systemIds`, solo esos. El cliente debe poder
- * leer la organización (sesión o service role filtrado).
+ * leer la organización (sesión o service role filtrado). `overrides` calcula con
+ * datos de la ficha que aún no se han guardado (C-30).
  */
 export async function loadSystemStages(
   fluxion: FluxionClient,
   organizationId: string,
   systemIds?: readonly string[],
+  overrides?: Readonly<Record<string, Record<string, unknown>>>,
 ): Promise<SystemStageRow[]> {
   const filtrar = <Q extends { in: (c: string, v: readonly string[]) => Q }>(q: Q, col: string): Q =>
     systemIds ? q.in(col, systemIds) : q
 
-  const [sistemasR, obligacionesR, evaluacionesR, planesR, documentosR, evidenciasR] = await Promise.all([
+  const [sistemasR, obligacionesR, evaluacionesR, planesR, documentosR, evidenciasR, reclasificacionesR] = await Promise.all([
     filtrar(fluxion.from('ai_systems')
       .select('id, name, status, aiact_result, aiact_risk_level, aiact_review_pending, aiact_obligations, aiact_inputs, value_chain_roles, is_gpai, manages_critical_infra, processes_personal_data, human_oversight_owner_id, provider_eu_registry_number, provider_eu_registry_url')
       .eq('organization_id', organizationId), 'id'),
@@ -82,14 +84,21 @@ export async function loadSystemStages(
     filtrar(fluxion.from('system_evidences')
       .select('ai_system_id, status, expires_at, tags, evidence_type_id')
       .eq('organization_id', organizationId), 'ai_system_id'),
+    // Reclasificaciones propuestas y sin resolver (C-31).
+    filtrar(fluxion.from('classification_events')
+      .select('ai_system_id')
+      .eq('organization_id', organizationId)
+      .eq('status', 'pending_reconciliation'), 'ai_system_id'),
   ])
 
-  const sistemas = (sistemasR.data ?? []) as Sistema[]
+  const sistemas = ((sistemasR.data ?? []) as Sistema[]).map((s) => ({ ...s, ...overrides?.[s.id] }))
   const obligaciones = (obligacionesR.data ?? []) as Array<{ ai_system_id: string; status: string; obligation_code: string | null }>
   const evaluaciones = (evaluacionesR.data ?? []) as Array<{ id: string; system_id: string; state: string; version: number; next_review_at: string | null }>
   const planes = (planesR.data ?? []) as Array<{ id: string; system_id: string; evaluation_id: string; status: string; deadline: string | null }>
   const documentos = (documentosR.data ?? []) as Array<{ id: string; ai_system_id: string; template_key: string }>
   const evidencias = (evidenciasR.data ?? []) as Array<{ ai_system_id: string | null; status: string; expires_at: string | null; tags: string[] | null; evidence_type_id: string | null }>
+
+  const reclasificacionPendiente = new Set(((reclasificacionesR.data ?? []) as Array<{ ai_system_id: string }>).map((e) => e.ai_system_id))
 
   // Evaluación de referencia de cada sistema (B07) y su plan.
   const porSistema = <T,>(rows: T[], key: (r: T) => string | null) => {
@@ -171,18 +180,38 @@ export async function loadSystemStages(
       .filter((key) => documentApplicability(key, facts).mode === 'redactar')
       .map((key) => ({ key, label: TEMPLATE_META[key].label, approved: aprobados.has(key) }))
 
+    // Documentación del proveedor válida: por su etiqueta o por su tipo del catálogo.
+    const docProveedor = (tag: string, code: string) => evid.some((e) =>
+      e.status === 'valid' && ((e.tags ?? []).includes(tag) || (e.evidence_type_id !== null && e.evidence_type_id === tipoId.get(code))))
+    const providerInstructions = docProveedor('doc-proveedor-tipo-instrucciones', TIPO_INSTRUCCIONES)
+    const providerDeclaration = docProveedor('doc-proveedor-tipo-declaracion', TIPO_DECLARACION)
+    // Se ven en Documentar sin bloquear (decisión del responsable, 2026-12-29).
+    const optionalDocuments: OptionalDocumentFact[] = [
+      ...(['dpia', 'model_card'] as const)
+        .filter((key) => documentApplicability(key, facts).mode === 'redactar')
+        .map((key) => ({ key, templateKey: key, label: TEMPLATE_META[key].label, done: aprobados.has(key) })),
+      ...(documentApplicability('annex_iv', facts).mode === 'proveedor' ? [
+        { key: 'instrucciones', templateKey: 'annex_iv', label: 'Instrucciones de uso del proveedor', done: providerInstructions },
+        { key: 'declaracion', templateKey: 'annex_iv', label: 'Declaración UE de conformidad del proveedor', done: providerDeclaration },
+      ] : []),
+    ]
+
     const stage = systemStage({
       systemId: s.id,
+      status: s.status,
       scope: (s.aiact_result?.scope ?? null) as Parameters<typeof systemStage>[0]['scope'],
       level,
-      reviewPending: s.aiact_review_pending === true,
+      reviewPending: s.aiact_review_pending === true || reclasificacionPendiente.has(s.id),
       // Sin filas guardadas, las obligaciones del motor están todas por aceptar.
       suggestedObligations: summarizeObligations(obligationStatuses(obl, s.aiact_obligations)).suggested,
       openObligations: obl.filter((o) => ['pending', 'in_progress', 'blocked'].includes(o.status)).length,
       evaluationApproved: evaluacion?.state === 'approved',
       planApproved: plan ? PLAN_APROBADO.has(plan.status) : false,
+      evaluation: evaluacion ? { id: evaluacion.id, state: evaluacion.state } : null,
+      planStatus: plan?.status ?? null,
       aisiaApproved: aprobados.has('aisia'),
       requiredDocuments,
+      optionalDocuments,
       oversightDesignated: Boolean(s.human_oversight_owner_id),
       openActions: mitigacionesAbiertas,
       untreatedSevereModes: evaluacion
@@ -205,19 +234,13 @@ export async function loadSystemStages(
         : undefined,
     })
 
-    // Documentación del proveedor válida: por su etiqueta o por su tipo del catálogo.
-    const docProveedor = (tag: string, code: string) => evid.some((e) =>
-      e.status === 'valid' && ((e.tags ?? []).includes(tag) || (e.evidence_type_id !== null && e.evidence_type_id === tipoId.get(code))))
     const obligacion = (code: string): DeploymentObligation => {
       const fila = obl.find((o) => o.obligation_code === code && o.status !== 'excluded')
       if (!fila) return null
       return fila.status === 'resolved' ? 'resolved' : 'open'
     }
     const friaAplica = documentApplicability('fria', facts).mode === 'redactar'
-    // B27: registro del proveedor, si la organización no es la proveedora y el
-    // sistema es del Anexo III fuera de la infraestructura crítica (registro nacional).
-    const puntosIII = facts.highRiskRoute?.annex === 'III' ? facts.highRiskRoute.points : []
-    const registroExigido = !facts.valueChainRoles.includes('provider') && puntosIII.some((p) => p !== '2')
+    const registroExigido = providerRegistrationRequired(facts)
     // Cuenta el número o la URL del registro (2026-10-28) o la documentación de tipo registro válida.
     const registroProveedor = Boolean(String(s.provider_eu_registry_number ?? '').trim() || String(s.provider_eu_registry_url ?? '').trim())
       || evid.some((e) => e.status === 'valid' && (e.tags ?? []).includes('doc-proveedor-tipo-registro'))
@@ -226,8 +249,8 @@ export async function loadSystemStages(
       systemId: s.id,
       level,
       valueChainRoles: facts.valueChainRoles,
-      providerInstructions: docProveedor('doc-proveedor-tipo-instrucciones', TIPO_INSTRUCCIONES),
-      providerDeclaration: docProveedor('doc-proveedor-tipo-declaracion', TIPO_DECLARACION),
+      providerInstructions,
+      providerDeclaration,
       providerRegistration: registroExigido ? { registered: registroProveedor, publicBody: facts.publicBody === true } : null,
       oversightDocumented: supervision.get(s.id)?.documented ?? false,
       fria: friaAplica ? { approved: friaDocs.length > 0, notified: friaDocs.some((d) => friaNotificada.has(d.id)) } : null,

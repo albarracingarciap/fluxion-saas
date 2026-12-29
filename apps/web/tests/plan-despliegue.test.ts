@@ -4,7 +4,9 @@ import assert from 'node:assert/strict'
 
 import {
   deploymentPlan,
-  deploymentWarning,
+  newSystemDeploymentPlan,
+  productionConfirmationNeeded,
+  productionHistory,
   prohibitedStatusError,
   type DeploymentPlanFacts,
 } from '../lib/evaluation-status/deployment'
@@ -33,7 +35,8 @@ test('completo con la documentación del proveedor, la supervisión, la FRIA y l
   const plan = deploymentPlan(completo)!
   assert.equal(plan.complete, true)
   assert.equal(plan.items.length, 7)
-  assert.equal(deploymentWarning(plan), null)
+  assert.equal(productionConfirmationNeeded(plan, null), null)
+  assert.equal(productionHistory(plan, null), null)
 })
 
 test('el marcado CE es la declaración UE del proveedor; la FRIA cuenta notificada', () => {
@@ -50,11 +53,29 @@ test('la FRIA y las obligaciones que no aplican no entran en el plan', () => {
   assert.deepEqual(abierta.missing.map((i) => i.key), ['trabajadores'])
 })
 
-test('el aviso enumera lo que falta', () => {
-  const aviso = deploymentWarning(deploymentPlan(con({ oversightDocumented: false, providerInstructions: false })))
-  assert.match(aviso!, /sin completar el plan de despliegue/)
-  assert.match(aviso!, /Instrucciones de uso/)
-  assert.match(aviso!, /Supervisión humana/)
+test('pasar a Producción con el plan incompleto pide confirmación y motivo, sin bloquear (C-30)', () => {
+  const plan = deploymentPlan(con({ oversightDocumented: false, providerInstructions: false }))
+  const sinMotivo = productionConfirmationNeeded(plan, undefined)!
+  assert.equal(sinMotivo.error, null)
+  assert.equal(sinMotivo.missing.length, 2)
+  assert.match(sinMotivo.missing[0], /Instrucciones de uso/)
+  assert.match(productionConfirmationNeeded(plan, ' corto   ')!.error!, /10 caracteres/)
+  assert.equal(productionConfirmationNeeded(plan, 'Lo exige el contrato'), null)
+  assert.equal(productionConfirmationNeeded(null, undefined), null)
+  const constancia = productionHistory(plan, ' Lo exige el contrato ')!
+  assert.match(constancia.summary, /«Lo exige el contrato»\. Faltaba: Instrucciones/)
+  assert.deepEqual(constancia.payload, { missing: ['instrucciones', 'supervision'], reason: 'Lo exige el contrato' })
+})
+
+test('plan de despliegue de un alta directa en Producción', () => {
+  const fila = {
+    value_chain_roles: ['deployer'],
+    aiact_result: { level: 'high', highRiskRoute: { annex: 'III', points: ['5b'] } },
+  }
+  const plan = newSystemDeploymentPlan(fila, ['AI-ACT-ART26-4', 'AI-ACT-ART26-7'])!
+  assert.deepEqual(plan.missing.map((i) => i.key), ['instrucciones', 'declaracion', 'supervision', 'fria', 'registro_proveedor', 'datos_entrada', 'trabajadores'])
+  assert.equal(newSystemDeploymentPlan({ ...fila, value_chain_roles: [] }, []), null)
+  assert.equal(newSystemDeploymentPlan({ ...fila, aiact_result: { level: 'limited' } }, []), null)
 })
 
 test('una práctica prohibida no se pone en Producción ni en Piloto', () => {

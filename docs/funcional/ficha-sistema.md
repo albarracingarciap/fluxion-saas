@@ -107,7 +107,7 @@ Si el sistema no existe o es de otra organización, la vista devuelve «no encon
 | **Obligaciones** | Total y desglose: por aceptar (sugeridas), resueltas, en curso, pendientes |
 | **Próx. hito** | Próxima auditoría y estado de certificación |
 | **Responsable** | Responsable y equipo |
-| Panel derecho | Anillo de cumplimiento AI Act, cobertura de evidencias, **Uso del sistema**, **Reevaluación necesaria** (si hay disparadores abiertos), **Etapa de evaluación**, **Responsables**, **Registro de logs** (si aplica), **Biometría remota en diferido** (si aplica), **Requerimientos de la autoridad** (si los hay), **Acciones rápidas** y dependencias externas |
+| Panel derecho | Anillo de cumplimiento AI Act, cobertura de evidencias, **Uso del sistema**, **Reevaluación necesaria** (si hay disparadores abiertos), **Plan de despliegue** y Declaración de Aplicabilidad, **Responsables**, **Registro de logs** (si aplica), **Biometría remota en diferido** (si aplica), **Requerimientos de la autoridad** (si los hay), **Acciones rápidas** y dependencias externas |
 
 **Etiqueta de categoría GPAI** (B13d). Va junto al nivel de riesgo, porque GPAI no es un nivel sino una
 categoría aparte:
@@ -121,9 +121,10 @@ Sin ninguno de los dos casos no se muestra etiqueta. Los sistemas que tenían GP
 pasaron a la categoría con el nivel «Pendiente» y la insignia «Pendiente de revisar con el motor nuevo»
 (migración `20261026090000_ai_act_gpai_catalogo.sql`).
 
-**Plan de despliegue** (B18b). En la misma tarjeta, solo en los sistemas de alto riesgo en los que la
+**Plan de despliegue** (B18b). Tarjeta del panel derecho. El plan aparece solo en los sistemas de alto riesgo en los que la
 organización tiene el rol de responsable del despliegue: lo que debe tener antes de pasar a Producción, cada
-punto con su enlace.
+punto con su enlace. Al pie, siempre, el requisito de la organización: si la Declaración de Aplicabilidad está
+aprobada y si el sistema está en su alcance (sin etiquetas de alcance, entran todos).
 
 | Punto | Se cumple cuando |
 |---|---|
@@ -134,8 +135,9 @@ punto con su enlace.
 | Sistema registrado por el proveedor en la base de datos de la UE (Art. 49) | B27. Solo si la organización no es la proveedora y el sistema es del Anexo III fuera de la infraestructura crítica: número o URL del registro del proveedor indicados en la ficha para el registro UE, o documentación del proveedor de tipo registro en estado Válida. Si la organización es autoridad pública, el punto añade «sin registro no se puede usar» (Art. 26.8) |
 | Datos de entrada (Art. 26.4), trabajadores informados (26.7), personas afectadas informadas (26.11) | Solo si el sistema tiene la obligación y no está excluida: resuelta |
 
-Pasar a Producción sin completarlo avisa, no bloquea (decisión 2); el aviso queda en el historial con el
-evento **Despliegue**. El plan no cambia la etapa.
+Pasar a Producción sin completarlo no se bloquea (decisión 2), pero pide confirmación y motivo antes de guardar
+(C-30, ver [Edición del sistema](ficha-sistema-edicion.md#validaciones)). Queda en el historial con el evento
+**Despliegue**. El plan no cambia el paso del recorrido.
 
 **Uso del sistema** (B25a, AI Act, Art. 26.5). Si el uso conforme a las instrucciones puede dar lugar a un
 riesgo, el responsable del despliegue suspende el uso e informa sin demora al proveedor o distribuidor y a la
@@ -158,7 +160,7 @@ clasificación actualizadas), la fecha, la descripción y lo que falta por reeva
 riesgos →**, **FRIA →**, **AISIA →**, **Clasificación AI Act →**). El Administrador y el Responsable del SGAI ven
 **Descartar…**, que pide el motivo. Ver [disparadores de reevaluación](flujo-completo-evaluacion.md#disparadores-de-reevaluación).
 
-**Clasificación del proveedor** (B27). Debajo de **Etapa de evaluación**, solo cuando la organización no es la
+**Clasificación del proveedor** (B27). Debajo de la tarjeta del plan de despliegue, solo cuando la organización no es la
 proveedora del sistema. Muestra nuestra clasificación y recoge la que declara el proveedor (**Sin indicar**, Práctica
 prohibida, Alto riesgo, No es de alto riesgo por la excepción del Art. 6.3, Riesgo limitado o Riesgo mínimo) y dónde
 la declara. Si no coincide con la nuestra, la tarjeta marca **Discrepancia** y pide el **Motivo de la discrepancia**
@@ -168,13 +170,21 @@ Responsable del SGAI y el Responsable del sistema (`ai_systems.provider_declared
 `provider_classification_notes`, `provider_disagreement_reason`, `provider_disagreement_notified_at`). Queda en el
 historial (filtro **AI Act**) y en la auditoría.
 
-**Etapa de evaluación** (B18a, DP-02). La etapa alcanzada (Sin clasificar, Clasificado, Evaluado, Tratado,
-o Retirada o rediseño en una práctica prohibida, que además tiene abierta la [tarea](tareas.md) «Cesar el uso» hasta
-que el sistema pasa a Retirado, B27), **Siguiente:** con lo primero que falta y la lista de
-requisitos por etapa y de vigencia, cada uno con su enlace y en uno de tres estados: hecho, pendiente o «aún no toca»
-(falta un paso anterior, así que no hay nada que comprobar). Solo lo hecho va en verde. Al pie, el requisito de la organización: si la
-Declaración de Aplicabilidad está aprobada y si el sistema está en su alcance (sin etiquetas de alcance,
-entran todos). Las reglas están en [etapa de evaluación](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado).
+**Recorrido del sistema** (rediseño, fase 3; DP-02). En la cabecera, sobre los indicadores. Muestra los siete pasos
+(Registrar, Clasificar, Obligaciones, Evaluar riesgos, Tratar, Documentar y Vigente), el paso actual («Paso 4 de 7 ·
+Evaluar riesgos»), **Lo siguiente:** con lo primero que falta y **Continuar**, que lleva a donde se completa. Al
+elegir un paso se ven sus puntos, cada uno con su enlace y en uno de estos estados: Hecho, Pendiente, «Aún no toca»
+(falta un paso anterior) o, en lo que no bloquea, «Sin completar».
+
+| Situación | Qué muestra |
+|---|---|
+| El sistema vuelve a un paso anterior | El motivo: hay que revisar su clasificación, o tiene obligaciones nuevas por aceptar o excluir |
+| Algo ha vencido | Un aviso en cualquier paso. En el 7, «No vigente» |
+| Fuera del ámbito o no es un sistema de IA | Solo los pasos 1 y 2; no se le exige más |
+| Práctica prohibida | **Retirar o rediseñar**, sin pasos. Tiene abierta la [tarea](tareas.md) «Cesar el uso» hasta que pasa a Retirado (B27) |
+| Retirado | **Retirado**, sin siguiente paso |
+
+Las reglas están en [cómo se calcula](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado).
 
 **Responsables** (B23b, DP-01). Se guardan al elegirlos; los cambia el Administrador, el Responsable del SGAI
 o un Responsable del sistema:

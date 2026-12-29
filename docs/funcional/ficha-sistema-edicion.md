@@ -108,7 +108,7 @@ Las mismas del [Alta de sistema](inventario-alta.md#validaciones), y además:
 | Se cambian los supuestos AI Act con prácticas prohibidas nuevas sin confirmar (RN-P13) | «Antes de guardar los cambios en los supuestos AI Act, confirma las prácticas prohibidas nuevas (paso 3).» |
 | Rol sin permiso de edición | Error técnico de la base de datos |
 | Práctica prohibida en Producción o Piloto (B18b): cuenta la clasificación vigente y la que resulta de los datos editados | «Práctica prohibida (AI Act, Art. 5): el sistema no se puede poner en Producción ni en Piloto. Retíralo o rediséñalo y vuelve a clasificarlo.» |
-| Paso a Producción de un sistema de alto riesgo con la organización como responsable del despliegue, sin el [plan de despliegue](ficha-sistema.md#cabecera-y-panel-lateral) completo (B18b) | Se guarda y avisa con lo que falta (decisión 2: no bloquea). Queda en el historial como «Paso a producción sin completar el plan de despliegue» |
+| Paso a Producción de un sistema de alto riesgo con la organización como responsable del despliegue, sin el [plan de despliegue](ficha-sistema.md#cabecera-y-panel-lateral) completo (B18b) | Antes de guardar, «¿Pasar a Producción sin completar el plan de despliegue?» con lo que falta (C-30). Pide el **Motivo para pasar a Producción ahora** (al menos 10 caracteres) y se guarda con **Confirmar y guardar**; **Volver sin guardar** no cambia nada. No bloquea (decisión 2). Se comprueba en el servidor con los datos editados. El motivo y lo que faltaba quedan en el historial como «Paso a producción sin completar el plan de despliegue» |
 
 ## Estados
 

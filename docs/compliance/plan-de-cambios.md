@@ -554,7 +554,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **Backend.** Separar el origen de la exigencia: RIA, ISO u opcional. La ISO depende de D-4 y **no crea obligaciones del RIA** ni cambia la clasificación. Plan de despliegue con una lista común (requisitos, pruebas, aprobación, vuelta atrás, información a usuarios) y los puntos del art. 26 solo cuando corresponda. El mínimo de 6 meses de los logs es del art. 26.6: por ISO, plazo justificado por la organización.
 - **Datos y RLS.** Tabla `system_deployment_checks` para los puntos comunes, con los permisos de la ficha del sistema. Las de logs y vigilancia ya sirven.
 - **UI.** Mostrar la tarjeta de logs y el plan con su motivo: «Exigido por el RIA» o «Exigido por la Declaración».
-- **Archivos.** `lib/evaluation-status/{deployment,load}.ts`, `inventario/[id]/{stage-card,logs-card}.tsx`, `logs-actions.ts`, `operacion/*` y `tests/plan-despliegue.test.ts`.
+- **Archivos.** `lib/evaluation-status/{deployment,load}.ts`, `inventario/[id]/{deployment-card,logs-card}.tsx`, `logs-actions.ts`, `operacion/*` y `tests/plan-despliegue.test.ts`.
 
 ### C-23 · Documentación técnica y recursos · M
 
@@ -606,6 +606,8 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **No tocar** las cabeceras `X-Fluxion-*` de los webhooks, porque romperían integraciones, ni los nombres de código, esquema y dominios.
 
 ### C-30 · Confirmar antes de pasar a producción · S
+
+**Implementado el 2026-12-29**, pendiente de integrar. No se pide al pasar a Piloto (decisión del responsable).
 
 - **Situación.** `SystemWizard.jsx:1320` muestra un aviso con lo que falta, pero después de guardar. No bloquear es una decisión del responsable (B18b). NO VERIFICABLE por qué no se vio en la revisión.
 - **Cambio.** Pedir confirmación y motivo **antes** de guardar, y anotarlos en el historial. Mantiene la decisión de no bloquear. Validarlo también en el servidor (`inventario/nuevo/actions.ts` e `inventario/[id]/editar/actions.ts`).

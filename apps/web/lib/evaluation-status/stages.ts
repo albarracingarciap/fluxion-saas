@@ -1,62 +1,80 @@
 /**
- * Etapa de evaluación de un sistema (DP-02, B18a, F-12).
+ * Recorrido de un sistema: los siete pasos (rediseño, fase 3; DP-02, B18a).
  *
- * «Totalmente evaluado» no es un sí o un no: el sistema avanza por etapas
- * sucesivas (Clasificado, Evaluado, Tratado) y la vigencia es una condición
- * transversal. Lo exigible en cada etapa depende de la clasificación AI Act y
- * del rol de la organización. La Declaración de Aplicabilidad aprobada es un
- * requisito de la organización: se muestra, pero no penaliza al sistema.
+ * Registrar · Clasificar · Obligaciones · Evaluar riesgos · Tratar ·
+ * Documentar · Vigente. El paso actual es el primero sin completar. Lo
+ * exigible depende de la clasificación AI Act y del rol de la organización. No
+ * se guarda: se calcula. Reglas validadas por el responsable el 2026-12-29:
+ *   - los documentos se pueden adelantar: cuentan como hechos, pero el paso
+ *     actual no salta;
+ *   - si aparece algo nuevo (reclasificación, obligaciones por aceptar), el
+ *     sistema vuelve a ese paso y se dice por qué;
+ *   - los vencimientos no hacen retroceder: se avisan en cualquier paso;
+ *   - fuera del ámbito o no es un sistema de IA: termina en Clasificar;
+ *   - práctica prohibida: sin pasos, «Retirar o rediseñar»;
+ *   - retirado: sin siguiente paso;
+ *   - la DPIA, la ficha del modelo y la documentación del proveedor se ven en
+ *     Documentar y no bloquean.
  *
- * Casos que la tabla de DP-02 no cubre (decisión del responsable, 2026-10-27):
- *   - práctica prohibida: no se evalúa; etapa final «Retirada o rediseño»;
- *   - fuera del ámbito o no es un sistema de IA: se queda en «Clasificado»,
- *     porque no se le exige nada más;
- *   - proveedor de un modelo GPAI: los documentos del Art. 53 quedan pendientes
- *     de definir y no cuentan para «Evaluado».
+ * La evaluación de riesgos se aprueba en el mismo acto que su plan (B07): por
+ * eso, con la evaluación enviada, lo que falta del paso 4 lleva al plan.
  *
- * Es la única fuente de la tarjeta de etapa de la ficha, del siguiente paso
- * del Dashboard y de la etapa de Evaluaciones. Módulo puro.
+ * La Declaración de Aplicabilidad es un requisito de la organización: se
+ * muestra, pero no cuenta para el sistema.
+ *
+ * Es la única fuente del recorrido de la ficha, del siguiente paso del
+ * Dashboard y del paso que muestra Evaluaciones. Módulo puro.
  */
 
-export type EvaluationStage = 'sin_clasificar' | 'clasificado' | 'evaluado' | 'tratado'
-export type StageGroup = EvaluationStage | 'vigente'
+export type StepKey = 'registrar' | 'clasificar' | 'obligaciones' | 'evaluar' | 'tratar' | 'documentar' | 'vigente'
 
-export const STAGE_LABEL: Record<EvaluationStage | 'retirada', string> = {
-  sin_clasificar: 'Sin clasificar',
-  clasificado: 'Clasificado',
-  evaluado: 'Evaluado',
-  tratado: 'Tratado',
-  retirada: 'Retirada o rediseño',
-}
+export const STEPS: ReadonlyArray<{ key: StepKey; label: string; help: string }> = [
+  { key: 'registrar', label: 'Registrar', help: 'Datos básicos del sistema: para qué sirve, quién lo usa y quién responde de él.' },
+  { key: 'clasificar', label: 'Clasificar', help: 'Qué nivel de riesgo tiene según el AI Act. De ello depende todo lo que se le exige.' },
+  { key: 'obligaciones', label: 'Obligaciones', help: 'Acepta las obligaciones que le aplican o exclúyelas con su justificación.' },
+  { key: 'evaluar', label: 'Evaluar riesgos', help: 'Valora los modos de fallo del sistema. Los riesgos de negocio se consultan aparte y no bloquean.' },
+  { key: 'tratar', label: 'Tratar', help: 'Decide qué se hace con cada riesgo y cierra las mitigaciones con su evidencia.' },
+  { key: 'documentar', label: 'Documentar', help: 'Aprueba los documentos que se exigen al sistema y resuelve sus obligaciones.' },
+  { key: 'vigente', label: 'Vigente', help: 'El sistema está al día mientras nada caduque ni se retrase.' },
+]
 
-const ORDEN: EvaluationStage[] = ['sin_clasificar', 'clasificado', 'evaluado', 'tratado']
+export const stepNumber = (key: StepKey): number => STEPS.findIndex((s) => s.key === key) + 1
+const stepLabel = (key: StepKey): string => STEPS[stepNumber(key) - 1].label
 
 /** Documento del expediente que la aplicabilidad (DP-11) manda redactar. */
 export type RequiredDocumentFact = { key: string; label: string; approved: boolean }
+/** Documentación que se muestra en Documentar sin bloquear. */
+export type OptionalDocumentFact = { key: string; label: string; done: boolean; templateKey: string }
 
 export type SystemStageFacts = {
   systemId: string
+  /** `ai_systems.status`; solo importa «retirado». */
+  status?: string | null
   /** `aiact_result.scope`; null si aún no hay resultado del motor. */
   scope: 'in_scope' | 'out_of_scope' | 'not_ai_system' | 'pending' | null
   /** Nivel del motor o, sin resultado, `aiact_risk_level`. */
   level: string | null
-  /** Reclasificación pendiente de revisar (`aiact_review_pending`). */
+  /** Reclasificación sin resolver o marcada para revisar (`aiact_review_pending`). */
   reviewPending: boolean
   /** Obligaciones sugeridas sin aceptar ni excluir. */
   suggestedObligations: number
   /** Obligaciones aceptadas sin resolver (ni resueltas ni excluidas). */
   openObligations: number
-  /** Evaluación de riesgos vigente y su plan aprobados. */
   evaluationApproved: boolean
   planApproved: boolean
+  /** Evaluación de referencia (B07), aunque no esté aprobada. */
+  evaluation?: { id: string; state: string } | null
+  /** Estado del plan de esa evaluación; null si no tiene. */
+  planStatus?: string | null
   aisiaApproved: boolean
   /** Documentos que hay que redactar según DP-11, sin la AISIA. */
   requiredDocuments: readonly RequiredDocumentFact[]
+  optionalDocuments?: readonly OptionalDocumentFact[]
   /** Responsable de supervisión humana designado (solo se exige en alto riesgo). */
   oversightDesignated: boolean
   /** Mitigaciones del plan sin cerrar (pendientes, en curso o con evidencia pendiente). */
   openActions: number
-  /** Modos con severidad actual 9 sin acción en el plan (también los diferidos). */
+  /** Modos con severidad actual 9 o más sin acción en el plan (también los diferidos). */
   untreatedSevereModes: number
   expiredEvidences: number
   /** Hay evidencias que vigilar; sin ellas, «Sin evidencias caducadas» aún no toca. */
@@ -78,134 +96,230 @@ export type SystemStageFacts = {
 
 export type StageItem = {
   key: string
-  group: StageGroup
+  step: StepKey
+  /** El criterio: «AISIA aprobada». */
   label: string
+  /** Lo que hay que hacer para cumplirlo: «Completar y aprobar la AISIA». */
+  action: string
   done: boolean
   /**
    * Aún no toca: no hay nada que comprobar porque falta un paso anterior. Nunca
    * va con `done`: que no haya pendientes no es lo mismo que estar hecho.
    */
   notYet: boolean
+  /** Se muestra, pero no bloquea el paso. */
+  optional: boolean
   href: string
+}
+
+export type SystemStep = {
+  key: StepKey
+  number: number
+  label: string
+  help: string
+  done: boolean
+  current: boolean
+  items: StageItem[]
 }
 
 export type SystemStage = {
   systemId: string
-  /** Etapa alcanzada; `retirada` en una práctica prohibida. */
-  stage: EvaluationStage | 'retirada'
+  kind: 'recorrido' | 'prohibida' | 'retirado'
+  /** Paso actual; null si no queda ninguno (termina en Clasificar) o no hay recorrido. */
+  current: StepKey | null
+  /** «Paso 4 de 7 · Evaluar riesgos», «Vigente», «No vigente»… */
   label: string
+  steps: SystemStep[]
   /** Sin evidencias caducadas, revisiones vencidas ni plazos del plan vencidos. */
   vigente: boolean
+  /** Lo vencido, en cualquier paso. */
+  alerts: StageItem[]
   /** Fuera del ámbito o no es un sistema de IA: no se le exige más. */
   terminal: boolean
-  items: StageItem[]
-  /** Lo primero que falta: para la siguiente etapa o para estar vigente. */
+  /** Por qué está en un paso anterior a otros que ya tenía hechos. */
+  returned: string | null
+  /** Lo primero que falta: del paso actual o, al final, para estar vigente. */
   next: StageItem | null
 }
 
 const ALTO = 'high'
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+
+type ItemInput = Pick<StageItem, 'key' | 'label' | 'action' | 'done' | 'href'> & { notYet?: boolean; optional?: boolean }
+
+const itemsOf = (step: StepKey, items: ItemInput[]): StageItem[] =>
+  items.map(({ notYet = false, optional = false, ...i }) => ({ ...i, step, notYet, optional, done: i.done && !notYet }))
+
+/** Qué falta para aprobar la evaluación, según dónde esté su ciclo (B07). */
+function evaluationPending(f: SystemStageFacts, base: string): { action: string; href: string } {
+  const estado = f.evaluation?.state ?? null
+  if (estado === 'in_review') {
+    const href = `${base}/fmea/${f.evaluation!.id}/plan`
+    return f.planStatus === 'in_review'
+      ? { action: 'Pendiente de aprobación: la evaluación se aprueba con su plan de tratamiento', href }
+      : { action: 'Preparar el plan de tratamiento y enviarlo: la evaluación se aprueba con él', href }
+  }
+  return { action: estado === 'draft' ? 'Terminar la evaluación de riesgos y enviarla' : 'Empezar la evaluación de riesgos', href: `${base}/fmea` }
+}
+
+function expiryItems(f: SystemStageFacts, base: string): StageItem[] {
+  const items: ItemInput[] = [
+    {
+      key: 'evidencias', label: 'Sin evidencias caducadas', action: `Renovar ${plural(f.expiredEvidences, 'evidencia caducada', 'evidencias caducadas')}`,
+      done: f.expiredEvidences === 0, href: `${base}?tab=evidencias`, notYet: f.expiredEvidences === 0 && f.hasEvidences === false,
+    },
+    {
+      key: 'revisiones', label: 'Sin revisiones vencidas', action: `Hacer ${plural(f.overdueReviews, 'revisión vencida', 'revisiones vencidas')}`,
+      done: f.overdueReviews === 0, href: `${base}/fmea`, notYet: f.overdueReviews === 0 && !f.evaluationApproved,
+    },
+    {
+      key: 'plazo_plan', label: 'Plazo del plan de tratamiento al día', action: 'Atender el plan de tratamiento: su plazo ha vencido',
+      done: !f.planDeadlineOverdue, href: `${base}/fmea`, notYet: !f.planDeadlineOverdue && !f.planApproved,
+    },
+    // B21a: un disparador abierto (incidente grave, cambio de supuestos…) quita la vigencia.
+    {
+      key: 'reevaluacion', label: 'Sin reevaluaciones pendientes', action: 'Atender la reevaluación pendiente',
+      done: (f.pendingReevaluations ?? 0) === 0, href: `${base}#reevaluacion`, notYet: (f.pendingReevaluations ?? 0) === 0 && !f.evaluationApproved,
+    },
+  ]
+  // B28: solo donde aplica el Art. 26 (el dato viene definido).
+  if (f.overdueOperationChecks !== undefined) {
+    items.push({
+      key: 'operacion', label: 'Datos de entrada y funcionamiento verificados en plazo', action: 'Hacer las verificaciones de uso atrasadas',
+      done: f.overdueOperationChecks === 0, href: `${base}/operacion`, notYet: f.overdueOperationChecks === 0 && f.operationChecksComplete === false,
+    })
+  }
+  return itemsOf('vigente', items)
+}
 
 export function systemStage(f: SystemStageFacts): SystemStage {
   const base = `/inventario/${f.systemId}`
-  const item = (group: StageGroup, key: string, label: string, done: boolean, href: string, notYet = false): StageItem =>
-    ({ key, group, label, done: done && !notYet, notYet, href })
+  const sinRecorrido = { systemId: f.systemId, current: null, steps: [], vigente: false, alerts: [], terminal: true, returned: null }
+
+  if (f.status === 'retirado') return { ...sinRecorrido, kind: 'retirado', label: 'Retirado', next: null }
 
   if (f.level === 'prohibited') {
-    const retirada = item('tratado', 'retirada', 'Práctica prohibida (AI Act, Art. 5): retirar o rediseñar el sistema', false, `${base}?tab=obligaciones`)
-    return { systemId: f.systemId, stage: 'retirada', label: STAGE_LABEL.retirada, vigente: false, terminal: true, items: [retirada], next: retirada }
+    const texto = 'Práctica prohibida (AI Act, Art. 5): retirar o rediseñar el sistema'
+    const [retirada] = itemsOf('clasificar', [{ key: 'retirada', label: texto, action: texto, done: false, href: `${base}?tab=obligaciones` }])
+    return { ...sinRecorrido, kind: 'prohibida', label: 'Retirar o rediseñar', next: retirada }
   }
 
-  const fueraDeAmbito = f.scope === 'out_of_scope' || f.scope === 'not_ai_system'
-  const clasificado = fueraDeAmbito || (f.level !== null && f.level !== 'pending')
-
-  const items: StageItem[] = [
-    item('clasificado', 'clasificacion',
-      f.reviewPending ? 'Revisar clasificación' : 'Clasificación AI Act confirmada',
-      clasificado && !f.reviewPending, `${base}?tab=obligaciones`),
-  ]
+  const terminal = f.scope === 'out_of_scope' || f.scope === 'not_ai_system'
+  const clasificado = terminal || (f.level !== null && f.level !== 'pending')
+  const evaluacion = evaluationPending(f, base)
+  const planHref = f.evaluation ? `${base}/fmea/${f.evaluation.id}/plan` : `${base}/fmea`
   // Lo que depende de un plan aprobado no se da por hecho antes de tenerlo.
   const sinPlanAprobado = !f.evaluationApproved || !f.planApproved
-  if (!fueraDeAmbito) {
-    items.push(item('clasificado', 'obligaciones_aceptadas',
-      f.suggestedObligations > 0 ? `Obligaciones por aceptar o excluir: ${f.suggestedObligations}` : 'Obligaciones aceptadas o excluidas con justificación',
-      f.suggestedObligations === 0, `${base}?tab=obligaciones`, !clasificado && f.suggestedObligations === 0))
 
-    items.push(
-      item('evaluado', 'evaluacion', 'Evaluación de riesgos y plan de tratamiento aprobados', f.evaluationApproved && f.planApproved, `${base}/fmea`),
-      item('evaluado', 'aisia', 'AISIA aprobada', f.aisiaApproved, `${base}/expediente/aisia`),
-      ...f.requiredDocuments.map((d) => item('evaluado', `doc_${d.key}`, `${d.label} aprobada`, d.approved, `${base}/expediente/${d.key}`)),
-    )
-    if (f.level === ALTO) {
-      items.push(item('evaluado', 'supervision', 'Responsable de supervisión humana designado', f.oversightDesignated, base))
-    }
-
-    items.push(
-      item('tratado', 'acciones', 'Mitigaciones del plan cerradas con evidencia', f.openActions === 0, `${base}/fmea`, sinPlanAprobado),
-      item('tratado', 'modos_criticos', 'Sin modos de severidad 9 sin tratar', f.untreatedSevereModes === 0, `${base}/fmea`, sinPlanAprobado),
-      item('tratado', 'obligaciones_resueltas', 'Obligaciones resueltas', f.openObligations === 0, `${base}?tab=obligaciones`,
-        f.openObligations === 0 && (f.suggestedObligations > 0 || !clasificado)),
-    )
+  const porPaso: Record<StepKey, StageItem[]> = {
+    registrar: itemsOf('registrar', [
+      { key: 'alta', label: 'Sistema en el inventario', action: 'Completar los datos del sistema', done: true, href: `${base}?tab=ficha` },
+    ]),
+    clasificar: itemsOf('clasificar', [{
+      key: 'clasificacion', label: 'Clasificación AI Act confirmada',
+      action: f.reviewPending ? 'Revisar la reclasificación pendiente' : 'Confirmar la clasificación AI Act',
+      done: clasificado && !f.reviewPending, href: `${base}?tab=obligaciones`,
+    }]),
+    obligaciones: itemsOf('obligaciones', [{
+      key: 'obligaciones_aceptadas', label: 'Obligaciones aceptadas o excluidas con justificación',
+      action: `Aceptar o excluir ${plural(f.suggestedObligations, 'obligación', 'obligaciones')}`,
+      done: f.suggestedObligations === 0, href: `${base}?tab=obligaciones`, notYet: !clasificado && f.suggestedObligations === 0,
+    }]),
+    evaluar: itemsOf('evaluar', [
+      { key: 'evaluacion', label: 'Evaluación de riesgos aprobada', ...evaluacion, done: f.evaluationApproved },
+    ]),
+    tratar: itemsOf('tratar', [
+      {
+        key: 'plan', label: 'Plan de tratamiento aprobado', action: 'Completar el plan de tratamiento y aprobarlo',
+        done: f.planApproved, href: planHref, notYet: !f.evaluation && !f.planApproved,
+      },
+      {
+        key: 'acciones', label: 'Mitigaciones del plan cerradas con evidencia',
+        action: `Cerrar ${plural(f.openActions, 'mitigación', 'mitigaciones')} con su evidencia`,
+        done: f.openActions === 0, href: planHref, notYet: sinPlanAprobado,
+      },
+      {
+        key: 'modos_criticos', label: 'Ningún modo de severidad 9 o más sin acción',
+        action: `Decidir una acción para ${plural(f.untreatedSevereModes, 'modo', 'modos')} de severidad 9 o más`,
+        done: f.untreatedSevereModes === 0, href: planHref, notYet: sinPlanAprobado,
+      },
+    ]),
+    documentar: itemsOf('documentar', [
+      { key: 'aisia', label: 'AISIA aprobada', action: 'Completar y aprobar la AISIA', done: f.aisiaApproved, href: `${base}/expediente/aisia` },
+      ...f.requiredDocuments.map((d) => ({
+        key: `doc_${d.key}`, label: `Documento aprobado: ${d.label}`, action: `Completar y aprobar el documento: ${d.label}`,
+        done: d.approved, href: `${base}/expediente/${d.key}`,
+      })),
+      ...(f.level === ALTO ? [{
+        key: 'supervision', label: 'Responsable de supervisión humana designado', action: 'Designar al responsable de supervisión humana',
+        done: f.oversightDesignated, href: `${base}#responsables`,
+      }] : []),
+      {
+        key: 'obligaciones_resueltas', label: 'Obligaciones resueltas', action: `Resolver ${plural(f.openObligations, 'obligación', 'obligaciones')}`,
+        done: f.openObligations === 0, href: `${base}?tab=obligaciones`,
+        notYet: f.openObligations === 0 && (f.suggestedObligations > 0 || !clasificado),
+      },
+      ...(f.optionalDocuments ?? []).map((d) => ({
+        key: `opc_${d.key}`, label: d.label, action: `Completar: ${d.label}`, done: d.done, optional: true,
+        href: `${base}/expediente/${d.templateKey}`,
+      })),
+    ]),
+    vigente: expiryItems(f, base),
   }
 
-  const vigencia = [
-    item('vigente', 'evidencias', 'Sin evidencias caducadas', f.expiredEvidences === 0, `${base}?tab=evidencias`,
-      f.expiredEvidences === 0 && f.hasEvidences === false),
-    item('vigente', 'revisiones', 'Sin revisiones vencidas', f.overdueReviews === 0, `${base}/fmea`,
-      f.overdueReviews === 0 && !f.evaluationApproved),
-    item('vigente', 'plazo_plan', 'Plazo del plan de tratamiento al día', !f.planDeadlineOverdue, `${base}/fmea`,
-      !f.planDeadlineOverdue && !f.planApproved),
-    // B21a: un disparador abierto (incidente grave, cambio de supuestos…) quita la vigencia.
-    item('vigente', 'reevaluacion', 'Sin reevaluaciones pendientes', (f.pendingReevaluations ?? 0) === 0, base,
-      (f.pendingReevaluations ?? 0) === 0 && !f.evaluationApproved),
-  ]
-  // B28: la verificación de los datos de entrada y la revisión del funcionamiento,
-  // al día. Solo donde aplica el Art. 26 (el dato viene definido).
-  if (f.overdueOperationChecks !== undefined) {
-    vigencia.push(item('vigente', 'operacion', 'Datos de entrada y funcionamiento verificados en plazo', f.overdueOperationChecks === 0, base,
-      f.overdueOperationChecks === 0 && f.operationChecksComplete === false))
-  }
-  items.push(...vigencia)
+  const alerts = porPaso.vigente.filter((i) => !i.done && !i.notYet)
+  const vigente = alerts.length === 0
+  const falta = (key: StepKey) => porPaso[key].find((i) => !i.done && !i.optional) ?? null
 
-  // Etapa alcanzada: la última con todos sus requisitos y los de las anteriores.
-  let stage: EvaluationStage = 'sin_clasificar'
-  for (const etapa of ORDEN.slice(1)) {
-    const pendientes = items.filter((i) => i.group === etapa && !i.done)
-    if (pendientes.length > 0) break
-    stage = etapa
-    if (fueraDeAmbito && etapa === 'clasificado') break
-  }
+  const recorrido = STEPS.filter((s) => !terminal || s.key === 'registrar' || s.key === 'clasificar')
+  // «Vigente» es el último: se está en él cuando todo lo anterior está hecho.
+  const pendiente = recorrido.find((s) => s.key !== 'vigente' && falta(s.key) !== null)?.key ?? null
+  const current: StepKey | null = pendiente ?? (terminal ? null : 'vigente')
 
-  // Lo que aún no toca no quita la vigencia ni es el siguiente paso.
-  const vencido = vigencia.find((i) => !i.done && !i.notYet)
-  const vigente = vencido === undefined
-  const siguiente = fueraDeAmbito && stage === 'clasificado' ? null : ORDEN[ORDEN.indexOf(stage) + 1] ?? null
-  const next =
-    (siguiente ? items.find((i) => i.group === siguiente && !i.done) : undefined)
-    ?? (stage !== 'sin_clasificar' ? vencido : undefined)
-    ?? null
+  const steps: SystemStep[] = recorrido.map((s) => ({
+    ...s,
+    number: stepNumber(s.key),
+    done: s.key === 'vigente' ? current === 'vigente' && vigente : falta(s.key) === null,
+    current: s.key === current,
+    items: porPaso[s.key],
+  }))
+
+  // Vuelve atrás: el riesgo ya estaba evaluado y ha aparecido algo anterior.
+  const returned = !f.evaluationApproved || terminal ? null
+    : current === 'clasificar' ? 'El sistema ha vuelto a este paso porque hay que revisar su clasificación. Lo ya hecho se conserva.'
+      : current === 'obligaciones' ? 'El sistema ha vuelto a este paso porque tiene obligaciones nuevas por aceptar o excluir. Lo ya hecho se conserva.'
+        : null
+
+  const label = current === null ? 'Fuera del ámbito del AI Act'
+    : current === 'vigente' ? (vigente ? 'Vigente' : 'No vigente')
+      : `Paso ${stepNumber(current)} de ${STEPS.length} · ${stepLabel(current)}`
 
   return {
     systemId: f.systemId,
-    stage,
-    label: STAGE_LABEL[stage],
+    kind: 'recorrido',
+    current,
+    label: terminal && current === null && f.scope === 'not_ai_system' ? 'No es un sistema de IA' : label,
+    steps,
     vigente,
-    terminal: fueraDeAmbito,
-    items,
-    next,
+    alerts,
+    terminal,
+    returned,
+    // Lo que aún no toca no es el siguiente paso salvo que no haya otra cosa.
+    next: (pendiente ? porPaso[pendiente].find((i) => !i.done && !i.optional && !i.notYet) ?? falta(pendiente) : alerts[0]) ?? null,
   }
 }
 
-/** Orden para elegir el sistema más rezagado: retirada primero, después la etapa más baja. */
+/** Orden para elegir el sistema más rezagado: práctica prohibida primero, después el paso más bajo. */
 export function stageRank(s: SystemStage): number {
-  if (s.stage === 'retirada') return -1
-  return ORDEN.indexOf(s.stage)
+  if (s.kind === 'prohibida') return 0
+  return s.current ? stepNumber(s.current) : STEPS.length
 }
 
 const PRIORIDAD_NIVEL: Record<string, number> = { high: 0, limited: 1, minimal: 2 }
 
 /**
  * Siguiente paso de la organización: el primero que falta en el sistema más
- * rezagado (práctica prohibida antes que nada; a igual etapa, el de mayor
+ * rezagado (práctica prohibida antes que nada; a igual paso, el de mayor
  * riesgo). Null si no hay nada pendiente.
  */
 export function organizationNextStep<T extends { stage: SystemStage; name: string; level: string | null }>(systems: readonly T[]): (T & { item: StageItem }) | null {
@@ -222,9 +336,8 @@ export function organizationNextStep<T extends { stage: SystemStage; name: strin
 export type NextStepCard = { title: string; description: string; href: string; cta: string }
 
 /**
- * Tarjeta «Siguiente paso» del Dashboard y de Evaluaciones (F-12): el primer
- * punto que falta en el sistema más rezagado. No cuentan los sistemas
- * retirados.
+ * Tarjeta «Siguiente paso» del Dashboard y de Evaluaciones (F-12): lo primero
+ * que falta en el sistema más rezagado. No cuentan los sistemas retirados.
  */
 export function nextStepCard(
   systems: ReadonlyArray<{ id: string; name: string; status: string; level: string | null; stage: SystemStage }>,
@@ -241,18 +354,17 @@ export function nextStepCard(
   const siguiente = organizationNextStep(activos)
   if (!siguiente) {
     return {
-      title: 'Todos los sistemas tratados y vigentes',
-      description: 'Ningún sistema tiene requisitos pendientes de su etapa. Revisa el inventario para profundizar por sistema.',
+      title: 'Todos los sistemas están al día',
+      description: 'Ningún sistema tiene pasos pendientes. Revisa el inventario para profundizar por sistema.',
       href: '/inventario',
       cta: 'Ver inventario',
     }
   }
   return {
-    // Los puntos son criterios («AISIA aprobada»): la tarjeta dice qué falta.
-    title: siguiente.stage.stage === 'retirada' ? siguiente.item.label : `Falta: ${siguiente.item.label}`,
-    description: siguiente.stage.stage === 'retirada'
+    title: siguiente.item.action,
+    description: siguiente.stage.kind === 'prohibida'
       ? `${siguiente.name} está clasificado como práctica prohibida: no se evalúa.`
-      : `${siguiente.name} · etapa ${siguiente.stage.label}. Es el sistema más rezagado${siguiente.item.group === 'vigente' ? ', y le falta para seguir vigente' : ''}.`,
+      : `${siguiente.name} · ${siguiente.stage.label}. Es el sistema más rezagado.`,
     href: siguiente.item.href,
     cta: 'Abrir',
   }

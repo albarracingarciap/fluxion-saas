@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { formatOutputTypes, withPrincipalOutputType } from '@/lib/ai-systems/output-types';
 import dynamic from 'next/dynamic';
 import type { SystemCausalGraph } from '@/lib/causal-graph/system-graph';
@@ -53,7 +53,8 @@ import { ReconciliationPanel } from '@/components/classification/ReconciliationP
 import { ClassificationHistorySection } from '@/components/classification/ClassificationHistorySection';
 import type { ClassificationEventEntry } from '@/components/classification/ClassificationHistorySection';
 import type { RiskLevel } from '@/types/classification';
-import { StageCard, type StageOrganization } from './stage-card';
+import { DeploymentCard, type StageOrganization } from './deployment-card';
+import { SystemJourney } from './system-journey';
 import type { SystemStage } from '@/lib/evaluation-status/stages';
 import type { DeploymentPlan } from '@/lib/evaluation-status/deployment';
 import { ResponsablesCard } from './responsables-card';
@@ -1468,7 +1469,7 @@ export function SystemDetailClient({
   system: SystemDetailData;
   /** Puede resolver una reclasificación pendiente (C-31, D-9). */
   canReconcile: boolean;
-  /** Etapa de evaluación (DP-02, B18a). */
+  /** Recorrido en siete pasos (DP-02, B18a; rediseño, fase 3). */
   stage: SystemStage | null;
   stageOrganization: StageOrganization;
   /** Plan de despliegue (B18b). */
@@ -1501,6 +1502,15 @@ export function SystemDetailClient({
   const [evidenceRowError, setEvidenceRowError] = useState<{ id: string; message: string } | null>(null);
   const [localHistory, setLocalHistory] = useState<SystemHistoryEntry[]>(history);
   const [activeTab, setActiveTab] = useState(() => resolveInitialSystemTab(searchParams.get('tab')));
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // Un punto del recorrido que está en esta ficha abre su pestaña, también si
+  // la dirección ya la tenía, y la deja a la vista.
+  const openJourneyTarget = (href: string) => {
+    const [ruta, consulta] = href.split('?');
+    if (!consulta || ruta !== `/inventario/${system.id}`) return;
+    setActiveTab(resolveInitialSystemTab(new URLSearchParams(consulta).get('tab')));
+    tabsRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
   const [isEvidenceModalOpen, setIsEvidenceModalOpen] = useState(false);
   const [isCausalMapOpen, setIsCausalMapOpen] = useState(false);
   const [evidenceModalSource, setEvidenceModalSource] = useState<'general' | 'obligation'>('general');
@@ -2529,16 +2539,8 @@ export function SystemDetailClient({
           <div className="flex flex-col min-w-0 bg-ltcard">
             <div className="pt-6 px-8 pb-0 border-b border-ltb bg-gradient-to-b from-ltcard to-ltbg">
 
-              {/* Fila 0: breadcrumb + acciones */}
-              <div className="flex items-center justify-between mb-5">
-                <div className="flex items-center gap-2 font-plex text-[12px] text-lttm">
-                  <Link href="/inventario" className="flex items-center gap-1 hover:text-brand-cyan transition-colors">
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    Inventario
-                  </Link>
-                  <span className="text-ltb">/</span>
-                  <span className="text-ltt2 font-medium truncate max-w-[260px]">{system.name}</span>
-                </div>
+              {/* Fila 0: acciones. Dónde está se lee en la barra superior. */}
+              <div className="flex items-center justify-end mb-5">
                 <div className="flex items-center gap-2">
                   <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] font-sora text-[12px] text-lttm hover:text-ltt border border-ltb hover:border-ltb2 bg-ltcard hover:bg-ltbg transition-all">
                     <Download className="w-3.5 h-3.5" /> Exportar PDF
@@ -2600,7 +2602,10 @@ export function SystemDetailClient({
                 </span>
               </div>
 
-              {/* Fila 3: KPI cards */}
+              {/* Fila 3: recorrido en siete pasos */}
+              {stage && <SystemJourney stage={stage} onNavigate={openJourneyTarget} />}
+
+              {/* Fila 4: KPI cards */}
               <div className="flex bg-ltcard2 border border-ltb rounded-[10px] overflow-hidden shadow-sm mb-5">
                 <div className="flex-1 px-4 py-3 border-r border-ltb">
                   <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Compliance</div>
@@ -2627,7 +2632,7 @@ export function SystemDetailClient({
               </div>
 
               {/* Tabs */}
-              <div className="flex items-center gap-1">
+              <div ref={tabsRef} className="flex items-center gap-1 scroll-mt-4">
                 {TABS.map((tab) => (
                   <button
                     key={tab}
@@ -4190,13 +4195,13 @@ export function SystemDetailClient({
 
             <UseSuspensionCard systemId={system.id} fromIncidentId={suspendFromIncidentId} />
 
-            <ReevaluationCard systemId={system.id} />
+            <div id="reevaluacion" className="scroll-mt-4 empty:hidden"><ReevaluationCard systemId={system.id} /></div>
 
-            {stage && <StageCard stage={stage} organization={stageOrganization} deployment={deployment} />}
+            <DeploymentCard organization={stageOrganization} deployment={deployment} />
 
             <ProviderClassificationCard systemId={system.id} />
 
-            <ResponsablesCard systemId={system.id} />
+            <div id="responsables" className="scroll-mt-4"><ResponsablesCard systemId={system.id} /></div>
 
             <LogsCard systemId={system.id} />
 

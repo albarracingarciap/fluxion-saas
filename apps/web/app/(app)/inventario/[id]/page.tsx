@@ -688,7 +688,7 @@ export default async function SystemDetailPage({
     });
   }
 
-  // Etapa de evaluación (DP-02, B18a). En la Declaración, sin etiquetas de
+  // Recorrido en siete pasos (DP-02, B18a). En la Declaración, sin etiquetas de
   // alcance entran todos los sistemas (`buildSoAData`).
   const [stageRow] = await loadSystemStages(fluxion, membership.organization_id, [params.id]);
   // Uso suspendido (B25a, Art. 26.5): marca aparte del estado.

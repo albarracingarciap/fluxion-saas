@@ -102,28 +102,31 @@ implementar** y **Pendiente de definir**.
 ### Qué significa «sistema totalmente evaluado»
 
 > **Decisión DP-02 (2026-10-19).** Definición aprobada por el responsable del proyecto. Implementada en B18a
-> (`lib/evaluation-status/`): la tarjeta **Etapa de evaluación** de la [ficha](ficha-sistema.md), el siguiente
-> paso del [Dashboard](dashboard.md) y la etapa de [Evaluaciones](evaluaciones.md) salen de ese cálculo.
+> con cuatro etapas y, desde el rediseño (fase 3, reglas validadas el 2026-12-29), con siete pasos
+> (`lib/evaluation-status/`). El recorrido de la [ficha](ficha-sistema.md), el siguiente paso del
+> [Dashboard](dashboard.md) y el paso de [Evaluaciones](evaluaciones.md) salen de ese cálculo.
 
 Un sistema está **totalmente evaluado** cuando, para su clasificación AI Act vigente y el rol de la
 organización, tiene aprobadas todas las evaluaciones y documentos que le son exigibles y respaldadas sus
 obligaciones con evidencias válidas. Además, está dentro del alcance de una Declaración de Aplicabilidad
 aprobada y no tiene revisiones ni disparadores de reevaluación pendientes.
 
-No es un sí o un no: se expresa como **etapas sucesivas**, con la vigencia como condición transversal.
-La ficha del sistema mostrará la etapa alcanzada y lo que falta para la siguiente.
+No es un sí o un no: se expresa como un **recorrido de siete pasos**. La ficha muestra el paso en el que está
+el sistema y lo que falta para completarlo.
 
-| Etapa | Se alcanza cuando | Dónde se comprueba |
+| Paso | Se completa cuando | Dónde se completa |
 |---|---|---|
-| **Clasificado** | Clasificación confirmada sin reclasificación pendiente; obligaciones aceptadas o excluidas con justificación | [Ficha del sistema](ficha-sistema.md) › **Obligaciones AI Act** |
-| **Evaluado** | Evaluación de riesgos y plan de tratamiento aprobados; AISIA aprobada; documentos exigibles aprobados | [Evaluaciones](evaluaciones.md), [Plan de tratamiento](plan-de-tratamiento.md), ficha › **ISO 42001**, [Expediente documental](expediente-documental.md) |
-| **Tratado** | Acciones del plan cerradas con severidad residual y evidencia válida; obligaciones resueltas; sin brechas críticas abiertas | Plan de tratamiento, ficha, [Análisis de brechas](brechas.md) |
-| **Vigente** (transversal) | Sin evidencias caducadas, revisiones vencidas ni disparadores de reevaluación abiertos | [Biblioteca de evidencias](evidencias.md), [Revisiones pendientes](revisiones-pendientes.md) |
-| **Organización** (requisito previo) | Sistema dentro del alcance de una Declaración de Aplicabilidad aprobada | [Declaración de Aplicabilidad](declaracion-aplicabilidad.md) |
+| 1. **Registrar** | El sistema está en el inventario | [Alta de sistema](inventario-alta.md) |
+| 2. **Clasificar** | Clasificación confirmada, sin reclasificación pendiente | [Ficha del sistema](ficha-sistema.md) › **Obligaciones AI Act** |
+| 3. **Obligaciones** | Ninguna obligación por aceptar o excluir | Ficha › **Obligaciones AI Act** |
+| 4. **Evaluar riesgos** | Evaluación de riesgos aprobada. Se aprueba a la vez que su plan (B07): con la evaluación enviada, el paso lleva al plan | [Evaluaciones](evaluaciones.md) |
+| 5. **Tratar** | Plan aprobado, mitigaciones cerradas con evidencia y ningún modo de severidad 9 o más sin acción | [Plan de tratamiento](plan-de-tratamiento.md) |
+| 6. **Documentar** | AISIA y documentos exigibles aprobados, obligaciones resueltas o excluidas y, en alto riesgo, responsable de supervisión humana designado | [Expediente documental](expediente-documental.md), ficha |
+| 7. **Vigente** | Nada caducado, vencido ni pendiente de reevaluar | [Biblioteca de evidencias](evidencias.md), [Revisiones pendientes](revisiones-pendientes.md) |
 
-Un sistema puede estar **Evaluado** con el plan aprobado y las acciones en curso, que es lo habitual
-durante meses. La Declaración se muestra en la ficha, pero no penaliza al sistema por algo que no depende
-de él.
+Un sistema puede estar en **Tratar** durante meses, con el plan aprobado y las acciones en curso: es lo habitual. La
+[Declaración de Aplicabilidad](declaracion-aplicabilidad.md) es un requisito de la organización: se muestra en la
+ficha, pero no cuenta para el sistema.
 
 **Qué es exigible según la clasificación:**
 
@@ -143,37 +146,39 @@ del [SGAI](../glosario.md#sgai-sistema-de-gestión-de-la-ia); para los sistemas 
 una versión ligera.
 
 **Casos que la tabla no cubre** (decisión del responsable, 2026-10-27):
-- **Práctica prohibida:** no se evalúa; etapa final **Retirada o rediseño**.
+- **Práctica prohibida:** no se evalúa; en lugar de los pasos, **Retirar o rediseñar**.
 - **Fuera del ámbito** o **No es un sistema de IA** (ver la
-  [especificación del cuestionario](../producto/cuestionario-preliminar-reglas.md)): se queda en
-  **Clasificado**; no se le exige nada más.
+  [especificación del cuestionario](../producto/cuestionario-preliminar-reglas.md)): termina en **Clasificar**; no
+  se le exige nada más.
+- **Retirado:** sin siguiente paso.
 - **Proveedor de modelo GPAI:**
-  > **Pendiente de definir.** Qué documentos del Art. 53 se exigen en **Evaluado**. Hasta entonces no
-  > cuentan.
+  > **Pendiente de definir.** Qué documentos del Art. 53 se exigen en **Documentar**. Hasta entonces, la
+  > ficha del modelo se muestra y no bloquea.
 
-**Cómo se calcula** (B18a). Una etapa se alcanza cuando se cumplen todos sus requisitos y los de las
-anteriores:
+**Cómo se calcula.** El paso no se guarda: se calcula al abrir la pantalla.
 
-| Etapa | Requisitos que se comprueban |
-|---|---|
-| Clasificado | Nivel de riesgo determinado (o fuera del ámbito) sin reclasificación pendiente; ninguna obligación sugerida sin aceptar ni excluir |
-| Evaluado | Evaluación de riesgos y plan aprobados; AISIA aprobada; Anexo IV, ficha para el registro UE, plan de vigilancia poscomercialización (B26) y FRIA aprobados cuando la aplicabilidad (DP-11) manda redactarlos; en alto riesgo, responsable de supervisión humana designado |
-| Tratado | Mitigaciones del plan cerradas; ningún modo de severidad 9 sin acción en el plan (también los diferidos); obligaciones resueltas o excluidas |
-| Vigente | Sin evidencias caducadas; sin revisión vencida de la evaluación ni de acciones aceptadas o diferidas; plazo del plan al día, también antes de aprobarlo (el mismo criterio que [Planes de tratamiento](planes-de-tratamiento.md)); sin reevaluaciones pendientes (B21a) |
+- **Paso actual:** el primero sin completar.
+- **Documentos adelantados:** el Anexo IV, la ficha para el registro UE, el plan de vigilancia poscomercialización
+  (B26), la FRIA y la AISIA se pueden aprobar antes. Cuentan como hechos, pero el paso actual no salta. Los cuatro
+  primeros solo se exigen cuando la aplicabilidad (DP-11) manda redactarlos.
+- **Lo que no bloquea:** la DPIA, la ficha del modelo y la documentación del proveedor se muestran en **Documentar**
+  sin impedir completarlo (decisión del 2026-12-29).
+- **Vuelta atrás:** una reclasificación u obligaciones nuevas devuelven el sistema a ese paso, y la ficha dice por
+  qué. Lo ya hecho se conserva.
+- **Vencimientos:** evidencias caducadas, revisión vencida de la evaluación o de acciones aceptadas o diferidas,
+  plazo del plan vencido (también antes de aprobarlo, como en
+  [Planes de tratamiento](planes-de-tratamiento.md)), reevaluaciones pendientes (B21a) y verificaciones de uso
+  atrasadas (B28). Se avisan en cualquier paso y no hacen retroceder; en el 7, el sistema aparece como «No vigente».
+- **Versión nueva de la evaluación:** mientras está en curso, cuenta la última aprobada.
+- **Riesgos de negocio:** no bloquean.
 
 Un requisito que depende de un paso anterior sin completar no se da por hecho: se muestra como «aún no toca». Por
-ejemplo, las mitigaciones sin un plan aprobado o las evidencias caducadas cuando no hay evidencias. No es el siguiente
-paso ni quita la vigencia.
+ejemplo, las mitigaciones sin un plan aprobado o las evidencias caducadas cuando no hay evidencias.
 
 «Sin brechas críticas abiertas» no se comprueba aparte: las brechas críticas son obligaciones críticas sin
 resolver, modos de severidad 9 sin tratar o pendientes de cierre y evidencias caducadas o a punto de
 caducar, y todas tienen su requisito en la tabla. Las medidas de transparencia del Art. 50 cuentan como
-obligaciones (Tratado). Desde B21a, un disparador de reevaluación abierto que aún pide algo quita la vigencia
-(«Sin reevaluaciones pendientes»).
-
-> **ℹ Aclaración.** Hoy ninguna etapa se puede alcanzar de forma verificable a partir de **Evaluado**: la
-> AISIA no tiene versión ligera. La evaluación FMEA ya se aprueba (GAP-13, resuelto en B07) y el
-> responsable de la supervisión humana ya existe en la ficha (B23b).
+obligaciones (**Documentar**).
 
 ## 1. Mapa general
 

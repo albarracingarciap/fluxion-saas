@@ -84,8 +84,8 @@ usuario (`trg_document_lifecycle_rules`).
 Abrir la vista no crea nada. Si la plantilla se redacta para ese sistema y nadie lo ha empezado, muestra
 «(documento): sin empezar», el motivo por el que se exige y **Empezar documento**. Al pulsarlo se crea un borrador
 con la versión activa más reciente de la plantilla (`startDocument`); si otra persona lo ha empezado mientras
-tanto, se abre ese. La obligación no depende del botón: el documento cuenta como pendiente en la etapa de
-evaluación aunque no se haya empezado.
+tanto, se abre ese. La obligación no depende del botón: el documento cuenta como pendiente en el paso
+Documentar del recorrido aunque no se haya empezado.
 
 ### Aplicabilidad por sistema (DP-11, B16a)
 
@@ -113,7 +113,7 @@ Sin roles declarados, la organización no se considera proveedora.
   aparece aunque no aplique. Explica el motivo y, si el sistema es de alto riesgo del Anexo III y falta saber si
   la organización es organismo público (`aiact_inputs.publicBody` sin responder), lo pide con **Responder al
   editar el sistema**. **Redactar como buena práctica** crea el documento con el mismo ciclo,
-  pero no cuenta como obligación ni en la etapa de evaluación, no muestra el panel de notificación a la autoridad
+  pero no cuenta como obligación ni en el recorrido del sistema, no muestra el panel de notificación a la autoridad
   y no abre la revisión anual (B21b).
 - **Documento que ha dejado de aplicar** (cambió la clasificación o el rol): se muestra con un aviso y se
   conserva lo redactado.
@@ -315,7 +315,7 @@ cumplimiento; incidentes, reclamaciones y retroalimentación; registros del Art.
 indicadores y umbrales; frecuencia y responsables); acciones derivadas (gestión de riesgos y acciones correctoras;
 incidentes graves y comunicación); e integración con otros sistemas de vigilancia (Anexo I, sección A, opcional).
 Todos se redactan a mano. Lo aprueba por defecto el Responsable del SGAI, como el Anexo IV. Aprobado, el Art. 72
-propone «Resuelta» y cuenta para la etapa **Evaluado**.
+propone «Resuelta» y cuenta para el paso **Documentar** del recorrido.
 
 > **Pendiente de definir.** El Art. 72.3 prevé un modelo de plan de la Comisión por acto de ejecución; cuando se
 > publique, la plantilla se revisará con una versión nueva.

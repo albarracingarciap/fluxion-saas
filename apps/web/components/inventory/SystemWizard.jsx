@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { buildIsoChecksSnapshot, calcISO, classifyAIAct, getStatusLabel } from '@/lib/ai-systems/scoring';
+import { ProductionConfirmDialog } from '@/components/inventory/ProductionConfirmDialog';
 import { SupuestosAiAct } from '@/components/questionnaire/supuestos-ai-act';
 import { wizardAiActInputs } from '@/lib/preliminary-questionnaire/to-wizard';
 
@@ -1246,6 +1247,8 @@ export default function SystemWizard({
   const [analysing, setAnalysing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  // C-30: paso a Producción por confirmar; aún no se ha guardado nada.
+  const [produccion, setProduccion] = useState(null);
 
   const clsActual = useMemo(
     () => classifyAIAct({ ...f, outputType: f.outputTypes?.[0] ?? f.outputType ?? "", aiactInputs: wizardAiActInputs(f) }),
@@ -1273,7 +1276,7 @@ export default function SystemWizard({
     return true;
   };
 
-  const handleSave = async () => {
+  const handleSave = async (productionReason = null) => {
     setSaving(true);
     setSaveError(null);
     const cls = clsActual;
@@ -1303,12 +1306,16 @@ export default function SystemWizard({
       questionnaireId: prefill?.questionnaireId ?? null,
       iso_42001_score: iso.score,
       iso_42001_checks: buildIsoChecksSnapshot(iso.checks),
+      productionReason,
     };
     const result = await onSave(payload);
     setSaving(false);
-    if (result?.error) {
+    if (result?.productionConfirmation) {
+      setProduccion(result.productionConfirmation);
+    } else if (result?.error) {
       setSaveError(result.error);
     } else {
+      setProduccion(null);
       if (result?.reclasificacion === 'no_disponible') {
         // La clasificación se propone al servicio de clasificación (B13a); si no
         // responde, los datos se guardan pero la clasificación no se revisa.
@@ -1320,10 +1327,6 @@ export default function SystemWizard({
       if (result?.reclasificacion === 'practicas_sin_confirmar') {
         // C-32: prácticas prohibidas incorporadas después de responder.
         window.alert('Los cambios se han guardado, pero la clasificación no se ha revisado: hay prácticas prohibidas nuevas sin confirmar. Edita la ficha y confírmalas en el paso 3, «Supuestos AI Act».');
-      }
-      if (result?.deploymentWarning) {
-        // B18b (decisión 2): pasar a Producción sin el plan de despliegue completo avisa, no bloquea.
-        window.alert(`Los cambios se han guardado. ${result.deploymentWarning}\n\nCompleta el plan en la tarjeta «Etapa de evaluación» de la ficha.`);
       }
       if (mode === 'create' && result?.clasificacionInicial === 'no_disponible') {
         // El sistema existe, pero sin la primera versión de su clasificación ni
@@ -1433,7 +1436,7 @@ export default function SystemWizard({
                       )}
                       <button
                         className="btn btn-te"
-                        onClick={handleSave}
+                        onClick={() => handleSave()}
                         disabled={saving}
                         style={{ opacity: saving ? .6 : 1, cursor: saving ? "not-allowed" : "pointer" }}
                       >
@@ -1450,6 +1453,16 @@ export default function SystemWizard({
           </div>
         </div>
       </div>
+
+      {produccion && (
+        <ProductionConfirmDialog
+          request={produccion}
+          saving={saving}
+          error={saveError}
+          onConfirm={handleSave}
+          onCancel={() => setProduccion(null)}
+        />
+      )}
     </div>
   );
 }

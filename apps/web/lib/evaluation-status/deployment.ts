@@ -8,7 +8,8 @@
  * despliegue.
  *
  * Decisiones del responsable (2026-10-27):
- *   - pasar a producción sin completarlo avisa, no bloquea (decisión 2);
+ *   - pasar a producción sin completarlo no bloquea (decisión 2), pero pide
+ *     confirmación y motivo antes de guardar (C-30);
  *   - el marcado CE se acredita con la declaración UE de conformidad del
  *     proveedor (Art. 47) adjunta y válida, sin campo propio;
  *   - una práctica prohibida no se puede poner en Producción ni en Piloto
@@ -22,6 +23,8 @@
  * Las obligaciones del Art. 26 cuentan si el sistema las tiene (aceptadas y no
  * excluidas); si no las tiene, no aplican. Módulo puro.
  */
+
+import { applicabilityFacts, documentApplicability, type ApplicabilityFacts } from '@/lib/documents/applicability'
 
 /** Estado de una obligación del Art. 26 en el sistema: null si no la tiene o está excluida. */
 export type DeploymentObligation = 'resolved' | 'open' | null
@@ -107,8 +110,67 @@ export function prohibitedStatusError(status: string | null | undefined, levels:
   return 'Práctica prohibida (AI Act, Art. 5): el sistema no se puede poner en Producción ni en Piloto. Retíralo o rediséñalo y vuelve a clasificarlo.'
 }
 
-/** Aviso al pasar a producción sin completar el plan (decisión 2: no bloquea). */
-export function deploymentWarning(plan: DeploymentPlan | null): string | null {
+/**
+ * B27: registro del proveedor, si la organización no es la proveedora y el
+ * sistema es del Anexo III fuera de la infraestructura crítica (registro nacional).
+ */
+export function providerRegistrationRequired(facts: ApplicabilityFacts): boolean {
+  const puntos = facts.highRiskRoute?.annex === 'III' ? facts.highRiskRoute.points : []
+  return !facts.valueChainRoles.includes('provider') && puntos.some((p) => p !== '2')
+}
+
+/**
+ * Plan de despliegue de un sistema que aún no está guardado (alta): sin
+ * documentación, supervisión ni FRIA, y con las obligaciones que propone el
+ * motor sin resolver.
+ */
+export function newSystemDeploymentPlan(row: Record<string, unknown>, obligationCodes: readonly string[]): DeploymentPlan | null {
+  const facts = applicabilityFacts(row)
+  const obligacion = (code: string): DeploymentObligation => (obligationCodes.includes(code) ? 'open' : null)
+  return deploymentPlan({
+    systemId: 'nuevo',
+    level: facts.level,
+    valueChainRoles: facts.valueChainRoles,
+    providerInstructions: false,
+    providerDeclaration: false,
+    providerRegistration: providerRegistrationRequired(facts) ? { registered: false, publicBody: facts.publicBody === true } : null,
+    oversightDocumented: false,
+    fria: documentApplicability('fria', facts).mode === 'redactar' ? { approved: false, notified: false } : null,
+    inputData: obligacion('AI-ACT-ART26-4'),
+    monitoring: obligacion('AI-ACT-ART26-5'),
+    workersInformed: obligacion('AI-ACT-ART26-7'),
+    affectedInformed: obligacion('AI-ACT-ART26-11'),
+  })
+}
+
+// ── Paso a producción (C-30) ────────────────────────────────────────────────
+
+export const PRODUCTION_REASON_MIN = 10
+
+/** Lo que devuelve el guardado cuando falta confirmar: no se ha guardado nada. */
+export type ProductionConfirmationRequest = { missing: string[]; error: string | null }
+
+/**
+ * ¿Hay que confirmar el paso a Producción antes de guardar? Con el plan de
+ * despliegue incompleto se piden confirmación y motivo; no bloquea (decisión 2).
+ * Null si se puede guardar.
+ */
+export function productionConfirmationNeeded(plan: DeploymentPlan | null, reason: unknown): ProductionConfirmationRequest | null {
   if (!plan || plan.complete) return null
-  return `El sistema ha pasado a Producción sin completar el plan de despliegue. Falta:\n${plan.missing.map((i) => `- ${i.label}`).join('\n')}`
+  const texto = typeof reason === 'string' ? reason.trim() : ''
+  if (texto.length >= PRODUCTION_REASON_MIN) return null
+  return {
+    missing: plan.missing.map((i) => i.label),
+    error: texto.length > 0 ? `Explica el motivo con al menos ${PRODUCTION_REASON_MIN} caracteres.` : null,
+  }
+}
+
+/** Constancia en el historial de un paso a Producción confirmado; null si el plan está completo. */
+export function productionHistory(plan: DeploymentPlan | null, reason: unknown): { summary: string; payload: { missing: string[]; reason: string } } | null {
+  if (!plan || plan.complete) return null
+  const motivo = String(reason ?? '').trim()
+  return {
+    summary: `Confirmado con este motivo: «${motivo}». Faltaba: ${plan.missing.map((i) => i.label).join('; ')}.`,
+    payload: { missing: plan.missing.map((i) => i.key), reason: motivo },
+  }
 }

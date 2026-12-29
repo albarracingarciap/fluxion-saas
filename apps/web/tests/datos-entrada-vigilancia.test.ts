@@ -65,8 +65,9 @@ test('Vigente: el punto de verificaciones solo aparece donde aplica', () => {
     evaluationApproved: true, planApproved: true, aisiaApproved: true, requiredDocuments: [], oversightDesignated: true,
     openActions: 0, untreatedSevereModes: 0, expiredEvidences: 0, overdueReviews: 0, planDeadlineOverdue: false,
   }
-  assert.equal(systemStage(base).items.some((i) => i.key === 'operacion'), false)
+  const puntos = (f: Parameters<typeof systemStage>[0]) => systemStage(f).steps.find((x) => x.key === 'vigente')!.items
+  assert.equal(puntos(base).some((i) => i.key === 'operacion'), false)
   const vencida = systemStage({ ...base, overdueOperationChecks: 1 })
-  assert.equal(vencida.items.find((i) => i.key === 'operacion')?.done, false)
+  assert.equal(puntos({ ...base, overdueOperationChecks: 1 }).find((i) => i.key === 'operacion')?.done, false)
   assert.equal(vencida.vigente, false)
 })

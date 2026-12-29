@@ -138,7 +138,7 @@ function getAction(params: {
 
 export async function buildEvaluationsDashboardData(organizationId: string) {
   const fluxion = createFluxionClient()
-  // Etapa de evaluación de cada sistema (DP-02, B18a).
+  // Paso del recorrido de cada sistema (DP-02, B18a).
   const stages = await loadSystemStages(fluxion, organizationId)
   const stageBySystem = new Map(stages.map((row) => [row.id, row.stage]))
   const today = new Date().toISOString().split('T')[0]!
@@ -256,7 +256,7 @@ export async function buildEvaluationsDashboardData(organizationId: string) {
       ).length
       const sActual9Count = latestItems.filter((row) => row.s_actual === 9).length
 
-      // Etapa de DP-02 y, detrás, el punto del ciclo de la evaluación.
+      // Paso del recorrido y, detrás, el punto del ciclo de la evaluación.
       const etapa = stageBySystem.get(system.id)
       const ciclo = getStageLabel({
         prioritizedCount: prioritized.length,
@@ -377,7 +377,7 @@ export async function buildEvaluationsDashboardData(organizationId: string) {
     kpis,
     pipeline,
     immediateAttention: pipeline.filter((row) => row.needsAttention).slice(0, 5),
-    // Siguiente paso a partir de las etapas de DP-02 (B18a), el mismo que el Dashboard.
+    // Siguiente paso a partir del recorrido (B18a), el mismo que el Dashboard.
     nextStep: nextStepCard(stages),
   }
 }

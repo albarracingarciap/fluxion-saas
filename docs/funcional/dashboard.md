@@ -71,7 +71,7 @@ Cuando la organización no tiene ningún sistema en `ai_systems`:
 | **Top 5 modos de fallo más críticos** | Modos con mayor puntuación y número de sistemas afectados | Ídem |
 | **Cadenas causales activas** | Cadenas de 3 a 5 eslabones del [grafo causal](../glosario.md#grafo-causal) activas en algún sistema | Solo si hay alguna |
 | **Últimos sistemas registrados** | Los cinco más recientes | — |
-| **Siguiente paso recomendado** | Una recomendación con su botón | Desde B18a, el primer punto que le falta al sistema más rezagado para su siguiente [etapa de evaluación](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado) o para seguir vigente («Falta: …»). Va primero una práctica prohibida; a igual etapa, el de mayor riesgo; no cuentan los sistemas retirados. Sin sistemas, **Registrar primer sistema**; si no falta nada, **Todos los sistemas tratados y vigentes**. Es el mismo cálculo que en [Evaluaciones](evaluaciones.md) |
+| **Siguiente paso recomendado** | Una recomendación con su botón | Lo primero que falta en el sistema más rezagado, con el [paso del recorrido](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado) en el que está. Va primero una práctica prohibida; a igual paso, el de mayor riesgo; no cuentan los sistemas retirados. Sin sistemas, **Registrar primer sistema**; si no falta nada, **Todos los sistemas están al día**. Es el mismo cálculo que en [Evaluaciones](evaluaciones.md) |
 
 ## Acciones
 

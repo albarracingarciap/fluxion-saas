@@ -101,7 +101,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-32 (adelanto) · Volver a preguntar por prácticas prohibidas nuevas (plan ISO 42001 y RIA) | En curso | — | 2026-12-28 | No |
 | Corrección: cifras, etapas y aceptación de obligaciones (fuera del plan) | En curso | — | 2026-12-28 | No |
 | Rediseño, fase 2 · Abrir sin crear | Integrado en `main` | — | 2026-12-28 | No |
-| Rediseño, fase 1 · Menú y ubicación | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 1 · Menú y ubicación | Integrado en `main` | — | 2026-12-29 | No |
+| Rediseño, fase 3 · Recorrido del sistema y C-30 | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3140,3 +3141,44 @@ sin ubicación.
 **Verificación.** `npm test` 266/266 (diez tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
 `npm run build` correctos. Navegación y redirecciones probadas en el navegador con una base de datos simulada, como
 Administrador. No se ha probado contra la base de datos real.
+
+---
+
+## Rediseño, fase 3 · Recorrido del sistema y C-30
+
+**Fecha:** 2026-12-29 · **Migración:** no
+
+**Problema.** La tarjeta «Etapa de evaluación» decía la etapa alcanzada, no en qué punto estaba el sistema ni qué
+hacer después, y quedaba en el lateral. El aviso de Producción con el plan de despliegue incompleto salía después de
+guardar (C-30).
+
+**Cambios.**
+- La ficha muestra en la cabecera un recorrido de siete pasos, con lo que falta y un botón **Continuar**. Reglas en
+  [flujo completo](../funcional/flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado),
+  validadas por el responsable el 2026-12-29 (`lib/evaluation-status/stages.ts`).
+- El Dashboard y Evaluaciones usan el mismo cálculo.
+- El responsable de supervisión humana cuenta en **Documentar**. La DPIA, la ficha del modelo y la documentación del
+  proveedor se ven ahí sin bloquear.
+- C-30: pasar a Producción con el plan de despliegue incompleto pide confirmación y motivo antes de guardar, en el
+  alta y en la edición. Se valida en el servidor y queda en el historial. No se pide al pasar a Piloto.
+- El plan de despliegue pasa a su propia tarjeta y la ficha deja de repetir la ubicación.
+
+**Efecto en los clientes.** La etiqueta de cada sistema cambia: antes indicaba la etapa alcanzada; ahora, el paso en
+el que está. No cambia ningún dato guardado.
+
+| Antes | Ahora |
+|---|---|
+| Sin clasificar | 2. Clasificar o 3. Obligaciones |
+| Clasificado | 4. Evaluar riesgos, 5. Tratar o 6. Documentar |
+| Evaluado | 5. Tratar o 6. Documentar |
+| Tratado | 7. Vigente o «No vigente» |
+
+**Nota.** La evaluación y su plan se aprueban en el mismo acto (B07). Mientras se prepara el plan, el sistema sigue en
+el paso 4, que enlaza con el plan.
+
+**Corrección.** Una reclasificación propuesta y sin resolver devuelve el sistema a Clasificar. Antes solo contaban las
+clasificaciones marcadas para revisar por el cambio de motor.
+
+**Verificación.** `npm test` 269/269, `tsc --noEmit`, `next lint`, `check-server-actions.sh` y `npm run build`
+correctos. Recorrido y confirmación de Producción probados en el navegador con una base de datos simulada, como
+Administrador. No se ha probado contra la base de datos real ni con otros roles.
