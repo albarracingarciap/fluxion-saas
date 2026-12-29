@@ -86,7 +86,7 @@ function buildTaskEmailHtml(p: TaskEmailParams): string {
             <p style="margin:0;font-size:11px;color:#94a3b8;line-height:1.5;">
               Recibiste este email porque eres seguidor de esta tarea.
               Puedes gestionar tus preferencias de notificación en
-              <a href="${APP_URL}/ajustes" style="color:#00adef;text-decoration:none;">Ajustes</a>.
+              <a href="${APP_URL}/perfil?tab=notificaciones" style="color:#00adef;text-decoration:none;">tu perfil</a>.
             </p>
           </td>
         </tr>
@@ -160,7 +160,7 @@ export async function sendGenericEmail(params: {
       </td></tr>
       <tr><td style="background:#f8fafc;padding:16px 32px;border-top:1px solid #e2e8f0;">
         <p style="margin:0;font-size:11px;color:#94a3b8;">Puedes gestionar tus preferencias de notificación en
-        <a href="${APP_URL}/ajustes" style="color:#00adef;text-decoration:none;">Ajustes</a>.</p>
+        <a href="${APP_URL}/perfil?tab=notificaciones" style="color:#00adef;text-decoration:none;">tu perfil</a>.</p>
       </td></tr>
     </table>
   </td></tr></table>

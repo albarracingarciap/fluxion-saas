@@ -25,7 +25,7 @@ vencimiento.
 ## Acceso y permisos
 
 - **Ruta:** `/planes`. Con `?superseded=1` muestra también los reemplazados.
-- **Navegación:** **Evaluación › Planes de tratamiento**. También desde el [Dashboard](dashboard.md).
+- **Navegación:** **Riesgos y tratamiento › Planes**. También desde el [Dashboard](dashboard.md).
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

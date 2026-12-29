@@ -3,14 +3,14 @@
  * Helper centralizado para crear notificaciones in-app y enviar emails.
  * Siempre fire-and-forget: nunca lanza excepciones.
  *
- * Respeta las preferencias del usuario (profiles.preferences.notifications.matrix)
- * para decidir si enviar email o solo notificación in-app.
+ * Respeta las preferencias del usuario (Perfil › Notificaciones) para decidir si
+ * enviar email o solo notificación in-app.
  */
 
 import { createAdminFluxionClient } from '@/lib/supabase/fluxion'
 import { sendGenericEmail, sendTaskEmail } from './email'
 import {
-  resolveNotificationPrefs,
+  storedNotificationPrefs,
   isNotificationEnabled,
   type NotificationEventKey,
 } from './preferences'
@@ -86,10 +86,7 @@ export async function createNotification(input: NotificationInput): Promise<void
           .single()
 
         if (profile?.preferences) {
-          const prefs = resolveNotificationPrefs(
-            (profile.preferences as Record<string, unknown>)?.notifications as Record<string, unknown>
-          )
-          emailEnabled = isNotificationEnabled(prefs, prefKey, 'email')
+          emailEnabled = isNotificationEnabled(storedNotificationPrefs(profile.preferences), prefKey, 'email')
         }
       }
 

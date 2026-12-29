@@ -500,7 +500,7 @@ motor dijera otra cosa, y la cabecera muestra la divergencia.
 | Evidencia de otro sistema | «Alguna de las evidencias seleccionadas no pertenece a este sistema.» |
 | Evidencia sin título o URL | «Faltan datos obligatorios para registrar la evidencia.» / «La URL de la evidencia no es válida.» |
 | Evidencia fuera de borrador sin fichero ni URL | «Una evidencia que no está en borrador necesita un fichero adjunto o una URL.» |
-| Enviar una evidencia a revisión sin política de aprobación activa | «No hay ninguna política de aprobación activa para las evidencias. Configúrala en Ajustes › Aprobaciones.» La evidencia vuelve a su estado anterior |
+| Enviar una evidencia a revisión sin política de aprobación activa | «No hay ninguna política de aprobación activa para las evidencias. Configúrala en Administración › Flujos de aprobación.» La evidencia vuelve a su estado anterior |
 | Modos ya activados | «Los modos de fallo ya fueron activados previamente para este sistema.» |
 | Promover con justificación corta | «La justificación debe tener al menos 30 caracteres.» |
 | Descartar con motivo corto | «Indica el motivo del descarte (mínimo 20 caracteres).» |

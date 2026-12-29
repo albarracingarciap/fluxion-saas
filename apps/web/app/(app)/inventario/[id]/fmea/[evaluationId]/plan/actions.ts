@@ -823,7 +823,7 @@ export async function submitTreatmentPlanForApproval(input: SubmitTreatmentPlanI
   if (!policyId) {
     return {
       error: `No hay ninguna política de aprobación activa para el ${getApprovalLevelLabel(plan.approval_level)}. `
-        + 'Configúrala en Ajustes › Aprobaciones antes de enviar el plan.',
+        + 'Configúrala en Administración › Flujos de aprobación antes de enviar el plan.',
     };
   }
 

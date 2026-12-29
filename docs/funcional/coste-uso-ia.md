@@ -30,7 +30,7 @@ metadatos: aquí no se guarda el contenido de ninguna conversación.».
 ## Acceso y permisos
 
 - **Ruta:** `/observabilidad`
-- **Menú:** **Observabilidad**, en el grupo Seguimiento. Aparece siempre.
+- **Menú:** **Operación › Uso y coste**. Aparece siempre.
 - **Disponibilidad:** módulo Coste y uso de IA.
 
 | Rol | Ver | Acciones permitidas |

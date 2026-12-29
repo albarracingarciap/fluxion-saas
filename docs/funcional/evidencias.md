@@ -41,7 +41,7 @@ por revisar, cuáles caducan, cuáles no tienen responsable y cuáles no respald
 
 - **Ruta:** `/evidencias`. Parámetros de URL: `system`, `status`, `type` y `scope` (`expired`,
   `unassigned`, `orphan`, `expiring`).
-- **Navegación:** **Principal › Sistemas › Evidencias**. También desde el [Dashboard](dashboard.md)
+- **Navegación:** **Evidencias**. También desde el [Dashboard](dashboard.md)
   (**Ver biblioteca**) y desde el aviso de caducidades.
 - **Disponibilidad:** Core.
 
@@ -192,7 +192,7 @@ Una alerta descartada no vuelve a aparecer.
 | Fuera de borrador sin fichero ni URL | «Una evidencia que no está en borrador necesita un fichero adjunto o una URL.» |
 | Alta de organización sin fichero ni URL | «Adjunta un fichero o indica la URL del documento.» |
 | Transición no permitida | «Esta acción no se puede aplicar a una evidencia en estado «…».» |
-| Enviar a revisión sin política de aprobación activa | «No hay ninguna política de aprobación activa para las evidencias. Configúrala en Ajustes › Aprobaciones.» |
+| Enviar a revisión sin política de aprobación activa | «No hay ninguna política de aprobación activa para las evidencias. Configúrala en Administración › Flujos de aprobación.» |
 | Aprobar o rechazar fuera de Aprobaciones (base de datos) | «La evidencia se aprueba o rechaza en Aprobaciones.» |
 | Cambio sin permiso | «No tienes permisos para modificar esta evidencia.» / «No tienes permisos para eliminar esta evidencia.» |
 | Fichero de más de 20 MB | «El fichero supera el máximo de 20 MB.» |

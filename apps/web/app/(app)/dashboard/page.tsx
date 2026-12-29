@@ -935,7 +935,7 @@ function EmptyDashboard({ organizationName, firstFocus }: { organizationName: st
       <div className="bg-ltcard border border-ltb rounded-[12px] shadow-[0_1px_4px_#004aad08,0_2px_12px_#004aad06] overflow-hidden">
         <div className="bg-ltcard2 px-[18px] py-[14px] border-b border-ltb flex items-center justify-between">
           <div>
-            <p className="font-plex text-[10.5px] uppercase tracking-[0.8px] text-lttm">Dashboard listo</p>
+            <p className="font-plex text-[10.5px] uppercase tracking-[0.8px] text-lttm">Todo listo para empezar</p>
             <h1 className="font-sora font-bold text-[24px] font-semibold text-ltt mt-1">{organizationName}</h1>
           </div>
           <span className="font-plex text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-cyan-dim text-brand-cyan border border-cyan-border">

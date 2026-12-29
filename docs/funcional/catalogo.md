@@ -19,14 +19,13 @@ de referencia con los que trabaja Fluxion.
 
 ## Propósito
 
-Dar acceso a cada tabla del catálogo y a sus relaciones. La vista se titula **Base de Datos Interna**:
-«Mantenimiento de catálogos y configuración maestra del sistema FMEA.».
+Dar acceso a cada tabla del catálogo y a sus relaciones. La vista se titula **Catálogos**:
+«Modos de fallo, medidas, obligaciones y demás catálogos con los que trabaja la aplicación.».
 
 ## Acceso y permisos
 
 - **Ruta:** `/datos`
-- **Menú:** grupo **Datos**, entrada **Datos**, con un submenú por cada tabla. La primera opción, **Base de
-  datos**, abre esta página.
+- **Menú:** **Administración › Catálogos**. Desde aquí se abre cada tabla.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |
@@ -42,12 +41,8 @@ vistas ocultan los botones de alta, edición y borrado (`canEditCatalogs`).
 > **Pendiente de implementar.** Catálogo por organización, a partir de una copia del catálogo estándar,
 > mantenido por el Administrador de cada organización, y oferta de actualizaciones (`_inventario.md` §14.1).
 
-> TODO: confirmar varios textos de la página y del menú.
-> - **Solo lectura:** la página dice «Solo lectura para tenants comunes, edición como administrador.»;
->   la edición es de la administración de la plataforma, no del Administrador de la organización.
-> - **Menú:** la entrada **Modos de fallo** figura como «Próximamente», aunque la vista funciona y se
->   llega desde esta página.
-> - **Nombre:** el catálogo se titula «Base de Datos Interna», no «Catálogo de tablas básicas».
+> TODO: confirmar el nombre de la página: el menú y el título dicen «Catálogos»; el glosario, «Catálogo de tablas
+> básicas».
 
 ## Campos
 
@@ -76,7 +71,6 @@ La página no muestra recuentos.
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **Gestionar registros** (cada tarjeta) | Todos | Navega a la vista de la tabla | — |
-| **Volver al dashboard** | Todos | Navega al [Dashboard](dashboard.md) | — |
 
 ## Validaciones
 

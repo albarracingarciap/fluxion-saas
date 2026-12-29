@@ -29,8 +29,8 @@ implementación y sus referencias normativas.
 ## Acceso y permisos
 
 - **Ruta:** `/datos/medidas`
-- **Navegación:** tarjeta **Medidas de Control** del [Catálogo de tablas básicas](catalogo.md) y menú
-  **Datos › Medidas**.
+- **Navegación:** tarjeta **Medidas de Control** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Medidas de control**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

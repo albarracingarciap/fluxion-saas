@@ -69,7 +69,7 @@ texto, enlace y tarea relacionada.
 El correo solo se envía con Resend y si se cumplen todas estas condiciones:
 - el aviso es de una tarea, con título y tarea relacionada;
 - hay email del destinatario;
-- la preferencia lo permite;
+- la preferencia de Perfil › Notificaciones lo permite (`storedNotificationPrefs`);
 - `RESEND_API_KEY` está configurada.
 
 | Tipo | Origen | Correo |
@@ -88,17 +88,14 @@ El correo solo se envía con Resend y si se cumplen todas estas condiciones:
 
 > TODO: confirmar varios comportamientos del correo y de las preferencias.
 > - **Correo de aprobaciones:** no llega a enviarse, porque solo se envía en avisos de tareas.
-> - **Preferencias:** Ajustes y Perfil las guardan con estructuras distintas, y el envío no lee ninguna
->   de las dos, así que el correo siempre se envía.
 > - **Preferencia de aviso en la app:** no se comprueba.
-> - **Guardar el perfil:** sobrescribe las preferencias guardadas desde Ajustes.
 
 ### Canales Slack y Teams
 
 **Configuración:**
 - La URL del canal se guarda cifrada en Vault.
 - Cada canal se suscribe a una lista de eventos; si la lista está vacía, recibe todos.
-- Se configuran en **Ajustes › Canales**, por el Administrador o el Responsable del SGAI.
+- Se configuran en **Administración › Conectores y avisos › Canales de aviso**, por el Administrador o el Responsable del SGAI.
 
 **Eventos:**
 

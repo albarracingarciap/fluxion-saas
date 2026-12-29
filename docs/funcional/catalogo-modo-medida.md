@@ -28,8 +28,8 @@ la evaluación FMEA y en el plan de tratamiento.
 ## Acceso y permisos
 
 - **Ruta:** `/datos/mappings/modo-medida`
-- **Navegación:** tarjeta **Modo ↔ Medida** del [Catálogo de tablas básicas](catalogo.md) y menú **Datos ›
-  Modo ↔ Medida**.
+- **Navegación:** tarjeta **Modo ↔ Medida** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Modo ↔ Medida**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

@@ -86,13 +86,11 @@ stateDiagram-v2
 
 ### Preferencias y correo
 
-- Las preferencias de avisos se configuran en [Perfil](perfil.md) y en [Ajustes](ajustes.md).
+- Las preferencias de avisos se configuran en [Perfil](perfil.md#notificaciones).
 - Las notificaciones de tareas pueden enviarse también por correo.
 
 > TODO: confirmar el comportamiento de las preferencias de avisos.
 > - Hoy el aviso en la app se crea siempre, sea cual sea la preferencia.
-> - Para el correo, el emisor busca las preferencias en un formato que ni [Perfil](perfil.md) ni
->   [Ajustes](ajustes.md) usan, así que se aplican siempre los valores por defecto.
 > - Varias preferencias (acción asignada, acción vencida, plan pendiente de aprobación, evidencia por
 >   caducar, resumen semanal) no tienen ningún emisor.
 
@@ -102,7 +100,7 @@ stateDiagram-v2
 ## Vistas relacionadas
 
 - [Navegación](navegacion.md): campana con las diez últimas.
-- [Perfil](perfil.md) y [Ajustes](ajustes.md): preferencias de avisos.
+- [Perfil](perfil.md): preferencias de avisos.
 - [Tareas](tareas.md), [Incidentes](incidentes.md), [Aprobaciones](aprobaciones.md),
   [Revisiones pendientes](revisiones-pendientes.md): orígenes de las notificaciones.
 - Negocio: [Plataforma](../negocio/plataforma.md).

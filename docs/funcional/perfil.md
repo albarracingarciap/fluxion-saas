@@ -12,6 +12,7 @@ fuente:
   - apps/web/app/(app)/perfil/tabs/informacion-personal.tsx
   - apps/web/app/(app)/perfil/tabs/cuenta.tsx
   - apps/web/app/(app)/perfil/tabs/seguridad.tsx
+  - apps/web/app/(app)/perfil/tabs/sesiones.tsx
   - apps/web/app/(app)/perfil/tabs/preferencias.tsx
   - apps/web/app/(app)/perfil/tabs/notificaciones.tsx
   - apps/web/app/(app)/perfil/tabs/apariencia.tsx
@@ -20,6 +21,7 @@ fuente:
   - apps/web/components/profile/ThemeApplier.tsx
   - apps/web/app/api/user/upload-avatar/route.ts
   - apps/web/lib/notifications/preferences.ts
+  - apps/web/lib/profile/preferences.ts
 ---
 
 # Perfil
@@ -35,7 +37,7 @@ experiencia (región, avisos, tema visual).
 ## Acceso y permisos
 
 - **Ruta:** `/perfil`
-- **Navegación:** menú de usuario de la barra superior › **Mi Perfil**.
+- **Navegación:** menú de usuario de la barra superior › **Mi perfil**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |
@@ -44,7 +46,8 @@ experiencia (región, avisos, tema visual).
 
 ## Campos
 
-La vista tiene seis pestañas. Todas, salvo **Seguridad**, se guardan con **Guardar cambios**.
+La vista tiene seis pestañas y es el único lugar de los ajustes personales. Todas, salvo **Seguridad**, se guardan con
+**Guardar cambios**. Cada pestaña tiene dirección propia (`/perfil?tab=notificaciones`).
 
 ### Información personal
 
@@ -83,20 +86,19 @@ La vista tiene seis pestañas. Todas, salvo **Seguridad**, se guardan con **Guar
 |---|---|---|
 | **Contraseña** | Contraseña actual · Nueva contraseña · Confirmar nueva contraseña | Mínimo 8 caracteres |
 | **Autenticación de dos factores** | Estado «2FA activado» o «2FA desactivado» | Con una app TOTP: Google Authenticator, Authy, 1Password… |
-| **Sesiones activas** | Sesión actual y último acceso | — |
+| **Sesiones activas** | Último acceso y lista de dispositivos: navegador, sistema, IP y última actividad | La sesión actual va primero |
 
 ### Preferencias
 
 | Campo | Tipo | Obligatorio | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|---|---|
-| **Zona horaria** | selector | No | 12 ciudades europeas y UTC. Por defecto Madrid | `profiles.preferences.timezone` |
+| **Zona horaria** | selector | No | 12 ciudades europeas, 7 americanas y UTC. Por defecto Madrid | `profiles.preferences.timezone` |
 | **Idioma de la interfaz** | selector deshabilitado | — | Solo Español («Más idiomas disponibles próximamente») | No se guarda |
 | **Formato de fecha** | selector | No | DD/MM/YYYY (por defecto), MM/DD/YYYY, YYYY-MM-DD, D MMM YYYY | `profiles.preferences.date_format` |
 | **Primer día de la semana** | selector | No | Lunes (por defecto) o Domingo | `profiles.preferences.week_starts_on` |
 
 > TODO: confirmar el efecto de la zona horaria, el formato de fecha y el primer día de la semana. Se
-> guardan, pero ninguna otra vista los usa. [Ajustes](ajustes.md) › Mi cuenta guarda además otras
-> preferencias equivalentes con distinto formato.
+> guardan, pero ninguna otra vista los usa.
 
 ### Notificaciones
 
@@ -111,7 +113,8 @@ todo**. Todos los eventos están activados por defecto. Se guarda en
 | Vencimientos | Acción vencida · Revisión periódica próxima · Evidencia por caducar |
 | Resúmenes | Resumen semanal (solo correo) |
 
-Ver el TODO sobre preferencias en [Notificaciones](notificaciones.md#estados).
+Desactivar **Email** evita el correo de ese evento. Lo que se desactivó en el antiguo **Ajustes › Notificaciones** se
+respeta y aparece ya desactivado. Ver el TODO sobre **In-app** en [Notificaciones](notificaciones.md#estados).
 
 ### Apariencia
 
@@ -126,21 +129,19 @@ El tema oscuro se aplica al área de contenido; el menú lateral y la barra supe
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
-| **Guardar cambios** | El propio usuario | `updateProfile` | Actualiza su fila de `profiles`. `full_name` se recalcula como nombre y apellidos. El rol solo cambia si es `org_admin`. Sin registro de auditoría |
+| **Guardar cambios** | El propio usuario | `updateProfile` | Actualiza su fila de `profiles`. `full_name` se recalcula como nombre y apellidos. Las preferencias se combinan con las guardadas (`mergePersonalPrefs`). El rol no se cambia aquí. Sin registro de auditoría |
 | Subir foto | El propio usuario | `POST /api/user/upload-avatar` | Sube el fichero, pero no lo guarda en el perfil hasta pulsar **Guardar cambios** |
 | Eliminar foto (X) | El propio usuario | Vacía la foto en el formulario | Se aplica al guardar; el fichero no se borra |
 | **Cambiar contraseña** | El propio usuario | `changePasswordAction` | Comprueba la contraseña actual y la cambia. Sin auditoría |
 | **Activar 2FA** | El propio usuario | Asistente: escanear el código QR (o copiar el secreto) e introducir el código de 6 dígitos | Activa el factor TOTP en Supabase Auth |
 | **Desactivar 2FA** | El propio usuario | Pide confirmación y desactiva el factor | — |
+| **Cerrar** (un dispositivo) | El propio usuario | `revokeSession` | Cierra esa sesión |
 | **Cerrar sesión en otros dispositivos** | El propio usuario | Pide confirmación y ejecuta `signOutOtherSessionsAction` | Cierra el resto de sesiones de la cuenta |
 
 > **Pendiente de implementar.**
 > - **2FA en el inicio de sesión:** la pantalla dice «Se requerirá un código TOTP en cada inicio de
 >   sesión», pero el inicio de sesión no lo pide.
 > - **Avatar:** guardarlo en el perfil al subirlo.
-
-> TODO: confirmar el destino de las preferencias al guardar. **Guardar cambios** reemplaza todas las
-> preferencias del usuario, incluidas las que guarda [Ajustes](ajustes.md), que se pierden.
 
 ## Validaciones
 
@@ -168,6 +169,5 @@ stateDiagram-v2
 ## Vistas relacionadas
 
 - [Navegación](navegacion.md): acceso desde el menú de usuario.
-- [Ajustes](ajustes.md): preferencias personales de cuenta, avisos y sesiones.
 - [Usuarios](usuarios.md): detalle del miembro, que muestra la bio y el manager.
 - Negocio: [Plataforma](../negocio/plataforma.md).

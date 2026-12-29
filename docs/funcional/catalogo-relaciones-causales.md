@@ -30,8 +30,8 @@ dependen las cadenas causales y los avisos de propagación de Fluxion.
 ## Acceso y permisos
 
 - **Ruta:** `/datos/relaciones-causales`
-- **Navegación:** tarjeta **Relaciones Causales** del [Catálogo de tablas básicas](catalogo.md) y menú
-  **Datos › Relaciones Causales**.
+- **Navegación:** tarjeta **Relaciones Causales** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Relaciones causales**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

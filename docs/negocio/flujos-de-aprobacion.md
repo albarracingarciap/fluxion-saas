@@ -87,7 +87,7 @@ flowchart LR
   R --> F
 ```
 
-1. **Política.** En **Ajustes › Aprobaciones** se definen las políticas, con pasos sucesivos. Los tipos de
+1. **Política.** En **Administración › Flujos de aprobación** se definen las políticas, con pasos sucesivos. Los tipos de
    objeto son: plan de tratamiento, documento regulatorio (también la evaluación de impacto, AISIA),
    Declaración de Aplicabilidad, evidencia y exclusión de brecha. Cada paso indica:
    - **Qué hace:** aprobar o emitir un dictamen (consulta).

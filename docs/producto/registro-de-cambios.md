@@ -100,7 +100,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-31 · Reconciliación de la clasificación desbloqueada (plan ISO 42001 y RIA) | En curso | — | 2026-12-28 | **Sí** · `20261228090000_obligaciones_codigo_conciliacion.sql` y `20261228090100_obligaciones_unicas_activas.sql` |
 | C-32 (adelanto) · Volver a preguntar por prácticas prohibidas nuevas (plan ISO 42001 y RIA) | En curso | — | 2026-12-28 | No |
 | Corrección: cifras, etapas y aceptación de obligaciones (fuera del plan) | En curso | — | 2026-12-28 | No |
-| Rediseño, fase 2 · Abrir sin crear | En curso | — | 2026-12-28 | No |
+| Rediseño, fase 2 · Abrir sin crear | Integrado en `main` | — | 2026-12-28 | No |
+| Rediseño, fase 1 · Menú y ubicación | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3106,3 +3107,36 @@ Lo ya creado no cambia.
 
 **Verificación.** `npm test` 256/256 (dos tests nuevos), `next lint`, `check-server-actions.sh` y `npm run build`
 correctos. No se ha probado en el navegador ni contra la base de datos real.
+
+## Rediseño, fase 1 · Menú y ubicación
+
+**Fecha:** 2026-12-29 · **Migración:** no · **Origen:** plan por fases del rediseño, validado por el cliente
+
+**Problema:** el menú mezclaba módulos, catálogos y configuración; muchas pantallas se titulaban «Dashboard» y había dos
+sitios para los ajustes personales, que se pisaban.
+
+**Cambios:**
+
+| Área | Cambio |
+|---|---|
+| Menú | Ocho áreas: Inicio, Sistemas de IA, Riesgos y tratamiento, ISO 42001, Evidencias, Mi trabajo, Operación y Administración. Las pantallas de cada una son pestañas. Colapsado también navega |
+| Ubicación | La barra superior muestra la ruta con enlaces y el nombre del sistema. Sustituye al título y a «Volver al dashboard» |
+| Catálogos | **Modos de fallo** es accesible siempre; antes salía como «Próximamente» sin sistemas |
+| Ajustes | Se reparte en Flujos de aprobación, Conectores y avisos, y Seguridad y auditoría, con los mismos permisos |
+| Perfil | Único lugar de lo personal. Recoge las sesiones por dispositivo y lo guardado en Ajustes |
+| Direcciones | No cambian. Las de los ajustes personales redirigen a Perfil |
+
+**Correcciones:**
+
+- Guardar el perfil borraba las preferencias guardadas en Ajustes. Ahora se combinan.
+- Desactivar un correo no tenía efecto: el envío buscaba la preferencia en otro sitio. **Quien lo hubiera desactivado
+  dejará de recibirlo.**
+
+**Se retira**, porque no tenía efecto: interfaz en inglés, formato de hora, y resumen periódico con su hora de envío.
+
+**Mapa único.** `lib/navigation/areas.ts` define áreas, pestañas y ubicación. Una prueba falla si se añade una pantalla
+sin ubicación.
+
+**Verificación.** `npm test` 266/266 (diez tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
+`npm run build` correctos. Navegación y redirecciones probadas en el navegador con una base de datos simulada, como
+Administrador. No se ha probado contra la base de datos real.

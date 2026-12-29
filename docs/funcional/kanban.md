@@ -24,8 +24,7 @@ cambiar estado · arrastra dentro de la columna para reordenar».
 ## Acceso y permisos
 
 - **Ruta:** `/kanban`
-- **Menú:** **Kanban**, en el grupo Seguimiento. La vista no enlaza con [Tareas](tareas.md); solo tiene
-  **Volver al dashboard**.
+- **Menú:** **Mi trabajo › Tablero**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

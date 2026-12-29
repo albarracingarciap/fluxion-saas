@@ -14,6 +14,13 @@ const TIMEZONES = [
   { value: 'Europe/Stockholm', label: 'Estocolmo (CET/CEST)' },
   { value: 'Europe/Vienna',    label: 'Viena (CET/CEST)' },
   { value: 'Europe/Athens',    label: 'Atenas (EET/EEST)' },
+  { value: 'America/Mexico_City', label: 'Ciudad de México' },
+  { value: 'America/Bogota', label: 'Bogotá' },
+  { value: 'America/Lima', label: 'Lima' },
+  { value: 'America/Argentina/Buenos_Aires', label: 'Buenos Aires' },
+  { value: 'America/Santiago', label: 'Santiago de Chile' },
+  { value: 'America/New_York', label: 'Nueva York' },
+  { value: 'America/Los_Angeles', label: 'Los Ángeles' },
   { value: 'UTC',              label: 'UTC' },
 ]
 

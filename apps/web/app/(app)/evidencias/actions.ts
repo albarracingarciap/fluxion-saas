@@ -377,7 +377,7 @@ export async function reviewSystemEvidence(
       return {
         error: 'error' in apertura
           ? apertura.error
-          : 'No hay ninguna política de aprobación activa para las evidencias. Configúrala en Ajustes › Aprobaciones.',
+          : 'No hay ninguna política de aprobación activa para las evidencias. Configúrala en Administración › Flujos de aprobación.',
       };
     }
   }
@@ -577,7 +577,7 @@ export async function bulkReviewEvidences(
         sinCircuito++;
         errorCircuito = 'error' in apertura
           ? apertura.error
-          : 'No hay ninguna política de aprobación activa para las evidencias. Configúrala en Ajustes › Aprobaciones.';
+          : 'No hay ninguna política de aprobación activa para las evidencias. Configúrala en Administración › Flujos de aprobación.';
       }
     }
   }

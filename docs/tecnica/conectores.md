@@ -44,7 +44,7 @@ Hay dos conectores:
 | Librería común | `packages/py-common/fluxion_common` | Cliente de la API, configuración, conexiones y espera |
 | Conector MLflow | `services/connector-mlflow` | Inventario de modelos registrados y sus promociones |
 | Conector Shadow AI | `services/connector-shadow-ai` | Uso de IA, ficheros de modelo y credenciales en repositorios |
-| Conexiones | **Ajustes › Conectores** | Alta de conexiones, credenciales en Vault, sincronización manual e historial |
+| Conexiones | **Administración › Conectores y avisos › Conectores** | Alta de conexiones, credenciales en Vault, sincronización manual e historial |
 
 ```mermaid
 sequenceDiagram
@@ -208,7 +208,7 @@ Los conectores usan:
 
 Ver [API de ingesta](api-ingesta.md).
 
-**Gestión en Ajustes › Conectores** (Administrador y Responsable del SGAI):
+**Gestión en Administración › Conectores y avisos › Conectores** (Administrador y Responsable del SGAI):
 - alta y edición de la conexión: tipo, nombre, URL, autenticación y credencial, que se guarda en Vault;
 - intervalo: 5 minutos, 15 minutos, 1 hora, 6 horas o 1 día;
 - **sincronizar ahora**, que marca `sync_requested_at`;

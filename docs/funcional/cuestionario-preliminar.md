@@ -26,8 +26,8 @@ consultar los cuestionarios ya iniciados.
 ## Acceso y permisos
 
 - **Ruta:** `/cuestionario-preliminar`
-- **Navegación:** botones **Cuestionario** y **Cuestionario preliminar** del [Dashboard](dashboard.md).
-  No tiene entrada en el menú.
+- **Navegación:** botón **Empezar con un cuestionario** de **Sistemas de IA** y botones **Cuestionario** y
+  **Cuestionario preliminar** del [Dashboard](dashboard.md).
 - **Disponibilidad:** módulo Evaluación de impacto.
 
 | Rol | Ver | Acciones permitidas |

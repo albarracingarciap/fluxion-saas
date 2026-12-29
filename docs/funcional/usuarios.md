@@ -36,7 +36,7 @@ de rol y de estado de cada miembro.
 ## Acceso y permisos
 
 - **Ruta:** `/usuarios`
-- **Navegación:** **Configuración › Usuarios**.
+- **Navegación:** **Administración › Usuarios y roles**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

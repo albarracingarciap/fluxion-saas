@@ -4,7 +4,7 @@ import { useState, useMemo, useTransition, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  ArrowLeft, Search, Plus, Trash2, Loader2, ListTodo, Activity, AlertOctagon,
+  Search, Plus, Trash2, Loader2, ListTodo, Activity, AlertOctagon,
   CalendarClock, User, Tag, X as XIcon, Calendar, Download,
   CheckSquare, Square, ChevronDown, Bookmark, BookmarkPlus, Trash, LayoutTemplate, RefreshCw,
   CalendarDays, BarChart2,
@@ -689,18 +689,11 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
       <div className="max-w-[1280px] w-full mx-auto flex flex-col gap-6 animate-fadein pb-10">
         {/* Header */}
         <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 font-sora text-[12px] text-lttm hover:text-brand-cyan transition-colors mb-4"
-          >
-            <ArrowLeft size={13} />
-            Volver al dashboard
-          </Link>
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <ListTodo size={13} className="text-lttm" />
-                <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Seguimiento · Tareas</p>
+                <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Mi trabajo</p>
               </div>
               <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Gestión de Tareas</h1>
               <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">

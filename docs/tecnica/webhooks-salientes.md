@@ -156,7 +156,7 @@ La respuesta de la tarea es `{checkedAt, intentadas, enviadas, fallidas, abandon
 
 ### Gestión
 
-En **Ajustes › Webhooks**, el Administrador:
+En **Administración › Conectores y avisos › Webhooks**, el Administrador:
 - **Crea un webhook:** nombre, URL y eventos, al menos uno. El secreto se muestra una sola vez.
 - **Lo borra.**
 - **Lo prueba:** envía `{"event":"test","timestamp","organization_id"}` firmado con `X-Fluxion-Event:

@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { AreaTabs } from "@/components/layout/area-tabs"
 import { Sidebar, type SidebarOrgState } from "@/components/layout/sidebar"
 import { Topbar } from "@/components/layout/topbar"
 import { OverdueReviewsBanner } from "@/components/layout/overdue-reviews-banner"
@@ -41,7 +43,6 @@ export default async function AppLayout({
     role: getRoleLabel(membership?.role),
     plan: getPlanLabel((organization as { plan?: string | null } | null)?.plan),
     initials: getInitials(organization?.name),
-    hasSystems: false,
     logo_url: (organization as { logo_url?: string | null } | null)?.logo_url ?? null,
   }
 
@@ -55,29 +56,20 @@ export default async function AppLayout({
     window30.setDate(window30.getDate() + 30)
     const windowISO = window30.toISOString().slice(0, 10)
 
-    const [systemsRes, reviewsRes] = await Promise.all([
-      fluxion
-        .from('ai_systems')
-        .select('id', { count: 'exact', head: true })
-        .eq('organization_id', membership.organization_id),
-      fluxion
-        .from('treatment_actions')
-        .select('review_due_date')
-        .eq('organization_id', membership.organization_id)
-        .in('option', ['aceptar', 'diferir'])
-        .not('review_due_date', 'is', null)
-        .lte('review_due_date', windowISO)
-        .not('status', 'in', '(cancelled,completed)'),
-    ])
+    const reviewsRes = await fluxion
+      .from('treatment_actions')
+      .select('review_due_date')
+      .eq('organization_id', membership.organization_id)
+      .in('option', ['aceptar', 'diferir'])
+      .not('review_due_date', 'is', null)
+      .lte('review_due_date', windowISO)
+      .not('status', 'in', '(cancelled,completed)')
 
     // Descubrimientos: la entrada solo aparece si hay algún módulo contratado
     // que los produzca. Si no, el usuario vería una pantalla que nunca tendrá
     // contenido.
     const activeModules = await listActiveModules(membership.organization_id)
     const showDiscoveries = DISCOVERY_MODULES.some((m) => activeModules.includes(m))
-    // Flujos de aprobación es Core en todos los planes (_inventario.md §14.2):
-    // la bandeja aparece siempre.
-    const showApprovals = true
 
     let pendingDiscoveries = 0
     if (showDiscoveries) {
@@ -100,9 +92,7 @@ export default async function AppLayout({
 
     sidebarOrgState = {
       ...sidebarOrgState,
-      hasSystems: (systemsRes.count ?? 0) > 0,
       showDiscoveries,
-      showApprovals,
       pendingDiscoveries,
       openIncidentDeadlines: deadlineCount ?? 0,
     }
@@ -126,6 +116,17 @@ export default async function AppLayout({
             overdueCount={overdueReviewsCount}
             upcomingCount={upcomingReviewsCount}
           />
+          <Suspense fallback={null}>
+            <AreaTabs
+              role={membership?.role ?? null}
+              roles={membership?.roles ?? []}
+              showDiscoveries={sidebarOrgState.showDiscoveries ?? false}
+              counts={{
+                '/inventario/descubrimientos': { value: sidebarOrgState.pendingDiscoveries ?? 0, label: 'pendientes' },
+                '/incidentes': { value: sidebarOrgState.openIncidentDeadlines ?? 0, label: 'con plazo de notificación' },
+              }}
+            />
+          </Suspense>
         </div>
         {/* Zona Clara - Contenido Principal con layout de grilla o flex */}
         <main className="flex-1 overflow-y-auto bg-ltbg p-[24px_26px] print:overflow-visible print:bg-white print:p-0">

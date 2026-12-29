@@ -76,7 +76,7 @@ export default async function SupervisionPage({
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
-            <Eye size={12} /> Cumplimiento · Artículo 14
+            <Eye size={12} /> Operación · Artículo 14
           </p>
           <h1 className="font-fraunces text-[26px] text-ltt mt-1">Supervisión humana</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">
@@ -145,7 +145,7 @@ export default async function SupervisionPage({
               </li>
               <li>
                 Crea una clave en{' '}
-                <Link href="/ajustes?tab=api" className="text-brand-cyan hover:underline">Ajustes › API y desarrolladores</Link>{' '}
+                <Link href="/ajustes?tab=api" className="text-brand-cyan hover:underline">Administración › Conectores y avisos › API y desarrolladores</Link>{' '}
                 con el permiso <strong>Registrar decisiones humanas</strong>.
               </li>
               <li>

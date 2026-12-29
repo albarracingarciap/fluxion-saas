@@ -374,7 +374,7 @@ export async function transitionSoAStatus(
   // Solo en el circuito (B11g). La Declaración es una por organización: su
   // solicitud usa el id de la organización.
   if (newStatus === 'under_review' && !(await hasApprovalPolicy(membership.organization_id, 'soa'))) {
-    return { error: 'No hay ninguna política de aprobación activa para la Declaración de Aplicabilidad. Configúrala en Ajustes › Aprobaciones antes de enviarla.' }
+    return { error: 'No hay ninguna política de aprobación activa para la Declaración de Aplicabilidad. Configúrala en Administración › Flujos de aprobación antes de enviarla.' }
   }
 
   // No se envía con controles aplicables sin justificar: quien vota solo puede

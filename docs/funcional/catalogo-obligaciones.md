@@ -31,8 +31,8 @@ como base para mapear qué evidencias son requeridas por cada artículo o cláus
 ## Acceso y permisos
 
 - **Ruta:** `/datos/obligaciones`
-- **Navegación:** tarjeta **Obligaciones** del [Catálogo de tablas básicas](catalogo.md) y menú **Datos ›
-  Obligaciones**.
+- **Navegación:** tarjeta **Obligaciones** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Obligaciones**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

@@ -50,7 +50,7 @@ export function ApprovalReviewPanel({ data }: { data: TreatmentPlanData }) {
             <div className="font-sora text-[13.5px] font-semibold text-ltt mb-1">Sin solicitud de aprobación abierta</div>
             <p className="font-sora text-[13px] text-ltt2">
               El plan está en revisión, pero no tiene ninguna solicitud pendiente en Aprobaciones, así
-              que nadie puede decidirlo. Revisa las políticas del plan en Ajustes › Aprobaciones.
+              que nadie puede decidirlo. Revisa las políticas del plan en Administración › Flujos de aprobación.
             </p>
           </div>
         </div>

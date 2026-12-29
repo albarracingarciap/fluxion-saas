@@ -1248,7 +1248,7 @@ function IsoTab({
                         con la política de aprobación de la organización.
                       </>
                     ) : (
-                      'Sin solicitud de aprobación abierta. Devuélvela a borrador desde el expediente o revisa las políticas en Ajustes › Aprobaciones.'
+                      'Sin solicitud de aprobación abierta. Devuélvela a borrador desde el expediente o revisa las políticas en Administración › Flujos de aprobación.'
                     )}
                   </p>
                 )}

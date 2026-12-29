@@ -28,8 +28,8 @@ Mantener las categorías de evidencia que se vinculan a las obligaciones en
 ## Acceso y permisos
 
 - **Ruta:** `/datos/tipos-de-evidencia`
-- **Navegación:** tarjeta **Tipos de Evidencia** del [Catálogo de tablas básicas](catalogo.md) y menú
-  **Datos › Tipos de evidencia**.
+- **Navegación:** tarjeta **Tipos de Evidencia** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Tipos de evidencia**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

@@ -149,13 +149,13 @@ export default function RelacionesCausalesPage() {
           className="inline-flex items-center gap-1.5 font-sora text-[12px] text-lttm hover:text-brand-cyan transition-colors mb-4"
         >
           <ArrowLeft size={13} />
-          Volver a Datos
+          Volver a Catálogos
         </Link>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Network size={13} className="text-lttm" />
-              <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Datos · Relaciones Causales</p>
+              <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Catálogos · Relaciones Causales</p>
             </div>
             <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Catálogo: Relaciones Causales</h1>
             <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">

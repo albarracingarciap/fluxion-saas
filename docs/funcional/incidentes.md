@@ -39,7 +39,7 @@ conocimiento del hecho, no cuando se establece la causa.».
 ## Acceso y permisos
 
 - **Ruta:** `/incidentes`
-- **Menú:** **Incidentes**, con un contador de los [incidentes graves](../glosario.md#incidente-grave)
+- **Menú:** **Operación › Incidentes**, con un contador de los [incidentes graves](../glosario.md#incidente-grave)
   cuya notificación está pendiente o solo es inicial.
 - **Disponibilidad:** Core.
 - **Pestañas** (B25d): **Incidentes** (`/incidentes`, esta vista) y **Requerimientos**
@@ -181,7 +181,7 @@ los roles de gobierno, y a Slack o Teams, de los requerimientos Recibidos o En p
 | Plazo vencido | «Plazo VENCIDO · {ref}» |
 
 Cada umbral se avisa una vez por plazo: si se cambia el plazo, se vuelve a avisar. Los canales pueden suscribirse a
-«Requerimiento de la autoridad: plazo próximo» y «… plazo vencido» en **Ajustes › Canales**.
+«Requerimiento de la autoridad: plazo próximo» y «… plazo vencido» en **Administración › Conectores y avisos › Canales de aviso**.
 
 ## Validaciones
 

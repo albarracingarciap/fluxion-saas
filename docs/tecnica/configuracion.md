@@ -135,7 +135,7 @@ faltan. No se incluyen valores de secretos.
 | `RESERVA_PETICIONES` | Shadow AI | No | 500 |
 | `UMBRAL_CATALOGO` | Shadow AI | No | 4 |
 
-Los tokens de GitHub, GitLab y MLflow se guardan en **Ajustes › Conectores** (Vault), no en el entorno.
+Los tokens de GitHub, GitLab y MLflow se guardan en **Administración › Conectores y avisos › Conectores** (Vault), no en el entorno.
 Ver [Conectores](conectores.md).
 
 > TODO: confirmar el nivel de log de los conectores. No admiten `LOG_LEVEL`: el log está fijado en `INFO`.

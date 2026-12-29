@@ -8,9 +8,7 @@ version: 0.1
 fuente:
   - apps/web/app/(app)/ajustes/page.tsx
   - apps/web/app/(app)/ajustes/actions.ts
-  - apps/web/app/(app)/ajustes/tabs/mi-cuenta.tsx
-  - apps/web/app/(app)/ajustes/tabs/notificaciones.tsx
-  - apps/web/app/(app)/ajustes/tabs/sesiones.tsx
+  - apps/web/lib/navigation/areas.ts
   - apps/web/app/(app)/ajustes/tabs/auditoria.tsx
   - apps/web/app/(app)/ajustes/tabs/seguridad.tsx
   - apps/web/app/(app)/ajustes/tabs/api-keys.tsx
@@ -31,65 +29,36 @@ fuente:
 
 # Ajustes
 
-Configuración personal (cuenta, avisos y sesiones) y del espacio de trabajo de la organización: registro
-de auditoría, seguridad, claves API, webhooks, conectores, canales de aviso y políticas de aprobación.
+Configuración de la organización: registro de auditoría, seguridad, claves API, webhooks, conectores, canales de aviso y políticas de aprobación.
 
 ## Propósito
 
 Agrupar en un solo lugar la configuración técnica de la organización: cómo se integra con otros
-sistemas, a dónde envía avisos y quién aprueba qué. También las preferencias personales de cada miembro.
+sistemas, a dónde envía avisos y quién aprueba qué. Los ajustes
+personales están en [Perfil](perfil.md).
 
 ## Acceso y permisos
 
-- **Ruta:** `/ajustes`
-- **Navegación:** **Configuración › Ajustes**, o menú de usuario de la barra superior › **Ajustes**.
+- **Ruta:** `/ajustes?tab=…`. Sin `tab`, redirige a [Perfil](perfil.md).
+- **Navegación:** pestañas **Flujos de aprobación**, **Conectores y avisos** y **Seguridad y auditoría** de
+  **Administración**.
 - **Disponibilidad:** Core.
 
-| Grupo | Pestañas | Quién las ve |
+| Pantalla | Apartados (`tab`) | Quién la ve |
 |---|---|---|
-| **Personal** | Mi cuenta · Notificaciones · Sesiones activas | Todos los roles |
-| **Workspace** | Auditoría · Seguridad · API y desarrolladores · Webhooks · Conectores · Canales de aviso · Aprobaciones | Administrador. **Aprobaciones** también el Responsable del SGAI y el CAIO (B11c) |
+| **Flujos de aprobación** | `aprobaciones` | Administrador, Responsable del SGAI y CAIO (B11c) |
+| **Conectores y avisos** | Conectores (`conectores`) · Canales de aviso (`canales`) · API y desarrolladores (`api`) · Webhooks (`webhooks`) | Administrador |
+| **Seguridad y auditoría** | Auditoría (`auditoria`) · Seguridad (`seguridad`) | Administrador |
+
+A quien no tiene el rol, la dirección directa le indica qué roles pueden verla.
 
 Las delegaciones de aprobación se gestionan en [Aprobaciones](aprobaciones.md) › **Delegaciones**, donde
 cualquier miembro puede delegar la suya (B11c).
 
-> TODO: confirmar quién debe ver el resto de pestañas de Workspace. El Responsable del SGAI puede gestionar
-> conectores y canales, pero no tiene acceso a esas pestañas.
+> TODO: confirmar quién debe ver Conectores y avisos. El Responsable del SGAI puede gestionar
+> conectores y canales, pero no tiene acceso a esa pantalla.
 
 ## Campos
-
-### Mi cuenta
-
-Se guarda en `profiles.preferences.account`.
-
-| Campo | Tipo | Obligatorio | Descripción y valores |
-|---|---|---|---|
-| **Idioma de la interfaz** | selector | No | Español (por defecto) · English |
-| **Zona horaria** | selector | No | 10 zonas de Europa y América, y UTC. Por defecto Madrid |
-| **Formato de fecha** | opciones | No | DD/MM/AAAA (por defecto) · MM/DD/AAAA · AAAA-MM-DD |
-| **Formato de hora** | opciones | No | 24 horas (por defecto) · 12 horas |
-| **Densidad de la UI** | opciones | No | Cómoda (por defecto) · Compacta |
-| **Inicio de semana** | opciones | No | Lunes (por defecto) · Domingo |
-
-### Notificaciones
-
-Se guarda en `profiles.preferences.notifications`.
-
-| Campo | Tipo | Obligatorio | Descripción y valores |
-|---|---|---|---|
-| Matriz de categorías × Email / In-app | interruptores | No | Asignaciones, Vencimientos, Menciones y comentarios, Evaluaciones (todos activos), Sistema (solo en la app) |
-| **Resumen periódico por email** | selector | No | En tiempo real · Resumen diario (por defecto) · Resumen semanal · Nunca |
-| **Hora de envío** | hora | No | Por defecto 09:00. Solo con resumen diario o semanal |
-
-> TODO: confirmar la relación de estas preferencias con las de [Perfil](perfil.md).
-> - Las pestañas Mi cuenta y Notificaciones duplican preferencias de Perfil con otro formato, y ninguna
->   de las dos versiones se aplica.
-> - No existe envío de resúmenes.
-> - Guardar el Perfil borra estas preferencias.
-
-### Sesiones activas
-
-Sesión actual (navegador, sistema, IP, última actividad) y lista de **Otros dispositivos**.
 
 ### Auditoría
 
@@ -233,9 +202,6 @@ enviar. Crea o activa antes otra política que cubra esa plantilla.»
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
-| **Guardar cambios** (Mi cuenta, Notificaciones) | El propio usuario | `updateAccountPrefs`, `updateNotificationPrefs` | Actualizan sus preferencias. Sin auditoría |
-| **Revocar** (sesión) | El propio usuario | `revokeSession` | Cierra esa sesión |
-| **Cerrar todas las demás** | El propio usuario | Pide confirmación y ejecuta `revokeAllOtherSessions` | Cierra el resto de sesiones. Sin auditoría |
 | Guardar retención | Administrador | `updateRetentionPolicy` | Sin auditoría |
 | Guardar seguridad | Administrador | `updateSecuritySettings` | Auditoría `org.security_updated` |
 | **Generar clave** | Administrador | `createApiKey` | Genera `flx_…`, guarda solo su hash y la muestra una vez. Auditoría `api_key.created` |
@@ -293,7 +259,7 @@ enviar. Crea o activa antes otra política que cubra esa plantilla.»
 
 ## Vistas relacionadas
 
-- [Perfil](perfil.md): preferencias personales equivalentes.
+- [Perfil](perfil.md): ajustes personales.
 - [Usuarios](usuarios.md): historial de roles.
 - [Organización](organizacion.md): comités que actúan como aprobadores y retenciones.
 - [Sistemas detectados](descubrimientos.md): resultado de los conectores.

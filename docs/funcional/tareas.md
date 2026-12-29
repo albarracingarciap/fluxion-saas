@@ -34,7 +34,7 @@ entrada a las demás vistas de tareas.
 ## Acceso y permisos
 
 - **Ruta:** `/tareas`
-- **Menú:** **Tareas**, en el grupo Seguimiento.
+- **Menú:** **Mi trabajo › Tareas**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

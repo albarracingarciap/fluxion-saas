@@ -8,7 +8,6 @@ import {
   FileWarning,
   History,
   Info,
-  LayoutDashboard,
   ShieldAlert,
   ShieldCheck,
   ShieldOff,
@@ -311,13 +310,6 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium hover:bg-ltbg transition-colors"
-            >
-              <LayoutDashboard size={14} />
-              Volver al dashboard
-            </Link>
             <Link
               href="/gaps/snapshots"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium bg-white hover:bg-ltbg transition-colors"

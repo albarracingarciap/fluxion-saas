@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Database, ShieldAlert, Network, Shield, FileCheck, Scale, Link2, Shuffle, Share2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Database, ShieldAlert, Network, Shield, FileCheck, Scale, Link2, Shuffle, Share2, ShieldCheck } from "lucide-react";
 
 type CatalogCard = {
   href:        string
@@ -117,20 +117,13 @@ export default function DatosPage() {
     <div className="max-w-[1280px] w-full mx-auto animate-fadein pb-10">
 
       <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)] mb-8">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 font-sora text-[12px] text-lttm hover:text-brand-cyan transition-colors mb-4"
-        >
-          <ArrowLeft size={13} />
-          Volver al dashboard
-        </Link>
         <div className="flex items-center gap-2 mb-2">
           <Database size={13} className="text-lttm" />
-          <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Datos · Base de Datos Interna</p>
+          <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Administración · Catálogos</p>
         </div>
-        <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Base de Datos Interna</h1>
+        <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Catálogos</h1>
         <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">
-          Mantenimiento de catálogos y configuración maestra del sistema FMEA. Solo lectura para tenants comunes, edición como administrador.
+          Modos de fallo, medidas, obligaciones y demás catálogos con los que trabaja la aplicación.
         </p>
       </section>
 

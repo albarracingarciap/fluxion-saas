@@ -201,7 +201,7 @@ def main() -> int:
 
         if not connections:
             logger.warning(
-                "sin conexiones configuradas. Añade una en Ajustes → Conectores, "
+                "sin conexiones configuradas. Añade una en Administración → Conectores y avisos, "
                 "o define MLFLOW_TRACKING_URI"
             )
         else:

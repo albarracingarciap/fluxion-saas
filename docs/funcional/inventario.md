@@ -25,7 +25,7 @@ sistema y abrir su ficha, o dar de alta uno nuevo.
 ## Acceso y permisos
 
 - **Ruta:** `/inventario`
-- **Navegación:** **Principal › Sistemas › Inventario**. También desde el [Dashboard](dashboard.md), el
+- **Navegación:** **Sistemas de IA**. También desde el [Dashboard](dashboard.md), el
   análisis de brechas, la biblioteca de evidencias, las evaluaciones y los planes.
 - **Disponibilidad:** Core.
 
@@ -82,10 +82,10 @@ Con algún filtro activo se muestra el número de resultados.
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
-| **+ Registrar sistema** / **Registrar primer sistema** | Todos | Navega a [Alta de sistema](inventario-alta.md) | — |
+| **+ Nuevo sistema** / **Registrar primer sistema** | Todos | Navega a [Alta de sistema](inventario-alta.md) | — |
 | Pulsar una fila | Todos | Navega a la [Ficha del sistema](ficha-sistema.md) | — |
 | **Limpiar filtros** | Todos | Reinicia la búsqueda y los filtros | — |
-| **Volver al dashboard** | Todos | Navega a [Dashboard](dashboard.md) | — |
+| **Empezar con un cuestionario** | Todos | Navega a [Cuestionarios preliminares](cuestionario-preliminar.md) | — |
 
 > **Pendiente de definir.** Qué roles pueden dar de alta sistemas. Hoy cualquier miembro puede hacerlo.
 

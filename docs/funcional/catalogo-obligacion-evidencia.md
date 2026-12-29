@@ -25,8 +25,8 @@ Indicar, para cada obligación, qué tipos de evidencia son obligatorios, recome
 ## Acceso y permisos
 
 - **Ruta:** `/datos/mappings/obligacion-evidencia`
-- **Navegación:** tarjeta **Obligación ↔ Evidencia** del [Catálogo de tablas básicas](catalogo.md) y menú
-  **Datos › Obligación ↔ Evidencia**.
+- **Navegación:** tarjeta **Obligación ↔ Evidencia** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Obligación ↔ Evidencia**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

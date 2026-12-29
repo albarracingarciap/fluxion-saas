@@ -172,7 +172,7 @@ guardado automático. Los controles nuevos (de plantilla o propios) se crean con
 | Diferir más de 90 días | «Un diferimiento superior a 90 días requiere una justificación reforzada de al menos 100 caracteres.» |
 | Envío con acciones sin definir | «Debes definir N acción/acciones antes de enviarlo a aprobación.» |
 | Editar sin permiso | «No tienes permisos para editar este plan de tratamiento: lo preparan el Analista de riesgos y el Responsable del sistema.» |
-| Envío sin política para el nivel | «No hay ninguna política de aprobación activa para el {nivel}. Configúrala en Ajustes › Aprobaciones antes de enviar el plan.» |
+| Envío sin política para el nivel | «No hay ninguna política de aprobación activa para el {nivel}. Configúrala en Administración › Flujos de aprobación antes de enviar el plan.» |
 | Evidencia de más de 20 MB | «El archivo no puede superar los 20 MB.» |
 
 ## Estados

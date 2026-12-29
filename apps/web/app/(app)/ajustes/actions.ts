@@ -9,7 +9,7 @@ import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { createHash, randomBytes } from 'crypto'
 import { logAuditEvent } from '@/lib/audit'
-import type { AccountPrefs, NotificationPrefs, SessionInfo } from './tabs/shared'
+import type { SessionInfo } from './tabs/shared'
 import { hasRole, hasAnyRole } from '@/lib/auth/roles'
 
 // ── Internal helpers ────────────────────────────────────────────────────────────
@@ -20,16 +20,6 @@ function createAuthSchemaClient() {
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     {
       db:   { schema: 'auth' },
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    }
-  )
-}
-
-function createServiceClient() {
-  return createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     }
   )
@@ -48,49 +38,6 @@ async function getCurrentUserProfile() {
     .single()
 
   return { user, profile, error: null }
-}
-
-function mergePrefs(current: unknown, patch: Record<string, unknown>) {
-  const base = (typeof current === 'object' && current !== null) ? current as Record<string, unknown> : {}
-  return { ...base, ...patch }
-}
-
-// ── Account preferences ─────────────────────────────────────────────────────────
-
-export async function updateAccountPrefs(data: AccountPrefs): Promise<{ success?: true; error?: string }> {
-  const { user, profile, error } = await getCurrentUserProfile()
-  if (error || !user || !profile) return { error: error ?? 'No autorizado' }
-
-  const fluxion = createFluxionClient()
-  const merged = mergePrefs(profile.preferences, { account: data })
-
-  const { error: updateError } = await fluxion
-    .from('profiles')
-    .update({ preferences: merged, updated_at: new Date().toISOString() })
-    .eq('user_id', user.id)
-
-  if (updateError) return { error: 'Error al guardar: ' + updateError.message }
-  revalidatePath('/ajustes')
-  return { success: true }
-}
-
-// ── Notification preferences ────────────────────────────────────────────────────
-
-export async function updateNotificationPrefs(data: Partial<NotificationPrefs>): Promise<{ success?: true; error?: string }> {
-  const { user, profile, error } = await getCurrentUserProfile()
-  if (error || !user || !profile) return { error: error ?? 'No autorizado' }
-
-  const fluxion = createFluxionClient()
-  const merged = mergePrefs(profile.preferences, { notifications: data })
-
-  const { error: updateError } = await fluxion
-    .from('profiles')
-    .update({ preferences: merged, updated_at: new Date().toISOString() })
-    .eq('user_id', user.id)
-
-  if (updateError) return { error: 'Error al guardar: ' + updateError.message }
-  revalidatePath('/ajustes')
-  return { success: true }
 }
 
 // ── Sessions ────────────────────────────────────────────────────────────────────
@@ -176,47 +123,6 @@ export async function revokeSession(sessionId: string): Promise<{ success?: true
     return { success: true }
   } catch {
     return { error: 'Error al revocar la sesión.' }
-  }
-}
-
-export async function revokeAllOtherSessions(): Promise<{ success?: true; count?: number; error?: string }> {
-  const supabase = createClient()
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) return { error: 'No autorizado' }
-
-  // Determine current session ID
-  let currentSessionId = ''
-  try {
-    const { data: { session } } = await supabase.auth.getSession()
-    if (session?.access_token) {
-      const parts   = session.access_token.split('.')
-      const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf-8'))
-      currentSessionId = payload.session_id ?? ''
-    }
-  } catch { /* ignore */ }
-
-  try {
-    const authAdmin = createAuthSchemaClient()
-    let query = authAdmin.from('sessions').delete().eq('user_id', user.id)
-    if (currentSessionId) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      query = (query as any).neq('id', currentSessionId)
-    }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error, count } = await (query as any)
-
-    if (error) return { error: 'Error al cerrar sesiones: ' + error.message }
-    return { success: true, count: count ?? 0 }
-  } catch {
-    // Fallback: use Admin API signOut with 'others' scope
-    try {
-      const serviceClient = createServiceClient()
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await serviceClient.auth.admin.signOut(user.id, 'others' as any)
-      return { success: true }
-    } catch {
-      return { error: 'No se pudieron cerrar las sesiones.' }
-    }
   }
 }
 
@@ -638,56 +544,6 @@ export async function testWebhook(webhookId: string): Promise<{ success?: true; 
   } catch (e: unknown) {
     return { error: `Error de conexión: ${e instanceof Error ? e.message : 'timeout'}` }
   }
-}
-
-// ── Legacy: keep old action working during transition ───────────────────────────
-
-export async function updateAppSettings(data: {
-  notifications_email: boolean
-  notifications_inapp: boolean
-  digest_frequency:    string
-  ui_language:         string
-  ui_density:          string
-  webhook_url:         string
-}): Promise<{ success?: true; error?: string }> {
-  const { user, profile, error } = await getCurrentUserProfile()
-  if (error || !user || !profile) return { error: error ?? 'No autorizado' }
-
-  const fluxion  = createFluxionClient()
-  const merged = mergePrefs(profile.preferences, {
-    notifications_email: data.notifications_email,
-    notifications_inapp: data.notifications_inapp,
-    digest_frequency:    data.digest_frequency,
-    ui_language:         data.ui_language,
-    ui_density:          data.ui_density,
-  })
-
-  const { error: profileError } = await fluxion
-    .from('profiles')
-    .update({ preferences: merged, updated_at: new Date().toISOString() })
-    .eq('user_id', user.id)
-
-  if (profileError) return { error: 'Error al guardar: ' + profileError.message }
-
-  if (hasRole(profile, 'org_admin')) {
-    const { data: currentOrg } = await fluxion
-      .from('organizations')
-      .select('settings')
-      .eq('id', profile.organization_id)
-      .single()
-
-    const orgMerged = mergePrefs(currentOrg?.settings, { webhook_url: data.webhook_url })
-
-    const { error: orgError } = await fluxion
-      .from('organizations')
-      .update({ settings: orgMerged, updated_at: new Date().toISOString() })
-      .eq('id', profile.organization_id)
-
-    if (orgError) return { error: 'Error al guardar ajustes de organización: ' + orgError.message }
-  }
-
-  revalidatePath('/ajustes')
-  return { success: true }
 }
 
 // ── Conectores ──────────────────────────────────────────────────────────────────

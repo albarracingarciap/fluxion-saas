@@ -369,7 +369,7 @@ export async function changeDocumentStatus(input: {
     if (!(await hasApprovalPolicy(doc.organization_id, 'document', { template_key: doc.template_key }))) {
       return {
         error: `No hay ninguna política de aprobación activa para ${templateMeta(doc.template_key).label}. `
-          + 'Configúrala en Ajustes › Aprobaciones antes de enviar el expediente.',
+          + 'Configúrala en Administración › Flujos de aprobación antes de enviar el expediente.',
       }
     }
     const composed = await composeDocument(input.documentId)

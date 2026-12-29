@@ -23,7 +23,7 @@ cada sistema, qué requiere atención inmediata y cuál es el siguiente paso.
 ## Acceso y permisos
 
 - **Ruta:** `/evaluaciones`
-- **Navegación:** **Evaluación › Evaluaciones**.
+- **Navegación:** **Riesgos y tratamiento › Evaluaciones**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

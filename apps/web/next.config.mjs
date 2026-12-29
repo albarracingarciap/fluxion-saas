@@ -28,6 +28,28 @@ const nextConfig = {
       pathname: '/storage/v1/object/public/**',
     })),
   },
+  // Los ajustes personales viven en Perfil (rediseño, fase 1). Los enlaces
+  // guardados y los de correos anteriores siguen funcionando. El resto de
+  // direcciones no ha cambiado.
+  async redirects() {
+    const a = (tab, destination) => ({
+      source: '/ajustes',
+      has: [{ type: 'query', key: 'tab', value: tab }],
+      destination,
+      permanent: false,
+    })
+    return [
+      a('mi-cuenta', '/perfil?tab=preferencias'),
+      a('notificaciones', '/perfil?tab=notificaciones'),
+      a('sesiones', '/perfil?tab=seguridad'),
+      {
+        source: '/ajustes',
+        missing: [{ type: 'query', key: 'tab' }],
+        destination: '/perfil',
+        permanent: false,
+      },
+    ]
+  },
   experimental: {
     // Los adjuntos de tarea admiten hasta 25 MB (MAX_SIZE_BYTES en
     // app/(app)/tareas/actions.ts). Sin esto, Next corta el cuerpo de las

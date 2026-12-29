@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
 import { revalidatePath } from 'next/cache'
 import type { NotificationPrefs } from '@/lib/notifications/preferences'
+import { mergePersonalPrefs } from '@/lib/profile/preferences'
 
 type UpdateProfileInput = {
   // Identidad
@@ -26,7 +27,6 @@ type UpdateProfileInput = {
     week_starts_on?: number
     theme?: 'light' | 'dark' | 'system'
     table_density?: 'comfortable' | 'compact'
-    notifications_email?: boolean
     notification_prefs?: NotificationPrefs
   }
 }
@@ -51,6 +51,14 @@ export async function updateProfile(data: UpdateProfileInput) {
   const lastName  = data.last_name.trim()
   const fullName  = [firstName, lastName].filter(Boolean).join(' ')
 
+  // Se parte de lo guardado: reescribir el objeto borraba lo que esta pantalla no conoce.
+  const { data: current, error: readError } = await fluxion
+    .from('profiles')
+    .select('preferences')
+    .eq('user_id', user.id)
+    .single()
+  if (readError) return { error: 'Error al leer el perfil: ' + readError.message }
+
   const updatePayload: Record<string, unknown> = {
     first_name:      firstName || null,
     last_name:       lastName  || null,
@@ -61,7 +69,7 @@ export async function updateProfile(data: UpdateProfileInput) {
     manager_id:      data.manager_id      ?? null,
     bio:             data.bio?.trim()     || null,
     pronouns:        data.pronouns?.trim() || null,
-    preferences:     data.preferences,
+    preferences:     mergePersonalPrefs(current.preferences, data.preferences),
     updated_at:      new Date().toISOString(),
   }
 

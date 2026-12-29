@@ -43,7 +43,7 @@ de la organización y dejarla aprobada.
 
 - **Ruta:** `/plantillas/soa-iso42001`
 - **Navegación:**
-  - **Cumplimiento › ISO 42001 › Declaración de Aplicabilidad**;
+  - **ISO 42001 › Declaración de Aplicabilidad**;
   - **Ver SoA** en el [Dashboard](dashboard.md) y en la pestaña ISO 42001 de la [Ficha del sistema](ficha-sistema.md).
 - **Disponibilidad:** Core.
 
@@ -127,7 +127,7 @@ Un control aplicable que no está «Implantado» ni «Externalizado» propone **
 sistemas vinculados tienen en su [plan de tratamiento](../glosario.md#plan-de-tratamiento) una acción de
 mitigación completada, con evidencia válida, cuyo control sale de una
 [plantilla de control](../glosario.md#plantilla-de-control) que corresponde a ese control del Anexo A. La
-correspondencia la mantiene la administración de la plataforma en **Datos › Plantilla ↔ Anexo A**
+correspondencia la mantiene la administración de la plataforma en **Administración › Catálogos › Plantilla ↔ Anexo A**
 (`compliance.control_template_soa_controls`); la inicial está en
 [la correspondencia aprobada](../producto/correspondencia-controles-anexo-a.md). Sin sistemas vinculados no hay
 propuesta.
@@ -176,7 +176,7 @@ aprobación.
 | Sin sistemas en alcance (Analizar AISIA) | «No hay sistemas en alcance. Define tags de alcance en la cabecera del SoA primero.» |
 | Sin AISIA aprobadas | «No hay evaluaciones AISIA aprobadas para los sistemas en alcance. Aprueba al menos una AISIA antes de usar esta función.» |
 | Enviar con controles aplicables sin justificación | «No se puede enviar a aprobación: N control(es) aplicable(s) carece(n) de justificación (…)» |
-| Enviar sin política de aprobación activa | «No hay ninguna política de aprobación activa para la Declaración de Aplicabilidad. Configúrala en Ajustes › Aprobaciones antes de enviarla.» |
+| Enviar sin política de aprobación activa | «No hay ninguna política de aprobación activa para la Declaración de Aplicabilidad. Configúrala en Administración › Flujos de aprobación antes de enviarla.» |
 | Enviar sin permiso | «No tienes permisos para enviar el documento a revisión.» |
 | Iniciar nueva revisión sin permiso | «No tienes permisos para reabrir el documento SoA.» |
 | Aprobar fuera de Aprobaciones (base de datos) | «La Declaración de Aplicabilidad se aprueba en Aprobaciones.» |

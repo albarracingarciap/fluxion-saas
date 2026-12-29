@@ -41,7 +41,7 @@ el primer momento.
 - **Ruta:** `/inventario/nuevo`. Con `?cuestionario={id}`, alta desde un
   [cuestionario preliminar](../glosario.md#cuestionario-preliminar) (ver
   [Alta desde un cuestionario preliminar](#alta-desde-un-cuestionario-preliminar)).
-- **Navegación:** **+ Registrar sistema** en el [Inventario](inventario.md), o **+ Sistema** / **Crear
+- **Navegación:** **+ Nuevo sistema** en el [Inventario](inventario.md), o **+ Sistema** / **Crear
   primer sistema** en el [Dashboard](dashboard.md). Desde un cuestionario completado y sin sistema
   vinculado: **Dar de alta en el inventario** en el [formulario](cuestionario-preliminar-formulario.md) o
   **Dar de alta** en el [listado](cuestionario-preliminar.md).

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowLeft, ClipboardList, Eye, EyeOff, LayoutGrid, RefreshCw, ShieldAlert } from 'lucide-react'
+import { ClipboardList, Eye, EyeOff, LayoutGrid, RefreshCw, ShieldAlert } from 'lucide-react'
 
 import { getAppAuthState } from '@/lib/auth/app-state'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
@@ -57,18 +57,11 @@ export default async function PlanesPage({ searchParams }: PageProps) {
   return (
     <div className="max-w-[1280px] mx-auto w-full animate-fadein pb-10">
       <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)] mb-5">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 font-sora text-[12px] text-lttm hover:text-brand-cyan transition-colors mb-4"
-        >
-          <ArrowLeft size={13} />
-          Volver al dashboard
-        </Link>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <ClipboardList size={13} className="text-lttm" />
-              <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Evaluación · Planes de tratamiento</p>
+              <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Riesgos y tratamiento</p>
             </div>
             <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">
               Planes de tratamiento

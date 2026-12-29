@@ -115,7 +115,7 @@ export function InformacionPersonalTab({
             </div>
             <p className="font-sora text-[11.5px] text-lttm mt-1.5">
               {isAdmin
-                ? 'Los roles se gestionan en Configuración › Usuarios.'
+                ? 'Los roles se gestionan en Administración › Usuarios y roles.'
                 : 'Los roles los asigna un administrador de la organización.'}
             </p>
           </div>

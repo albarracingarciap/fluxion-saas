@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useRef, useEffect } from "react"
+import { Suspense, useState, useRef, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { usePathname, useRouter } from "next/navigation"
-import { ChevronDown, LogOut, Settings, User } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ChevronDown, LogOut, User } from "lucide-react"
+import { LocationPath } from "@/components/layout/location-path"
 import { NotificationsBell } from "@/components/notifications/NotificationsBell"
 import { useAuthStore } from "@/lib/store/authStore"
 import { getRoleLabel } from '@/lib/auth/role-labels'
@@ -15,7 +16,6 @@ export function Topbar() {
   const containerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-  const pathname = usePathname()
   const router = useRouter()
   const { loadUserData, profile, role, user, signOut, isLoading } = useAuthStore()
 
@@ -51,35 +51,6 @@ export function Topbar() {
       window.removeEventListener("resize", handleResize)
     }
   }, [menuOpen])
-
-  // Obtener el título dinámico según la ruta
-  const getPageTitle = () => {
-    if (pathname?.includes('/cuestionario-preliminar')) return "Cuestionario preliminar"
-    if (pathname?.includes('/inventario/nuevo')) return "Nuevo Sistema IA"
-    if (pathname?.match(/\/inventario\/.+/)) return "Detalle del Sistema"
-    if (pathname?.includes('/inventario')) return "Inventario de Sistemas"
-    if (pathname?.includes('/evaluaciones')) return "Evaluaciones"
-    if (pathname?.includes('/planes/revisiones-pendientes')) return "Revisiones pendientes"
-    if (pathname?.includes('/planes')) return "Planes de tratamiento"
-    if (pathname?.includes('/gaps')) return "Análisis de Gaps"
-    if (pathname?.includes('/evidencias')) return "Evidencias"
-    if (pathname?.includes('/tareas')) return "Tareas"
-    if (pathname?.includes('/kanban')) return "Kanban"
-    if (pathname?.includes('/datos/modos-de-fallo')) return "Modos de Fallo"
-    if (pathname?.includes('/datos/medidas')) return "Medidas de Control"
-    if (pathname?.includes('/datos/tipos-de-evidencia')) return "Tipos de Evidencia"
-    if (pathname?.includes('/datos/obligaciones')) return "Obligaciones"
-    if (pathname?.includes('/datos/mappings/obligacion-evidencia')) return "Obligación ↔ Evidencia"
-    if (pathname?.includes('/datos/mappings/modo-medida')) return "Modo ↔ Medida"
-    if (pathname?.includes('/datos/relaciones-causales')) return "Relaciones Causales"
-    if (pathname?.includes('/datos/catalogo-causal')) return "Catálogo Causal"
-    if (pathname?.includes('/datos')) return "Datos"
-    if (pathname?.includes('/organizacion')) return "Organización"
-    if (pathname?.includes('/usuarios')) return "Usuarios"
-    if (pathname?.includes('/ajustes')) return "Ajustes"
-    if (pathname === '/dashboard') return "Dashboard"
-    return "Dashboard"
-  }
 
   const handleSignOut = async () => {
     setMenuOpen(false)
@@ -117,8 +88,10 @@ export function Topbar() {
 
   return (
     <header className="flex-shrink-0 h-[70px] bg-dk8 border-b border-dkb flex items-center justify-between px-6 z-[60] relative">
-      <h1 className="font-sora text-[15px] font-semibold text-dkt">{getPageTitle()}</h1>
-      <div className="flex items-center gap-2">
+      <Suspense fallback={<div />}>
+        <LocationPath />
+      </Suspense>
+      <div className="flex items-center gap-2 shrink-0 ml-4">
         <NotificationsBell />
         <div className="relative" ref={containerRef}>
         <button 
@@ -158,15 +131,7 @@ export function Topbar() {
               className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[12.5px] font-sora text-dkt hover:bg-dk7 transition-colors text-left"
             >
               <User size={14} className="text-dktm" />
-              <span>Mi Perfil</span>
-            </Link>
-            <Link
-              href="/ajustes"
-              onClick={() => setMenuOpen(false)}
-              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[12.5px] font-sora text-dkt hover:bg-dk7 transition-colors text-left"
-            >
-              <Settings size={14} className="text-dktm" />
-              <span>Ajustes</span>
+              <span>Mi perfil</span>
             </Link>
             <div className="h-[1px] bg-dkb my-1"></div>
             <button type="button" onClick={handleSignOut} className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[12.5px] font-sora text-[#f87171] hover:bg-[#f87171]/10 transition-colors text-left">

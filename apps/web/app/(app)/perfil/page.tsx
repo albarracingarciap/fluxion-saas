@@ -1,16 +1,18 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuthStore } from '@/lib/store/authStore'
 import { createFluxionClient } from '@/lib/supabase/client'
 import { updateProfile } from './actions'
 import {
-  Save, Loader2, AlertCircle, CheckCircle2, ChevronRight,
-  User, ShieldCheck, Lock, SlidersHorizontal, Bell, Palette, UserCircle,
+  Save, Loader2, AlertCircle, CheckCircle2,
+  User, ShieldCheck, Lock, SlidersHorizontal, Bell, Palette,
 } from 'lucide-react'
 
 import type { ProfileFormData, ManagerOption } from './tabs/shared'
-import { getDefaultNotificationPrefs, type NotificationPrefs } from '@/lib/notifications/preferences'
+import { getDefaultNotificationPrefs } from '@/lib/notifications/preferences'
+import { readPersonalPrefs } from '@/lib/profile/preferences'
 import { InformacionPersonalTab } from './tabs/informacion-personal'
 import { CuentaTab } from './tabs/cuenta'
 import { SeguridadTab } from './tabs/seguridad'
@@ -47,7 +49,11 @@ const TABS: Array<{
 export default function PerfilPage() {
   const { user, profile, role, organization, loadUserData } = useAuthStore()
 
-  const [activeTab, setActiveTab] = useState<TabKey>('informacion-personal')
+  // La pestaña va en la dirección (?tab=notificaciones): la enlazan los correos.
+  const router = useRouter()
+  const tabParam = useSearchParams().get('tab')
+  const activeTab: TabKey = TABS.find((t) => t.key === tabParam)?.key ?? 'informacion-personal'
+  const setActiveTab = (key: TabKey) => router.replace(`/perfil?tab=${key}`, { scroll: false })
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -71,14 +77,12 @@ export default function PerfilPage() {
     week_starts_on:       1,
     theme:                'light',
     table_density:        'comfortable',
-    notifications_email:  true,
     notification_prefs:   getDefaultNotificationPrefs(),
   })
 
   useEffect(() => {
     if (profile) {
       const prefs = (profile.preferences ?? {}) as Record<string, unknown>
-      const storedNotifPrefs = (prefs.notification_prefs as NotificationPrefs | undefined) ?? null
       setFormData({
         first_name:           profile.first_name ?? '',
         last_name:            profile.last_name ?? '',
@@ -91,13 +95,7 @@ export default function PerfilPage() {
         manager_id:           profile.manager_id ?? null,
         bio:                  profile.bio ?? '',
         pronouns:             profile.pronouns ?? '',
-        timezone:             typeof prefs.timezone === 'string' ? prefs.timezone : 'Europe/Madrid',
-        date_format:          typeof prefs.date_format === 'string' ? prefs.date_format : 'DD/MM/YYYY',
-        week_starts_on:       typeof prefs.week_starts_on === 'number' ? prefs.week_starts_on : 1,
-        theme:                (prefs.theme === 'dark' || prefs.theme === 'system') ? prefs.theme : 'light',
-        table_density:        prefs.table_density === 'compact' ? 'compact' : 'comfortable',
-        notifications_email:  typeof prefs.notifications_email === 'boolean' ? prefs.notifications_email : true,
-        notification_prefs:   storedNotifPrefs ?? getDefaultNotificationPrefs(),
+        ...readPersonalPrefs(prefs),
       })
     }
   }, [profile, role])
@@ -150,7 +148,6 @@ export default function PerfilPage() {
           week_starts_on:      formData.week_starts_on,
           theme:               formData.theme,
           table_density:       formData.table_density,
-          notifications_email: formData.notifications_email,
           notification_prefs:  formData.notification_prefs,
         },
       })
@@ -181,20 +178,12 @@ export default function PerfilPage() {
 
   return (
     <div className="max-w-[1280px] w-full mx-auto animate-fadein pb-10">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-[12px] font-plex text-lttm uppercase tracking-wider mb-4">
-        <UserCircle size={13} className="text-lttm" />
-        <span>Configuración</span>
-        <ChevronRight size={11} className="text-lttm" />
-        <span className="text-ltt">Mi Perfil</span>
-      </div>
-
       <div className="mb-7">
         <h1 className="font-fraunces text-2xl font-semibold tracking-tight text-ltt mb-1.5">
-          Mi Perfil
+          Mi perfil
         </h1>
         <p className="text-[13px] text-ltt2 font-sora leading-relaxed">
-          Gestiona tu información personal, foto y preferencias en la plataforma.
+          Tus datos, tu seguridad y tus preferencias. Solo te afectan a ti.
         </p>
       </div>
 

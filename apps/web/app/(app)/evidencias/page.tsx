@@ -7,7 +7,6 @@ import {
   CalendarClock,
   FileClock,
   FileSearch,
-  LayoutDashboard,
   ShieldCheck,
 } from 'lucide-react'
 
@@ -358,13 +357,6 @@ export default async function EvidencesPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium hover:bg-ltbg transition-colors"
-            >
-              <LayoutDashboard size={14} />
-              Volver al dashboard
-            </Link>
             <Link
               href="/inventario"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"

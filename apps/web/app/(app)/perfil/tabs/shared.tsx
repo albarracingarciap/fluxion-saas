@@ -24,7 +24,6 @@ export type ProfileFormData = {
   theme: 'light' | 'dark' | 'system'
   table_density: 'comfortable' | 'compact'
   // Notificaciones
-  notifications_email: boolean   // legacy — gestionado desde /ajustes
   notification_prefs: NotificationPrefs
 }
 

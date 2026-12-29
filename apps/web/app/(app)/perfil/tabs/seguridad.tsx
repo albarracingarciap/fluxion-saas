@@ -8,6 +8,7 @@ import {
 import { createClient } from '@/lib/supabase/client'
 import { useAuthStore } from '@/lib/store/authStore'
 import { EnableMfaModal } from '@/components/profile/EnableMfaModal'
+import { SesionesLista } from './sesiones'
 import { changePasswordAction, signOutOtherSessionsAction } from '../security-actions'
 import { SectionHeader, FieldLabel, inputCls } from './shared'
 
@@ -43,6 +44,7 @@ export function SeguridadTab() {
   const [mfaWorking, setMfaWorking] = useState(false)
 
   // ── Sesiones ───────────────────────────────────────────────────────────────
+  const [sessVersion, setSessVersion] = useState(0)
   const [sessConfirm, setSessConfirm] = useState(false)
   const [sessSuccess, setSessSuccess] = useState(false)
   const [sessError, setSessError] = useState<string | null>(null)
@@ -124,6 +126,7 @@ export function SeguridadTab() {
         return
       }
       setSessConfirm(false)
+      setSessVersion((v) => v + 1)
       setSessSuccess(true)
       setTimeout(() => setSessSuccess(false), 4000)
     })
@@ -304,15 +307,10 @@ export function SeguridadTab() {
         last
       >
         <div className="space-y-3">
-          <div className="rounded-[10px] border border-ltb bg-ltbg px-4 py-3">
-            <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm mb-1">
-              Sesión actual
-            </p>
-            <p className="font-sora text-[13px] text-ltt">{user?.email ?? '—'}</p>
-            <p className="font-sora text-[11.5px] text-lttm mt-0.5">
-              Último acceso: {formatLastSignIn(user?.last_sign_in_at)}
-            </p>
-          </div>
+          <p className="font-sora text-[12px] text-ltt2">
+            Último acceso: {formatLastSignIn(user?.last_sign_in_at)}
+          </p>
+          <SesionesLista key={sessVersion} />
 
           {sessError && (
             <div className="flex items-start gap-2 bg-red-dim border border-reb text-re font-sora text-[12px] rounded-[8px] px-3 py-2">

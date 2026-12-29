@@ -30,8 +30,8 @@ sistema las que le aplican.
 ## Acceso y permisos
 
 - **Ruta:** `/datos/modos-de-fallo`
-- **Navegación:** tarjeta **Modos de Fallo** del [Catálogo de tablas básicas](catalogo.md). En el menú
-  figura como «Próximamente».
+- **Navegación:** tarjeta **Modos de Fallo** del [Catálogo de tablas básicas](catalogo.md). Ruta
+  **Administración › Catálogos › Modos de fallo**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

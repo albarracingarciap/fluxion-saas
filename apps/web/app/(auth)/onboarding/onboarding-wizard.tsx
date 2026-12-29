@@ -33,7 +33,7 @@ const GOV_ROLES: Array<{ role: GovRole; label: string; desc: string }> = [
 const FIRST_SYSTEM: Array<{ href: string; label: string; desc: string; icon: React.ReactNode }> = [
   { href: '/cuestionario-preliminar/nuevo', label: 'Cuestionario preliminar', desc: 'Responde unas preguntas para saber si es un sistema de IA y su nivel de riesgo antes de darlo de alta.', icon: <ClipboardList size={22} /> },
   { href: '/inventario/nuevo', label: 'Registrar un sistema', desc: 'Da de alta el sistema directamente con su ficha completa.', icon: <PlusCircle size={22} /> },
-  { href: '/dashboard', label: 'Más tarde', desc: 'Ir al Dashboard; la guía de inicio te acompañará.', icon: <LayoutDashboard size={22} /> },
+  { href: '/dashboard', label: 'Más tarde', desc: 'Ir a Inicio; la guía de inicio te acompañará.', icon: <LayoutDashboard size={22} /> },
 ]
 
 /**

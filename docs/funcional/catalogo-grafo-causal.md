@@ -25,8 +25,8 @@ dependencias estructurales.».
 ## Acceso y permisos
 
 - **Ruta:** `/datos/catalogo-causal`
-- **Navegación:** tarjeta **Grafo Causal** del [Catálogo de tablas básicas](catalogo.md) y menú **Datos ›
-  Grafo Causal**. La barra superior la titula «Catálogo Causal».
+- **Navegación:** tarjeta **Grafo Causal** del [Catálogo de tablas básicas](catalogo.md) y ruta
+  **Administración › Catálogos › Grafo causal**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

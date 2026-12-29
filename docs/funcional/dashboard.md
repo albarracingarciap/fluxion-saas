@@ -29,7 +29,7 @@ a continuación. Es de solo lectura: todas sus acciones son enlaces a otras vist
 ## Acceso y permisos
 
 - **Ruta:** `/dashboard`
-- **Navegación:** **Principal › Dashboard**. También es el destino tras el inicio de sesión y el
+- **Navegación:** **Inicio**. También es el destino tras el inicio de sesión y el
   onboarding.
 - **Disponibilidad:** Core.
 

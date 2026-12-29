@@ -21,7 +21,7 @@ Ver qué vence cada día y crear tareas con fecha.
 ## Acceso y permisos
 
 - **Ruta:** `/tareas/calendario`
-- **Navegación:** botón **Calendario** de [Tareas](tareas.md). No tiene entrada en el menú.
+- **Navegación:** **Mi trabajo › Calendario**, o botón **Calendario** de [Tareas](tareas.md).
 - **Disponibilidad:** Core.
 
 Permisos como en [Tareas](tareas.md#acceso-y-permisos).

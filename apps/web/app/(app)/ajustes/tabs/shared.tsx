@@ -4,29 +4,6 @@ import React from 'react';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
-export interface AccountPrefs {
-  language:       string
-  timezone:       string
-  date_format:    string
-  time_format:    string
-  density:        string
-  start_of_week:  string
-}
-
-export interface NotifMatrix {
-  assignments: { email: boolean; inapp: boolean }
-  due_dates:   { email: boolean; inapp: boolean }
-  mentions:    { email: boolean; inapp: boolean }
-  evaluations: { email: boolean; inapp: boolean }
-  system:      { email: boolean; inapp: boolean }
-}
-
-export interface NotificationPrefs {
-  matrix:           NotifMatrix
-  digest_frequency: string
-  digest_time:      string
-}
-
 export type SessionInfo = {
   id:         string
   created_at: string
@@ -36,59 +13,6 @@ export type SessionInfo = {
   ip:         string | null
   isCurrent:  boolean
 }
-
-// ── Defaults ───────────────────────────────────────────────────────────────────
-
-export const DEFAULT_ACCOUNT_PREFS: AccountPrefs = {
-  language:      'es',
-  timezone:      'Europe/Madrid',
-  date_format:   'dd/mm/yyyy',
-  time_format:   '24h',
-  density:       'comfortable',
-  start_of_week: 'monday',
-}
-
-export const DEFAULT_NOTIF_MATRIX: NotifMatrix = {
-  assignments: { email: true,  inapp: true  },
-  due_dates:   { email: true,  inapp: true  },
-  mentions:    { email: true,  inapp: true  },
-  evaluations: { email: true,  inapp: true  },
-  system:      { email: false, inapp: true  },
-}
-
-export const DEFAULT_NOTIF_PREFS: NotificationPrefs = {
-  matrix:           DEFAULT_NOTIF_MATRIX,
-  digest_frequency: 'daily',
-  digest_time:      '09:00',
-}
-
-// ── Constants ──────────────────────────────────────────────────────────────────
-
-export const NOTIFICATION_CATEGORIES: Array<{
-  key:         keyof NotifMatrix
-  label:       string
-  description: string
-}> = [
-  { key: 'assignments',  label: 'Asignaciones',            description: 'Tareas, GAPs y planes asignados a ti' },
-  { key: 'due_dates',    label: 'Vencimientos',             description: 'Recordatorios antes y al vencer plazos' },
-  { key: 'mentions',     label: 'Menciones y comentarios',  description: 'Cuando te mencionan en evaluaciones o tareas' },
-  { key: 'evaluations',  label: 'Evaluaciones',             description: 'Aprobaciones requeridas y resultados' },
-  { key: 'system',       label: 'Sistema',                  description: 'Cambios de rol, accesos y anuncios de Fluxion' },
-]
-
-export const TIMEZONES = [
-  { value: 'Europe/Madrid',                    label: 'Europa/Madrid (CET/CEST)' },
-  { value: 'Europe/London',                    label: 'Europa/Londres (GMT/BST)' },
-  { value: 'Europe/Paris',                     label: 'Europa/París (CET/CEST)' },
-  { value: 'America/Mexico_City',              label: 'América/Ciudad de México (CST/CDT)' },
-  { value: 'America/Bogota',                   label: 'América/Bogotá (COT)' },
-  { value: 'America/Lima',                     label: 'América/Lima (PET)' },
-  { value: 'America/Argentina/Buenos_Aires',   label: 'América/Buenos Aires (ART)' },
-  { value: 'America/Santiago',                 label: 'América/Santiago (CLT/CLST)' },
-  { value: 'America/New_York',                 label: 'América/Nueva York (EST/EDT)' },
-  { value: 'America/Los_Angeles',              label: 'América/Los Ángeles (PST/PDT)' },
-  { value: 'UTC',                              label: 'UTC' },
-]
 
 // ── UI helpers ─────────────────────────────────────────────────────────────────
 
@@ -154,25 +78,6 @@ export function Toggle({ enabled, onChange, label, description }: {
         <div className="font-sora text-[13px] font-medium text-ltt">{label}</div>
         {description && <div className="font-sora text-[11.5px] text-lttm mt-0.5">{description}</div>}
       </div>
-    </button>
-  )
-}
-
-/** Small inline toggle used in the notification matrix cells */
-export function MiniToggle({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!enabled)}
-      aria-checked={enabled}
-      role="switch"
-      className={`w-[34px] h-[19px] rounded-full relative shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-cyan/30 ${
-        enabled ? 'bg-brand-cyan' : 'bg-ltbl'
-      }`}
-    >
-      <div className={`absolute top-[2.5px] w-[14px] h-[14px] rounded-full bg-white shadow-sm transition-transform ${
-        enabled ? 'translate-x-[17px]' : 'translate-x-[2.5px]'
-      }`} />
     </button>
   )
 }

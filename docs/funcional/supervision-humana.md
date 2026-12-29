@@ -37,7 +37,7 @@ máquina.» (AI Act, Art. 14).
 ## Acceso y permisos
 
 - **Ruta:** `/supervision`
-- **Menú:** **Supervisión humana**. Aparece siempre.
+- **Menú:** **Operación › Supervisión humana**. Aparece siempre.
 - **Disponibilidad:** módulo Supervisión post-comercialización.
 
 | Rol | Ver | Acciones permitidas |
@@ -98,7 +98,7 @@ documentada**.
 
 Si no hay datos:
 - **Sin filtro:** «Todavía no hay decisiones registradas», con tres pasos (indicar la modalidad de cada sistema;
-  crear una clave en **Ajustes › API y desarrolladores**, enlace con `?tab=api`; enviar las decisiones a
+  crear una clave en **Administración › Conectores y avisos › API y desarrolladores**, enlace con `?tab=api`; enviar las decisiones a
   `POST /api/ingest/v1/hitl-decisions`, con un ejemplo), y los identificadores de los sistemas con su modalidad.
 - **Con un sistema:** «{sistema} no tiene decisiones registradas en los últimos N días», con su modalidad.
 

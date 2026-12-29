@@ -267,7 +267,7 @@ Con una política de [Flujos de aprobación](../glosario.md#flujos-de-aprobació
 
 | Situación | Mensaje |
 |---|---|
-| Envío sin política para la plantilla | «No hay ninguna política de aprobación activa para {plantilla}. Configúrala en Ajustes › Aprobaciones antes de enviar el expediente.» |
+| Envío sin política para la plantilla | «No hay ninguna política de aprobación activa para {plantilla}. Configúrala en Administración › Flujos de aprobación antes de enviar el expediente.» |
 | Plantilla sin versión activa | «No hay ninguna plantilla activa para "{key}". Revisa las migraciones.» |
 | Editar un expediente aprobado | «El expediente está aprobado. Reábrelo para crear una versión nueva y editarla.» |
 | Editar en revisión | «El expediente está en revisión. Vuelve a borrador para editarlo.» |

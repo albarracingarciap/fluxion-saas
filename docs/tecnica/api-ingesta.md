@@ -353,7 +353,7 @@ Ver [Seguridad](seguridad.md).
 | `FLUXION_API_URL` | Sí (módulos) | — | URL base de Fluxion, por ejemplo `https://core.example.test` |
 | `FLUXION_API_KEY` | Sí (módulos) | — | Clave `flx_` con los scopes necesarios |
 
-Las claves se crean en **Ajustes › API y desarrolladores**. Ver [Ajustes](../funcional/ajustes.md).
+Las claves se crean en **Administración › Conectores y avisos › API y desarrolladores**. Ver [Ajustes](../funcional/ajustes.md).
 
 > TODO: confirmar qué hacer con `docs/ingesta.md`.
 > - **Contenido desactualizado:** no recoge `hitl-decisions` ni `shadow-ai/findings`, los scopes

@@ -31,8 +31,8 @@ justificado para el auditor.
 ## Acceso y permisos
 
 - **Ruta:** `/inventario/descubrimientos`
-- **Navegación:** **Principal › Sistemas › Descubrimientos (N)**, donde N es el número de pendientes.
-- **Disponibilidad:** módulo Descubrimiento de inventario. La entrada del menú solo aparece si está
+- **Navegación:** **Sistemas de IA › Descubrimientos**, con un contador que indica el número de pendientes.
+- **Disponibilidad:** módulo Descubrimiento de inventario. La pestaña solo aparece si está
   activo `connector-mlflow` o `shadow-ai`.
 
 | Rol | Ver | Acciones permitidas |

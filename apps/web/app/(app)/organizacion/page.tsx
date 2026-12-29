@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useAuthStore } from '@/lib/store/authStore';
 import { hasRole } from '@/lib/auth/roles';
 import { updateOrganizationProfile } from './actions';
@@ -15,7 +14,7 @@ import { PlanTab } from './tabs/plan';
 import { ModulosTab } from './tabs/modulos';
 import { DEFAULT_ORG_FORM, type OrgFormData } from './tabs/shared';
 import {
-  ArrowLeft, Save, Loader2, AlertCircle, CheckCircle2,
+  Save, Loader2, AlertCircle, CheckCircle2,
   Building2, FileText, Globe, ShieldCheck, Settings2, Users2, CreditCard, LayoutGrid,
 } from 'lucide-react';
 import type { NormativeModule, RiskAppetite } from '@/lib/organization/options';
@@ -189,16 +188,9 @@ export default function OrganizationPage() {
     <div className="max-w-[1280px] w-full mx-auto animate-fadein pb-10">
 
       <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)] mb-7">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 font-sora text-[12px] text-lttm hover:text-brand-cyan transition-colors mb-4"
-        >
-          <ArrowLeft size={13} />
-          Volver al dashboard
-        </Link>
         <div className="flex items-center gap-2 mb-2">
           <Building2 size={13} className="text-lttm" />
-          <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Configuración · Organización</p>
+          <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Administración</p>
         </div>
         <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Organización</h1>
         <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">

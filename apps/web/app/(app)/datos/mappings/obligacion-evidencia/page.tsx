@@ -246,13 +246,13 @@ export default function ObligacionEvidenciaPage() {
       <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)] mb-6">
         <Link href="/datos" className="inline-flex items-center gap-1.5 font-sora text-[12px] text-lttm hover:text-brand-cyan transition-colors mb-4">
           <ArrowLeft size={13} />
-          Volver a Datos
+          Volver a Catálogos
         </Link>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Database size={13} className="text-lttm" />
-              <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Datos · Correspondencias · Obligación ↔ Evidencia</p>
+              <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Catálogos · Correspondencias · Obligación ↔ Evidencia</p>
             </div>
             <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Correspondencias: Obligación ↔ Evidencia</h1>
             <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">

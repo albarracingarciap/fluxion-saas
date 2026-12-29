@@ -47,7 +47,7 @@ existe una tabla de brechas.
 - **Ruta:** `/gaps`. Parámetros de URL: `severity`, `layer`, `system_id`, `overdue`, `unassigned`,
   `no_due_date`, `due_soon`, `mine`, `view` (`hybrid` por defecto, `groups`, `detail`), `page` y `focus`.
 - **Navegación:**
-  - **Principal › Sistemas › Análisis de Gaps**;
+  - **Riesgos y tratamiento › Gaps**;
   - desde una tarea originada en una brecha (`/gaps?focus=…`);
   - **Acciones rápidas › Gaps del sistema** de la [Ficha del sistema](ficha-sistema.md) (`/gaps?system_id=…`), que
     sustituye al informe de brechas del sistema (B16c); `/inventario/[id]/gap-report` también redirige aquí.

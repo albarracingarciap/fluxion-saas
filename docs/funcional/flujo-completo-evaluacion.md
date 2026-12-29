@@ -183,7 +183,7 @@ Once fases. Las dos primeras ocurren una vez por organización; de la 2 a la 8 s
 ```mermaid
 flowchart TD
   F0["0 · Alta de la organización<br/>Registro · Onboarding"] --> F1
-  F1["1 · Configuración del gobierno<br/>Organización · Usuarios · Ajustes › Aprobaciones"] --> F2
+  F1["1 · Configuración del gobierno<br/>Organización · Usuarios · Flujos de aprobación"] --> F2
   F2["2 · Alta del sistema<br/>Cuestionario · Alta · Sistemas detectados"] --> F3
   F3["3 · Clasificación y obligaciones"] --> F4
   F4["4 · Análisis de modos de fallo (FMEA)"] --> F5
@@ -315,7 +315,7 @@ flowchart LR
 
 ### 3.1 Usuarios y roles
 
-- **Vista:** [Usuarios](usuarios.md) (**Configuración › Usuarios**). Solo el Administrador.
+- **Vista:** [Usuarios](usuarios.md) (**Administración › Usuarios y roles**). Solo el Administrador.
 - **Acciones:** **Crear usuario** (acceso inmediato, sin correo) o **Nueva invitación** (enlace
   `/register?invite=…` que hay que copiar y enviar a mano; caduca a los 7 días).
 - **Mínimo para recorrer el flujo completo hoy:**
@@ -330,7 +330,7 @@ flowchart LR
 
 ### 3.2 Organización: gobernanza y comités
 
-- **Vista:** [Organización](organizacion.md) (**Configuración › Organización**).
+- **Vista:** [Organización](organizacion.md) (**Administración › Organización**).
 - **Gobernanza:** nombre y correo del Responsable del SGAI, del DPO y del auditor externo.
 - **Comités:** Comité de IA, Comité de Riesgos de IA y Revisión por la Dirección, con miembros internos o
   externos y su rol (Presidente, Secretario, Miembro, Asesor). Los comités se usan como aprobadores en
@@ -360,9 +360,10 @@ flowchart LR
 > si no hubo ninguna) en las organizaciones con ISO 42001 entre sus marcos aplicables o con el comité constituido;
 > la recibe el Responsable del SGAI o, si no lo hay, un Administrador.
 
-### 3.3 Ajustes › Aprobaciones
+### 3.3 Flujos de aprobación
 
-- **Vista:** [Ajustes](ajustes.md) › **Aprobaciones**. Hoy solo la ve el Administrador.
+- **Vista:** [Ajustes](ajustes.md), en **Administración › Flujos de aprobación**. La ven el Administrador, el
+  Responsable del SGAI y el CAIO.
 - **Políticas:** una activa por tipo de objeto (Plan de tratamiento, Evaluación AISIA, Documento
   regulatorio, Declaración de Aplicabilidad, Evidencia). En planes de tratamiento, se puede limitar a
   niveles 1, 2 o 3. Cada paso se resuelve **por rol**, **persona concreta** o **comité** (con quórum),
@@ -436,7 +437,7 @@ flowchart LR
 
 ### 4.2 Alta de sistema
 
-- **Vista:** [Alta de sistema](inventario-alta.md) (**+ Registrar sistema**, o **Dar de alta en el
+- **Vista:** [Alta de sistema](inventario-alta.md) (**+ Nuevo sistema**, o **Dar de alta en el
   inventario** desde un cuestionario completado). Cualquier miembro.
 - **Pasos:** 1 Identificación · 2 Propósito · 3 Impacto · 4 Datos · 5 Tecnología · 6 Gobierno ·
   7 Controles. Solo una docena de campos impiden avanzar; el resto son recomendados.

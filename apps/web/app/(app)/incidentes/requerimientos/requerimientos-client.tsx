@@ -184,7 +184,7 @@ export function RequerimientosClient({ requests, systems, members, incidents, ca
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
-            <Landmark size={12} /> Cumplimiento · Requerimientos
+            <Landmark size={12} /> Operación · Requerimientos
           </p>
           <h1 className="font-fraunces text-[26px] text-ltt mt-1">Requerimientos de la autoridad</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">

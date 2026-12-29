@@ -142,3 +142,32 @@ export function isNotificationEnabled(
 ): boolean {
   return prefs[event]?.[channel] ?? false
 }
+
+/** Categorías que ofrecía Ajustes › Notificaciones y los eventos que cubrían. */
+const LEGACY_MATRIX_EVENTS: Record<string, NotificationEventKey[]> = {
+  assignments: ['action_assigned', 'task_assigned'],
+  due_dates:   ['action_overdue', 'review_due', 'evidence_expiring'],
+  evaluations: ['plan_pending_approval', 'plan_decision'],
+}
+
+/**
+ * Preferencias de aviso guardadas en `profiles.preferences`, con los valores
+ * por defecto de lo que falte. Las de Perfil están en `notification_prefs`; las
+ * del antiguo Ajustes, en `notifications.matrix`. Lo que se desactivó en
+ * cualquiera de las dos sigue desactivado.
+ */
+export function storedNotificationPrefs(preferences: unknown): NotificationPrefs {
+  const p = (preferences && typeof preferences === 'object' ? preferences : {}) as {
+    notification_prefs?: NotificationPrefs
+    notifications?: { matrix?: Record<string, { email?: boolean; inapp?: boolean } | undefined> }
+  }
+  const prefs = resolveNotificationPrefs(p.notification_prefs)
+  const matrix = p.notifications?.matrix ?? {}
+  for (const [category, events] of Object.entries(LEGACY_MATRIX_EVENTS)) {
+    for (const event of events) {
+      if (matrix[category]?.email === false) prefs[event] = { ...prefs[event], email: false }
+      if (matrix[category]?.inapp === false) prefs[event] = { ...prefs[event], in_app: false }
+    }
+  }
+  return prefs
+}

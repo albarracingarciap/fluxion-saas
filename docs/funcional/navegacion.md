@@ -7,7 +7,10 @@ audiencia: tecnica
 version: 0.1
 fuente:
   - apps/web/app/(app)/layout.tsx
+  - apps/web/lib/navigation/areas.ts
   - apps/web/components/layout/sidebar.tsx
+  - apps/web/components/layout/area-tabs.tsx
+  - apps/web/components/layout/location-path.tsx
   - apps/web/components/layout/topbar.tsx
   - apps/web/components/layout/overdue-reviews-banner.tsx
   - apps/web/components/notifications/NotificationsBell.tsx
@@ -20,7 +23,7 @@ fuente:
 
 # Navegación
 
-Elementos comunes a todas las vistas de la aplicación: menú lateral, barra superior, campana de
+Elementos comunes a todas las vistas de la aplicación: menú lateral, pestañas de área, barra superior, campana de
 notificaciones, aviso de revisiones y botón del [Asistente SGAI](../glosario.md#asistente-sgai). No es una
 ruta propia.
 
@@ -36,31 +39,44 @@ sistemas detectados pendientes, incidentes con plazo, revisiones periódicas y n
 
 | Rol | Ver | Acciones permitidas |
 |---|---|---|
-| Todos los roles | El mismo menú: no se filtra por rol | Navegar, consultar notificaciones, abrir el asistente, cerrar sesión |
+| Todos los roles | Las mismas ocho áreas. Tres pestañas de Administración dependen del rol | Navegar, consultar notificaciones, abrir el asistente, cerrar sesión |
 
 Las entradas condicionales dependen de los [módulos](../glosario.md#módulo) activos de la organización.
 Un módulo está activo si su estado es `enabled` o `trial` y no ha vencido.
 
 ## Campos
 
-### Menú lateral
+### Menú lateral y pestañas
 
-| Sección | Entradas | Condición |
+El menú tiene ocho áreas. Al abrir una, sus pantallas aparecen como pestañas sobre el contenido. Áreas, pestañas y
+ubicación de cada pantalla se definen en `lib/navigation/areas.ts`.
+
+| Área | Pestañas | Condición |
 |---|---|---|
-| **Principal** | Dashboard · Sistemas ▸ Inventario, Análisis de Gaps, Evidencias, **Descubrimientos (N)** | Descubrimientos solo si está activo `connector-mlflow` o `shadow-ai`; N = sistemas detectados pendientes |
-| **Evaluación** | Evaluaciones · Planes de tratamiento · **Incidentes (N)** · Supervisión humana · **Aprobaciones** | N = incidentes graves con notificación pendiente o solo inicial. Aprobaciones aparece siempre (Core) |
-| **Seguimiento** | Observabilidad · Tareas · Kanban | — |
-| **Cumplimiento** | ISO 42001 ▸ Declaración de Aplicabilidad | — |
-| **Datos** | Datos ▸ Base de datos, Modos de fallo, Medidas, Tipos de evidencia, Obligaciones, Obligación ↔ Evidencia, Modo ↔ Medida, Relaciones Causales, Grafo Causal | «Modos de fallo» aparece deshabilitado («Próximamente») mientras la organización no tiene sistemas |
-| **Configuración** | Organización · Usuarios · Ajustes | — |
+| **Inicio** | — | — |
+| **Sistemas de IA** | Sistemas · Descubrimientos | Descubrimientos, solo con `connector-mlflow` o `shadow-ai` activo. Sin él no hay pestañas |
+| **Riesgos y tratamiento** | Evaluaciones · Planes · Gaps | — |
+| **ISO 42001** | Sistema de gestión · Declaración de Aplicabilidad | — |
+| **Evidencias** | — | — |
+| **Mi trabajo** | Tareas · Tablero · Calendario · Aprobaciones | — |
+| **Operación** | Incidentes · Supervisión humana · Uso y coste | — |
+| **Administración** | Organización · Usuarios y roles · Flujos de aprobación · Conectores y avisos · Seguridad y auditoría · Catálogos | Flujos de aprobación: Administrador, Responsable del SGAI y CAIO. Conectores y avisos, y Seguridad y auditoría: Administrador |
 
-- El menú se puede colapsar; el estado se recuerda en el navegador.
+- **Contadores:** Sistemas de IA muestra los descubrimientos pendientes; Operación, los incidentes graves con
+  notificación pendiente o solo inicial. También aparecen en su pestaña.
+- **Pestañas:** solo se ven en las pantallas principales del área. Más adentro, la ubicación permite volver.
+- El menú se puede colapsar; el estado se recuerda en el navegador. Colapsado, cada área muestra su icono, con un
+  punto si tiene avisos.
 - Al pie aparece el chip de la organización: logotipo o iniciales, nombre, rol y plan.
 
-> **Pendiente de implementar.**
-> - Nombres de negocio en el menú. Hoy se usan los anteriores: «Análisis de Gaps», «Descubrimientos»,
->   «Observabilidad», «Base de datos», «Medidas».
-> - Flujos de aprobación siempre visible, ya que pasa al Core.
+**Direcciones.** Reorganizar el menú no ha cambiado las rutas. Solo se redirigen las de los ajustes personales:
+
+| Dirección anterior | Lleva a |
+|---|---|
+| `/ajustes` | `/perfil` |
+| `/ajustes?tab=mi-cuenta` | `/perfil?tab=preferencias` |
+| `/ajustes?tab=notificaciones` | `/perfil?tab=notificaciones` |
+| `/ajustes?tab=sesiones` | `/perfil?tab=seguridad` |
 
 > TODO: confirmar un comportamiento del chip de la organización: parece pulsable, pero no hace nada.
 
@@ -71,7 +87,7 @@ casi todos los roles).
 
 | Elemento | Contenido |
 |---|---|
-| Título | Según la ruta. Las vistas sin título propio muestran «Dashboard»: incidentes, supervisión, observabilidad, aprobaciones, perfil, notificaciones y plantillas |
+| Ubicación | Área › pantalla › detalle, con enlaces a los niveles anteriores. Dentro de un sistema muestra su nombre: «Sistemas de IA › Asistente demo › Plan de tratamiento» |
 | Campana | Número de notificaciones no leídas («99+» por encima de 99), actualizado cada 30 segundos |
 | Usuario | Nombre, rol principal (Administrador, Responsable del SGAI, CAIO, DPO, Responsable del sistema, Analista de riesgos, Analista de cumplimiento, Directivo, Auditor, Lector) y avatar o iniciales |
 
@@ -97,7 +113,7 @@ Ver [Asistente SGAI](asistente-sgai.md).
 | Pulsar una notificación | Todos | Navega a su enlace | La marca como leída |
 | **Marcar todas** | Todos | Marca todas como leídas | Actualiza `notifications.read_at` |
 | **Ver todas las notificaciones →** | Todos | Navega a [Notificaciones](notificaciones.md) | — |
-| **Mi Perfil** / **Ajustes** | Todos | Navegan a [Perfil](perfil.md) y [Ajustes](ajustes.md) | — |
+| **Mi perfil** | Todos | Navega a [Perfil](perfil.md) | — |
 | **Cerrar sesión** | Todos | Cierra la sesión de Supabase y vuelve a `/login` | Sin registro de auditoría |
 | **Ver revisiones** (aviso) | Todos | Navega a [Revisiones pendientes](revisiones-pendientes.md) | — |
 | Descartar aviso (X) | Todos | Oculta el aviso durante 24 horas | Se guarda en el navegador |

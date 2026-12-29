@@ -166,7 +166,7 @@ Administrador concede módulos, y queda auditado.
 ### Credenciales de máquina
 
 **Claves API (`flx_…`):**
-- **Emisión:** solo el Administrador, desde **Ajustes › API y desarrolladores**.
+- **Emisión:** solo el Administrador, desde **Administración › Conectores y avisos › API y desarrolladores**.
   - La clave es `flx_` seguida de 32 bytes aleatorios en hexadecimal.
   - Se muestra una sola vez.
   - Se guardan su hash SHA-256 y su prefijo, nunca la clave.
@@ -354,7 +354,7 @@ para el usuario.
 - políticas, decisiones y delegaciones de aprobación;
 - adjuntos y comentarios de tareas.
 
-Solo lo consulta el Administrador, en **Ajustes › Auditoría**.
+Solo lo consulta el Administrador, en **Administración › Seguridad y auditoría › Auditoría**.
 
 **Registros inmutables** (un trigger impide modificarlos):
 - `document_renders`: PDF generados, con huella del fichero y del contenido;
@@ -376,7 +376,7 @@ Solo lo consulta el Administrador, en **Ajustes › Auditoría**.
 
 ### Configuración de seguridad de la organización
 
-En **Ajustes › Seguridad**, el Administrador guarda en `organizations.settings.security`:
+En **Administración › Seguridad y auditoría › Seguridad**, el Administrador guarda en `organizations.settings.security`:
 - MFA obligatoria (`mfa_required`);
 - dominios de email permitidos (`allowed_email_domains`);
 - tiempo de sesión (`session_timeout_minutes`).

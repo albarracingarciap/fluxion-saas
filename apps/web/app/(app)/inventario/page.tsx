@@ -127,17 +127,17 @@ export default async function InventarioPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
-              href="/dashboard"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-[9px] font-sora font-medium text-[13px] bg-ltcard hover:bg-ltbg border border-ltb text-lttm transition-colors"
+              href="/cuestionario-preliminar"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-[9px] font-sora font-medium text-[13px] bg-ltcard hover:bg-ltbg border border-ltb text-ltt2 transition-colors"
             >
-              Volver al dashboard
+              Empezar con un cuestionario
             </Link>
             <Link
               href="/inventario/nuevo"
               className="flex items-center gap-2 px-4 py-2.5 rounded-[9px] font-sora font-medium text-[13px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue shadow-[0_2px_12px_#00adef30] hover:shadow-[0_4px_18px_#00adef45] hover:-translate-y-px transition-all"
             >
               <Plus size={15} strokeWidth={2.5} />
-              Registrar sistema
+              Nuevo sistema
             </Link>
           </div>
         </div>

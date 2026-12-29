@@ -49,7 +49,7 @@ queda registrado a nombre de quien lo emite: es lo que convierte una aprobación
 ## Acceso y permisos
 
 - **Ruta:** `/aprobaciones`
-- **Menú:** **Aprobaciones**. Aparece siempre: Flujos de aprobación es Core.
+- **Menú:** **Mi trabajo › Aprobaciones**. Aparece siempre: Flujos de aprobación es Core.
 - **Disponibilidad:** Core en todos los planes.
 
 | Rol | Ver | Acciones permitidas |
@@ -206,7 +206,7 @@ Cada decisión queda en el registro de auditoría. Las decisiones no se pueden m
 > TODO: confirmar un comportamiento de la bandeja: los avisos y mensajes que no son errores también se
 > pintan en rojo.
 
-**Configuración:** en **Ajustes › Aprobaciones**, para el Administrador, el Responsable del SGAI y el CAIO
+**Configuración:** en **Administración › Flujos de aprobación**, para el Administrador, el Responsable del SGAI y el CAIO
 (B11c):
 - **Políticas:**
   - tipo de objeto y nombre;

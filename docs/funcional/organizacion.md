@@ -39,7 +39,7 @@ DPO y el auditor externo, y qué comités se constituyen. Es también donde se a
 ## Acceso y permisos
 
 - **Ruta:** `/organizacion`
-- **Navegación:** **Configuración › Organización**. También desde la guía de primeros pasos del
+- **Navegación:** **Administración › Organización**. También desde la guía de primeros pasos del
   [Dashboard](dashboard.md) (foco Gobernanza).
 - **Disponibilidad:** Core.
 

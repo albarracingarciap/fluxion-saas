@@ -70,7 +70,7 @@ flowchart LR
   E -->|ignorar| I[Ignorado]
 ```
 
-1. **Conexión.** En **Ajustes › Conectores** se da de alta cada fuente: la URL, las credenciales y la
+1. **Conexión.** En **Administración › Conectores y avisos › Conectores** se da de alta cada fuente: la URL, las credenciales y la
    frecuencia de revisión, desde cada 5 minutos hasta una vez al día. Las credenciales se guardan cifradas.
    - **MLflow:** credenciales de acceso al registro de modelos.
    - **GitHub y GitLab:** la organización o grupo que se analiza y un token de solo lectura. El módulo
@@ -90,7 +90,7 @@ flowchart LR
      No guarda código. Si un fichero menciona cuatro o más proveedores, lo trata como un listado y lo
      marca como informativo. Respeta los límites de uso de la API del proveedor y continúa en la
      siguiente pasada lo que no haya podido revisar.
-3. **Resolución.** En **Sistemas › Descubrimientos**, cada sistema detectado se:
+3. **Resolución.** En **Sistemas de IA › Descubrimientos**, cada sistema detectado se:
    - **vincula** a un sistema del inventario;
    - **da de alta** como sistema nuevo;
    - **ignora**.
