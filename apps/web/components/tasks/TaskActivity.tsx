@@ -55,6 +55,11 @@ const ACTION_META: Record<string, ActionMeta> = {
     color: 'text-gr',
     label: (r) => `Estado: ${formatValue('status', r.old_value)} → ${formatValue('status', r.new_value)}`,
   },
+  completed_by_origin: {
+    icon:  <CheckCircle2 size={12} />,
+    color: 'text-gr',
+    label: () => 'Completada sola: el paso del que sale ya está hecho',
+  },
   assignee_changed: {
     icon:  <User size={12} />,
     color: 'text-brand-cyan',

@@ -8,6 +8,7 @@ import {
   LayoutGrid, MessageSquare, Activity, Paperclip, Eye, EyeOff, ListChecks,
 } from 'lucide-react'
 import type { TaskRow, TaskStatus, TaskPriority } from '@/lib/tasks/types'
+import { isTaskOpen } from '@/lib/tasks/origin'
 import { TASK_STATUS_LABELS, TASK_PRIORITY_LABELS, taskSourceLabel } from '@/lib/tasks/types'
 import {
   updateTaskAction,
@@ -54,36 +55,6 @@ function formatDate(dateStr: string | null | undefined): string {
 function isOverdue(dateStr: string | null, status: TaskStatus): boolean {
   if (!dateStr || status === 'done' || status === 'cancelled') return false
   return dateStr < new Date().toISOString().split('T')[0]!
-}
-
-function getSourceHref(task: TaskRow): string | null {
-  if (task.source_type === 'manual') return null
-  if (task.source_type === 'evaluation' && task.system_id && task.source_id)
-    return `/inventario/${task.system_id}/fmea/${task.source_id}/evaluar`
-  if (task.source_type === 'fmea_item' && task.system_id && task.source_id)
-    return `/inventario/${task.system_id}/fmea?item=${task.source_id}`
-  if (task.source_type === 'treatment_action' && task.system_id)
-    return `/inventario/${task.system_id}/fmea`
-  if (task.source_type === 'gap' && task.source_id)
-    return `/gaps?focus=${task.source_id}`
-  if (task.source_type === 'gap_group')
-    return '/gaps'
-  if (task.source_type === 'incident' && task.source_id)
-    return `/incidentes/${task.source_id}`
-  // Requerimientos de la autoridad (B25d).
-  if (task.source_type === 'authority_request' && task.source_id)
-    return `/incidentes/requerimientos/${task.source_id}`
-  // Reevaluación (B21a), informe anual del Art. 26.10 (B21c), cese del uso (B27) y
-  // verificaciones de datos de entrada y funcionamiento (B28): source_id es el sistema.
-  if ((task.source_type === 'reevaluation' || task.source_type === 'annual_report' || task.source_type === 'cease_use' || task.source_type === 'operation_check') && task.source_id)
-    return `/inventario/${task.source_id}`
-  // Acuerdos de una sesión de comité (B20b): source_id es la sesión.
-  if (task.source_type === 'committee_session' && task.source_id)
-    return `/organizacion/sesiones/${task.source_id}`
-  // Revisión por la dirección (B20c): se convoca en Organización › Comités.
-  if (task.source_type === 'management_review')
-    return '/organizacion?tab=comites'
-  return null
 }
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
@@ -280,7 +251,6 @@ export function TaskDetailPanel({
     setTagInput('')
   }
 
-  const sourceHref = getSourceHref(task)
   const overdue    = isOverdue(dueDate || null, status)
 
   const TABS: Array<{ key: DetailTab; label: string; icon: React.ReactNode }> = [
@@ -449,15 +419,21 @@ export function TaskDetailPanel({
               </div>
             </div>
 
-            {/* Source link */}
-            {sourceHref && (
+            {/* Paso del que sale */}
+            {task.origin && (
               <div>
                 <FieldLabel>Origen</FieldLabel>
-                <Link href={sourceHref} className="inline-flex items-center gap-1.5 font-sora text-[12px] text-brand-cyan hover:underline">
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  {taskSourceLabel(task.source_type)}
-                  {task.system_name ? ` · ${task.system_name}` : ''}
-                </Link>
+                {task.origin.href ? (
+                  <Link href={task.origin.href} className="inline-flex items-center gap-1.5 font-sora text-[13px] text-brand-blue hover:underline">
+                    <ExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
+                    Ir al paso: {task.origin.step}{task.system_name ? ` · ${task.system_name}` : ''}
+                  </Link>
+                ) : (
+                  <p className="font-sora text-[13px] text-ltt">{task.origin.step}</p>
+                )}
+                {task.origin.autoClose && isTaskOpen(task) && (
+                  <p className="font-sora text-[12px] text-ltt2 mt-1">{task.origin.autoClose}</p>
+                )}
               </div>
             )}
 

@@ -72,6 +72,14 @@ export const KANBAN_COLUMNS: { status: TaskStatus; label: string; color: string 
   { status: 'done',        label: 'Completada',   color: '#2a9d55' },
 ]
 
+/** Paso del que sale la tarea (`lib/tasks/origin.ts`). */
+export type TaskOrigin = {
+  step: string
+  href: string | null
+  /** Cuándo se completa sola; null si la completa la persona. */
+  autoClose: string | null
+}
+
 export type TaskRow = {
   id: string
   organization_id: string
@@ -94,6 +102,8 @@ export type TaskRow = {
   system_name?: string | null
   assignee_name?: string | null
   assignee_email?: string | null
+  /** Solo en Mi trabajo; null en las tareas manuales. */
+  origin?: TaskOrigin | null
 }
 
 export type CreateTaskInput = {
@@ -130,14 +140,6 @@ export type TaskFilters = {
   tags?:        string[]
   dueDateFrom?: string   // ISO date string, inclusive
   dueDateTo?:   string   // ISO date string, inclusive
-}
-
-export type TaskSummary = {
-  total: number
-  byStatus: Record<TaskStatus, number>
-  byPriority: Record<TaskPriority, number>
-  overdue: number
-  dueToday: number
 }
 
 // ─── Recurrencias ─────────────────────────────────────────────────────────────

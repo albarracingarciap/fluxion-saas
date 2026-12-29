@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import type { TaskFilters, TaskRow, TaskSummary, TaskStatus, TaskPriority } from './types'
+import type { TaskFilters, TaskRow, TaskStatus, TaskPriority } from './types'
 
 export async function fetchTasks(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -106,39 +106,4 @@ export async function fetchTask(
     assignee_name: (row.profiles as { full_name?: string } | null)?.full_name ?? null,
     assignee_email: (row.profiles as { email?: string } | null)?.email ?? null,
   }
-}
-
-export async function computeTaskSummary(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  fluxion: SupabaseClient<any, any, any>,
-  organizationId: string,
-  systemId?: string
-): Promise<TaskSummary> {
-  let query = fluxion
-    .from('tasks')
-    .select('status, priority, due_date')
-    .eq('organization_id', organizationId)
-
-  if (systemId) query = query.eq('system_id', systemId)
-
-  const { data } = await query
-
-  const rows = (data ?? []) as Array<{ status: TaskStatus; priority: TaskPriority; due_date: string | null }>
-  const today = new Date().toISOString().split('T')[0]!
-
-  const byStatus = { todo: 0, in_progress: 0, blocked: 0, in_review: 0, done: 0, cancelled: 0 } as Record<TaskStatus, number>
-  const byPriority = { low: 0, medium: 0, high: 0, critical: 0 } as Record<TaskPriority, number>
-  let overdue = 0
-  let dueToday = 0
-
-  for (const row of rows) {
-    byStatus[row.status] = (byStatus[row.status] ?? 0) + 1
-    byPriority[row.priority] = (byPriority[row.priority] ?? 0) + 1
-    if (row.due_date && !['done', 'cancelled'].includes(row.status)) {
-      if (row.due_date < today) overdue++
-      if (row.due_date === today) dueToday++
-    }
-  }
-
-  return { total: rows.length, byStatus, byPriority, overdue, dueToday }
 }

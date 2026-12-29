@@ -58,7 +58,7 @@ ubicación de cada pantalla se definen en `lib/navigation/areas.ts`.
 | **Riesgos y tratamiento** | Evaluaciones · Planes · Gaps | — |
 | **ISO 42001** | Sistema de gestión · Declaración de Aplicabilidad | — |
 | **Evidencias** | — | — |
-| **Mi trabajo** | Tareas · Tablero · Calendario · Aprobaciones | — |
+| **Mi trabajo** | Tareas · Aprobaciones | Tablero (`/kanban`) y Calendario (`/tareas/calendario`) son vistas de Tareas; Métricas, recurrentes y plantillas están en su menú **Más** |
 | **Operación** | Incidentes · Supervisión humana · Uso y coste | — |
 | **Administración** | Organización · Usuarios y roles · Flujos de aprobación · Conectores y avisos · Seguridad y auditoría · Catálogos | Flujos de aprobación: Administrador, Responsable del SGAI y CAIO. Conectores y avisos, y Seguridad y auditoría: Administrador |
 

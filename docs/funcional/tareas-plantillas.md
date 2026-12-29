@@ -25,7 +25,7 @@ comprobación.
 ## Acceso y permisos
 
 - **Ruta:** `/tareas/plantillas`
-- **Navegación:** botón **Plantillas** de [Tareas](tareas.md). No tiene entrada en el menú.
+- **Navegación:** **Mi trabajo › Tareas**, menú **Más › Plantillas**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

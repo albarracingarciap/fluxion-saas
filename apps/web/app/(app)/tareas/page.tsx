@@ -1,42 +1,38 @@
-import { redirect } from 'next/navigation'
-import { getAppAuthState } from '@/lib/auth/app-state'
-import { createFluxionClient } from '@/lib/supabase/fluxion'
-import { fetchTasks, computeTaskSummary } from '@/lib/tasks/data'
-import { TasksView } from '@/components/tasks/TasksView'
+import { approvalObjectTypeLabel } from '@/lib/approvals/catalog'
+import { loadWorkView } from '@/lib/dashboard/home'
+import { loadTaskScreen } from '@/lib/tasks/screen'
+import { buildWorkSteps } from '@/lib/tasks/work'
+import { TasksView, type WorkApproval } from '@/components/tasks/TasksView'
+import { getMyOpenRequests, getMyPendingApprovals, type ApprovalRequestRow } from '../aprobaciones/actions'
 
-export const metadata = { title: 'Tareas · CompaaS IA' }
+export const metadata = { title: 'Mi trabajo · CompaaS IA' }
+
+const aprobacion = (r: ApprovalRequestRow): WorkApproval => ({
+  id: r.id,
+  title: r.object_label ?? approvalObjectTypeLabel(r.object_type),
+  type: approvalObjectTypeLabel(r.object_type),
+  requestedBy: r.requested_by_name,
+  consultation: r.current_step?.kind === 'consultation',
+})
 
 export default async function TareasPage() {
-  const { user, membership } = await getAppAuthState()
-  if (!user || !membership) redirect('/login')
-
-  const fluxion = createFluxionClient()
-  const orgId = membership.organization_id
-
-  const [tasks, summary, membersRes, systemsRes, currentProfileRes] = await Promise.all([
-    fetchTasks(fluxion, orgId),
-    computeTaskSummary(fluxion, orgId),
-    fluxion
-      .from('profiles')
-      .select('id, full_name')
-      .eq('organization_id', orgId)
-      .neq('is_active', false)
-      .order('full_name'),
-    fluxion
-      .from('ai_systems')
-      .select('id, name')
-      .eq('organization_id', orgId)
-      .order('name'),
-    fluxion
-      .from('profiles')
-      .select('id')
-      .eq('user_id', user.id)
-      .single(),
+  const [{ fluxion, organizationId, tasks, members, systems, currentProfileId }, pendientes, solicitudes] = await Promise.all([
+    loadTaskScreen(),
+    getMyPendingApprovals(),
+    getMyOpenRequests(),
   ])
+  const viewerId = currentProfileId ?? ''
+  const { view } = await loadWorkView(fluxion, organizationId, viewerId, pendientes.map((a) => a.id))
 
-  const members = (membersRes.data ?? []) as { id: string; full_name: string; email?: string }[]
-  const systems = (systemsRes.data ?? []) as { id: string; name: string }[]
-  const currentProfileId = currentProfileRes.data?.id ?? null
-
-  return <TasksView tasks={tasks} summary={summary} members={members} systems={systems} currentProfileId={currentProfileId} />
+  return (
+    <TasksView
+      tasks={tasks}
+      members={members}
+      systems={systems}
+      currentProfileId={currentProfileId}
+      steps={buildWorkSteps(view.rows, tasks, viewerId)}
+      approvals={pendientes.map(aprobacion)}
+      requests={solicitudes.filter(s => !pendientes.some(p => p.id === s.id)).map(aprobacion)}
+    />
+  )
 }

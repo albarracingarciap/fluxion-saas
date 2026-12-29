@@ -3,8 +3,8 @@
 import { useState, useRef, useTransition, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Plus, Loader2, Calendar, User, Layers, Settings2,
-  X as XIcon, AlertTriangle, Rows3, Columns,
+  Loader2, Calendar, User, Layers, Settings2,
+  X as XIcon, AlertTriangle, Rows3,
 } from 'lucide-react'
 import type { TaskRow, TaskStatus, TaskPriority } from '@/lib/tasks/types'
 import {
@@ -17,6 +17,7 @@ import {
 } from '@/app/(app)/tareas/actions'
 import { CreateTaskModal, type Member, type System } from './CreateTaskModal'
 import { TaskDetailPanel } from './TaskDetailPanel'
+import { WorkHeader, useWorkScope } from './WorkHeader'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -429,7 +430,7 @@ export function KanbanView({ tasks: initialTasks, members, systems, currentProfi
   const [search,         setSearch]         = useState('')
   const [priorityFilter, setPriorityFilter] = useState<TaskPriority | ''>('')
   const [assigneeFilter, setAssigneeFilter] = useState('')
-  const [myTasksOnly,    setMyTasksOnly]    = useState(false)
+  const [scope,          setScope]          = useWorkScope()
   const [swimlane,       setSwimlane]       = useState<'' | 'priority' | 'assignee'>('')
   const [showCreate,     setShowCreate]     = useState(false)
   const [selectedTask,   setSelectedTask]   = useState<TaskRow | null>(null)
@@ -446,12 +447,12 @@ export function KanbanView({ tasks: initialTasks, members, systems, currentProfi
     void getWipLimitsAction().then(setWipLimits)
   }, [])
 
-  const effectiveAssigneeFilter = myTasksOnly ? (currentProfileId ?? '') : assigneeFilter
+  const effectiveAssigneeFilter = scope === 'mias' ? currentProfileId : assigneeFilter
 
   const filteredTasks = tasks.filter(t => {
     if (search && !t.title.toLowerCase().includes(search.toLowerCase())) return false
     if (priorityFilter && t.priority !== priorityFilter) return false
-    if (effectiveAssigneeFilter && t.assignee_id !== effectiveAssigneeFilter) return false
+    if (effectiveAssigneeFilter !== '' && t.assignee_id !== effectiveAssigneeFilter) return false
     return true
   })
 
@@ -586,36 +587,11 @@ export function KanbanView({ tasks: initialTasks, members, systems, currentProfi
   return (
     <>
       <div className="max-w-[1600px] w-full mx-auto flex flex-col gap-5 animate-fadein pb-10">
-        {/* Header */}
-        <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Columns size={13} className="text-lttm" />
-                <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Mi trabajo</p>
-              </div>
-              <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Tablero Kanban</h1>
-              <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">
-                Arrastra entre columnas para cambiar estado · arrastra dentro de la columna para reordenar
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              {moving && (
-                <div className="flex items-center gap-2 font-sora text-[12px] text-ltt2">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-cyan" />
-                  Guardando…
-                </div>
-              )}
-              <button
-                onClick={() => setShowCreate(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-brand-cyan to-brand-blue text-white rounded-[8px] font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                Nueva tarea
-              </button>
-            </div>
-          </div>
-        </section>
+        <WorkHeader scope={scope} onScope={setScope} onCreate={() => setShowCreate(true)} />
+        <p className="flex items-center gap-3 font-sora text-[13px] text-ltt2" role="status">
+          Arrastra una tarea a otra columna para cambiar su estado, o dentro de la columna para ordenarla.
+          {moving && <span className="inline-flex items-center gap-1.5"><Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin text-brand-cyan" /> Guardando…</span>}
+        </p>
 
         {/* Filter bar */}
         <div className="flex items-center gap-3 bg-ltcard border border-ltb rounded-[10px] px-4 py-3 flex-wrap">
@@ -643,34 +619,16 @@ export function KanbanView({ tasks: initialTasks, members, systems, currentProfi
           </div>
 
           {/* Assignee */}
-          <div className="relative">
-            <select
-              value={myTasksOnly ? '' : assigneeFilter}
-              onChange={e => { setAssigneeFilter(e.target.value); setMyTasksOnly(false) }}
-              disabled={myTasksOnly}
-              className={filterSelectCls + (myTasksOnly ? ' opacity-40 cursor-not-allowed' : '')}
-            >
-              <option value="">Todos los asignados</option>
-              {members.map(m => (
-                <option key={m.id} value={m.id}>{m.full_name || m.email || m.id.slice(0, 8)}</option>
-              ))}
-            </select>
-            <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
-          </div>
-
-          {/* Mis tareas */}
-          {currentProfileId && (
-            <button
-              onClick={() => { setMyTasksOnly(v => !v); setAssigneeFilter('') }}
-              className={`flex items-center gap-1.5 px-3 h-[36px] rounded-lg border font-sora text-[12px] transition-all ${
-                myTasksOnly
-                  ? 'bg-cyan-dim text-brand-cyan border-cyan-border'
-                  : 'bg-ltbg text-lttm border-ltb hover:text-ltt hover:border-brand-cyan'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" />
-              Mis tareas
-            </button>
+          {scope === 'equipo' && (
+            <div className="relative">
+              <select aria-label="Asignado a" value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)} className={filterSelectCls}>
+                <option value="">Todos los asignados</option>
+                {members.map(m => (
+                  <option key={m.id} value={m.id}>{m.full_name || m.email || m.id.slice(0, 8)}</option>
+                ))}
+              </select>
+              <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
+            </div>
           )}
 
           {/* Swimlane toggle */}

@@ -1,0 +1,75 @@
+/**
+ * Mi trabajo (rediseño, fase 5): qué va en cada grupo de la vista Lista.
+ *
+ * Los pasos pendientes salen del recorrido de cada sistema con el mismo reparto
+ * que Inicio (`evaluation-status/home.ts`); no son tareas guardadas. Si un paso
+ * ya tiene su tarea, solo se muestra la tarea. Módulo puro.
+ */
+import type { HomeRow, HomeTask } from '../evaluation-status/home'
+import { STEPS } from '../evaluation-status/stages'
+import { isTaskOpen } from './origin'
+import type { TaskRow, TaskSourceType } from './types'
+
+export type WorkScope = 'mias' | 'equipo'
+
+/** Direcciones de las tres vistas: el filtro viaja en la consulta. */
+export const SCOPE_PARAM = 'ver'
+export const scopeOf = (value: string | null | undefined): WorkScope => (value === 'equipo' ? 'equipo' : 'mias')
+export const withScope = (href: string, scope: WorkScope) => (scope === 'equipo' ? `${href}?${SCOPE_PARAM}=equipo` : href)
+
+export type WorkStep = {
+  id: string
+  systemName: string
+  /** Paso del recorrido: «Evaluar riesgos». */
+  step: string
+  action: string
+  href: string
+  who: string
+  unassigned: boolean
+}
+
+export type WorkSteps = { mine: WorkStep[]; others: WorkStep[] }
+
+/** Origen de las tareas que ya cubren un paso del recorrido. */
+const TAREA_DEL_PASO: Record<string, TaskSourceType> = {
+  acciones: 'treatment_action',
+  reevaluacion: 'reevaluation',
+  retirada: 'cease_use',
+  operacion: 'operation_check',
+}
+
+/** Con alguna tarea sin asignar el paso sigue visible: nadie más la vería como suya. */
+function cubierto(systemId: string, task: HomeTask, open: readonly TaskRow[], viewerId: string): boolean {
+  const origen = TAREA_DEL_PASO[task.key]
+  const suyas = origen ? open.filter((t) => t.source_type === origen && (t.system_id === systemId || t.source_id === systemId)) : []
+  if (suyas.length === 0 || suyas.some((t) => !t.assignee_id)) return false
+  return !task.mine || suyas.some((t) => t.assignee_id === viewerId)
+}
+
+const esAprobacionPropia = (t: HomeTask) => t.mine && t.href === '/aprobaciones'
+
+export function buildWorkSteps(rows: readonly HomeRow[], tasks: readonly TaskRow[], viewerId: string): WorkSteps {
+  const open = tasks.filter(isTaskOpen)
+  const out: WorkSteps = { mine: [], others: [] }
+  for (const row of rows) {
+    for (const t of row.tasks) {
+      if (esAprobacionPropia(t) || cubierto(row.id, t, open, viewerId)) continue
+      out[t.mine ? 'mine' : 'others'].push({
+        id: `${row.id}:${t.key}`,
+        systemName: row.name,
+        step: STEPS.find((s) => s.key === t.step)?.label ?? '',
+        action: t.action,
+        href: t.href,
+        who: t.who,
+        unassigned: t.unassigned,
+      })
+    }
+  }
+  return out
+}
+
+/** Tareas abiertas que quien mira ha creado para otra persona. */
+export function requestedToOthers(tasks: readonly TaskRow[], viewerId: string | null): TaskRow[] {
+  if (!viewerId) return []
+  return tasks.filter((t) => isTaskOpen(t) && t.created_by === viewerId && t.assignee_id !== null && t.assignee_id !== viewerId)
+}

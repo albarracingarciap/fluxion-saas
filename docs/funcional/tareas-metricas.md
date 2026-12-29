@@ -23,7 +23,7 @@ y dónde se acumulan las tareas.
 ## Acceso y permisos
 
 - **Ruta:** `/tareas/metricas`
-- **Navegación:** botón **Métricas** de [Tareas](tareas.md). No tiene entrada en el menú.
+- **Navegación:** **Mi trabajo › Tareas**, menú **Más › Métricas**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

@@ -1,14 +1,16 @@
 ---
 id: FUN-TAREAS
-titulo: Tareas
+titulo: Mi trabajo (Tareas)
 tipo: funcional
 modulo: tareas
 audiencia: tecnica
-version: 0.1
+version: 0.2
 fuente:
   - apps/web/app/(app)/tareas/page.tsx
   - apps/web/app/(app)/tareas/actions.ts
   - apps/web/components/tasks/TasksView.tsx
+  - apps/web/components/tasks/WorkHeader.tsx
+  - apps/web/components/tasks/WorkSections.tsx
   - apps/web/components/tasks/TaskDetailPanel.tsx
   - apps/web/components/tasks/CreateTaskModal.tsx
   - apps/web/components/tasks/TaskComments.tsx
@@ -17,23 +19,28 @@ fuente:
   - apps/web/components/tasks/TaskActivity.tsx
   - apps/web/lib/tasks/data.ts
   - apps/web/lib/tasks/types.ts
+  - apps/web/lib/tasks/origin.ts
+  - apps/web/lib/tasks/origin-server.ts
+  - apps/web/lib/tasks/screen.ts
+  - apps/web/lib/tasks/work.ts
   - supabase/migrations/00000000000001_schema.sql
   - apps/web/lib/ai-act/cease-use-server.ts
 ---
 
-# Tareas
+# Mi trabajo (Tareas)
 
-Lista de las [tareas](../glosario.md#tarea) de la organización, con su ficha de detalle: comentarios,
-adjuntos, lista de comprobación y actividad.
+Lo que tiene que hacer quien la abre: pasos de sus sistemas, aprobaciones y [tareas](../glosario.md#tarea), y lo
+que ha pedido a otras personas. Incluye la ficha de cada tarea: comentarios, adjuntos, lista de comprobación y
+actividad.
 
 ## Propósito
 
-Hacer el seguimiento de las tareas de cumplimiento, manuales y generadas desde otros módulos. Es la
-entrada a las demás vistas de tareas.
+Reunir en un sitio el trabajo pendiente y llevar a donde se completa. Las tareas se ven de tres formas:
+**Lista** (esta vista), **Tablero** ([Kanban](kanban.md)) y **Calendario** ([Calendario](tareas-calendario.md)).
 
 ## Acceso y permisos
 
-- **Ruta:** `/tareas`
+- **Ruta:** `/tareas`. `?ver=equipo` muestra las del equipo; `?task=<id>` abre la ficha de una tarea.
 - **Menú:** **Mi trabajo › Tareas**.
 - **Disponibilidad:** Core.
 
@@ -50,36 +57,45 @@ y la vista no avisa.
 
 ## Campos
 
-**Indicadores** (no dependen de los filtros):
-- **Total tareas**;
-- **En progreso**;
-- **Bloqueadas**;
-- **Vencidas**: con fecha límite pasada y sin completar ni cancelar.
+**Cabecera**, común a las tres vistas:
+- **Vista:** Lista, Tablero o Calendario;
+- **De quién:** **Mías** (de partida) o **Del equipo**. Se mantiene al cambiar de vista;
+- **Más:** [Métricas](tareas-metricas.md), [Tareas recurrentes](tareas-recurrentes.md) y
+  [Plantillas](tareas-plantillas.md);
+- **Nueva tarea**.
 
-**Filtros:**
-- **Buscar tarea...**, en el título;
-- estado, prioridad, origen y asignado;
-- **Mis tareas**;
-- etiquetas: la tarea debe tenerlas todas;
-- **Vencimiento desde** y **Vencimiento hasta**.
+**Grupos de la lista**, cada uno con su cuenta:
+
+| Grupo | Cuándo | Contenido |
+|---|---|---|
+| **Pasos de tus sistemas** | Si hay alguno | Lo que quien mira puede hacer ya en el recorrido de cada sistema, con el mismo reparto que [Inicio](dashboard.md#quién-actúa). No son tareas guardadas. Un paso que ya tiene su tarea no se repite |
+| **Aprobaciones** | Siempre | Las que puede decidir. **Revisar** lleva a [Aprobaciones](aprobaciones.md) |
+| **Tareas** | Siempre | La tabla de tareas, con sus filtros. La cuenta es de las abiertas |
+| **Has pedido a otras personas** | Con **Mías** | Tareas abiertas que ha creado y tiene otra persona, y aprobaciones que ha solicitado y debe decidir otra persona |
+| **De otras personas** | Con **Del equipo** | Pasos de los sistemas que dependen de otras personas, con quién actúa |
+
+**Filtros de la tabla:**
+- **Buscar tarea...**, en el título, y **Estado**. De partida, solo las abiertas;
+- en **Filtros**: prioridad, origen, asignado (solo con **Del equipo**), etiquetas (la tarea debe tenerlas todas),
+  **Vencimiento desde** y **Vencimiento hasta**.
 
 **Vistas guardadas:** **Vistas › Guardar filtros actuales…**, con nombre y visibilidad **Solo yo** o
 **Toda la org**.
-
 
 **Tabla**, ordenada por fecha límite (las que no tienen, al final) y después por creación:
 
 | Columna | Descripción y valores | Origen (`fluxion.tasks.`) |
 |---|---|---|
 | **Tarea** | Título, descripción abreviada y hasta tres etiquetas | `title`, `description`, `tags` |
-| **Sistema** | Sistema de IA | `system_id` |
+| **Sistema y paso** | Sistema de IA y paso del que sale la tarea | `system_id`, `source_type` |
 | **Asignado** | Persona responsable | `assignee_id` (`profiles.id`) |
 | **Prioridad** | Baja · Media · Alta · Crítica | `priority` |
 | **Estado** | Pendiente · En progreso · Bloqueada · En revisión · Completada · Cancelada. Se puede cambiar en la propia fila | `status` |
 | **Vencimiento** | En rojo si está vencida | `due_date` |
+| (botón) | **Continuar** lleva al paso del que sale la tarea. **Abrir**, en las manuales y las cerradas, abre la ficha | — |
 
-Sin tareas: «No hay tareas aún», con **Crear la primera tarea**. Sin resultados: «No hay tareas con estos
-filtros».
+Sin tareas: «No tienes tareas.» o «El equipo no tiene tareas abiertas.». Sin resultados: «No hay tareas con estos
+filtros.».
 
 **Orígenes** (`source_type`):
 
@@ -101,11 +117,29 @@ filtros».
 > TODO: confirmar un origen.
 > - **Evaluación de riesgos:** nada crea tareas con este origen.
 
+**Cuándo se completa sola una tarea.** Al constar que su paso está hecho (`lib/tasks/origin.ts`):
+
+| Origen | Se completa sola |
+|---|---|
+| Plan de tratamiento | Al cerrar la acción |
+| Modo FMEA | Al evaluar el modo después de creada la tarea. Posponerlo no la cierra |
+| Análisis de gaps | Al resolver o excluir el gap: obligación resuelta, modo con su tratamiento, mitigación cerrada, control implantado o externalizado, o evidencia válida a la que le quedan más de 30 días |
+| Grupo de gaps | Cuando lo están todos los gaps que cubre |
+| Requerimiento de la autoridad | «Responder al requerimiento…», al marcarlo respondido o cerrado. Las añadidas a mano, no |
+| Evaluación de riesgos | Al aprobarse la evaluación |
+| Reevaluación, cese del uso, verificaciones y revisión por la dirección | Al completar su paso, como hasta ahora |
+| Manual, señal, incidente, informe anual y acuerdo de comité | No: las completa la persona |
+
+- Se comprueba al abrir Mi trabajo o Inicio y una vez al día (`reevaluation-triggers`). Queda en la actividad como
+  «Completada sola: el paso del que sale ya está hecho».
+- Si el origen no se encuentra, la tarea no cambia.
+- Reabrir una tarea cuyo paso sigue hecho la vuelve a completar.
+
 **Ficha de la tarea** (se abre al pulsar una tarea):
 
 | Bloque | Contenido |
 |---|---|
-| Datos | **Título**, **Estado**, **Prioridad**, **Asignado a**, **Fecha límite** («· Vencida»), **Descripción** y **Etiquetas**, editables. **Sistema IA**, solo lectura. **Origen**, con enlace. **Creada** y **Completada** |
+| Datos | **Título**, **Estado**, **Prioridad**, **Asignado a**, **Fecha límite** («· Vencida»), **Descripción** y **Etiquetas**, editables. **Sistema IA**, solo lectura. **Origen**, con el enlace **Ir al paso: …** y cuándo se completa sola. **Creada** y **Completada** |
 | **Gaps cubiertos (N)** | En las tareas de grupo de brechas, las brechas que cubre |
 | **Seguidores (N)** | **Seguir** / **Dejar de seguir** |
 | **Checklist** | Ítems con progreso «hechos/total (%)». Doble clic para editar |
@@ -114,7 +148,7 @@ filtros».
 | **Adjuntos** | PDF, imágenes, Office, TXT y CSV, hasta 25 MB. **Descargar**; eliminar, solo quien lo subió |
 
 > TODO: confirmar varios datos de la ficha.
-> - **Origen sin enlace:** las tareas de señal y de incidente no tienen enlace a su origen.
+> - **Origen de las señales:** el enlace lleva a la ficha del sistema; no hay una vista de la señal.
 > - **Cambio de asignado:** en la actividad aparece sin traducir («assignee id changed»).
 > - **Cambios que no se registran:** los de descripción, etiquetas, lista de comprobación y adjuntos
 >   borrados.
@@ -132,7 +166,7 @@ filtros».
 | Selección múltiple | Con permiso | **Cambiar estado…** o **Eliminar** (sin confirmación) | Sin actividad, avisos ni integraciones |
 | **CSV** | Todos | Exporta las tareas filtradas | — |
 | **Comentar** / **Adjuntar** | Todos | Añade un comentario o un fichero | Avisa a los mencionados y a los seguidores |
-| **Calendario** · **Métricas** · **Recurrentes** · **Plantillas** | Todos | Navegan a [Calendario](tareas-calendario.md), [Métricas](tareas-metricas.md), [Recurrentes](tareas-recurrentes.md) y [Plantillas](tareas-plantillas.md) | — |
+| **Continuar** (fila) | Todos | Lleva al paso del que sale la tarea | — |
 
 **Crear tarea:**
 
@@ -149,7 +183,7 @@ filtros».
 Al crear la tarea:
 - quien la crea y la persona asignada quedan como seguidores;
 - se registra en la actividad;
-- la persona asignada recibe el [aviso en la app](../glosario.md#aviso-en-la-app) «Nueva tarea asignada:
+- la persona asignada recibe, con enlace a la tarea, el [aviso en la app](../glosario.md#aviso-en-la-app) «Nueva tarea asignada:
   {título}».
 
 Las tareas que crean otros módulos no generan ni seguidores ni este aviso.
@@ -157,7 +191,6 @@ Las tareas que crean otros módulos no generan ni seguidores ni este aviso.
 > TODO: confirmar varios comportamientos de las acciones.
 > - **Eliminar varias:** se quitan de la lista también las no manuales, aunque no se borran.
 > - **Errores al cambiar el estado:** se deshace el cambio sin avisar.
-> - **Enlace desde incidentes:** abre la lista, no la tarea concreta.
 
 ## Validaciones
 
@@ -192,7 +225,7 @@ tratamiento, la acción pasa a completada. Al reabrir la tarea se borra la fecha
 
 ## Vistas relacionadas
 
-- [Kanban](kanban.md), [Calendario de tareas](tareas-calendario.md), [Métricas de tareas](tareas-metricas.md),
+- [Inicio](dashboard.md), [Aprobaciones](aprobaciones.md), [Kanban](kanban.md), [Calendario de tareas](tareas-calendario.md), [Métricas de tareas](tareas-metricas.md),
   [Plantillas de tareas](tareas-plantillas.md), [Tareas recurrentes](tareas-recurrentes.md).
 - [Brechas](brechas.md), [Detalle de incidente](incidente-detalle.md), [Evaluación FMEA](fmea-evaluacion.md).
 - Negocio: [Tareas](../negocio/tareas.md).

@@ -1,15 +1,13 @@
 'use client'
 
 import { useState, useMemo, useTransition, useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Search, Plus, Trash2, Loader2, ListTodo, Activity, AlertOctagon,
-  CalendarClock, User, Tag, X as XIcon, Calendar, Download,
-  CheckSquare, Square, ChevronDown, Bookmark, BookmarkPlus, Trash, LayoutTemplate, RefreshCw,
-  CalendarDays, BarChart2,
+  Search, Trash2, Loader2, ListTodo, Tag, X as XIcon, Calendar, Download, ArrowRight, SlidersHorizontal,
+  CheckSquare, Square, ChevronDown, Bookmark, BookmarkPlus, Trash,
 } from 'lucide-react'
-import type { TaskRow, TaskSummary, TaskStatus, TaskPriority, TaskSourceType } from '@/lib/tasks/types'
+import type { TaskRow, TaskStatus, TaskPriority, TaskSourceType } from '@/lib/tasks/types'
 import {
   TASK_STATUS_LABELS,
   TASK_PRIORITY_LABELS,
@@ -29,6 +27,10 @@ import {
 } from '@/app/(app)/tareas/actions'
 import { CreateTaskModal, type Member, type System } from './CreateTaskModal'
 import { TaskDetailPanel } from './TaskDetailPanel'
+import { WorkHeader, useWorkScope } from './WorkHeader'
+import { StepRow, WorkEmpty, WorkList, WorkRow, WorkSection } from './WorkSections'
+import { isTaskOpen } from '@/lib/tasks/origin'
+import { requestedToOthers, type WorkSteps } from '@/lib/tasks/work'
 
 // ─── Badge helpers ────────────────────────────────────────────────────────────
 
@@ -169,8 +171,8 @@ function SavedViewsMenu({
   }
 
   const hasActiveFilters = !!(
-    currentFilters.search || currentFilters.statusFilter || currentFilters.priorityFilter ||
-    currentFilters.sourceFilter || currentFilters.assigneeFilter || currentFilters.myTasksOnly ||
+    currentFilters.search || currentFilters.statusFilter !== 'abiertas' || currentFilters.priorityFilter ||
+    currentFilters.sourceFilter || currentFilters.assigneeFilter || !currentFilters.myTasksOnly ||
     currentFilters.tagFilter.length || currentFilters.dueDateFrom || currentFilters.dueDateTo
   )
 
@@ -303,7 +305,7 @@ function TaskListRow({ task, selected, onToggleSelect, onStatusChange, onDelete,
 
   return (
     <div
-      className={`grid grid-cols-[32px_2.5fr_1fr_1fr_0.9fr_1.1fr_0.8fr_80px] gap-3 items-center px-4 py-3 hover:bg-ltbg transition-colors group border-b border-ltb last:border-0 ${
+      className={`grid grid-cols-[32px_2.4fr_1.2fr_0.9fr_0.8fr_1.1fr_0.8fr_132px] gap-3 items-center px-4 py-3 hover:bg-ltbg transition-colors group border-b border-ltb last:border-0 ${
         selected ? 'bg-cyan-dim/10' : ''
       }`}
     >
@@ -317,7 +319,9 @@ function TaskListRow({ task, selected, onToggleSelect, onStatusChange, onDelete,
 
       {/* Title */}
       <div className="min-w-0 cursor-pointer" onClick={() => onOpenDetail(task)}>
-        <p className="font-sora text-[13px] text-ltt font-medium truncate">{task.title}</p>
+        <button type="button" onClick={e => { e.stopPropagation(); onOpenDetail(task) }} className="block max-w-full text-left font-sora text-[13px] text-ltt font-medium truncate hover:underline">
+          {task.title}
+        </button>
         {task.description && (
           <p className="font-sora text-[11px] text-lttm truncate mt-0.5">{task.description}</p>
         )}
@@ -335,6 +339,7 @@ function TaskListRow({ task, selected, onToggleSelect, onStatusChange, onDelete,
       {/* Sistema */}
       <div className="min-w-0 cursor-pointer" onClick={() => onOpenDetail(task)}>
         <p className="font-sora text-[12px] text-ltt2 truncate">{task.system_name ?? '—'}</p>
+        <p className="font-sora text-[11.5px] text-ltt2 truncate">{task.origin?.step ?? taskSourceLabel(task.source_type)}</p>
       </div>
 
       {/* Asignado */}
@@ -379,7 +384,8 @@ function TaskListRow({ task, selected, onToggleSelect, onStatusChange, onDelete,
           <button
             onClick={() => onDelete(task.id)}
             disabled={deleting === task.id}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-lttm hover:text-re hover:bg-redim transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50"
+            aria-label={`Eliminar la tarea ${task.title}`}
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-lttm hover:text-re hover:bg-redim transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-50"
             title="Eliminar tarea"
           >
             {deleting === task.id ? (
@@ -389,10 +395,22 @@ function TaskListRow({ task, selected, onToggleSelect, onStatusChange, onDelete,
             )}
           </button>
         )}
-        {task.source_type !== 'manual' && (
-          <span className="font-plex text-[9px] uppercase tracking-[0.5px] text-lttm opacity-0 group-hover:opacity-100">
-            {taskSourceLabel(task.source_type).split(' ')[0]}
-          </span>
+        {task.origin?.href && isTaskOpen(task) ? (
+          <Link
+            href={task.origin.href}
+            title={`Ir al paso: ${task.origin.step}`}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[7px] border border-ltb bg-ltcard2 font-sora text-[12px] font-medium text-ltt hover:border-cyan-border transition-colors"
+          >
+            Continuar <ArrowRight aria-hidden="true" size={12} /><span className="sr-only">: {task.title}</span>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onOpenDetail(task)}
+            className="px-2.5 py-1.5 rounded-[7px] border border-ltb bg-ltcard2 font-sora text-[12px] font-medium text-ltt hover:border-cyan-border transition-colors"
+          >
+            Abrir<span className="sr-only">: {task.title}</span>
+          </button>
         )}
       </div>
     </div>
@@ -460,33 +478,6 @@ function BulkBar({
   )
 }
 
-// ─── Summary cards ────────────────────────────────────────────────────────────
-
-type SummaryCard = {
-  label: string
-  value: number
-  icon:  React.ReactNode
-  accent: string
-  bar:    string
-}
-
-function KpiCard({ label, value, icon, accent, bar }: SummaryCard) {
-  return (
-    <div className="relative bg-ltcard border border-ltb rounded-[12px] overflow-hidden">
-      <div className={`absolute top-0 left-0 right-0 h-[3px] ${bar}`} />
-      <div className="p-4 px-5">
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-plex text-[10.5px] uppercase tracking-wider text-lttm">{label}</span>
-          <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${accent}`}>
-            {icon}
-          </div>
-        </div>
-        <span className="font-sora font-bold text-[32px] text-ltt leading-none">{value}</span>
-      </div>
-    </div>
-  )
-}
-
 // ─── Filter select style ──────────────────────────────────────────────────────
 
 const filterSelectCls =
@@ -494,16 +485,37 @@ const filterSelectCls =
 
 // ─── Main view ────────────────────────────────────────────────────────────────
 
+/** Solicitud de aprobación, la decida quien mira o la haya pedido. */
+export type WorkApproval = {
+  id:           string
+  title:        string
+  type:         string
+  requestedBy:  string | null
+  consultation: boolean
+}
+
+/** «Abiertas» es el valor de partida; vacío son todas. */
+type StatusFilter = TaskStatus | 'abiertas' | ''
+
 type Props = {
   tasks:            TaskRow[]
-  summary:          TaskSummary
   members:          Member[]
   systems:          System[]
   currentProfileId: string | null
+  /** Pasos del recorrido de los sistemas que aún no tienen tarea. */
+  steps:            WorkSteps
+  /** Las que puede decidir quien mira. */
+  approvals:        WorkApproval[]
+  /** Las que ha pedido quien mira y siguen abiertas. */
+  requests:         WorkApproval[]
 }
 
-export function TasksView({ tasks: initialTasks, summary, members, systems, currentProfileId }: Props) {
+export function TasksView({ tasks: initialTasks, members, systems, currentProfileId, steps, approvals, requests }: Props) {
   const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+  const [scope, setScope] = useWorkScope()
+  const mias = scope === 'mias'
   const [tasks,           setTasks]           = useState(initialTasks)
 
   // `useState(prop)` congela el valor en el primer montaje. Sin esto,
@@ -516,11 +528,11 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
   useEffect(() => { setTasks(initialTasks) }, [initialTasks])
 
   const [search,          setSearch]          = useState('')
-  const [statusFilter,    setStatusFilter]    = useState<TaskStatus | ''>('')
+  const [statusFilter,    setStatusFilter]    = useState<StatusFilter>('abiertas')
   const [priorityFilter,  setPriorityFilter]  = useState<TaskPriority | ''>('')
   const [sourceFilter,    setSourceFilter]    = useState<TaskSourceType | ''>('')
   const [assigneeFilter,  setAssigneeFilter]  = useState('')
-  const [myTasksOnly,     setMyTasksOnly]     = useState(false)
+  const [showFilters,     setShowFilters]     = useState(false)
   const [tagFilter,       setTagFilter]       = useState<string[]>([])
   const [dueDateFrom,     setDueDateFrom]     = useState('')
   const [dueDateTo,       setDueDateTo]       = useState('')
@@ -537,7 +549,24 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
     void getSavedViewsAction().then(setSavedViews)
   }, [])
 
-  const effectiveAssigneeFilter = myTasksOnly ? (currentProfileId ?? '') : assigneeFilter
+  // Los avisos y los enlaces de otras pantallas llevan la tarea en la dirección.
+  const pedida = params.get('task') ?? params.get('taskId')
+  useEffect(() => {
+    if (!pedida) return
+    const tarea = initialTasks.find(t => t.id === pedida)
+    if (tarea) setSelectedTask(tarea)
+    // Solo al llegar: al guardar, la ficha ya tiene los datos nuevos.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedida])
+
+  function closeDetail() {
+    setSelectedTask(null)
+    if (!pedida) return
+    const q = new URLSearchParams(params.toString())
+    q.delete('task')
+    q.delete('taskId')
+    router.replace(q.toString() ? `${pathname}?${q}` : pathname, { scroll: false })
+  }
 
   // Todos los tags únicos presentes en las tareas
   const allTags = useMemo(() => {
@@ -549,16 +578,16 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
   const filtered = useMemo(() => {
     return tasks.filter(t => {
       if (search && !t.title.toLowerCase().includes(search.toLowerCase())) return false
-      if (statusFilter && t.status !== statusFilter) return false
+      if (statusFilter === 'abiertas' ? !isTaskOpen(t) : statusFilter && t.status !== statusFilter) return false
       if (priorityFilter && t.priority !== priorityFilter) return false
       if (sourceFilter && t.source_type !== sourceFilter) return false
-      if (effectiveAssigneeFilter && t.assignee_id !== effectiveAssigneeFilter) return false
+      if (mias ? t.assignee_id !== currentProfileId : assigneeFilter && t.assignee_id !== assigneeFilter) return false
       if (tagFilter.length > 0 && !tagFilter.every(tag => t.tags.includes(tag))) return false
       if (dueDateFrom && (!t.due_date || t.due_date < dueDateFrom)) return false
       if (dueDateTo   && (!t.due_date || t.due_date > dueDateTo))   return false
       return true
     })
-  }, [tasks, search, statusFilter, priorityFilter, sourceFilter, effectiveAssigneeFilter, tagFilter, dueDateFrom, dueDateTo])
+  }, [tasks, search, statusFilter, priorityFilter, sourceFilter, mias, currentProfileId, assigneeFilter, tagFilter, dueDateFrom, dueDateTo])
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -644,7 +673,7 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
   // ── Saved views handlers ─────────────────────────────────────────────────
 
   function buildCurrentFilters(): ActiveFilters {
-    return { search, statusFilter, priorityFilter, sourceFilter, assigneeFilter, myTasksOnly, tagFilter, dueDateFrom, dueDateTo }
+    return { search, statusFilter, priorityFilter, sourceFilter, assigneeFilter, myTasksOnly: mias, tagFilter, dueDateFrom, dueDateTo }
   }
 
   async function handleSaveView(name: string, scope: 'personal' | 'shared') {
@@ -662,11 +691,12 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
   function handleLoadView(view: SavedView) {
     const f = view.filters as Partial<ActiveFilters>
     setSearch(f.search ?? '')
-    setStatusFilter((f.statusFilter ?? '') as TaskStatus | '')
+    setStatusFilter((f.statusFilter ?? '') as StatusFilter)
     setPriorityFilter((f.priorityFilter ?? '') as TaskPriority | '')
     setSourceFilter((f.sourceFilter ?? '') as TaskSourceType | '')
     setAssigneeFilter(f.assigneeFilter ?? '')
-    setMyTasksOnly(f.myTasksOnly ?? false)
+    setScope(f.myTasksOnly ? 'mias' : 'equipo')
+    setShowFilters(true)
     setTagFilter(f.tagFilter ?? [])
     setDueDateFrom(f.dueDateFrom ?? '')
     setDueDateTo(f.dueDateTo ?? '')
@@ -680,98 +710,41 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
 
   // ── Derived counts ───────────────────────────────────────────────────────
 
-  const inProgressCount = tasks.filter(t => t.status === 'in_progress').length
-  const blockedCount    = tasks.filter(t => t.status === 'blocked').length
-  const allSelected     = filtered.length > 0 && selectedIds.size === filtered.length
+  const filtrosActivos = [
+    statusFilter !== 'abiertas', priorityFilter, sourceFilter, !mias && assigneeFilter, tagFilter.length > 0, dueDateFrom || dueDateTo,
+  ].filter(Boolean).length
+  const delAmbito = tasks.filter(t => isTaskOpen(t) && (!mias || t.assignee_id === currentProfileId))
+  const pedidas = requestedToOthers(tasks, currentProfileId)
+  const allSelected = filtered.length > 0 && selectedIds.size === filtered.length
 
   return (
     <>
       <div className="max-w-[1280px] w-full mx-auto flex flex-col gap-6 animate-fadein pb-10">
-        {/* Header */}
-        <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <ListTodo size={13} className="text-lttm" />
-                <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm">Mi trabajo</p>
-              </div>
-              <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Gestión de Tareas</h1>
-              <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">
-                Seguimiento de tareas de cumplimiento — manuales y generadas automáticamente
-              </p>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                href="/tareas/calendario"
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-ltbg border border-ltb rounded-[8px] font-sora text-[13px] text-lttm hover:text-ltt hover:border-brand-cyan transition-all"
-              >
-                <CalendarDays className="w-4 h-4" />
-                Calendario
-              </Link>
-              <Link
-                href="/tareas/metricas"
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-ltbg border border-ltb rounded-[8px] font-sora text-[13px] text-lttm hover:text-ltt hover:border-brand-cyan transition-all"
-              >
-                <BarChart2 className="w-4 h-4" />
-                Métricas
-              </Link>
-              <Link
-                href="/tareas/recurrentes"
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-ltbg border border-ltb rounded-[8px] font-sora text-[13px] text-lttm hover:text-ltt hover:border-brand-cyan transition-all"
-              >
-                <RefreshCw className="w-4 h-4" />
-                Recurrentes
-              </Link>
-              <Link
-                href="/tareas/plantillas"
-                className="flex items-center gap-1.5 px-3.5 py-2.5 bg-ltbg border border-ltb rounded-[8px] font-sora text-[13px] text-lttm hover:text-ltt hover:border-brand-cyan transition-all"
-              >
-                <LayoutTemplate className="w-4 h-4" />
-                Plantillas
-              </Link>
-              <button
-                onClick={() => setShowCreate(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-brand-cyan to-brand-blue text-white rounded-[8px] font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                Nueva tarea
-              </button>
-            </div>
-          </div>
-        </section>
+        <WorkHeader scope={scope} onScope={(v) => { setScope(v); setSelectedIds(new Set()) }} onCreate={() => setShowCreate(true)} />
 
-        {/* KPI cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <KpiCard
-            label="Total tareas"
-            value={summary.total}
-            icon={<ListTodo className="w-3.5 h-3.5 text-brand-cyan" />}
-            accent="bg-cyan-dim"
-            bar="bg-gradient-to-r from-brand-cyan to-brand-blue"
-          />
-          <KpiCard
-            label="En progreso"
-            value={inProgressCount}
-            icon={<Activity className="w-3.5 h-3.5 text-brand-blue" />}
-            accent="bg-blue-dim"
-            bar="bg-gradient-to-r from-brand-blue to-brand-cyan"
-          />
-          <KpiCard
-            label="Bloqueadas"
-            value={blockedCount}
-            icon={<AlertOctagon className="w-3.5 h-3.5 text-re" />}
-            accent="bg-redim"
-            bar="bg-gradient-to-r from-re to-[#ef5350]"
-          />
-          <KpiCard
-            label="Vencidas"
-            value={summary.overdue}
-            icon={<CalendarClock className="w-3.5 h-3.5 text-or" />}
-            accent="bg-ordim"
-            bar="bg-gradient-to-r from-or to-[#f59e0b]"
-          />
-        </div>
+        {steps.mine.length > 0 && (
+          <WorkSection title="Pasos de tus sistemas" count={steps.mine.length} help="Lo que puedes hacer ya en el recorrido de cada sistema.">
+            <WorkList>{steps.mine.map(p => <StepRow key={p.id} step={p} />)}</WorkList>
+          </WorkSection>
+        )}
 
+        <WorkSection title="Aprobaciones" count={approvals.length}>
+          {approvals.length === 0 ? <WorkEmpty>No tienes nada que aprobar.</WorkEmpty> : (
+            <WorkList>
+              {approvals.map(a => (
+                <WorkRow
+                  key={a.id}
+                  title={a.title}
+                  detail={`${a.type}${a.consultation ? ' · piden tu dictamen' : ''}${a.requestedBy ? ` · lo pide ${a.requestedBy}` : ''}`}
+                  cta="Revisar"
+                  href="/aprobaciones"
+                />
+              ))}
+            </WorkList>
+          )}
+        </WorkSection>
+
+        <WorkSection title="Tareas" count={delAmbito.length}>
         {/* Table card */}
         <div className="bg-ltcard border border-ltb rounded-[12px] shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
 
@@ -791,7 +764,8 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
 
             {/* Status */}
             <div className="relative">
-              <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as TaskStatus | '')} className={filterSelectCls}>
+              <select aria-label="Estado" value={statusFilter} onChange={e => setStatusFilter(e.target.value as StatusFilter)} className={filterSelectCls}>
+                <option value="abiertas">Abiertas</option>
                 <option value="">Todos los estados</option>
                 {(['todo', 'in_progress', 'blocked', 'in_review', 'done', 'cancelled'] as TaskStatus[]).map(s => (
                   <option key={s} value={s}>{TASK_STATUS_LABELS[s]}</option>
@@ -800,58 +774,15 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
               <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
             </div>
 
-            {/* Priority */}
-            <div className="relative">
-              <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value as TaskPriority | '')} className={filterSelectCls}>
-                <option value="">Todas las prioridades</option>
-                {(['low', 'medium', 'high', 'critical'] as TaskPriority[]).map(p => (
-                  <option key={p} value={p}>{TASK_PRIORITY_LABELS[p]}</option>
-                ))}
-              </select>
-              <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
-            </div>
-
-            {/* Source */}
-            <div className="relative">
-              <select value={sourceFilter} onChange={e => setSourceFilter(e.target.value as TaskSourceType | '')} className={filterSelectCls}>
-                <option value="">Todos los orígenes</option>
-                {TASK_SOURCE_ORDER.map(s => (
-                  <option key={s} value={s}>{TASK_SOURCE_LABELS[s]}</option>
-                ))}
-              </select>
-              <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
-            </div>
-
-            {/* Assignee */}
-            <div className="relative">
-              <select
-                value={myTasksOnly ? '' : assigneeFilter}
-                onChange={e => { setAssigneeFilter(e.target.value); setMyTasksOnly(false) }}
-                disabled={myTasksOnly}
-                className={filterSelectCls + (myTasksOnly ? ' opacity-40 cursor-not-allowed' : '')}
-              >
-                <option value="">Todos los asignados</option>
-                {members.map(m => (
-                  <option key={m.id} value={m.id}>{m.full_name || m.email || m.id.slice(0, 8)}</option>
-                ))}
-              </select>
-              <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
-            </div>
-
-            {/* Mis tareas */}
-            {currentProfileId && (
-              <button
-                onClick={() => { setMyTasksOnly(v => !v); setAssigneeFilter('') }}
-                className={`flex items-center gap-1.5 px-3 h-[36px] rounded-lg border font-sora text-[12px] transition-all ${
-                  myTasksOnly
-                    ? 'bg-cyan-dim text-brand-cyan border-cyan-border'
-                    : 'bg-ltbg text-lttm border-ltb hover:text-ltt hover:border-brand-cyan'
-                }`}
-              >
-                <User className="w-3.5 h-3.5" />
-                Mis tareas
-              </button>
-            )}
+            <button
+              type="button"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters(v => !v)}
+              className="flex items-center gap-1.5 px-3 h-[36px] rounded-lg border border-ltb bg-ltbg font-sora text-[12px] text-ltt hover:border-brand-cyan transition-all"
+            >
+              <SlidersHorizontal aria-hidden="true" className="w-3.5 h-3.5" />
+              Filtros{filtrosActivos > 0 && ` (${filtrosActivos})`}
+            </button>
 
             {/* Saved views */}
             <SavedViewsMenu
@@ -873,14 +804,46 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
               <Download className="w-3.5 h-3.5" />
               CSV
             </button>
-
-            <span className="font-plex text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-cyan-dim text-brand-cyan border border-cyan-border ml-auto">
-              {filtered.length} TAREA{filtered.length !== 1 ? 'S' : ''}
-            </span>
           </div>
 
-          {/* Filter row 2: tags + date range */}
-          <div className="px-5 py-2.5 border-b border-ltb bg-ltcard2 flex items-center gap-3 flex-wrap">
+          {/* Más filtros */}
+          {showFilters && (
+          <div className="px-5 py-3 border-b border-ltb bg-ltcard2 flex items-center gap-3 flex-wrap">
+            {/* Priority */}
+            <div className="relative">
+              <select aria-label="Prioridad" value={priorityFilter} onChange={e => setPriorityFilter(e.target.value as TaskPriority | '')} className={filterSelectCls}>
+                <option value="">Todas las prioridades</option>
+                {(['low', 'medium', 'high', 'critical'] as TaskPriority[]).map(p => (
+                  <option key={p} value={p}>{TASK_PRIORITY_LABELS[p]}</option>
+                ))}
+              </select>
+              <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
+            </div>
+
+            {/* Source */}
+            <div className="relative">
+              <select aria-label="Origen" value={sourceFilter} onChange={e => setSourceFilter(e.target.value as TaskSourceType | '')} className={filterSelectCls}>
+                <option value="">Todos los orígenes</option>
+                {TASK_SOURCE_ORDER.map(s => (
+                  <option key={s} value={s}>{TASK_SOURCE_LABELS[s]}</option>
+                ))}
+              </select>
+              <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
+            </div>
+
+            {/* Assignee */}
+            {!mias && (
+              <div className="relative">
+                <select aria-label="Asignado a" value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)} className={filterSelectCls}>
+                  <option value="">Todos los asignados</option>
+                  {members.map(m => (
+                    <option key={m.id} value={m.id}>{m.full_name || m.email || m.id.slice(0, 8)}</option>
+                  ))}
+                </select>
+                <svg className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-lttm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M6 9l6 6 6-6" /></svg>
+              </div>
+            )}
+
             {/* Tag chips */}
             {allTags.length > 0 && (
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -938,6 +901,7 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
               )}
             </div>
           </div>
+          )}
 
           {/* Bulk action bar */}
           {selectedIds.size > 0 && (
@@ -951,7 +915,7 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
           )}
 
           {/* Column headers */}
-          <div className="grid grid-cols-[32px_2.5fr_1fr_1fr_0.9fr_1.1fr_0.8fr_80px] gap-3 px-4 py-2.5 border-b border-ltb bg-ltbg">
+          <div className="grid grid-cols-[32px_2.4fr_1.2fr_0.9fr_0.8fr_1.1fr_0.8fr_132px] gap-3 px-4 py-2.5 border-b border-ltb bg-ltbg">
             {/* Select all */}
             <div
               className="flex items-center justify-center cursor-pointer"
@@ -963,7 +927,7 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
                 : <Square className="w-4 h-4 text-lttm" />
               }
             </div>
-            {['Tarea', 'Sistema', 'Asignado', 'Prioridad', 'Estado', 'Vencimiento', ''].map((col, i) => (
+            {['Tarea', 'Sistema y paso', 'Asignado', 'Prioridad', 'Estado', 'Vencimiento', ''].map((col, i) => (
               <span key={i} className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">
                 {col}
               </span>
@@ -972,19 +936,13 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
 
           {/* Rows */}
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-lttm">
-              <ListTodo className="w-10 h-10 mb-3 opacity-30" />
+            <div className="flex flex-col items-center justify-center py-10 text-ltt2">
+              <ListTodo aria-hidden="true" className="w-8 h-8 mb-3 opacity-30" />
               <p className="font-sora text-[13px]">
-                {tasks.length === 0 ? 'No hay tareas aún' : 'No hay tareas con estos filtros'}
+                {delAmbito.length > 0 || search || filtrosActivos > 0
+                  ? 'No hay tareas con estos filtros.'
+                  : mias ? 'No tienes tareas.' : 'El equipo no tiene tareas abiertas.'}
               </p>
-              {tasks.length === 0 && (
-                <button
-                  onClick={() => setShowCreate(true)}
-                  className="mt-4 font-sora text-[12px] text-brand-cyan hover:underline"
-                >
-                  Crear la primera tarea
-                </button>
-              )}
             </div>
           ) : (
             <div>
@@ -1003,6 +961,35 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
             </div>
           )}
         </div>
+        </WorkSection>
+
+        {mias ? (
+          <WorkSection title="Has pedido a otras personas" count={pedidas.length + requests.length} help="Tareas que has creado para otra persona y aprobaciones que has solicitado.">
+            {pedidas.length + requests.length === 0 ? <WorkEmpty>No tienes nada pedido a otras personas.</WorkEmpty> : (
+              <WorkList>
+                {pedidas.map(t => (
+                  <WorkRow
+                    key={t.id}
+                    title={t.title}
+                    detail={[t.system_name, t.origin?.step ?? 'Tarea', TASK_STATUS_LABELS[t.status]].filter(Boolean).join(' · ')}
+                    aside={t.assignee_name}
+                    cta="Ver"
+                    onOpen={() => setSelectedTask(t)}
+                  />
+                ))}
+                {requests.map(a => (
+                  <WorkRow key={a.id} title={a.title} detail={`${a.type} · pendiente de aprobación`} cta="Ver" href="/aprobaciones" />
+                ))}
+              </WorkList>
+            )}
+          </WorkSection>
+        ) : (
+          <WorkSection title="De otras personas" count={steps.others.length} help="Pasos de los sistemas que dependen de otras personas.">
+            {steps.others.length === 0 ? <WorkEmpty>Nadie más tiene pasos pendientes.</WorkEmpty> : (
+              <WorkList>{steps.others.map(p => <StepRow key={p.id} step={p} others />)}</WorkList>
+            )}
+          </WorkSection>
+        )}
       </div>
 
       {showCreate && (
@@ -1020,7 +1007,7 @@ export function TasksView({ tasks: initialTasks, summary, members, systems, curr
           members={members}
           systems={systems}
           currentProfileId={currentProfileId ?? ''}
-          onClose={() => setSelectedTask(null)}
+          onClose={closeDetail}
           onUpdated={handleTaskUpdated}
           onDeleted={handleTaskDeleted}
         />

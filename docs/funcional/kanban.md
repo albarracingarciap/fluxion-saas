@@ -4,10 +4,11 @@ titulo: Kanban
 tipo: funcional
 modulo: tareas
 audiencia: tecnica
-version: 0.1
+version: 0.2
 fuente:
   - apps/web/app/(app)/kanban/page.tsx
   - apps/web/components/tasks/KanbanView.tsx
+  - apps/web/components/tasks/WorkHeader.tsx
   - apps/web/app/(app)/tareas/actions.ts
   - apps/web/lib/tasks/types.ts
 ---
@@ -18,13 +19,13 @@ Tablero de las [tareas](../glosario.md#tarea) por estado, con límites de trabaj
 
 ## Propósito
 
-Mover las tareas entre estados y ordenarlas arrastrándolas. La vista dice: «Arrastra entre columnas para
-cambiar estado · arrastra dentro de la columna para reordenar».
+Mover las tareas entre estados y ordenarlas arrastrándolas. La vista dice: «Arrastra una tarea a otra columna
+para cambiar su estado, o dentro de la columna para ordenarla.».
 
 ## Acceso y permisos
 
 - **Ruta:** `/kanban`
-- **Menú:** **Mi trabajo › Tablero**.
+- **Menú:** **Mi trabajo › Tareas**, vista **Tablero**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |
@@ -36,6 +37,8 @@ cambiar estado · arrastra dentro de la columna para reordenar».
 Si un rol no tiene permiso, el movimiento o los límites no se guardan y la vista no avisa.
 
 ## Campos
+
+**Cabecera:** la de [Mi trabajo](tareas.md#campos), con **Mías** o **Del equipo**.
 
 **Columnas:** Pendiente, En progreso, Bloqueada, En revisión y Completada. Las tareas canceladas no
 aparecen.
@@ -51,8 +54,8 @@ Al pulsarla se abre la misma ficha que en [Tareas](tareas.md#campos).
 
 **Filtros:**
 - **Buscar tarea...**;
-- prioridad y asignado;
-- **Mis tareas**.
+- prioridad;
+- asignado, solo con **Del equipo**.
 
 **Carriles:** **Sin agrupar**, **Prioridad** o **Asignado**.
 

@@ -502,7 +502,7 @@ function RunsHistory({ recurrenceId, onClose }: { recurrenceId: string; onClose:
                   </div>
                   {run.task_id && (
                     <Link
-                      href="/tareas"
+                      href={`/tareas?task=${run.task_id}`}
                       className="shrink-0 font-sora text-[11px] text-brand-cyan hover:underline"
                     >
                       Ver →

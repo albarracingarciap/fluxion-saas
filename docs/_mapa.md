@@ -163,9 +163,9 @@ Las pestañas y las subrutas de instantáneas se documentan dentro de su vista.
 | FUN-COSTE-USO | `docs/funcional/coste-uso-ia.md` | funcional | tecnica | coste-uso-ia | `(app)/observabilidad/page.tsx`, `lib/telemetry/data.ts` | borrador |
 | FUN-TARIFAS | `docs/funcional/tarifas-modelos.md` | funcional | tecnica | coste-uso-ia | `(app)/observabilidad/tarifas/*` | borrador |
 | FUN-PRESUPUESTOS | `docs/funcional/presupuestos.md` | funcional | tecnica | coste-uso-ia | `(app)/observabilidad/presupuestos/*` | borrador |
-| FUN-TAREAS | `docs/funcional/tareas.md` | funcional | tecnica | tareas | `(app)/tareas/{page.tsx,actions.ts}`, `components/tasks/{TasksView,TaskDetailPanel,CreateTaskModal,TaskComments,TaskAttachments,TaskChecklist,TaskActivity}.tsx` | borrador |
-| FUN-KANBAN | `docs/funcional/kanban.md` | funcional | tecnica | tareas | `(app)/kanban/page.tsx`, `components/tasks/KanbanView.tsx` | borrador |
-| FUN-TAREAS-CALENDARIO | `docs/funcional/tareas-calendario.md` | funcional | tecnica | tareas | `(app)/tareas/calendario/page.tsx`, `components/tasks/CalendarView.tsx` | borrador |
+| FUN-TAREAS | `docs/funcional/tareas.md` | funcional | tecnica | tareas | `(app)/tareas/{page.tsx,actions.ts}`, `lib/tasks/{origin,origin-server,screen,work}.ts`, `components/tasks/{WorkHeader,WorkSections,TasksView,TaskDetailPanel,CreateTaskModal,TaskComments,TaskAttachments,TaskChecklist,TaskActivity}.tsx` | borrador |
+| FUN-KANBAN | `docs/funcional/kanban.md` | funcional | tecnica | tareas | `(app)/kanban/page.tsx`, `components/tasks/{KanbanView,WorkHeader}.tsx` | borrador |
+| FUN-TAREAS-CALENDARIO | `docs/funcional/tareas-calendario.md` | funcional | tecnica | tareas | `(app)/tareas/calendario/page.tsx`, `components/tasks/{CalendarView,WorkHeader}.tsx` | borrador |
 | FUN-TAREAS-METRICAS | `docs/funcional/tareas-metricas.md` | funcional | tecnica | tareas | `(app)/tareas/metricas/page.tsx`, `components/tasks/MetricsView.tsx`, `lib/tasks/metrics.ts` | borrador |
 | FUN-TAREAS-PLANTILLAS | `docs/funcional/tareas-plantillas.md` | funcional | tecnica | tareas | `(app)/tareas/plantillas/page.tsx`, `components/tasks/PlantillasView.tsx` | borrador |
 | FUN-TAREAS-RECURRENTES | `docs/funcional/tareas-recurrentes.md` | funcional | tecnica | tareas | `(app)/tareas/recurrentes/page.tsx`, `components/tasks/RecurrentTasksView.tsx` | borrador |

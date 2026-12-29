@@ -103,7 +103,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 2 · Abrir sin crear | Integrado en `main` | — | 2026-12-28 | No |
 | Rediseño, fase 1 · Menú y ubicación | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 3 · Recorrido del sistema y C-30 | Integrado en `main` | — | 2026-12-29 | No |
-| Rediseño, fase 4 · Inicio y lista de sistemas | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 4 · Inicio y lista de sistemas | Integrado en `main` | — | 2026-12-29 | No |
+| Rediseño, fase 5 · Mi trabajo | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3210,3 +3211,34 @@ decía en qué paso estaba cada uno ni qué le faltaba.
 **Verificación.** `npm test` 282/282 (trece tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
 `npm run build` correctos. Inicio probado en el navegador con una base de datos simulada como Administrador,
 Responsable del SGAI y Lector; la lista, como Administrador. No se ha probado contra la base de datos real.
+
+---
+
+## Rediseño, fase 5 · Mi trabajo
+
+**Fecha:** 2026-12-29 · **Migración:** no
+
+**Problema.** Tareas, tablero, calendario y aprobaciones eran pantallas separadas. Una tarea no llevaba al sitio donde
+se hace el trabajo y seguía abierta después de hacerlo.
+
+**Cambios.**
+- **Mi trabajo** reúne en la vista **Lista** los pasos pendientes de los sistemas, las aprobaciones, las tareas y lo
+  pedido a otras personas. Detalle en [Tareas](../funcional/tareas.md).
+- **Lista**, **Tablero** y **Calendario** son tres vistas de lo mismo, con el filtro **Mías** o **Del equipo**.
+- Cada tarea indica su sistema y su paso, y **Continuar** lleva a él (`lib/tasks/origin.ts`).
+- Las tareas de acciones del plan, modos de fallo delegados, gaps, requerimientos de autoridades y evaluaciones se
+  completan solas cuando su paso está hecho. Se comprueba al abrir Mi trabajo o Inicio y en el
+  [proceso diario](../tecnica/tareas-programadas.md). Queda en la actividad de la tarea.
+- Los avisos de tareas abren la ficha de la tarea.
+
+**Efecto en los clientes.** Las tareas abiertas cuyo paso ya estaba hecho pasan a **Completada** la primera vez que se
+comprueban.
+
+**Se retira.** Las cuatro cifras de cabecera de la lista, que siguen en **Métricas**. **Métricas**, **Tareas
+recurrentes** y **Plantillas** pasan al menú **Más**.
+
+**Pendiente.** Un gap que se reabre conserva su tarea completada y no permite crear otra (TODO 325).
+
+**Verificación.** `npm test` 293/293 (once tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
+`npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
+SGAI y Lector. No se ha probado contra la base de datos real.

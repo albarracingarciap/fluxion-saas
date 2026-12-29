@@ -20,7 +20,7 @@ import { PLAN_PREPARER_ROLES } from '../auth/roles-flujo'
 import { getRoleLabel } from '../auth/role-labels'
 import { hasRole } from '../auth/roles'
 import { RECONCILE_ROLES } from '../ai-act/reconciliation'
-import { alertText, compareBacklog, stageProgress, type StageItem, type StageProgress, type SystemStage } from './stages'
+import { alertText, compareBacklog, stageProgress, type StageItem, type StageProgress, type StepKey, type SystemStage } from './stages'
 
 export type HomeMember = {
   id: string
@@ -57,6 +57,7 @@ export type HomeSystem = {
 
 export type HomeTask = {
   key: string
+  step: StepKey
   action: string
   href: string
   /** «Tú», un nombre, uno o varios roles, o «Sin asignar». */
@@ -73,6 +74,8 @@ export type HomeRow = {
   level: string | null
   progress: StageProgress
   task: HomeTask | null
+  /** Todo lo que se puede hacer ya, sea de quien sea (Mi trabajo, fase 5). */
+  tasks: HomeTask[]
   alert: string | null
 }
 
@@ -162,7 +165,7 @@ function taskFor(
   viewerId: string,
   approvals: readonly HomeApproval[],
 ): { task: HomeTask; approvalId: string | null } {
-  const base = { key: item.key, action: item.action, href: item.href }
+  const base = { key: item.key, step: item.step, action: item.action, href: item.href }
 
   const aprobacion = CON_APROBACION(item.key) ? approvals.find((a) => a.href === item.href) : undefined
   if (aprobacion) {
@@ -238,6 +241,7 @@ export function buildHomeView(input: {
       id: system.id, name: system.name, status: system.status, level: system.level,
       progress: stageProgress(system.stage),
       task: elegida?.task ?? null,
+      tasks: tareas.map((t) => t.task),
       alert: alertText(system.stage, elegida?.item.key ?? null),
     }
     return { system, row, item: elegida?.item ?? null }

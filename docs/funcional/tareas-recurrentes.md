@@ -25,7 +25,7 @@ Automatizar las tareas periódicas del SGAI, como revisiones mensuales o auditor
 ## Acceso y permisos
 
 - **Ruta:** `/tareas/recurrentes`
-- **Navegación:** botón **Recurrentes** de [Tareas](tareas.md). No tiene entrada en el menú.
+- **Navegación:** **Mi trabajo › Tareas**, menú **Más › Tareas recurrentes**.
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

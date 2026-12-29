@@ -4,6 +4,9 @@ import { getRoleLabel } from '@/lib/auth/role-labels'
 import { buildHomeView, type HomeApproval, type HomeMember, type HomeView } from '@/lib/evaluation-status/home'
 import { loadSystemStages } from '@/lib/evaluation-status/load'
 import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
+import { fetchTasks } from '@/lib/tasks/data'
+import { isTaskOpen } from '@/lib/tasks/origin'
+import { withOrigins } from '@/lib/tasks/origin-server'
 import { buildDeadlines, deadlineLimit, type Deadline, type DeadlineInput } from './deadlines'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -124,24 +127,20 @@ async function loadDeadlines(
 }
 
 /**
- * Datos de Inicio: lo siguiente para quien mira, dónde está cada sistema y qué
- * vence. `myApprovalIds` son las que quien mira puede decidir (`getMyPendingApprovals`).
+ * El recorrido de cada sistema y a quién le toca. Lo usan Inicio y Mi trabajo:
+ * así dicen lo mismo.
  */
-export async function loadHome(
+export async function loadWorkView(
   fluxion: FluxionClient,
   organizationId: string,
   viewerProfileId: string,
   myApprovalIds: readonly string[],
-): Promise<HomeData> {
-  const now = new Date()
-  const [stages, miembrosR, tareasR] = await Promise.all([
+) {
+  const [stages, miembrosR] = await Promise.all([
     loadSystemStages(fluxion, organizationId),
     fluxion.from('profiles').select('id, user_id, full_name, role, roles, is_active').eq('organization_id', organizationId),
-    fluxion.from('tasks').select('due_date')
-      .eq('organization_id', organizationId).eq('assignee_id', viewerProfileId).not('status', 'in', '(done,cancelled)'),
   ])
   if (miembrosR.error) console.error('[inicio] no se pudo cargar el equipo:', miembrosR.error)
-  if (tareasR.error) console.error('[inicio] no se pudieron cargar las tareas:', tareasR.error)
 
   const members: HomeMember[] = ((miembrosR.data ?? []) as Fila[])
     .filter((m) => m.is_active !== false)
@@ -152,20 +151,37 @@ export async function loadHome(
       role: m.role as string | null,
       roles: m.roles as string[] | null,
     }))
-  const activos = new Map(stages.filter((s) => s.status !== 'retirado').map((s) => [s.id, s.name]))
+  const approvals = await loadApprovals(organizationId, members, myApprovalIds)
+  const view = buildHomeView({
+    systems: stages.map((s) => ({ id: s.id, name: s.name, status: s.status, level: s.level, stage: s.stage, ...s.assignees })),
+    members, viewerId: viewerProfileId, approvals,
+  })
+  return { view, stages }
+}
 
-  const [approvals, vencimientos] = await Promise.all([
-    loadApprovals(organizationId, members, myApprovalIds),
-    loadDeadlines(fluxion, organizationId, activos, now),
+/**
+ * Datos de Inicio: lo siguiente para quien mira, dónde está cada sistema y qué
+ * vence. `myApprovalIds` son las que quien mira puede decidir (`getMyPendingApprovals`).
+ */
+export async function loadHome(
+  fluxion: FluxionClient,
+  organizationId: string,
+  viewerProfileId: string,
+  myApprovalIds: readonly string[],
+): Promise<HomeData> {
+  const now = new Date()
+  const [{ view, stages }, asignadas] = await Promise.all([
+    loadWorkView(fluxion, organizationId, viewerProfileId, myApprovalIds),
+    // Las que ya tienen hecho su paso se completan aquí: la cuenta coincide con Mi trabajo.
+    fetchTasks(fluxion, organizationId, { assigneeId: viewerProfileId }).then((t) => withOrigins(organizationId, t.filter(isTaskOpen))),
   ])
+  const activos = new Map(stages.filter((s) => s.status !== 'retirado').map((s) => [s.id, s.name]))
+  const vencimientos = await loadDeadlines(fluxion, organizationId, activos, now)
 
   const hoy = now.toISOString().slice(0, 10)
-  const tareas = (tareasR.data ?? []) as Array<{ due_date: string | null }>
+  const tareas = asignadas.filter(isTaskOpen)
   return {
-    view: buildHomeView({
-      systems: stages.map((s) => ({ id: s.id, name: s.name, status: s.status, level: s.level, stage: s.stage, ...s.assignees })),
-      members, viewerId: viewerProfileId, approvals,
-    }),
+    view,
     deadlines: vencimientos.deadlines,
     deadlinesIncomplete: vencimientos.incomplete,
     tasks: { open: tareas.length, overdue: tareas.filter((t) => t.due_date !== null && t.due_date < hoy).length },

@@ -4,10 +4,12 @@ titulo: Tareas
 tipo: negocio
 modulo: tareas
 audiencia: comercial
-version: 0.1
+version: 0.2
 fuente:
   - apps/web/app/(app)/tareas/actions.ts
   - apps/web/lib/tasks/types.ts
+  - apps/web/lib/tasks/origin.ts
+  - apps/web/lib/tasks/work.ts
   - apps/web/lib/tasks/metrics.ts
   - apps/web/components/tasks/TasksView.tsx
   - apps/web/components/tasks/KanbanView.tsx
@@ -74,7 +76,7 @@ stateDiagram-v2
    - una señal de riesgo crítica;
    - una acción correctora de un incidente.
 
-   La tarea muestra siempre su origen y el sistema al que pertenece.
+   La tarea muestra siempre el paso del que sale y el sistema al que pertenece, y lleva directamente a él.
 
 2. **Asignación.** Cada tarea tiene responsable, prioridad (baja, media, alta o crítica) y fecha
    límite. El responsable recibe un aviso al asignársela.
@@ -86,10 +88,13 @@ stateDiagram-v2
    - Admite comentarios con menciones, adjuntos de hasta 25 MB, una lista de comprobación y seguidores.
    - Todo cambio queda en su historial de actividad.
    - Cuando se completa una tarea nacida de una acción del plan de tratamiento, la acción se actualiza.
+   - Y al revés: cuando el paso queda hecho, la tarea se completa sola. Ocurre, por ejemplo, al resolver una brecha,
+     cerrar una mitigación o responder a un requerimiento.
 
    > TODO: confirmar qué otros orígenes, además del plan de tratamiento, se actualizan al completar la
    > tarea.
-4. **Organización.** Las tareas se ven de cinco formas:
+4. **Organización.** **Mi trabajo** reúne las tareas, las aprobaciones, los pasos pendientes de los sistemas y lo
+   pedido a otras personas. Se puede ver lo propio o lo del equipo, de estas formas:
    - **Lista**, con vistas guardadas personales o compartidas.
 
      > TODO: confirmar las vistas guardadas. Hoy no llegan a guardarse.

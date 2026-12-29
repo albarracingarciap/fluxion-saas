@@ -18,6 +18,8 @@ export type AreaKey =
 export type AreaTab = {
   label: string
   href: string
+  /** Otras pantallas en las que también está activa: las vistas de una misma pestaña. */
+  also?: readonly string[]
   /** Solo con un módulo que produzca descubrimientos. */
   needsDiscoveries?: boolean
   /** Roles que la ven. Sin definir: todos. */
@@ -99,9 +101,7 @@ export const AREAS: readonly Area[] = [
   {
     key: 'trabajo', label: 'Mi trabajo', sub: 'Tareas y aprobaciones', href: '/tareas',
     tabs: [
-      { label: 'Tareas', href: '/tareas' },
-      { label: 'Tablero', href: '/kanban' },
-      { label: 'Calendario', href: '/tareas/calendario' },
+      { label: 'Tareas', href: '/tareas', also: ['/kanban', '/tareas/calendario'] },
       { label: 'Aprobaciones', href: '/aprobaciones' },
     ],
   },
@@ -188,8 +188,8 @@ export const ROUTES: Readonly<Record<string, RouteDef>> = {
   '/evidencias/[id]': { area: 'evidencias', label: 'Detalle' },
 
   '/tareas': { area: 'trabajo', label: 'Tareas' },
-  '/kanban': { area: 'trabajo', label: 'Tablero' },
-  '/tareas/calendario': { area: 'trabajo', label: 'Calendario' },
+  '/kanban': { area: 'trabajo', label: 'Tablero', parent: '/tareas' },
+  '/tareas/calendario': { area: 'trabajo', label: 'Calendario', parent: '/tareas' },
   '/tareas/metricas': { area: 'trabajo', label: 'Métricas', parent: '/tareas' },
   '/tareas/recurrentes': { area: 'trabajo', label: 'Recurrentes', parent: '/tareas' },
   '/tareas/plantillas': { area: 'trabajo', label: 'Plantillas', parent: '/tareas' },
@@ -279,6 +279,7 @@ export function resolveLocation(pathname: string | null, tab?: string | null, sy
 
 export function isTabActive(tab: AreaTab, pathname: string | null, currentTab: string | null): boolean {
   const [ruta, consulta] = tab.href.split('?')
+  if (tab.also?.includes(pathname ?? '')) return true
   if (pathname !== ruta) return false
   if (!consulta) return true
   return settingsGroupOf(currentTab)?.label === tab.label

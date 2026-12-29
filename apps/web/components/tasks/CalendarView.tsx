@@ -1,13 +1,12 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
-import Link from 'next/link'
-import {
-  ArrowLeft, ChevronLeft, ChevronRight, CalendarDays,
-} from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { TaskRow, TaskPriority, TaskStatus } from '@/lib/tasks/types'
 import { TaskDetailPanel } from './TaskDetailPanel'
 import { CreateTaskModal, type Member, type System } from './CreateTaskModal'
+import { WorkHeader, useWorkScope } from './WorkHeader'
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -152,7 +151,7 @@ function DayCell({
 // ─── Main CalendarView ────────────────────────────────────────────────────────
 
 export function CalendarView({
-  tasks,
+  tasks: allTasks,
   members,
   systems,
   currentProfileId,
@@ -162,6 +161,12 @@ export function CalendarView({
   systems: System[]
   currentProfileId: string | null
 }) {
+  const router = useRouter()
+  const [scope, setScope] = useWorkScope()
+  const tasks = useMemo(
+    () => (scope === 'mias' ? allTasks.filter(t => t.assignee_id === currentProfileId) : allTasks),
+    [allTasks, scope, currentProfileId],
+  )
   const todayDate = useMemo(() => new Date(), [])
   const todayStr  = todayDate.toISOString().split('T')[0]!
 
@@ -232,60 +237,41 @@ export function CalendarView({
 
   const handleTaskUpdate = useCallback((updated: TaskRow) => {
     setSelectedTask(updated)
-  }, [])
-
-  // ── update local task after detail panel edit ─────────────────────────────
-  // (we don't rehydrate from server; reload forces fresh data if needed)
+    router.refresh()
+  }, [router])
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col">
-      {/* Header */}
-      <div className="border-b border-ltb bg-ltcard shrink-0">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/tareas"
-              className="flex items-center gap-1.5 text-lttm hover:text-ltt transition-colors font-sora text-[13px]"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Tareas
-            </Link>
-            <span className="text-ltb">·</span>
-            <div className="flex items-center gap-2">
-              <CalendarDays className="w-5 h-5 text-brand-cyan" />
-              <h1 className="font-sora text-[18px] font-semibold text-ltt">Calendario</h1>
-            </div>
-          </div>
-
-          {/* Month navigation */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={prevMonth}
-              className="w-8 h-8 flex items-center justify-center rounded-[6px] hover:bg-ltbg border border-transparent hover:border-ltb transition-all text-lttm hover:text-ltt"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="font-sora text-[15px] font-semibold text-ltt w-40 text-center">
-              {MONTH_NAMES[month]} {year}
-            </span>
-            <button
-              onClick={nextMonth}
-              className="w-8 h-8 flex items-center justify-center rounded-[6px] hover:bg-ltbg border border-transparent hover:border-ltb transition-all text-lttm hover:text-ltt"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={goToday}
-              className="ml-2 px-3 py-1.5 bg-ltbg border border-ltb rounded-[6px] font-sora text-[12px] text-lttm hover:text-brand-cyan hover:border-brand-cyan transition-all"
-            >
-              Hoy
-            </button>
-          </div>
-        </div>
+    <div className="max-w-[1280px] w-full mx-auto flex flex-col gap-5 animate-fadein pb-10">
+      <WorkHeader scope={scope} onScope={setScope} onCreate={() => setShowCreate(true)} />
+      {/* Month navigation */}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={prevMonth}
+          aria-label="Mes anterior"
+          className="w-8 h-8 flex items-center justify-center rounded-[6px] hover:bg-ltbg border border-transparent hover:border-ltb transition-all text-lttm hover:text-ltt"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <h2 className="font-sora text-[15px] font-semibold text-ltt w-40 text-center">
+          {MONTH_NAMES[month]} {year}
+        </h2>
+        <button
+          onClick={nextMonth}
+          aria-label="Mes siguiente"
+          className="w-8 h-8 flex items-center justify-center rounded-[6px] hover:bg-ltbg border border-transparent hover:border-ltb transition-all text-lttm hover:text-ltt"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+        <button
+          onClick={goToday}
+          className="ml-2 px-3 py-1.5 bg-ltbg border border-ltb rounded-[6px] font-sora text-[12px] text-lttm hover:text-brand-cyan hover:border-brand-cyan transition-all"
+        >
+          Hoy
+        </button>
       </div>
 
       {/* Calendar grid */}
-      <div className="flex-1 max-w-7xl mx-auto w-full px-6 py-6 flex flex-col gap-6">
+      <div className="flex flex-col gap-6">
         <div className="border-l border-t border-ltb rounded-[8px] overflow-hidden">
           {/* Day headers */}
           <div className="grid grid-cols-7 bg-ltbg border-b border-ltb">
@@ -349,7 +335,7 @@ export function CalendarView({
           currentProfileId={currentProfileId ?? ''}
           onClose={() => setSelectedTask(null)}
           onUpdated={handleTaskUpdate}
-          onDeleted={() => { setSelectedTask(null); window.location.reload() }}
+          onDeleted={() => { setSelectedTask(null); router.refresh() }}
         />
       )}
 
@@ -363,7 +349,7 @@ export function CalendarView({
           onCreated={() => {
             setShowCreate(false)
             setCreateDate(null)
-            window.location.reload()
+            router.refresh()
           }}
         />
       )}

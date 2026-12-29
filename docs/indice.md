@@ -122,7 +122,7 @@ de cada uno está en [`_mapa.md`](_mapa.md).
 - [Coste y uso de IA](funcional/coste-uso-ia.md)
 - [Tarifas de modelos](funcional/tarifas-modelos.md)
 - [Presupuestos de IA](funcional/presupuestos.md)
-- [Tareas](funcional/tareas.md)
+- [Mi trabajo (Tareas)](funcional/tareas.md)
 - [Kanban](funcional/kanban.md)
 - [Calendario de tareas](funcional/tareas-calendario.md)
 - [Métricas de tareas](funcional/tareas-metricas.md)
