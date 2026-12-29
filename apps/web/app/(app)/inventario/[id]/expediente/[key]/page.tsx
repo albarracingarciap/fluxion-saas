@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { AlertCircle } from 'lucide-react'
 
 import {
-  getOrCreateDocument, listDocumentRenders, listTemplatesForSystem,
+  getDocument, listDocumentRenders, listTemplatesForSystem,
   listDocumentNotifications, listGeneratedDocuments, listProviderDocuments, templateApplicability,
   getProviderRegistry, providerDocsAvailability,
 } from './actions'
@@ -13,6 +13,7 @@ import { createFluxionClient } from '@/lib/supabase/fluxion'
 import { ExpedienteClient } from './expediente-client'
 import { ExpedienteTabs } from './expediente-tabs'
 import { ProviderDocsClient } from './provider-docs-client'
+import { StartDocumentButton } from './start-document-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,11 +60,8 @@ export default async function ExpedientePage({
     )
   }
 
-  // DP-12: redactarla como buena práctica aunque no aplique (FRIA).
-  const voluntaria = aplicabilidad.mode === 'no_aplica' && aplicabilidad.voluntary === true && searchParams?.vista === 'voluntaria'
-
   // No aplica y no hay nada redactado: se explica por qué, sin crear el documento.
-  if (aplicabilidad.mode === 'no_aplica' && !tieneDocumento && !voluntaria) {
+  if (aplicabilidad.mode === 'no_aplica' && !tieneDocumento) {
     return (
       <div className="max-w-[1000px] w-full mx-auto flex flex-col gap-5 py-6">
         <Link href={`/inventario/${params.id}`} className="font-sora text-[12.5px] text-lttm hover:text-ltt w-fit">
@@ -96,19 +94,38 @@ export default async function ExpedientePage({
                 obligación, no se notifica a la autoridad y no exige revisión anual.
               </p>
             </div>
-            <Link
-              href={`/inventario/${params.id}/expediente/${params.key}?vista=voluntaria`}
-              className="px-4 py-2 rounded-[8px] bg-gradient-to-br from-[#00adef] to-[#33c3f5] text-white font-sora text-[12.5px] font-medium shrink-0"
-            >
-              Redactar como buena práctica
-            </Link>
+            {/* DP-12: redactarla como buena práctica aunque no aplique (FRIA). */}
+            <StartDocumentButton aiSystemId={params.id} templateKey={params.key} voluntary label="Redactar como buena práctica" />
           </div>
         )}
       </div>
     )
   }
 
-  const result = await getOrCreateDocument(params.id, params.key, { voluntary: voluntaria })
+  const documento = await getDocument(params.id, params.key)
+
+  // Se redacta para este sistema y nadie lo ha empezado: abrir la vista no lo crea.
+  if (!documento && aplicabilidad.mode === 'redactar') {
+    return (
+      <div className="max-w-[1000px] w-full mx-auto flex flex-col gap-5 py-6">
+        <Link href={`/inventario/${params.id}`} className="font-sora text-[12.5px] text-lttm hover:text-ltt w-fit">
+          ← Volver al sistema
+        </Link>
+        <ExpedienteTabs templates={templates} templateKey={params.key} aiSystemId={params.id} />
+        <div className="border border-ltb bg-ltcard rounded-[12px] p-6">
+          <p className="font-sora text-[16px] text-ltt font-semibold">{actual?.title ?? 'Documento'}: sin empezar</p>
+          {aplicabilidad.reason && <p className="font-sora text-[13px] text-ltt2 mt-1">{aplicabilidad.reason}</p>}
+          <p className="font-sora text-[13px] text-ltt2 mt-2 mb-4 max-w-[640px]">
+            Al empezarlo se crea un borrador, con los apartados que se puedan rellenar a partir de la ficha del sistema y
+            de sus evaluaciones.
+          </p>
+          <StartDocumentButton aiSystemId={params.id} templateKey={params.key} label="Empezar documento" />
+        </div>
+      </div>
+    )
+  }
+
+  const result = documento ?? { error: aplicabilidad.reason }
 
   if ('error' in result) {
     return (

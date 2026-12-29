@@ -7,6 +7,7 @@
  * lista vacía.
  */
 import {
+  addedPractices,
   classifyAiAct,
   type AiActInputs,
   type AiActResult,
@@ -18,7 +19,7 @@ import {
   type SystemFunction,
   type ValueChainRole,
 } from '@/lib/ai-act'
-import { C2B_KEYS, NONE, type Answers } from './schema'
+import { C1_CONFIRMADAS, C2B_KEYS, NONE, type Answers } from './schema'
 
 /** Opción del bloque B (`c2b_*`) → puntos del Anexo III (RN-H10 a RN-H21). */
 const C2B_TO_ANNEX_III: Record<string, Record<string, AnnexIIIPoint[]>> = {
@@ -70,6 +71,9 @@ export function answersToInputs(a: Answers): AiActInputs {
     if (a[`c1_exc_${p}`] === 'si') exceptions[p] = texto(a, `c1_exc_${p}__detalle`)
   }
 
+  // Prácticas incorporadas después por las que ya se ha preguntado (C-32).
+  const confirmed = addedPractices().filter((p) => (lista(a, C1_CONFIRMADAS) ?? []).includes(p))
+
   // Anexo I (Q-03).
   const c2a = casillas(a, 'c2a')
 
@@ -114,7 +118,11 @@ export function answersToInputs(a: Answers): AiActInputs {
     // antigua opción «profesional» no se trata como exclusión (Q-09).
     exclusions: (lista(a, 'q10_exclusiones') ?? []).filter((e): e is Art2Exclusion =>
       ['militar', 'cooperacion', 'id', 'open_source', 'uso_personal'].includes(e)),
-    prohibited: practicas === null ? null : { practices: practicas as ProhibitedPractice[], exceptions },
+    prohibited: practicas === null ? null : {
+      practices: practicas as ProhibitedPractice[],
+      exceptions,
+      ...(confirmed.length > 0 ? { confirmed } : {}),
+    },
     annexI: c2a === null ? null : {
       safetyComponent: c2a.includes('componente_seguridad'),
       isProduct: c2a.includes('producto'),

@@ -32,7 +32,13 @@ export function MetadataModal({ isOpen, onClose, initialData, availableTags }: P
     setIsSaving(true)
     setError(null)
     try {
-      const res = await updateSoAMetadata(formData)
+      const res = await updateSoAMetadata({
+        version: formData.version,
+        owner_name: formData.owner_name,
+        next_review_date: formData.next_review_date,
+        scope: formData.scope,
+        scope_system_tags: formData.scope_system_tags,
+      })
       if (res.error) {
         setError(res.error)
       } else {
@@ -98,50 +104,30 @@ export function MetadataModal({ isOpen, onClose, initialData, availableTags }: P
             </div>
           </div>
 
-          {/* Aprobado por — nombre + cargo */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="font-sora text-[13px] font-semibold text-ltt block">Aprobado por</label>
-              <input
-                type="text"
-                value={formData.approved_by}
-                onChange={(e) => setFormData({ ...formData, approved_by: e.target.value })}
-                placeholder="Nombre del aprobador"
-                className="w-full h-[46px] rounded-[12px] border border-ltb bg-ltcard px-4 font-sora text-[13px] text-ltt focus:border-brand-cyan focus:outline-none focus:ring-1 focus:ring-brand-cyan"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="font-sora text-[13px] font-semibold text-ltt block">Cargo / Rol</label>
-              <input
-                type="text"
-                value={formData.approved_by_role}
-                onChange={(e) => setFormData({ ...formData, approved_by_role: e.target.value })}
-                placeholder="Ej: CAIO, Dirección General"
-                className="w-full h-[46px] rounded-[12px] border border-ltb bg-ltcard px-4 font-sora text-[13px] text-ltt focus:border-brand-cyan focus:outline-none focus:ring-1 focus:ring-brand-cyan"
-              />
-            </div>
+          {/* Aprobación: solo lectura, la escribe el circuito (C-01) */}
+          <div className="rounded-[12px] border border-ltb bg-ltbg px-4 py-3">
+            <p className="font-sora text-[13px] font-semibold text-ltt">Última aprobación</p>
+            <p className="font-sora text-[13px] text-ltt2 mt-1">
+              {[
+                initialData.approved_by,
+                initialData.approved_by_role,
+                initialData.approved_at && new Date(`${initialData.approved_at}T00:00:00`).toLocaleDateString('es-ES'),
+              ].filter(Boolean).join(' · ') || 'Sin aprobar todavía'}
+            </p>
+            <p className="font-sora text-[12px] text-lttm mt-1">
+              Se rellena al aprobar la Declaración en Aprobaciones.
+            </p>
           </div>
 
-          {/* Fecha aprobación + próxima revisión */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="font-sora text-[13px] font-semibold text-ltt block">Fecha de aprobación</label>
-              <input
-                type="date"
-                value={formData.approved_at ?? ''}
-                onChange={(e) => setFormData({ ...formData, approved_at: e.target.value || null })}
-                className="w-full h-[46px] rounded-[12px] border border-ltb bg-ltcard px-4 font-sora text-[13px] text-ltt focus:border-brand-cyan focus:outline-none focus:ring-1 focus:ring-brand-cyan"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="font-sora text-[13px] font-semibold text-ltt block">Próxima revisión</label>
-              <input
-                type="date"
-                value={formData.next_review_date ?? ''}
-                onChange={(e) => setFormData({ ...formData, next_review_date: e.target.value || null })}
-                className="w-full h-[46px] rounded-[12px] border border-ltb bg-ltcard px-4 font-sora text-[13px] text-ltt focus:border-brand-cyan focus:outline-none focus:ring-1 focus:ring-brand-cyan"
-              />
-            </div>
+          {/* Próxima revisión */}
+          <div className="space-y-2">
+            <label className="font-sora text-[13px] font-semibold text-ltt block">Próxima revisión</label>
+            <input
+              type="date"
+              value={formData.next_review_date ?? ''}
+              onChange={(e) => setFormData({ ...formData, next_review_date: e.target.value || null })}
+              className="w-full h-[46px] rounded-[12px] border border-ltb bg-ltcard px-4 font-sora text-[13px] text-ltt focus:border-brand-cyan focus:outline-none focus:ring-1 focus:ring-brand-cyan"
+            />
           </div>
 
           {/* Sistemas en alcance — tags */}

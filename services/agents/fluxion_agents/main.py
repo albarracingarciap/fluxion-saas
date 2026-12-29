@@ -87,7 +87,7 @@ def verify_token(authorization: str) -> dict:
 
 def get_user_profile(user_id: str) -> dict:
     result = sb.schema("fluxion").table("profiles")\
-        .select("id, user_id, organization_id, role")\
+        .select("id, user_id, organization_id, role, roles")\
         .eq("user_id", user_id)\
         .single()\
         .execute()

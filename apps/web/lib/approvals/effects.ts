@@ -6,6 +6,7 @@ import { excludeObligations } from '@/lib/gaps/obligation-exclusion'
 import { templateMeta } from '@/lib/documents/templates'
 import { applyRiskEvaluationApproval } from '@/lib/fmea/lifecycle'
 import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
+import { getRoleLabel } from '@/lib/auth/role-labels'
 import type { ApprovalObjectType } from './catalog'
 
 /**
@@ -125,10 +126,12 @@ async function aplicarADeclaracion(params: EfectoParams): Promise<{ aviso?: stri
 
   const aprobada = params.outcome === 'approved'
   let approvedBy: string | null = null
+  let approvedByRole: string | null = null
   if (aprobada && params.actorProfileId) {
     const { data: prof } = await admin
-      .from('profiles').select('display_name, full_name').eq('id', params.actorProfileId).maybeSingle()
+      .from('profiles').select('display_name, full_name, role').eq('id', params.actorProfileId).maybeSingle()
     approvedBy = (prof?.display_name || prof?.full_name || '').trim() || null
+    if (approvedBy) approvedByRole = getRoleLabel(prof?.role as string | null)
   }
 
   const { error } = await admin
@@ -138,7 +141,7 @@ async function aplicarADeclaracion(params: EfectoParams): Promise<{ aviso?: stri
         organization_id: orgId,
         lifecycle_status: aprobada ? 'approved' : 'draft',
         ...(aprobada
-          ? { approved_at: new Date().toISOString().split('T')[0], approved_by: approvedBy ?? refActa(params.requestId) }
+          ? { approved_at: new Date().toISOString().split('T')[0], approved_by: approvedBy ?? refActa(params.requestId), approved_by_role: approvedByRole }
           : {}),
       },
       { onConflict: 'organization_id', ignoreDuplicates: false },

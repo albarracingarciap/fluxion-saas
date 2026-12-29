@@ -27,8 +27,21 @@ interface ReconciliationPanelProps {
   version: number
   riskLabel: string
   riskLevel: string
-  onConfirmed: () => void
+  /** `notice`: qué pasó con las obligaciones que se decidió excluir, si hubo. */
+  onConfirmed: (notice: string | null) => void
+  /** La reclasificación se ha descartado (ya no existe). */
   onCancelled: () => void
+  /** Cierra el panel sin decidir: la reclasificación sigue pendiente. */
+  onClose: () => void
+}
+
+/** Aviso tras confirmar, según lo que devuelve la ruta de conciliación. */
+function exclusionNotice(r?: { pendingApproval: number; failed: string[] }): string | null {
+  if (!r) return null
+  const partes: string[] = []
+  if (r.failed.length > 0) partes.push(`No se pudo excluir: ${r.failed.join(', ')}. Sigue pendiente; exclúyela desde la ficha.`)
+  if (r.pendingApproval > 0) partes.push(`${r.pendingApproval} exclusión(es) pendiente(s) de aprobación. Hasta entonces, la obligación sigue activa.`)
+  return partes.join(' ') || null
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -130,6 +143,7 @@ export function ReconciliationPanel({
   riskLevel: _riskLevel,
   onConfirmed,
   onCancelled,
+  onClose,
 }: ReconciliationPanelProps) {
   const [diffs, setDiffs] = useState<DiffItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -206,7 +220,8 @@ export function ReconciliationPanel({
         return
       }
 
-      onConfirmed()
+      const result = await response.json().catch(() => null)
+      onConfirmed(exclusionNotice(result?.exclusions))
     } catch {
       setConfirmError('Error de conexión. Intenta de nuevo.')
     } finally {
@@ -215,15 +230,21 @@ export function ReconciliationPanel({
   }
 
   async function handleCancel() {
+    if (!window.confirm('Se descartará la reclasificación, con los supuestos que la motivaron, y seguirá vigente la clasificación anterior. ¿Continuar?')) return
     setIsCancelling(true)
+    setConfirmError(null)
     try {
-      await fetch(`/api/v1/systems/${systemId}/classification-events/${eventId}`, {
+      const response = await fetch(`/api/v1/systems/${systemId}/classification-events/${eventId}`, {
         method: 'DELETE',
       })
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}))
+        setConfirmError(err.detail ?? 'No se pudo descartar la reclasificación.')
+        return
+      }
       onCancelled()
     } catch {
-      // Si falla el cancel, simplemente cerramos sin limpiar el evento
-      onCancelled()
+      setConfirmError('Error de conexión. Intenta de nuevo.')
     } finally {
       setIsCancelling(false)
     }
@@ -237,7 +258,7 @@ export function ReconciliationPanel({
       {/* Overlay */}
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={handleCancel}
+        onClick={onClose}
       />
 
       {/* Panel */}
@@ -257,7 +278,8 @@ export function ReconciliationPanel({
               </div>
             </div>
             <button
-              onClick={handleCancel}
+              onClick={onClose}
+              aria-label="Cerrar sin decidir"
               className="text-lttm hover:text-ltt transition-colors mt-0.5 shrink-0"
             >
               <X className="w-4 h-4" />
@@ -324,7 +346,7 @@ export function ReconciliationPanel({
                             <NoteInput
                               value={dec.resolution_note}
                               onChange={(v) => setNote(item.id, v)}
-                              placeholder="Motivo de la exclusión (requerido)"
+                              placeholder="Motivo de la exclusión (requerido). Si la política lo exige, pasará por aprobación"
                             />
                           )}
                         </div>

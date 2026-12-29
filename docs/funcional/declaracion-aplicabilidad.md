@@ -18,6 +18,7 @@ fuente:
   - apps/web/app/(app)/plantillas/soa-iso42001/soa-print-view.tsx
   - apps/web/lib/templates/data.ts
   - apps/web/lib/templates/iso42001-catalog.ts
+  - apps/web/lib/soa/permissions.ts
   - apps/web/lib/soa/proposals.ts
   - apps/web/lib/soa/proposal-facts.ts
   - apps/web/lib/approvals/open.ts
@@ -48,17 +49,19 @@ de la organización y dejarla aprobada.
 
 | Rol | Ver | Acciones permitidas |
 |---|---|---|
-| Todos los roles | Sí | Editar controles y cabecera, usar las propuestas con IA, ver el historial, imprimir |
-| Responsable del SGAI, CAIO, DPO, Analista de cumplimiento, Administrador | Ídem | Enviar a revisión |
+| Todos los roles | Sí | Ver el historial, imprimir |
+| Administrador, Responsable del SGAI, CAIO, DPO, Analista de cumplimiento | Ídem | En borrador: editar controles y cabecera, usar las propuestas con IA y enviar a revisión |
 | Administrador, Responsable del SGAI, CAIO | Ídem | Iniciar una nueva revisión |
 | Decisores de la política de aprobación de la Declaración | Ídem | Aprobar o rechazar, solo en [Aprobaciones](aprobaciones.md) |
 
-El rol se toma del perfil de la sesión en la organización activa.
+El rol se toma del perfil de la sesión en la organización activa; cuentan todos los roles del miembro. El
+servidor comprueba el rol y el estado en cada acción que escribe (`soaEditBlock`, `lib/soa/permissions.ts`), con
+los mismos roles que la RLS (C-01).
 
 La Declaración se aprueba **solo** en [Flujos de aprobación](../glosario.md#flujos-de-aprobación) (B11g):
 esta vista no tiene botón de aprobar. Por defecto (DP-01) la decide la Revisión por la Dirección, con el
-Directivo como respaldo. Al aprobarse, «Aprobado por» toma el nombre de quien decide y la fecha de
-aprobación, la de hoy.
+Directivo como respaldo. Al aprobarse, «Aprobado por» toma el nombre de quien decide y su rol
+principal, y la fecha de aprobación, la de hoy.
 
 ## Campos
 
@@ -73,8 +76,8 @@ botón **Crear Versión 0 del SoA** crea los 38 controles como no aplicables y n
 |---|---|---|---|---|
 | **Versión** | texto | Sí | Por defecto 1.0 | `organization_soa_metadata.version` |
 | **Propietario** | texto | No | — | `owner_name` |
-| **Aprobado por** · **Cargo / Rol** | texto | No | — | `approved_by`, `approved_by_role` |
-| **Fecha de aprobación** | fecha | No | Se sustituye por la de hoy al aprobarse en Aprobaciones | `approved_at` |
+| **Última aprobación** (quién y rol) | solo lectura | — | La escribe el circuito al aprobar; «Sin aprobar todavía» si no hay | `approved_by`, `approved_by_role` |
+| **Última aprobación** (fecha) | solo lectura | — | La escribe el circuito al aprobar | `approved_at` |
 | **Próxima revisión** | fecha | No | Se resalta si faltan 30 días o menos | `next_review_date` |
 | **Sistemas incluidos en el alcance** | etiquetas | No | Etiquetas de los sistemas del inventario. Sin etiquetas, entran todos | `scope_system_tags` |
 | **Justificación del alcance** | texto largo | No | — | `scope` |
@@ -140,14 +143,14 @@ panel lateral, el motivo completo: las plantillas implantadas en cada sistema. L
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
-| **Guardar control** | Todos | `updateSoAControl` | Actualiza el control y sus sistemas vinculados. Historial «Actualización de control aplicable» en cada sistema |
-| **Aceptar propuesta** (solo en borrador) | Todos | `acceptSoAProposal`: vuelve a calcular la propuesta y, si sigue vigente, pone el control en «Implantado» | Añade «Propuesta aceptada: …» a las observaciones. Historial en cada sistema vinculado y registro en **Cambios en controles** |
-| **Setup rápido** › **Marcar aplicables** / **Marcar excluidos** | Todos | Aplicabilidad en bloque | Pone los controles en «No iniciado» |
-| **Sugerir con IA** | Todos | Propone una justificación para el control, con el contexto de los sistemas y el alcance | Rellena el campo; no guarda |
-| **Analizar AISIA** (solo en borrador) | Todos | Lee las AISIA aprobadas de los sistemas en alcance y propone con IA la aplicabilidad y la razón de los 38 controles | Muestra las propuestas, marca las que cambian algo y permite invertir cada una |
-| **Aplicar N cambios** | Todos | `applySoASuggestions` | Guarda la aplicabilidad y la justificación propuestas |
-| **Configurar Cabecera** | Todos | `updateSoAMetadata` | — |
-| **Enviar a revisión** | Roles de envío | Comprueba la completitud y avisa de los controles aplicables sin justificación. Si se confirma igualmente, el servidor (`transitionSoAStatus`) lo rechaza: exige todos los aplicables justificados y una política de aprobación activa para la Declaración | Estado «En revisión», solicitud abierta en [Aprobaciones](aprobaciones.md). Registro de ciclo de vida |
+| **Guardar control** (solo en borrador) | Roles de edición | `updateSoAControl` | Actualiza el control y sus sistemas vinculados. Historial «Actualización de control aplicable» en cada sistema |
+| **Aceptar propuesta** (solo en borrador) | Roles de edición | `acceptSoAProposal`: vuelve a calcular la propuesta y, si sigue vigente, pone el control en «Implantado» | Añade «Propuesta aceptada: …» a las observaciones. Historial en cada sistema vinculado y registro en **Cambios en controles** |
+| **Setup rápido** › **Marcar aplicables** / **Marcar excluidos** (solo en borrador) | Roles de edición | Aplicabilidad en bloque | Pone los controles en «No iniciado» |
+| **Sugerir con IA** (solo en borrador) | Roles de edición | Propone una justificación para el control, con el contexto de los sistemas y el alcance | Rellena el campo; no guarda |
+| **Analizar AISIA** (solo en borrador) | Roles de edición | Lee las AISIA aprobadas de los sistemas en alcance y propone con IA la aplicabilidad y la razón de los 38 controles | Muestra las propuestas, marca las que cambian algo y permite invertir cada una |
+| **Aplicar N cambios** (solo en borrador) | Roles de edición | `applySoASuggestions` | Guarda la aplicabilidad y la justificación propuestas |
+| **Configurar Cabecera** (solo en borrador) | Roles de edición | `updateSoAMetadata`. No admite los datos de la aprobación | — |
+| **Enviar a revisión** | Roles de edición | Comprueba la completitud y avisa de los controles aplicables sin justificación. Si se confirma igualmente, el servidor (`transitionSoAStatus`) lo rechaza: exige todos los aplicables justificados y una política de aprobación activa para la Declaración | Estado «En revisión», solicitud abierta en [Aprobaciones](aprobaciones.md). Registro de ciclo de vida |
 | **En Aprobaciones** (en revisión) | Todos | Enlace a [Aprobaciones](aprobaciones.md), donde se decide. Si no hay solicitud pendiente, se muestra en su lugar «Sin solicitud de aprobación abierta: inicia una nueva revisión y envíala de nuevo.» | — |
 | **Iniciar nueva revisión** | Administrador, Responsable del SGAI, CAIO | Devuelve a borrador (desde «En revisión» o «Aprobado») | Cancela la solicitud pendiente, si la hay. Registro de ciclo de vida |
 | **Ver Historial** | Todos | Pestañas **Ciclo de vida** y **Cambios en controles** | — |
@@ -178,7 +181,8 @@ aprobación.
 | Iniciar nueva revisión sin permiso | «No tienes permisos para reabrir el documento SoA.» |
 | Aprobar fuera de Aprobaciones (base de datos) | «La Declaración de Aplicabilidad se aprueba en Aprobaciones.» |
 | Aceptar una propuesta que ya no se cumple | «La propuesta ya no está vigente: revisa el control y cámbialo a mano si procede.» |
-| Aceptar una propuesta fuera de borrador | «La Declaración no está en borrador: inicia una nueva revisión para cambiar controles.» |
+| Modificar la cabecera o los controles fuera de borrador | «La Declaración no está en borrador: inicia una nueva revisión para modificarla.» |
+| Modificar la cabecera o los controles sin permiso | «No tienes permisos para modificar la Declaración de Aplicabilidad.» |
 | Error de la IA | «Error en el motor de IA: …» / «No se pudo completar el análisis. Inténtalo de nuevo.» |
 
 ## Estados
@@ -193,8 +197,8 @@ stateDiagram-v2
   Aprobado --> Borrador: nueva revisión
 ```
 
-Fuera de borrador, la vista bloquea la edición de controles y oculta el **Setup rápido**. La cabecera
-sigue siendo editable.
+Fuera de borrador, o sin un rol de edición, la vista bloquea la edición de controles, con el motivo en el panel,
+y oculta **Setup rápido**, **Analizar AISIA** y **Configurar Cabecera**.
 
 ## Vistas relacionadas
 

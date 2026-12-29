@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowRight, CheckCircle2, Circle, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Circle, CircleDashed, ShieldCheck } from 'lucide-react';
 
 import type { DeploymentPlan } from '@/lib/evaluation-status/deployment';
 import { STAGE_LABEL, type StageGroup, type SystemStage } from '@/lib/evaluation-status/stages';
@@ -80,17 +80,26 @@ export function StageCard({
               const puntos = stage.items.filter((i) => i.group === group);
               if (puntos.length === 0) return null;
               const completo = puntos.every((i) => i.done);
+              const aunNo = puntos.every((i) => i.notYet);
               return (
                 <div key={group}>
-                  <div className={`font-sora text-[11.5px] font-semibold mb-1 ${completo ? 'text-gr' : 'text-ltt'}`}>{label}</div>
+                  <div className={`font-sora text-[11.5px] font-semibold mb-1 ${completo ? 'text-gr' : aunNo ? 'text-lttm' : 'text-ltt'}`}>
+                    {label}
+                    {aunNo && <span className="font-normal"> · aún no toca</span>}
+                  </div>
                   <ul className="flex flex-col gap-1">
                     {puntos.map((i) => (
                       <li key={i.key}>
                         <Link href={i.href} className="flex items-start gap-1.5 font-sora text-[11.5px] text-ltt2 hover:text-brand-cyan transition-colors">
                           {i.done
                             ? <CheckCircle2 className="w-3.5 h-3.5 text-gr shrink-0 mt-px" />
-                            : <Circle className="w-3.5 h-3.5 text-lttm shrink-0 mt-px" />}
-                          <span className={i.done ? 'text-lttm' : ''}>{i.label}</span>
+                            : i.notYet
+                              ? <CircleDashed className="w-3.5 h-3.5 text-lttm shrink-0 mt-px" />
+                              : <Circle className="w-3.5 h-3.5 text-or shrink-0 mt-px" />}
+                          <span className={i.done || i.notYet ? 'text-lttm' : ''}>
+                            {i.label}
+                            {i.notYet && !aunNo && ' · aún no toca'}
+                          </span>
                         </Link>
                       </li>
                     ))}

@@ -8,6 +8,7 @@
  * Módulo puro. Ver `docs/producto/cuestionario-preliminar-reglas.md`.
  */
 import { ANNEX_I_SECTION, ANNEX_III, LEVEL_LABELS, PRACTICE_EXCEPTION_TO_ANNEX_III, PROHIBITED_PRACTICES } from './catalog'
+import { RULE_UNCONFIRMED_PRACTICES, unconfirmedPractices } from './practices'
 import {
   AIACT_RULES_VERSION,
   PRACTICES_WITH_EXCEPTION,
@@ -116,6 +117,15 @@ export function classifyAiAct(inputs: AiActInputs, declaredRoles: readonly Value
     basis.push({ rule: 'RN-P10', text: 'Práctica prohibida sin excepción: no puede introducirse en el mercado ni utilizarse en la UE.' })
     warnings.push({ rule: 'RN-P12', text: 'Práctica prohibida: el sistema no puede introducirse en el mercado ni utilizarse en la UE. Retirada o rediseño.' })
     return base({ scope: 'in_scope', level: 'prohibited' })
+  }
+
+  // RN-P13: prácticas incorporadas al catálogo después de responder. Sin
+  // respuesta no es «no»: no se clasifica hasta confirmarlas.
+  const sinConfirmar = unconfirmedPractices(inputs.prohibited)
+  if (sinConfirmar.length > 0) {
+    const nombres = sinConfirmar.map((p) => `${PROHIBITED_PRACTICES[p].label} (Art. 5.1.${PROHIBITED_PRACTICES[p].letter})`)
+    warnings.push({ rule: RULE_UNCONFIRMED_PRACTICES, text: `Falta confirmar prácticas prohibidas incorporadas después de responder: ${nombres.join('; ')}.` })
+    return base({ scope: 'in_scope', level: 'pending' })
   }
 
   // RN-P11: las prácticas con excepción se evalúan como supuestos del Anexo III.

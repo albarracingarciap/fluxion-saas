@@ -352,7 +352,9 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       .from('system_obligations')
       .select('id, ai_system_id, obligation_code, title, status, priority, owner_user_id, due_date, created_at')
       .eq('organization_id', organizationId)
-      .eq('source_framework', 'AI_ACT'),
+      .eq('source_framework', 'AI_ACT')
+      // Las archivadas por una reclasificación ya no son exigibles.
+      .is('archived_at', null),
     fluxion
       .from('system_evidences')
       .select('id, ai_system_id, title, status, evidence_type, owner_user_id, expires_at, created_at')

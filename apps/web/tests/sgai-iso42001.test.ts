@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { sgaiDataProposal, type SgaiFacts } from '../lib/iso/management-system'
+import { SGAI_CLAUSES, sgaiClauseSummary, sgaiDataProposal, type SgaiFacts } from '../lib/iso/management-system'
 
 const AHORA = '2026-10-28T10:00:00Z'
 const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null }
@@ -26,4 +26,17 @@ test('§9.3 con una revisión por la dirección en los últimos 12 meses', () =>
 
 test('las demás cláusulas no tienen propuesta por datos', () => {
   assert.equal(sgaiDataProposal('ISO42001-9.2', base, AHORA), null)
+})
+
+test('las cláusulas sin fila cuentan como pendientes', () => {
+  // La fila se crea al guardar la cláusula, no al abrir la vista.
+  assert.deepEqual(sgaiClauseSummary([]), { resolved: 0, total: SGAI_CLAUSES.length })
+  assert.deepEqual(
+    sgaiClauseSummary([
+      { obligation_code: 'ISO42001-9.3', status: 'resolved' },
+      { obligation_code: 'ISO42001-9.2', status: 'in_progress' },
+      { obligation_code: 'OTRA', status: 'resolved' },
+    ]),
+    { resolved: 1, total: SGAI_CLAUSES.length },
+  )
 })

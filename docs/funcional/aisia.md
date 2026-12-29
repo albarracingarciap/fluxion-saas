@@ -42,7 +42,7 @@ análisis de modos de fallo y el plan de tratamiento. Las AISIA aprobadas alimen
 - **Ruta:** `/inventario/[id]/expediente/aisia`. La ruta antigua del asistente
   (`/inventario/[id]/aisia/[assessmentId]`) redirige aquí.
 - **Navegación:**
-  - pestaña **ISO 42001** de la [Ficha del sistema](ficha-sistema.md): **Iniciar evaluación AISIA**,
+  - pestaña **ISO 42001** de la [Ficha del sistema](ficha-sistema.md): **Ir a la AISIA →**,
     **Continuar en el expediente →** o **Ver en el expediente →**;
   - pestaña **AISIA** del expediente del sistema.
 - **Disponibilidad:** Core (DP-04).

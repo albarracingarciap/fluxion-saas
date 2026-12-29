@@ -88,6 +88,9 @@ Reglas de obligatoriedad:
 
 - **¿Ninguno de los supuestos de este bloque? (Anexo III)** es obligatoria salvo que se marque algún
   supuesto del Anexo III. Marcar «Sí» y a la vez algún supuesto es una contradicción.
+- Si se incorporan prácticas prohibidas a la lista después de responder, un aviso pregunta solo por ellas y hay
+  que marcarlas o confirmar que no se dan para completar (RN-P13). No aparece en los cuestionarios vinculados a
+  un sistema, que son de solo lectura.
 - Si la pregunta **4** es «No», no se exigen **Finalidad prevista** ni **Posición en la cadena**.
 - Si se marca una exclusión del Reglamento distinta de código abierto, **Finalidad prevista** pasa a ser
   opcional.

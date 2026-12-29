@@ -2,11 +2,55 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { canPrepareTreatmentPlan } from '@/lib/auth/roles-flujo';
-import { createFmeaEvaluationVersion } from '@/lib/fmea/data';
+import { canPrepareTreatmentPlan, canStartFmeaEvaluation } from '@/lib/auth/roles-flujo';
+import { createFmeaEvaluationVersion, findActiveFmeaEvaluation } from '@/lib/fmea/data';
 import { newVersionBlocker } from '@/lib/fmea/lifecycle-rules';
 import { createFluxionClient } from '@/lib/supabase/fluxion';
 import { createClient } from '@/lib/supabase/server';
+
+/**
+ * Inicia la primera evaluación de riesgos de un sistema. Antes se creaba al
+ * abrir la página; ahora la pide una persona. Si ya hay una en curso o vigente
+ * (otra persona la inició mientras tanto), se abre esa.
+ */
+export async function startFmeaEvaluationAction(input: {
+  aiSystemId: string;
+}): Promise<{ path: string } | { error: string }> {
+  const supabase = createClient();
+  const fluxion = createFluxionClient();
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { error: 'No autenticado.' };
+
+  const { data: membership } = await fluxion
+    .from('profiles')
+    .select('organization_id, role, roles')
+    .eq('user_id', user.id)
+    .single();
+  if (!membership) return { error: 'Perfil no encontrado.' };
+  if (!canStartFmeaEvaluation(membership)) return { error: 'Tu rol no permite iniciar la evaluación de riesgos.' };
+
+  const { data: system } = await fluxion
+    .from('ai_systems')
+    .select('id')
+    .eq('organization_id', membership.organization_id)
+    .eq('id', input.aiSystemId)
+    .maybeSingle();
+  if (!system) return { error: 'Sistema no encontrado.' };
+
+  const scope = { organizationId: membership.organization_id, aiSystemId: input.aiSystemId };
+  const existing = await findActiveFmeaEvaluation(scope);
+  if (existing.error) return { error: existing.error };
+  if (existing.evaluationId) return { path: `/inventario/${input.aiSystemId}/fmea` };
+
+  const result = await createFmeaEvaluationVersion({ ...scope, userId: user.id });
+  if (!result.evaluationId) return { error: result.error ?? 'No se pudo iniciar la evaluación.' };
+
+  revalidatePath(`/inventario/${input.aiSystemId}`);
+  revalidatePath('/evaluaciones');
+
+  return { path: `/inventario/${input.aiSystemId}/fmea/${result.evaluationId}/evaluar` };
+}
 
 /**
  * Abre una versión nueva de la evaluación de riesgos de un sistema a partir de

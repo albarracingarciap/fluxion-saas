@@ -9,6 +9,7 @@ import { SoAMetadataBar } from './metadata-bar'
 import { ArrowLeft, ShieldCheck, Clock, CheckCircle2, FileEdit } from 'lucide-react'
 import Link from 'next/link'
 import { rolesOf } from '@/lib/auth/roles'
+import { soaEditBlock } from '@/lib/soa/permissions'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
 
 const LIFECYCLE_CONFIG = {
@@ -70,7 +71,7 @@ export default async function SoAPage({
     .maybeSingle()
 
   const lifecycleStatus = data.metadata.lifecycle_status ?? 'draft'
-  const isReadOnly = lifecycleStatus !== 'draft'
+  const readOnlyReason = soaEditBlock(profile, lifecycleStatus)
   const lifecycleCfg = LIFECYCLE_CONFIG[lifecycleStatus as keyof typeof LIFECYCLE_CONFIG] ?? LIFECYCLE_CONFIG.draft
 
   return (
@@ -165,7 +166,7 @@ export default async function SoAPage({
             evidences={data.evidences}
             members={data.members}
             aisiaStatusMap={data.aisiaStatusMap}
-            isReadOnly={isReadOnly}
+            readOnlyReason={readOnlyReason}
             // Enlace desde un gap «Control de la Declaración sin implantar» (B17e3).
             initialControlCode={typeof searchParams?.control === 'string' ? searchParams.control : null}
           />

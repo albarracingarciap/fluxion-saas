@@ -12,6 +12,14 @@ import type { AiActInputs, AiActResult, ValueChainRole } from './types'
 export * from './types'
 export { classifyAiAct } from './rules'
 export { classifyByFallback, type FallbackFields } from './fallback'
+export {
+  addedPractices,
+  awaitsPracticeConfirmation,
+  CONFIRM_PRACTICES_FIRST,
+  RULE_UNCONFIRMED_PRACTICES,
+  sameAiActInputs,
+  unconfirmedPractices,
+} from './practices'
 export { catalogCodeFromRef, suggestObligations } from './obligations'
 export { ANNEX_III, ANNEX_I_SECTION, LEVEL_LABELS, PROHIBITED_PRACTICES } from './catalog'
 

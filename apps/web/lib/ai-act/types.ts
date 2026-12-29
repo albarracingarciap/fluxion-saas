@@ -74,6 +74,8 @@ export type AiActInputs = {
   prohibited: {
     practices: ProhibitedPractice[]
     exceptions: Partial<Record<ProhibitedPractice, string>>
+    /** Prácticas incorporadas al catálogo por las que ya se ha preguntado (C-32, `practices.ts`). */
+    confirmed?: ProhibitedPractice[]
   } | null
   /** Art. 6.1 (`c2a`, `c2a_productos`, Q-03). */
   annexI: {

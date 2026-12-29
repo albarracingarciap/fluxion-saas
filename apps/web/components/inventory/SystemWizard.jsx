@@ -1317,6 +1317,10 @@ export default function SystemWizard({
       if (result?.reclasificacion === 'pendiente_previa') {
         window.alert('Los cambios se han guardado, pero la clasificación no se ha revisado: el sistema ya tiene una reclasificación pendiente de conciliar. Concíliala en la ficha y, si hace falta, usa «✏ Revisar clasificación».');
       }
+      if (result?.reclasificacion === 'practicas_sin_confirmar') {
+        // C-32: prácticas prohibidas incorporadas después de responder.
+        window.alert('Los cambios se han guardado, pero la clasificación no se ha revisado: hay prácticas prohibidas nuevas sin confirmar. Edita la ficha y confírmalas en el paso 3, «Supuestos AI Act».');
+      }
       if (result?.deploymentWarning) {
         // B18b (decisión 2): pasar a Producción sin el plan de despliegue completo avisa, no bloquea.
         window.alert(`Los cambios se han guardado. ${result.deploymentWarning}\n\nCompleta el plan en la tarjeta «Etapa de evaluación» de la ficha.`);

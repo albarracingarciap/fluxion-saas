@@ -8,7 +8,7 @@ import {
   fallbackFieldsFromRow,
   loadAiActCatalog,
 } from '@/lib/ai-act/server'
-import type { AiActInputs, FallbackFields } from '@/lib/ai-act'
+import { awaitsPracticeConfirmation, CONFIRM_PRACTICES_FIRST, type AiActInputs, type FallbackFields } from '@/lib/ai-act'
 
 const AGENT_URL = process.env.AGENT_SERVER_URL || 'http://localhost:8001'
 
@@ -35,12 +35,18 @@ export async function POST(
   if (!row) return NextResponse.json({ error: 'Sistema no encontrado' }, { status: 404 })
 
   const fields: FallbackFields = fallbackFieldsFromRow(row)
-  const reference = enginePayload(classifyWithCatalog({
+  const classification = classifyWithCatalog({
     inputs: (row.aiact_inputs as AiActInputs | null) ?? null,
     fields,
     roles: (row.value_chain_roles as string[] | null) ?? [],
     catalog: await loadAiActCatalog(),
-  }))
+  })
+  // C-32: sin confirmar las prácticas nuevas no hay clasificación que proponer.
+  // Seguir propondría «Pendiente» y retiraría las obligaciones vigentes.
+  if (awaitsPracticeConfirmation(classification.result)) {
+    return NextResponse.json({ detail: CONFIRM_PRACTICES_FIRST }, { status: 422 })
+  }
+  const reference = enginePayload(classification)
 
   let agentResponse: Response
   try {

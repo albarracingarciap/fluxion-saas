@@ -56,6 +56,21 @@ const WORKFLOW_TONE: Record<string, string> = {
 type DashboardData = Awaited<ReturnType<typeof buildDashboardData>>
 type HealthSystem = DashboardData['systemsHealth'][number]
 
+/** Sin nada que medir se muestra «—», no un 0 %. */
+function formatPct(value: number | null) {
+  return value === null ? '—' : `${value}%`
+}
+
+/** En qué estado están los planes activos (borrador, aprobación, aprobados o en ejecución). */
+function activePlansDetail(byStatus: TreatmentPlansSummary['byStatus']) {
+  const partes = [
+    [byStatus.draft, 'en borrador'],
+    [byStatus.in_review, 'en aprobación'],
+    [byStatus.approved + byStatus.in_progress, 'aprobados o en ejecución'],
+  ] as const
+  return partes.filter(([n]) => n > 0).map(([n, texto]) => `${n} ${texto}`).join(' · ') || 'ninguno abierto'
+}
+
 export default async function DashboardPage() {
   const { user, membership, organization, onboardingCompleted } = await getAppAuthState()
 
@@ -91,15 +106,15 @@ export default async function DashboardPage() {
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Compliance global"
-          value={`${dashboard.kpis.complianceGlobal}%`}
-          detail={`${dashboard.kpis.isoAverage ?? 0}% ISO 42001 medio`}
+          value={formatPct(dashboard.kpis.complianceGlobal)}
+          detail={dashboard.kpis.isoAverage === null ? 'ISO 42001 sin valorar' : `${dashboard.kpis.isoAverage}% ISO 42001 medio`}
           accent="cyan"
           Icon={ClipboardCheck}
         />
         <KpiCard
           label="Gaps críticos"
-          value={String(dashboard.kpis.criticalGaps)}
-          detail="Requieren acción urgente"
+          value={dashboard.kpis.criticalGaps === null ? '—' : String(dashboard.kpis.criticalGaps)}
+          detail={dashboard.kpis.criticalGaps === null ? 'No se han podido cargar' : dashboard.kpis.criticalGaps > 0 ? 'Requieren acción urgente' : 'Ninguno abierto'}
           accent="red"
           Icon={AlertTriangle}
         />
@@ -383,7 +398,7 @@ function ComplianceOverviewCard({ dashboard }: { dashboard: DashboardData }) {
             <div className="relative w-[136px] h-[136px] rounded-full bg-[conic-gradient(var(--tw-gradient-stops))] from-brand-cyan via-brand-blue to-[#dce9f8]">
               <div className="absolute inset-[12px] rounded-full bg-ltcard border border-ltb flex flex-col items-center justify-center">
                 <span className="font-sora font-bold text-[34px] text-brand-cyan leading-none">
-                  {dashboard.kpis.complianceGlobal}%
+                  {formatPct(dashboard.kpis.complianceGlobal)}
                 </span>
                 <span className="font-plex text-[11px] uppercase tracking-[0.8px] text-lttm mt-2">
                   AI Act
@@ -481,14 +496,16 @@ function SystemsHealthCard({ systems }: { systems: HealthSystem[] }) {
                 <div className="text-right shrink-0">
                   <p
                     className={`font-sora font-bold text-[24px] leading-none ${
-                      system.compliancePercent >= 80
+                      system.compliancePercent === null
+                        ? 'text-lttm'
+                        : system.compliancePercent >= 80
                         ? 'text-gr'
                         : system.compliancePercent >= 50
                           ? 'text-or'
                           : 'text-re'
                     }`}
                   >
-                    {system.compliancePercent}%
+                    {formatPct(system.compliancePercent)}
                   </p>
                   <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm mt-1">
                     compliance
@@ -498,21 +515,21 @@ function SystemsHealthCard({ systems }: { systems: HealthSystem[] }) {
               <div className="w-full h-2 rounded-full bg-ltb overflow-hidden mt-3">
                 <div
                   className={`h-full rounded-full transition-all ${
-                    system.compliancePercent >= 80
+                    (system.compliancePercent ?? 0) >= 80
                       ? 'bg-gr'
-                      : system.compliancePercent >= 50
+                      : (system.compliancePercent ?? 0) >= 50
                         ? 'bg-or'
                         : 'bg-re'
                   }`}
-                  style={{ width: `${system.compliancePercent}%` }}
+                  style={{ width: `${system.compliancePercent ?? 0}%` }}
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
                 <p className="font-sora text-[12px] text-ltt2">
-                  {system.gapCount} gaps · {system.pendingEvidenceCount} evidencias pendientes
+                  {system.gapCount ?? '—'} gaps · {system.pendingEvidenceCount} evidencias pendientes
                 </p>
                 <p className="font-sora text-[12px] text-lttm">
-                  {system.criticalGapCount > 0 ? `${system.criticalGapCount} gaps críticos` : 'Sin gaps críticos'}
+                  {system.criticalGapCount === null ? '' : system.criticalGapCount > 0 ? `${system.criticalGapCount} gaps críticos` : 'Sin gaps críticos'}
                 </p>
               </div>
             </div>
@@ -604,7 +621,7 @@ function RecentSystemsCard({ systems }: { systems: DashboardData['recentSystems'
             </div>
             <div className="flex items-center gap-4 shrink-0">
               <span className="font-plex text-[11px] text-lttm">
-                {system.compliancePercent}% compliance
+                {formatPct(system.compliancePercent)} compliance
               </span>
               <ArrowRight size={15} className="text-lttm" />
             </div>
@@ -664,15 +681,15 @@ function NextStepCard({ nextStep }: { nextStep: DashboardData['nextStep'] }) {
   )
 }
 
-function MetricBar({ label, value, color }: { label: string; value: number; color: string }) {
+function MetricBar({ label, value, color }: { label: string; value: number | null; color: string }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-3 mb-2">
         <span className="font-sora text-[13px] text-ltt">{label}</span>
-        <span className="font-sora text-[12px] text-lttm">{value}%</span>
+        <span className="font-sora text-[12px] text-lttm">{formatPct(value)}</span>
       </div>
       <div className="w-full h-2 rounded-full bg-ltb overflow-hidden">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${value}%` }} />
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${value ?? 0}%` }} />
       </div>
     </div>
   )
@@ -820,7 +837,7 @@ function TreatmentPlansCard({ summary }: { summary: TreatmentPlansSummary }) {
             <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Activos</p>
             <p className="font-sora font-bold text-[28px] text-ltt mt-1">{summary.active}</p>
             <p className="font-sora text-[11px] text-ltt2 mt-0.5">
-              {summary.inReview > 0 ? `${summary.inReview} en aprobación` : 'en ejecución o aprobados'}
+              {activePlansDetail(summary.byStatus)}
             </p>
           </div>
 
@@ -1097,6 +1114,8 @@ function SoAStatusCard({
     totalControls: number
     applicableCount: number
     implementedCount: number
+    inProgressCount: number
+    notStartedCount: number
     completionPct: number
     lifecycleStatus: string
     version: string
@@ -1104,7 +1123,6 @@ function SoAStatusCard({
 }) {
   const badge = LIFECYCLE_BADGE[soaKpis.lifecycleStatus] ?? LIFECYCLE_BADGE.draft
   const BadgeIcon = badge.Icon
-  const inProgressCount = soaKpis.applicableCount - soaKpis.implementedCount
 
   return (
     <div className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
@@ -1148,7 +1166,8 @@ function SoAStatusCard({
           </div>
           <p className="font-sora text-[12px] text-ltt2">
             {soaKpis.implementedCount} de {soaKpis.applicableCount} controles implantados
-            {inProgressCount > 0 && <span className="text-or"> · {inProgressCount} en progreso</span>}
+            {soaKpis.inProgressCount > 0 && <span className="text-or"> · {soaKpis.inProgressCount} en progreso</span>}
+            {soaKpis.notStartedCount > 0 && <span> · {soaKpis.notStartedCount} sin iniciar</span>}
           </p>
         </div>
 

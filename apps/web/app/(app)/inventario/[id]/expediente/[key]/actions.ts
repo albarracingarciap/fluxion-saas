@@ -31,9 +31,10 @@ import {
 /**
  * Expedientes regulatorios por sistema: Anexo IV, FRIA, DPIA y ficha de modelo.
  *
- * El documento se crea la primera vez que alguien lo abre. No hay botón de
- * "crear expediente": la obligación existe desde que el sistema entra en el
- * supuesto que la activa, no desde que a alguien se le ocurre pulsar un botón.
+ * Abrir la vista no crea nada: el documento se crea con **Empezar documento**
+ * (`startDocument`). La obligación no depende de ese botón: existe desde que el
+ * sistema entra en el supuesto que la activa, y la vista y la etapa de
+ * evaluación la muestran como pendiente aunque nadie haya empezado.
  */
 
 
@@ -159,12 +160,37 @@ export async function listTemplatesForSystem(aiSystemId: string): Promise<Templa
     .filter((t) => t.mode !== 'no_aplica' || t.hasDocument || t.optionalProviderDocs || t.voluntary)
 }
 
-export async function getOrCreateDocument(
+/** Documento vivo de una plantilla en un sistema; null si nadie lo ha empezado. Solo lee. */
+export async function getDocument(
+  aiSystemId: string,
+  templateKey: string,
+): Promise<ComposedDocument | { error: string } | null> {
+  const { error, profile, fluxion } = await ctx()
+  if (error || !profile) return { error: error ?? 'No autenticado' }
+
+  const { data: existing, error: readErr } = await fluxion
+    .from('documents')
+    .select('id')
+    .eq('ai_system_id', aiSystemId)
+    .eq('template_key', templateKey)
+    .neq('status', 'superseded')
+    .maybeSingle()
+
+  // Un fallo de lectura no es «sin empezar»: no se ofrece crear otro.
+  if (readErr) return { error: 'No se pudo leer el expediente.' }
+  if (!existing) return null
+
+  return (await composeDocument(existing.id as string)) ?? { error: 'No se pudo componer el expediente.' }
+}
+
+/** Crea el borrador de un documento. Si otra persona ya lo ha empezado, no crea otro. */
+export async function startDocument(
   aiSystemId: string,
   templateKey: string,
   /** Redactarla como buena práctica aunque no aplique (DP-12, FRIA). */
   opts?: { voluntary?: boolean },
-): Promise<ComposedDocument | { error: string }> {
+): Promise<{ ok: true } | { error: string }> {
+  if (!isTemplateKey(templateKey)) return { error: 'Documento no encontrado.' }
   const { error, profile, fluxion } = await ctx()
   if (error || !profile) return { error: error ?? 'No autenticado' }
 
@@ -178,7 +204,7 @@ export async function getOrCreateDocument(
 
   if (!system) return { error: 'Sistema no encontrado.' }
 
-  const { data: existing } = await fluxion
+  const { data: existing, error: readErr } = await fluxion
     .from('documents')
     .select('id')
     .eq('ai_system_id', aiSystemId)
@@ -186,9 +212,9 @@ export async function getOrCreateDocument(
     .neq('status', 'superseded')
     .maybeSingle()
 
-  let documentId = existing?.id as string | undefined
+  if (readErr) return { error: 'No se pudo leer el expediente.' }
 
-  if (!documentId) {
+  if (!existing) {
     // Solo se crea si la plantilla se redacta para este sistema (DP-11).
     const aplicabilidad = await templateApplicability(aiSystemId, templateKey)
     const voluntaria = opts?.voluntary === true && aplicabilidad.mode === 'no_aplica' && aplicabilidad.voluntary === true
@@ -209,7 +235,7 @@ export async function getOrCreateDocument(
       return { error: `No hay ninguna plantilla activa para "${templateKey}". Revisa las migraciones.` }
     }
 
-    const { data: created, error: insErr } = await fluxion
+    const { error: insErr } = await fluxion
       .from('documents')
       .insert({
         organization_id: system.organization_id,
@@ -219,21 +245,17 @@ export async function getOrCreateDocument(
         title: `${template.title} · ${system.name}`,
         created_by: profile.id,
       })
-      .select('id')
-      .single()
 
-    if (insErr || !created) {
-      console.error('getOrCreateAnnexIvDocument:', insErr)
+    // 23505: otra persona lo ha empezado a la vez (`uq_documents_system_template`).
+    if (insErr && insErr.code !== '23505') {
+      console.error('startDocument:', insErr)
       return { error: 'No se pudo crear el expediente.' }
     }
-    documentId = created.id
   }
 
-  if (!documentId) return { error: 'No se pudo resolver el expediente.' }
-
-  const composed = await composeDocument(documentId)
-  if (!composed) return { error: 'No se pudo componer el expediente.' }
-  return composed
+  revalidatePath(`/inventario/${aiSystemId}/expediente/${templateKey}`)
+  revalidatePath(`/inventario/${aiSystemId}`)
+  return { ok: true }
 }
 
 export async function saveDocumentSection(input: {

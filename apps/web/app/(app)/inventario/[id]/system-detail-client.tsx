@@ -42,11 +42,13 @@ import { resolveSystemObligation } from './obligaciones/actions';
 import { activateSystemFailureModes, promoteFailureModeToPrioritized, dismissFailureMode, restoreFailureMode, recalculateSystemFailureModes, bulkPromoteFailureModes } from './modos-de-fallo/actions';
 import { acceptObligationProposal, acceptSystemObligations, excludeSystemObligation } from './obligaciones/actions';
 import type { ObligationProposal } from '@/lib/obligations/proposals';
+import { OBLIGATION_SUGGESTED, summarizeObligations } from '@/lib/obligations/summary';
 import { inferCatalogTypeCode, type EvidenceCatalogType } from '@/lib/evidences/catalog-type';
 import { getPendingReconciliation } from '@/app/(app)/inventario/actions/classification';
 import { classifyAIAct } from '@/lib/ai-systems/scoring';
-import { catalogCodeFromRef } from '@/lib/ai-act';
+import { awaitsPracticeConfirmation, catalogCodeFromRef, classifyAiAct, type AiActInputs } from '@/lib/ai-act';
 import { ISO_42001_CONTROLS } from '@/lib/templates/iso42001-catalog';
+import { RECONCILE_NO_PERMISSION } from '@/lib/ai-act/reconciliation';
 import { ReconciliationPanel } from '@/components/classification/ReconciliationPanel';
 import { ClassificationHistorySection } from '@/components/classification/ClassificationHistorySection';
 import type { ClassificationEventEntry } from '@/components/classification/ClassificationHistorySection';
@@ -202,6 +204,7 @@ export type SystemDetailData = {
     roles?: { declared: string[]; suggested: string[] };
   } | null;
   aiact_review_pending?: boolean | null;
+  aiact_inputs?: AiActInputs | null;
   /** Rol de la organización en la cadena de valor del sistema (decide el expediente, DP-11). */
   value_chain_roles?: string[] | null;
   /** Cuestionario preliminar del que se registró (B13c). */
@@ -677,6 +680,7 @@ const FAILURE_MODE_REASON_META: Record<
 const FAILURE_MODE_PAGE_SIZE = 20;
 
 const OBLIGATION_STATUS_META: Record<string, { label: string; dot: string; color: string; fill: string; thin: string }> = {
+  suggested: { label: 'Sugerida', dot: 'bg-brand-cyan', color: 'text-brand-cyan', fill: 'bg-brand-cyan', thin: 'bg-ltb' },
   pending: { label: 'Pendiente', dot: 'bg-re', color: 'text-re', fill: 'bg-re', thin: 'bg-ltb' },
   in_progress: { label: 'En progreso', dot: 'bg-or', color: 'text-or', fill: 'bg-or', thin: 'bg-ltb' },
   resolved: { label: 'Resuelta', dot: 'bg-gr', color: 'text-gr', fill: 'bg-gr', thin: 'bg-ltb' },
@@ -748,12 +752,6 @@ function toInternalPath(value: string) {
   } catch {
     return value;
   }
-}
-
-function heuristicObligationStatus(systemStatus: string) {
-  if (systemStatus === 'ok') return 'resolved';
-  if (systemStatus === 'partial') return 'in_progress';
-  return 'pending';
 }
 
 function computeEvidenceBadge(status: string, evStatuses: string[]): { label: string; colorClass: string; dotClass: string } {
@@ -1228,7 +1226,7 @@ function IsoTab({
                 href={`/inventario/${system.id}/expediente/aisia`}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[#004aad] text-white font-plex text-[13px] font-medium hover:bg-[#0057cc] transition-colors"
               >
-                Iniciar evaluación AISIA
+                Ir a la AISIA →
               </Link>
             </div>
           ) : (
@@ -1445,6 +1443,7 @@ function buildSyntheticHistory(system: SystemDetailData): SystemHistoryEntry[] {
 
 export function SystemDetailClient({
   system,
+  canReconcile,
   stage,
   stageOrganization,
   deployment,
@@ -1467,6 +1466,8 @@ export function SystemDetailClient({
   soaScopeSystemTags,
 }: {
   system: SystemDetailData;
+  /** Puede resolver una reclasificación pendiente (C-31, D-9). */
+  canReconcile: boolean;
   /** Etapa de evaluación (DP-02, B18a). */
   stage: SystemStage | null;
   stageOrganization: StageOrganization;
@@ -1569,9 +1570,9 @@ export function SystemDetailClient({
     return () => clearTimeout(t);
   }, [toastMessage]);
 
-  // Clear a pending code once obligationRecords confirms it is persisted
+  // Clear a pending code once obligationRecords confirms it is persisted and no longer suggested
   useEffect(() => {
-    const persistedCodes = new Set(obligationRecords.map((r) => r.obligation_code).filter(Boolean));
+    const persistedCodes = new Set(obligationRecords.filter((r) => r.status !== OBLIGATION_SUGGESTED).map((r) => r.obligation_code).filter(Boolean));
     setPendingObligations((prev) => {
       const next = new Set(prev);
       Array.from(prev).forEach((code) => {
@@ -1586,19 +1587,25 @@ export function SystemDetailClient({
     router.refresh();
   };
 
+  const releasePending = (codes: string[]) =>
+    setPendingObligations((prev) => { const next = new Set(prev); codes.forEach((c) => next.delete(c)); return next; });
+
   const handleAcceptAll = async () => {
     setIsAcceptingAll(true);
-    const syntheticOnes = obligations.filter((o) => o.isSynthetic).map((o) => ({ code: o.ref, title: o.name }));
-    setPendingObligations((prev) => { const next = new Set(prev); syntheticOnes.forEach((o) => next.add(o.code)); return next; });
-    const res = await acceptSystemObligations(system.id, syntheticOnes);
+    const porAceptar = obligations.filter((o) => o.status === OBLIGATION_SUGGESTED).map((o) => ({ code: o.ref, title: o.name }));
+    setPendingObligations((prev) => { const next = new Set(prev); porAceptar.forEach((o) => next.add(o.code)); return next; });
+    const res = await acceptSystemObligations(system.id, porAceptar);
     setIsAcceptingAll(false);
-    if (res.error) { alert(res.error); return; }
-    showToast(`${syntheticOnes.length} obligaciones aceptadas y añadidas a tu plan de cumplimiento`);
+    if (res.error) { releasePending(porAceptar.map((o) => o.code)); alert(res.error); return; }
+    const n = res.count ?? 0;
+    if (n === 0) releasePending(porAceptar.map((o) => o.code));
+    showToast(n === 0 ? 'No quedaban obligaciones por aceptar' : n === 1 ? '1 obligación aceptada' : `${n} obligaciones aceptadas`);
   };
 
   const handleAcceptOne = async (code: string, title: string) => {
     setPendingObligations((prev) => new Set(prev).add(code));
     const res = await acceptSystemObligations(system.id, [{ code, title }]);
+    if (res.error || res.count === 0) releasePending([code]);
     if (res.error) { alert(res.error); return; }
     showToast('Obligación aceptada y añadida a tu plan de cumplimiento');
   };
@@ -1622,7 +1629,8 @@ export function SystemDetailClient({
     });
     setIsSubmittingExclusion(false);
     if ('error' in res) { alert(res.error); return; }
-    setPendingObligations((prev) => new Set(prev).add(exclusionData!.code));
+    // Pendiente de aprobación, la obligación no cambia de estado: no hay nada que esperar.
+    if (!res.pending) setPendingObligations((prev) => new Set(prev).add(exclusionData!.code));
     setIsExcludingObligation(false);
     setExclusionData(null);
     setExclusionJustification('');
@@ -1665,7 +1673,8 @@ export function SystemDetailClient({
 
   const [isAiClassifying, setIsAiClassifying] = useState(false);
   const [pendingReconciliation, setPendingReconciliation] = useState<{ id: string; version: number; risk_level: string; risk_label: string } | null>(null);
-  const [pendingEventId, setPendingEventId] = useState<string | null>(null);
+  // El panel se abre al clasificar o con **Resolver**; cerrarlo no descarta nada (C-31).
+  const [isReconciliationOpen, setIsReconciliationOpen] = useState(false);
   const [liveRiskLevel, setLiveRiskLevel] = useState<RiskLevel>(
     (system.aiact_risk_level as RiskLevel) ?? 'pending'
   );
@@ -1706,7 +1715,8 @@ export function SystemDetailClient({
     if (obligationRecords.length > 0) {
       return obligationRecords.map((record) => {
         const name = record.obligation_label ?? record.title;
-        const ref = record.obligation_key ?? record.obligation_code ?? name.split(' — ')[0] ?? name;
+        // El código primero: es el que usan las acciones para encontrar la fila.
+        const ref = record.obligation_code ?? record.obligation_key ?? name.split(' — ')[0] ?? name;
         const evIds = record.evidence_ids ?? [];
         const evStatuses = evIds.map((id) => evidenceStatusMap[id]).filter(Boolean) as string[];
         return {
@@ -1724,7 +1734,6 @@ export function SystemDetailClient({
           evidenceIds: evIds,
           ownerName: record.owner_name ?? null,
           resolvedByName: record.resolved_by_name ?? null,
-          isSynthetic: false,
           proposal: obligationProposals[record.id] ?? null,
         };
       });
@@ -1742,8 +1751,8 @@ export function SystemDetailClient({
       const ref = catalogCodeFromRef(obligation) ?? obligation.split(' — ')[0] ?? obligation;
       const persisted = persistedByCode.get(ref) ?? persistedByCode.get(obligation);
       const heuristicStatus = obligationStatusFromSystem(system, obligation);
-      const systemStatus = persisted ? persisted.status : heuristicObligationStatus(heuristicStatus);
-      const isSynthetic = !persisted;
+      // Sin registro está por aceptar: no se da por resuelta por lo indicado en la ficha.
+      const systemStatus = persisted ? persisted.status : OBLIGATION_SUGGESTED;
       const evIds = persisted?.evidence_ids ?? [];
       const evStatuses = evIds.map((id) => evidenceStatusMap[id]).filter(Boolean) as string[];
       return {
@@ -1761,7 +1770,6 @@ export function SystemDetailClient({
         evidenceIds: evIds,
         ownerName: persisted?.owner_name ?? null,
         resolvedByName: persisted?.resolved_by_name ?? null,
-        isSynthetic,
         proposal: persisted ? obligationProposals[persisted.id] ?? null : null,
       };
     });
@@ -1777,23 +1785,16 @@ export function SystemDetailClient({
     router.refresh();
   };
 
-  const hasSynthetic = useMemo(() => obligations.some((o) => o.isSynthetic), [obligations]);
-
-  const compliance = useMemo(() => {
-    const active = obligations.filter((o) => o.status !== 'excluded');
-    if (active.length === 0) return 0;
-    return Math.round((active.filter((o) => o.status === 'resolved').length / active.length) * 100);
-  }, [obligations]);
-
   const obligationSummary = useMemo(() => {
-    const resolved  = obligations.filter((item) => item.status === 'resolved').length;
-    const inProgress = obligations.filter((item) => item.status === 'in_progress').length;
-    const pending   = obligations.filter((item) => item.status === 'pending' || item.status === 'blocked').length;
-    const excluded  = obligations.filter((item) => item.status === 'excluded').length;
     const withEvidence    = obligations.filter((o) => o.status !== 'excluded' && o.evidenceIds.length > 0).length;
     const withoutEvidence = obligations.filter((o) => o.status !== 'excluded' && o.evidenceIds.length === 0).length;
-    return { resolved, inProgress, pending, excluded, withEvidence, withoutEvidence };
+    return { ...summarizeObligations(obligations.map((o) => o.status)), withEvidence, withoutEvidence };
   }, [obligations]);
+  const { compliance } = obligationSummary;
+  // Sin obligaciones exigibles no hay porcentaje, y el rojo es para lo bajo.
+  const complianceText = compliance === null ? '—' : `${compliance}%`;
+  const complianceTone = compliance === null ? 'text-lttm' : compliance >= 80 ? 'text-gr' : compliance >= 50 ? 'text-or' : 'text-re';
+  const complianceStroke = compliance === null ? 'stroke-ltb' : compliance >= 80 ? 'stroke-gr' : compliance >= 50 ? 'stroke-or' : 'stroke-re';
 
   const historyTimeline = useMemo(() => {
     if (localHistory.length > 0) return localHistory;
@@ -2240,6 +2241,12 @@ export function SystemDetailClient({
     setClassificationError(null);
   };
 
+  // Quien no puede conciliar deja la propuesta pendiente para quien sí puede.
+  const openReconciliation = () => {
+    if (canReconcile) setIsReconciliationOpen(true);
+    else setToastMessage(`La clasificación propuesta queda pendiente. ${RECONCILE_NO_PERMISSION}`);
+  };
+
   const handleAiClassify = async () => {
     setIsAiClassifying(true);
     try {
@@ -2270,7 +2277,7 @@ export function SystemDetailClient({
         setToastMessage('El agente IA ha confirmado la clasificación actual — no hay cambios.');
         return;
       }
-      setPendingEventId(result.event_id);
+      openReconciliation();
       setPendingReconciliation({
         id: result.event_id,
         version: result.version,
@@ -2314,7 +2321,8 @@ export function SystemDetailClient({
 
     setSelectedObligationCode(obligationCode);
     setObligationForm({
-      status: obligation.status,
+      // «Sugerida» no es un estado que se elija: trabajarla es aceptarla.
+      status: obligation.status === OBLIGATION_SUGGESTED ? 'pending' : obligation.status,
       priority: obligation.priority,
       dueDate: obligation.dueDate ?? '',
       notes: obligation.notes ?? '',
@@ -2505,13 +2513,13 @@ export function SystemDetailClient({
         risk_level: payload.risk_level,
         risk_label: payload.risk_label,
       });
-      setPendingEventId(payload.event_id);
+      openReconciliation();
     });
   };
 
   const circleRadius = 52;
   const circleCircumference = 2 * Math.PI * circleRadius;
-  const strokeDasharray = `${circleCircumference * (compliance / 100)} ${circleCircumference}`;
+  const strokeDasharray = `${circleCircumference * ((compliance ?? 0) / 100)} ${circleCircumference}`;
 
 
   return (
@@ -2596,13 +2604,13 @@ export function SystemDetailClient({
               <div className="flex bg-ltcard2 border border-ltb rounded-[10px] overflow-hidden shadow-sm mb-5">
                 <div className="flex-1 px-4 py-3 border-r border-ltb">
                   <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Compliance</div>
-                  <div className="font-sora text-[22px] font-bold text-re leading-none mb-1">{compliance}%</div>
-                  <div className="font-sora text-[11px] text-lttm">{obligationSummary.pending} pendientes críticas</div>
+                  <div className={`font-sora text-[22px] font-bold leading-none mb-1 ${complianceTone}`}>{complianceText}</div>
+                  <div className="font-sora text-[11px] text-lttm">{obligationSummary.suggested > 0 ? `${obligationSummary.suggested} por aceptar` : `${obligationSummary.pending} pendientes`}</div>
                 </div>
                 <div className="flex-1 px-4 py-3 border-r border-ltb">
                   <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Obligaciones</div>
                   <div className="font-sora text-[22px] font-bold text-ltt leading-none mb-1">{obligations.length}</div>
-                  <div className="font-sora text-[11px] text-lttm">{obligationSummary.resolved} OK · {obligationSummary.inProgress} en curso · {obligationSummary.pending} pendientes</div>
+                  <div className="font-sora text-[11px] text-lttm">{obligationSummary.suggested > 0 && `${obligationSummary.suggested} por aceptar · `}{obligationSummary.resolved} OK · {obligationSummary.inProgress} en curso · {obligationSummary.pending} pendientes</div>
                 </div>
                 <div className="flex-1 px-4 py-3 border-r border-ltb">
                   <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Próx. hito</div>
@@ -2691,7 +2699,27 @@ export function SystemDetailClient({
                           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-ordim border border-orb font-sora text-[11px] text-or">
                             <AlertTriangle className="w-3 h-3 shrink-0" />
                             Reclasificación v{pendingReconciliation.version} pendiente de reconciliación
+                            {canReconcile ? (
+                              <button
+                                onClick={() => setIsReconciliationOpen(true)}
+                                className="ml-1 font-semibold underline hover:no-underline"
+                              >
+                                Resolver
+                              </button>
+                            ) : (
+                              <span title={RECONCILE_NO_PERMISSION}>· sin permiso para resolverla</span>
+                            )}
                           </div>
+                        )}
+                        {system.aiact_inputs && awaitsPracticeConfirmation(classifyAiAct(system.aiact_inputs)) && (
+                          <Link
+                            href={`/inventario/${system.id}/editar`}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-ordim border border-orb font-sora text-[11px] text-or hover:underline"
+                            title="Se han incorporado prácticas prohibidas después de responder a los supuestos AI Act. Confírmalas en el paso 3 de la edición."
+                          >
+                            <AlertTriangle className="w-3 h-3 shrink-0" />
+                            Prácticas prohibidas nuevas sin confirmar
+                          </Link>
                         )}
                         {!pendingReconciliation && system.aiact_review_pending && (
                           <div
@@ -2796,25 +2824,27 @@ export function SystemDetailClient({
                       })()}
                     </div>
 
-                    {pendingEventId && pendingReconciliation && (
+                    {isReconciliationOpen && canReconcile && pendingReconciliation && (
                       <ReconciliationPanel
                         systemId={system.id}
-                        eventId={pendingEventId}
+                        eventId={pendingReconciliation.id}
                         version={pendingReconciliation.version}
                         riskLabel={pendingReconciliation.risk_label}
                         riskLevel={pendingReconciliation.risk_level}
-                        onConfirmed={() => {
+                        onConfirmed={(notice) => {
+                          if (notice) setToastMessage(notice);
                           if (pendingReconciliation?.risk_level) {
                             setLiveRiskLevel(pendingReconciliation.risk_level as RiskLevel);
                           }
                           setPendingReconciliation(null);
-                          setPendingEventId(null);
+                          setIsReconciliationOpen(false);
                           router.refresh();
                         }}
                         onCancelled={() => {
                           setPendingReconciliation(null);
-                          setPendingEventId(null);
+                          setIsReconciliationOpen(false);
                         }}
+                        onClose={() => setIsReconciliationOpen(false)}
                       />
                     )}
                   </div>
@@ -2823,17 +2853,20 @@ export function SystemDetailClient({
                     <div className="bg-ltcard2 px-5 py-3.5 border-b border-ltb flex items-center justify-between">
                       <span className="font-plex text-[11.5px] font-semibold text-ltt2 uppercase tracking-[0.8px]">Obligaciones aplicables</span>
                       <div className="flex gap-3 items-center">
-                        {hasSynthetic && (
+                        {obligationSummary.suggested > 0 && (
                           <button
                             onClick={handleAcceptAll}
                             disabled={isAcceptingAll}
                             className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] font-sora font-medium text-[11.5px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue shadow-[0_2px_8px_#00adef33] hover:-translate-y-px transition-all disabled:opacity-50"
                           >
                             {isAcceptingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
-                            Aceptar sugerencias
+                            {obligationSummary.suggested === 1 ? 'Aceptar la obligación' : `Aceptar las ${obligationSummary.suggested} obligaciones`}
                           </button>
                         )}
                         <div className="flex gap-1.5 items-center pl-3 border-l border-ltb">
+                          {obligationSummary.suggested > 0 && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-cyan-dim text-brand-cyan border border-cyan-border">{obligationSummary.suggested} por aceptar</span>
+                          )}
                           <span className="inline-flex items-center px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-red-dim text-re border border-reb">{obligationSummary.pending} pendientes</span>
                           <span className="inline-flex items-center px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-ordim text-or border border-orb">{obligationSummary.inProgress} en curso</span>
                           <span className="inline-flex items-center px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-grdim text-gr border border-grb">{obligationSummary.resolved} resueltas</span>
@@ -2860,7 +2893,7 @@ export function SystemDetailClient({
                             <tr key={`${obligation.name}-${index}`} className={`hover:bg-ltbg transition-colors cursor-pointer group ${obligation.status === 'excluded' ? 'opacity-60 grayscale-[0.5]' : ''}`}>
                               <td className="p-3 pl-4">
                                 <div className={`w-8 h-8 rounded-[8px] flex items-center justify-center text-[14px] ${obligation.status === 'resolved' ? 'bg-grdim' : obligation.status === 'in_progress' ? 'bg-ordim' : obligation.status === 'blocked' ? 'bg-[#7c5cff1a]' : obligation.status === 'excluded' ? 'bg-ltbg' : 'bg-red-dim'}`}>
-                                  {obligation.status === 'resolved' ? '🟢' : obligation.status === 'in_progress' ? '🟡' : obligation.status === 'blocked' ? '🟣' : obligation.status === 'excluded' ? '⚪' : '🔴'}
+                                  {obligation.status === 'resolved' ? '🟢' : obligation.status === 'in_progress' ? '🟡' : obligation.status === 'blocked' ? '🟣' : obligation.status === 'excluded' ? '⚪' : obligation.status === OBLIGATION_SUGGESTED ? '🔵' : '🔴'}
                                 </div>
                               </td>
                               <td className="p-3">
@@ -2893,7 +2926,7 @@ export function SystemDetailClient({
                                 <div className="flex items-center gap-2">
                                   {pendingObligations.has(obligation.ref) ? (
                                     <Loader2 className="w-3.5 h-3.5 animate-spin text-lttm" />
-                                  ) : obligation.isSynthetic ? (
+                                  ) : obligation.status === OBLIGATION_SUGGESTED ? (
                                     <>
                                       <button
                                         onClick={(e) => {
@@ -4112,18 +4145,21 @@ export function SystemDetailClient({
                       cy="65"
                       r={circleRadius}
                       fill="none"
-                      className="stroke-re transition-all duration-1000 ease-out"
+                      className={`${complianceStroke} transition-all duration-1000 ease-out`}
                       strokeWidth="10"
                       strokeDasharray={strokeDasharray}
                       strokeLinecap="round"
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-sora text-[34px] font-bold text-re leading-none">{compliance}%</span>
+                    <span className={`font-sora text-[34px] font-bold leading-none ${complianceTone}`}>{complianceText}</span>
                     <span className="font-plex text-[11px] uppercase tracking-[1px] text-ltt2 mt-1">AI Act</span>
                   </div>
                 </div>
                 <div className="flex gap-3 flex-wrap justify-center">
+                  {obligationSummary.suggested > 0 && (
+                    <div className="flex items-center gap-1.5 font-plex text-[11px] text-lttm"><span className="w-2 h-2 rounded-full bg-brand-cyan" />{obligationSummary.suggested} por aceptar</div>
+                  )}
                   <div className="flex items-center gap-1.5 font-plex text-[11px] text-lttm"><span className="w-2 h-2 rounded-full bg-gr" />{obligationSummary.resolved} resueltas</div>
                   <div className="flex items-center gap-1.5 font-plex text-[11px] text-lttm"><span className="w-2 h-2 rounded-full bg-or" />{obligationSummary.inProgress} en curso</div>
                   <div className="flex items-center gap-1.5 font-plex text-[11px] text-lttm"><span className="w-2 h-2 rounded-full bg-re" />{obligationSummary.pending} pendientes</div>

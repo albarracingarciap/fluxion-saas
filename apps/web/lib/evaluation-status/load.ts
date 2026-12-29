@@ -3,6 +3,8 @@ import 'server-only'
 import { applicabilityFacts, documentApplicability } from '@/lib/documents/applicability'
 import { TEMPLATE_META } from '@/lib/documents/templates'
 import { pickReferenceEvaluation } from '@/lib/fmea/lifecycle-rules'
+import { getReviewStatus, type TreatmentOption } from '@/lib/fmea/treatment-plan'
+import { obligationStatuses, summarizeObligations } from '@/lib/obligations/summary'
 import { createComplianceClient } from '@/lib/supabase/compliance'
 import { deploymentPlan, deploymentPlanApplies, type DeploymentObligation, type DeploymentPlan } from './deployment'
 import { loadOversightStatus } from '@/lib/governance/oversight-server'
@@ -17,6 +19,8 @@ type FluxionClient = any
 /** Documentos del expediente que cuentan para «Evaluado» (DP-02), además de la AISIA. */
 const DOCUMENTOS_ETAPA = ['annex_iv', 'eu_registry', 'post_market_plan', 'fria'] as const
 const PLAN_APROBADO = new Set(['approved', 'in_progress', 'closed'])
+/** Como en Planes de tratamiento: el plazo cuenta también antes de aprobar el plan. */
+const PLAN_TERMINADO = new Set(['closed', 'superseded'])
 const MITIGACION_ABIERTA = new Set(['pending', 'in_progress', 'evidence_pending'])
 /** Documentación del proveedor (B16a) por etiqueta o por tipo del catálogo (B17e1). */
 const TIPO_INSTRUCCIONES = 'EVT-DOC-04'
@@ -173,7 +177,7 @@ export async function loadSystemStages(
       level,
       reviewPending: s.aiact_review_pending === true,
       // Sin filas guardadas, las obligaciones del motor están todas por aceptar.
-      suggestedObligations: obl.length === 0 ? (s.aiact_obligations ?? []).length : obl.filter((o) => o.status === 'suggested').length,
+      suggestedObligations: summarizeObligations(obligationStatuses(obl, s.aiact_obligations)).suggested,
       openObligations: obl.filter((o) => ['pending', 'in_progress', 'blocked'].includes(o.status)).length,
       evaluationApproved: evaluacion?.state === 'approved',
       planApproved: plan ? PLAN_APROBADO.has(plan.status) : false,
@@ -185,15 +189,19 @@ export async function loadSystemStages(
         ? (itemsPorEval.get(evaluacion.id) ?? []).filter((i) => i.status === 'evaluated' && (i.s_actual ?? 0) >= 9 && !conAccion.has(i.id)).length
         : 0,
       expiredEvidences: evid.filter((e) => e.status === 'expired' || (e.status === 'valid' && e.expires_at !== null && Date.parse(e.expires_at) < ahora)).length,
+      hasEvidences: evid.length > 0,
       overdueReviews:
         (evaluacion?.state === 'approved' && evaluacion.next_review_at && evaluacion.next_review_at.slice(0, 10) < hoy ? 1 : 0)
-        + accionesPlan.filter((a) => a.status === 'accepted' && a.review_due_date !== null && a.review_due_date < hoy).length,
-      planDeadlineOverdue: Boolean(plan && (plan.status === 'approved' || plan.status === 'in_progress') && plan.deadline && plan.deadline < hoy),
+        + accionesPlan.filter((a) => getReviewStatus({ ...a, option: a.option as TreatmentOption | null }) === 'overdue_review').length,
+      planDeadlineOverdue: Boolean(plan && !PLAN_TERMINADO.has(plan.status) && plan.deadline && plan.deadline < hoy),
       pendingReevaluations: hechosReevaluacion.has(s.id)
         ? pendingReevaluations(disparadores.get(s.id) ?? [], hechosReevaluacion.get(s.id)!)
         : 0,
       overdueOperationChecks: operacion.has(s.id)
         ? Number(operacion.get(s.id)!.inputData.overdue) + Number(operacion.get(s.id)!.monitoring.overdue)
+        : undefined,
+      operationChecksComplete: operacion.has(s.id)
+        ? operacion.get(s.id)!.inputData.complete && operacion.get(s.id)!.monitoring.complete
         : undefined,
     })
 

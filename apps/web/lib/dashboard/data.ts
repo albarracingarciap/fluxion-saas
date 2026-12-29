@@ -1,5 +1,7 @@
 import { loadSystemStages } from '@/lib/evaluation-status/load';
 import { nextStepCard } from '@/lib/evaluation-status/stages';
+import { buildGapsData } from '@/lib/gaps/data';
+import { averageCompliance, obligationStatuses, summarizeObligations } from '@/lib/obligations/summary';
 import { createComplianceClient } from '@/lib/supabase/compliance';
 import { createFluxionClient, createAdminFluxionClient } from '@/lib/supabase/fluxion';
 
@@ -11,12 +13,6 @@ type DashboardSystemRow = {
   domain: string;
   aiact_risk_level: string;
   aiact_obligations: string[] | null;
-  has_risk_assessment: string | null;
-  training_data_doc: string | null;
-  has_tech_doc: string | null;
-  has_logging: string | null;
-  has_human_oversight: string | null;
-  has_adversarial_test: boolean | null;
   iso_42001_score: number | null;
   created_at: string;
   updated_at: string;
@@ -24,10 +20,8 @@ type DashboardSystemRow = {
 
 type DashboardObligationRow = {
   ai_system_id: string;
-  obligation_code: string | null;
   title: string;
   status: string;
-  priority: string;
 };
 
 type DashboardEvidenceRow = {
@@ -63,62 +57,6 @@ type DashboardFailureModeCatalogRow = {
   subcategoria: string | null;
 };
 
-function mapStatus(value: string | null) {
-  if (value === 'si') return 'resolved';
-  if (value === 'parcial' || value === 'proceso') return 'in_progress';
-  return 'pending';
-}
-
-function obligationStatusFromSystem(
-  system: Pick<
-    DashboardSystemRow,
-    | 'has_risk_assessment'
-    | 'training_data_doc'
-    | 'has_tech_doc'
-    | 'has_logging'
-    | 'has_human_oversight'
-    | 'has_adversarial_test'
-  >,
-  obligation: string
-) {
-  if (obligation.includes('Art. 9')) return mapStatus(system.has_risk_assessment);
-  if (obligation.includes('Art. 10')) return mapStatus(system.training_data_doc);
-  if (obligation.includes('Art. 11')) return mapStatus(system.has_tech_doc);
-  if (obligation.includes('Art. 12')) return mapStatus(system.has_logging);
-  if (obligation.includes('Art. 14')) return mapStatus(system.has_human_oversight);
-  if (obligation.includes('Art. 15')) return system.has_adversarial_test ? 'resolved' : 'pending';
-  return 'pending';
-}
-
-function obligationProgressFromStatus(status: string) {
-  if (status === 'resolved') return 100;
-  if (status === 'in_progress') return 55;
-  return 0;
-}
-
-function getComplianceFromSystem(
-  system: DashboardSystemRow,
-  persistedObligations: DashboardObligationRow[]
-) {
-  const obligations = (system.aiact_obligations ?? []) as string[];
-  if (obligations.length === 0) return 0;
-
-  const persistedByCode = new Map(
-    persistedObligations.map((row) => [row.obligation_code ?? row.title, row])
-  );
-
-  const progressItems = obligations.map((obligation) => {
-    const ref = obligation.split(' — ')[0] ?? obligation;
-    const persisted = persistedByCode.get(ref) ?? persistedByCode.get(obligation);
-    const status = persisted?.status ?? obligationStatusFromSystem(system, obligation);
-    return obligationProgressFromStatus(status);
-  });
-
-  return progressItems.length === 0
-    ? 0
-    : Math.round(progressItems.reduce<number>((acc, value) => acc + value, 0) / progressItems.length);
-}
-
 function classifyPillar(title: string) {
   const normalized = title.toLowerCase();
   if (normalized.includes('document') || normalized.includes('art. 11') || normalized.includes('art. 12')) {
@@ -147,6 +85,7 @@ export async function buildDashboardData(organizationId: string) {
     planResult,
     soaControlsResult,
     soaMetadataResult,
+    gapsData,
   ] = await Promise.all([
     fluxion
       .from('ai_systems')
@@ -158,12 +97,6 @@ export async function buildDashboardData(organizationId: string) {
         domain,
         aiact_risk_level,
         aiact_obligations,
-        has_risk_assessment,
-        training_data_doc,
-        has_tech_doc,
-        has_logging,
-        has_human_oversight,
-        has_adversarial_test,
         iso_42001_score,
         created_at,
         updated_at
@@ -172,9 +105,10 @@ export async function buildDashboardData(organizationId: string) {
       .order('created_at', { ascending: false }),
     fluxion
       .from('system_obligations')
-      .select('ai_system_id, obligation_code, title, status, priority')
+      .select('ai_system_id, title, status')
       .eq('organization_id', organizationId)
-      .eq('source_framework', 'AI_ACT'),
+      .eq('source_framework', 'AI_ACT')
+      .is('archived_at', null),
     fluxion
       .from('system_evidences')
       .select('ai_system_id, status, expires_at, owner_user_id')
@@ -200,6 +134,12 @@ export async function buildDashboardData(organizationId: string) {
       .select('lifecycle_status, version')
       .eq('organization_id', organizationId)
       .maybeSingle(),
+    // Los mismos gaps que la vista Gaps. Si fallan, el Dashboard sigue y la
+    // cifra se muestra como «—», no como 0.
+    buildGapsData(organizationId).catch((error) => {
+      console.error('[dashboard] no se pudieron cargar los gaps:', error);
+      return null;
+    }),
   ]);
 
   if (systemsResult.error) {
@@ -223,6 +163,9 @@ export async function buildDashboardData(organizationId: string) {
         totalControls: soaControls.length,
         applicableCount: soaApplicable.length,
         implementedCount: soaImplemented.length,
+        // «En progreso» como en la propia Declaración: lo no iniciado va aparte.
+        inProgressCount: soaApplicable.filter((c) => c.status === 'in_progress' || c.status === 'planned').length,
+        notStartedCount: soaApplicable.filter((c) => c.status === 'not_started').length,
         completionPct: soaApplicable.length > 0
           ? Math.round((soaImplemented.length / soaApplicable.length) * 100)
           : 0,
@@ -238,20 +181,20 @@ export async function buildDashboardData(organizationId: string) {
     obligationsBySystem.set(row.ai_system_id, current);
   }
 
-  const systemCompliance = new Map<string, number>();
+  // Mismo cálculo que la ficha del sistema.
+  const systemCompliance = new Map<string, number | null>();
   for (const system of systems) {
-    systemCompliance.set(system.id, getComplianceFromSystem(system, obligationsBySystem.get(system.id) ?? []));
+    const estados = obligationStatuses(obligationsBySystem.get(system.id) ?? [], system.aiact_obligations);
+    systemCompliance.set(system.id, summarizeObligations(estados).compliance);
   }
 
   const systemsHealth = systems.map((system) => {
-    const compliancePercent = systemCompliance.get(system.id) ?? 0;
+    const compliancePercent = systemCompliance.get(system.id) ?? null;
     const evidenceRows = evidences.filter((row) => row.ai_system_id === system.id);
     const pendingEvidenceCount = evidenceRows.filter((row) => ['draft', 'pending_review'].includes(row.status)).length;
-    const obligationRows = obligationsBySystem.get(system.id) ?? [];
-    const gapCount = obligationRows.filter((row) => row.status !== 'resolved').length;
-    const criticalGapCount = obligationRows.filter(
-      (row) => row.status !== 'resolved' && ['critical', 'high'].includes(row.priority ?? '')
-    ).length;
+    const systemGaps = gapsData?.gaps.filter((gap) => gap.system_id === system.id) ?? null;
+    const gapCount = systemGaps?.length ?? null;
+    const criticalGapCount = systemGaps?.filter((gap) => gap.severity === 'critico').length ?? null;
     const latestFmea = [...fmeaRows]
       .filter((row) => row.system_id === system.id)
       .sort((left, right) => right.created_at.localeCompare(left.created_at))[0];
@@ -278,10 +221,9 @@ export async function buildDashboardData(organizationId: string) {
     };
   });
 
-  const complianceValues = Array.from(systemCompliance.values()).filter((value) => Number.isFinite(value));
-  const complianceGlobal = complianceValues.length
-    ? Math.round(complianceValues.reduce((acc, value) => acc + value, 0) / complianceValues.length)
-    : 0;
+  // Los retirados no cuentan, como en el inventario.
+  const activeSystems = systems.filter((system) => system.status !== 'retirado');
+  const complianceGlobal = averageCompliance(activeSystems.map((system) => systemCompliance.get(system.id) ?? null));
 
   const isoScores = systems.map((system) => system.iso_42001_score).filter((value): value is number => value !== null);
   const isoAverage = isoScores.length
@@ -289,30 +231,23 @@ export async function buildDashboardData(organizationId: string) {
     : null;
 
   const pillarBuckets = {
-    documentacion: [] as number[],
-    supervision: [] as number[],
-    transparencia: [] as number[],
-    gobernanza: [] as number[],
+    documentacion: [] as string[],
+    supervision: [] as string[],
+    transparencia: [] as string[],
+    gobernanza: [] as string[],
   };
 
+  const activeIds = new Set(activeSystems.map((system) => system.id));
   for (const row of obligations) {
-    const pillar = classifyPillar(row.title);
-    pillarBuckets[pillar].push(obligationProgressFromStatus(row.status));
+    if (!activeIds.has(row.ai_system_id)) continue;
+    pillarBuckets[classifyPillar(row.title)].push(row.status);
   }
 
   const pillarSummary = {
-    documentacion: pillarBuckets.documentacion.length
-      ? Math.round(pillarBuckets.documentacion.reduce((a, b) => a + b, 0) / pillarBuckets.documentacion.length)
-      : 0,
-    supervision: pillarBuckets.supervision.length
-      ? Math.round(pillarBuckets.supervision.reduce((a, b) => a + b, 0) / pillarBuckets.supervision.length)
-      : 0,
-    transparencia: pillarBuckets.transparencia.length
-      ? Math.round(pillarBuckets.transparencia.reduce((a, b) => a + b, 0) / pillarBuckets.transparencia.length)
-      : 0,
-    gobernanza: pillarBuckets.gobernanza.length
-      ? Math.round(pillarBuckets.gobernanza.reduce((a, b) => a + b, 0) / pillarBuckets.gobernanza.length)
-      : 0,
+    documentacion: summarizeObligations(pillarBuckets.documentacion).compliance,
+    supervision: summarizeObligations(pillarBuckets.supervision).compliance,
+    transparencia: summarizeObligations(pillarBuckets.transparencia).compliance,
+    gobernanza: summarizeObligations(pillarBuckets.gobernanza).compliance,
   };
 
   const failureModeIds = Array.from(new Set(failureModes.map((row) => row.failure_mode_id)));
@@ -395,10 +330,10 @@ export async function buildDashboardData(organizationId: string) {
 
   const kpis = {
     complianceGlobal,
-    criticalGaps: systemsHealth.reduce((acc, system) => acc + system.criticalGapCount, 0),
+    criticalGaps: gapsData?.summary.critico ?? null,
     systemsTotal: systems.length,
     systemsProduction: systems.filter((system) => system.status === 'produccion').length,
-    systemsHighRisk: systems.filter((system) => ['high', 'prohibited'].includes(system.aiact_risk_level)).length,
+    systemsHighRisk: activeSystems.filter((system) => ['high', 'prohibited'].includes(system.aiact_risk_level)).length,
     evidencesValid: evidences.filter((row) => row.status === 'valid').length,
     evidencesPending: evidences.filter((row) => ['draft', 'pending_review'].includes(row.status)).length,
     evidencesExpired: evidences.filter((row) => row.status === 'expired').length,
@@ -414,11 +349,14 @@ export async function buildDashboardData(organizationId: string) {
   return {
     systems,
     systemsHealth: [...systemsHealth].sort((left, right) => {
-      if (right.criticalGapCount !== left.criticalGapCount) return right.criticalGapCount - left.criticalGapCount;
+      const criticos = (right.criticalGapCount ?? 0) - (left.criticalGapCount ?? 0);
+      if (criticos !== 0) return criticos;
       const leftRisk = ['high', 'prohibited'].includes(left.aiact_risk_level) ? 1 : 0;
       const rightRisk = ['high', 'prohibited'].includes(right.aiact_risk_level) ? 1 : 0;
       if (rightRisk !== leftRisk) return rightRisk - leftRisk;
-      if (left.compliancePercent !== right.compliancePercent) return left.compliancePercent - right.compliancePercent;
+      // Sin obligaciones exigibles no hay nada que atender: al final.
+      const cumplimiento = (left.compliancePercent ?? 101) - (right.compliancePercent ?? 101);
+      if (cumplimiento !== 0) return cumplimiento;
       const leftProd = left.status === 'produccion' ? 1 : 0;
       const rightProd = right.status === 'produccion' ? 1 : 0;
       return rightProd - leftProd;

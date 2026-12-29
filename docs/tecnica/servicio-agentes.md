@@ -150,6 +150,11 @@ del formulario de revisión (`form`).
 - las retiradas sin trabajo en curso o resuelto se archivan solas;
 - las añadidas requieren decisión.
 
+**Permisos y reglas** (`fluxion_agents/reconciliation.py`): concilian y descartan el Administrador, el Responsable
+del SGAI y el Analista de cumplimiento, los mismos roles que `lib/ai-act/reconciliation.ts` en la web (C-31). El
+servicio no excluye obligaciones: las deja pendientes y las devuelve en `exclusions` para que la web aplique su
+regla de aprobación.
+
 **Reconciliación** (`reconcile`): además de aplicar las decisiones sobre `system_obligations`, actualiza
 en `ai_systems`:
 - `aiact_risk_level`, `aiact_risk_basis`, `aiact_risk_reason`, `aiact_classified_at` y

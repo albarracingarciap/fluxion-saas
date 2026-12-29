@@ -9,6 +9,8 @@ fuente:
   - apps/web/app/(app)/dashboard/page.tsx
   - apps/web/app/(app)/dashboard/OnboardingGuide.tsx
   - apps/web/lib/dashboard/data.ts
+  - apps/web/lib/obligations/summary.ts
+  - apps/web/lib/gaps/data.ts
   - apps/web/lib/treatment-plans/data.ts
   - apps/web/lib/causal-graph/chains.ts
 ---
@@ -56,13 +58,13 @@ Cuando la organización no tiene ningún sistema en `ai_systems`:
 | Bloque | Contenido | Cálculo |
 |---|---|---|
 | **Resumen operativo** | Nombre de la organización y accesos **Inventario**, **Cuestionario** y **+ Sistema** | — |
-| **Compliance global** | Porcentaje medio de cumplimiento AI Act y media ISO 42001 | Por sistema, media de sus obligaciones AI Act: 100 si está resuelta, 55 en curso, 0 en otro caso. Sin registro de [obligación](../glosario.md#obligación), se deduce de los indicadores de documentación de la ficha |
-| **Gaps críticos** | Obligaciones no resueltas de prioridad alta o crítica | Suma de todos los sistemas |
-| **Sistemas IA** | Número de sistemas, cuántos en producción y cuántos de alto riesgo | Alto riesgo incluye «Práctica prohibida» |
+| **Compliance global** | Porcentaje medio de cumplimiento AI Act y media ISO 42001 | Media de los sistemas no retirados con obligaciones exigibles. Por sistema, el mismo cálculo que su ficha: [obligaciones](../glosario.md#obligación) resueltas sobre las no excluidas (`lib/obligations/summary.ts`). «—» si no hay ninguna exigible |
+| **Gaps críticos** | Brechas activas de severidad crítica | La misma cifra que [Gaps](brechas.md) (`buildGapsData`). «—» si no se pueden cargar |
+| **Sistemas IA** | Número de sistemas, cuántos en producción y cuántos de alto riesgo | Alto riesgo incluye «Práctica prohibida» y no cuenta los retirados, como el inventario |
 | **Evidencias OK** | [Evidencias](../glosario.md#evidencia) válidas y pendientes de revisión | `system_evidences.status` |
-| **Declaración de Aplicabilidad** | Estado del documento, % de cumplimiento, controles implantados y en progreso, aplicables y versión. Botón **Ver SoA** | Solo si existe la [Declaración de Aplicabilidad](../glosario.md#declaración-de-aplicabilidad-iso-42001) |
+| **Declaración de Aplicabilidad** | Estado del documento, % de cumplimiento, controles implantados, en progreso (en curso o planificados) y sin iniciar, aplicables y versión. Botón **Ver SoA** | Solo si existe la [Declaración de Aplicabilidad](../glosario.md#declaración-de-aplicabilidad-iso-42001) |
 | **Gobierno documental** | Total, válidas, pendientes, que caducan en 30 días o menos, sin responsable y cobertura válida. Enlace **Ver biblioteca** | — |
-| **Planes de tratamiento** | Activos, acciones vencidas, tasa de slippage, mediana de cierre, revisiones y progreso medio. Enlaces **Ver todos** y revisiones | Solo si hay planes no sustituidos. Slippage: mitigaciones completadas sin severidad residual alcanzada o por encima del objetivo |
+| **Planes de tratamiento** | Activos con su desglose (en borrador, en aprobación, aprobados o en ejecución), acciones vencidas, tasa de slippage, mediana de cierre, revisiones y progreso medio. Enlaces **Ver todos** y revisiones | Solo si hay planes no sustituidos. Slippage: mitigaciones completadas sin severidad residual alcanzada o por encima del objetivo |
 | **Estado de compliance** | Porcentaje AI Act y cuatro pilares: documentación técnica, supervisión humana, transparencia y gobernanza y riesgos. También la madurez ISO 42001 | Cada obligación se asigna a un pilar por palabras de su título |
 | **Sistemas por estado** | Seis sistemas más rezagados con estado, nivel de riesgo, fase del flujo, % de cumplimiento, brechas y evidencias pendientes | Orden: brechas críticas, alto riesgo, menor cumplimiento, producción |
 | **Top 5 subcategorías con mayor nivel de riesgo** | Subcategorías de [modos de fallo](../glosario.md#modo-de-fallo) con mayor puntuación agregada | Modos priorizados de todos los sistemas |
@@ -81,9 +83,6 @@ Cuando la organización no tiene ningún sistema en `ai_systems`:
 > TODO: confirmar varios comportamientos que parecen no intencionados:
 > - **Revisar evidencias pendientes** lleva al inventario y no a la biblioteca de evidencias, y
 >   **Abrir plan** lleva al FMEA.
-> - **Activos** incluye planes en borrador y en revisión, aunque su descripción dice «en ejecución o
->   aprobados».
-> - Los controles «en progreso» de la SoA incluyen los no iniciados.
 > - El aviso de revisiones del menú y la tarjeta de planes cuentan las vencidas con criterios distintos
 >   (fecha igual o anterior a hoy frente a anterior a hoy).
 

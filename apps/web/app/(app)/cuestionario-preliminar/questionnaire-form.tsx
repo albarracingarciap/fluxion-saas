@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, ArrowLeft, Check, ChevronLeft, ChevronRight, ClipboardList } from 'lucide-react'
 
-import { SECTIONS, isVisible, type Answers } from '@/lib/preliminary-questionnaire/schema'
+import { SECTIONS, isVisible, setAnswer, type Answers } from '@/lib/preliminary-questionnaire/schema'
 import { FieldView } from '@/components/questionnaire/field-view'
 import type { CatalogObligation } from '@/lib/ai-act'
 import { saveQuestionnaire } from './actions'
@@ -39,7 +39,7 @@ export function QuestionnaireForm({
   const last = step === SECTIONS.length - 1
 
   const set = (key: string, value: string | string[]) => {
-    setAnswers((a) => ({ ...a, [key]: value }))
+    setAnswers((a) => setAnswer(a, key, value))
     setSaved(false)
     setDirty(true)
   }
@@ -155,7 +155,7 @@ export function QuestionnaireForm({
               </div>
             )}
             {b.fields.filter((f) => isVisible(f, answers)).map((f) => (
-              <FieldView key={f.key} field={f} answers={answers} set={set} />
+              <FieldView key={f.key} field={f} answers={answers} set={set} readOnly={soloLectura} />
             ))}
           </div>
         ))}

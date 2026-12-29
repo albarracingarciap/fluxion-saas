@@ -52,7 +52,8 @@ Los mismos del [Alta de sistema](inventario-alta.md#campos), todos editables. Di
 - **Supuestos AI Act** (paso 3): si el sistema tiene supuestos guardados (`ai_systems.aiact_inputs`), el
   bloque se abre con ellos convertidos de nuevo en respuestas (`inputsToAnswers`) y se pueden cambiar,
   añadir (**Indicar los supuestos AI Act**) o quitar (**Quitar supuestos**). Sin supuestos, el motor usa la
-  vía de respaldo. Ver [el bloque en el Alta de sistema](inventario-alta.md#paso-3--impacto-y-clasificación-ai-act).
+  vía de respaldo. Si se han incorporado prácticas prohibidas después de responder, un aviso pregunta solo por
+  ellas; confirmar que no se dan no cuenta como cambio de supuestos. Ver [el bloque en el Alta de sistema](inventario-alta.md#paso-3--impacto-y-clasificación-ai-act).
 - **Cuestionario de origen:** la edición no muestra el aviso de datos precargados ni la clasificación
   preliminar del cuestionario. El cuestionario vinculado no cambia al editar la ficha.
 - **Proveedores TIC críticos:** se separan por comas, así que un nombre que contenga una coma se parte en
@@ -80,6 +81,10 @@ Los mismos del [Alta de sistema](inventario-alta.md#campos), todos editables. Di
      versión de las reglas, ámbito, categoría GPAI, supuestos AI Act y práctica prohibida) y retira la
      marca «Pendiente de revisar con el motor nuevo».
    - **Si ya hay una reclasificación pendiente:** no hace nada con la clasificación.
+   - **Si faltan por confirmar prácticas prohibidas incorporadas después de responder** (RN-P13): no llega a
+     enviarlo. Guarda el resto y avisa: «Los cambios se han guardado, pero la clasificación no se ha revisado:
+     hay prácticas prohibidas nuevas sin confirmar. Edita la ficha y confírmalas en el paso 3, «Supuestos AI
+     Act».».
 4. Registra en el [historial del sistema](../glosario.md#historial-del-sistema) «Ficha del sistema
    actualizada», sin el detalle de qué campos cambiaron, y, si se abrió una reclasificación,
    «Reclasificación AI Act propuesta» (`classification_proposed`): «Con los datos editados, el motor
@@ -100,6 +105,7 @@ Las mismas del [Alta de sistema](inventario-alta.md#validaciones), y además:
 | Situación | Mensaje |
 |---|---|
 | Falta el identificador del sistema | «Falta el identificador del sistema a actualizar.» |
+| Se cambian los supuestos AI Act con prácticas prohibidas nuevas sin confirmar (RN-P13) | «Antes de guardar los cambios en los supuestos AI Act, confirma las prácticas prohibidas nuevas (paso 3).» |
 | Rol sin permiso de edición | Error técnico de la base de datos |
 | Práctica prohibida en Producción o Piloto (B18b): cuenta la clasificación vigente y la que resulta de los datos editados | «Práctica prohibida (AI Act, Art. 5): el sistema no se puede poner en Producción ni en Piloto. Retíralo o rediséñalo y vuelve a clasificarlo.» |
 | Paso a Producción de un sistema de alto riesgo con la organización como responsable del despliegue, sin el [plan de despliegue](ficha-sistema.md#cabecera-y-panel-lateral) completo (B18b) | Se guarda y avisa con lo que falta (decisión 2: no bloquea). Queda en el historial como «Paso a producción sin completar el plan de despliegue» |

@@ -8,7 +8,7 @@ import { SGAI_CLAUSES, SGAI_STATUS_LABEL, sgaiDataProposal, type SgaiFacts, type
 import { loadSgaiFacts } from '@/lib/iso/management-system-server'
 import { obligationProposal } from '@/lib/obligations/proposals'
 import { createComplianceClient } from '@/lib/supabase/compliance'
-import { createAdminFluxionClient, createFluxionClient } from '@/lib/supabase/fluxion'
+import { createFluxionClient } from '@/lib/supabase/fluxion'
 import { createClient } from '@/lib/supabase/server'
 
 /**
@@ -35,7 +35,6 @@ async function ctx() {
 }
 
 export type SgaiObligationView = {
-  id: string
   code: string
   clause: string
   title: string
@@ -74,16 +73,9 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
     .in('code', [...SGAI_CLAUSES])
   const cat = (catalogo ?? []) as Array<{ id: string; code: string; article: string; title: string; description: string | null }>
 
-  // Las filas de la organización se crean la primera vez que se abre la vista.
-  const { data: existentes } = await fluxion.from('organization_obligations').select('obligation_code').eq('organization_id', orgId)
-  const tiene = new Set(((existentes ?? []) as Array<{ obligation_code: string }>).map((r) => r.obligation_code))
-  const faltan = cat.filter((o) => !tiene.has(o.code))
-  if (faltan.length > 0) {
-    await createAdminFluxionClient().from('organization_obligations')
-      .upsert(faltan.map((o) => ({ organization_id: orgId, obligation_code: o.code })), { onConflict: 'organization_id,obligation_code', ignoreDuplicates: true })
-  }
-
-  const [{ data: filas }, { data: vinculos }, { data: perfiles }, { data: evidencias }, { data: exigidos }, facts] = await Promise.all([
+  // Abrir la vista no crea nada: una cláusula sin fila se muestra como
+  // pendiente, y su fila se crea al guardarla por primera vez.
+  const [{ data: filas, error: filasError }, { data: vinculos }, { data: perfiles }, { data: evidencias }, { data: exigidos }, facts] = await Promise.all([
     fluxion.from('organization_obligations')
       .select('id, obligation_code, status, owner_user_id, due_date, notes, resolution_notes, resolved_at')
       .eq('organization_id', orgId),
@@ -96,6 +88,9 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
       .eq('requirement_level', 'mandatory').in('obligation_id', cat.map((o) => o.id)),
     loadSgaiFacts(fluxion, orgId),
   ])
+
+  // Sin esto, un fallo de lectura se vería como «todo pendiente» y podría guardarse encima.
+  if (filasError) return { error: 'No se pudieron leer las cláusulas del sistema de gestión.' }
 
   const nombre = new Map(((perfiles ?? []) as Array<{ user_id: string; full_name: string | null; display_name: string | null }>)
     .map((p) => [p.user_id, p.display_name || p.full_name || 'Usuario']))
@@ -115,18 +110,17 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
   const filaDe = new Map(((filas ?? []) as Array<Record<string, unknown>>).map((f) => [String(f.obligation_code), f]))
   const obligations: SgaiObligationView[] = SGAI_CLAUSES
     .map((code) => ({ code, o: cat.find((x) => x.code === code), f: filaDe.get(code) }))
-    .filter((x) => x.o && x.f)
+    .filter((x) => x.o)
     .map(({ code, o, f }) => {
-      const status = (f!.status as SgaiStatus) ?? 'pending'
-      const evs = evDe.get(String(f!.id)) ?? []
+      const status = (f?.status as SgaiStatus | undefined) ?? 'pending'
+      const evs = (f ? evDe.get(String(f.id)) : undefined) ?? []
       const tipos = tiposDe.get(o!.id) ?? []
       const proposal = status === 'resolved' ? null
         : sgaiDataProposal(code, facts, ahora)
           ?? obligationProposal(code, status, { approvedEvaluation: null, approvedDocuments: {}, euRegistrySection: null, mandatoryEvidenceTypes: { [code]: tipos } },
             evs.map((e) => ({ status: e.status, typeId: e.evidence_type_id })))
-      const owner = (f!.owner_user_id as string | null) ?? null
+      const owner = (f?.owner_user_id as string | null | undefined) ?? null
       return {
-        id: String(f!.id),
         code,
         clause: o!.article,
         title: o!.title,
@@ -135,10 +129,10 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
         statusLabel: SGAI_STATUS_LABEL[status],
         ownerUserId: owner,
         ownerName: owner ? nombre.get(owner) ?? null : null,
-        dueDate: (f!.due_date as string | null) ?? null,
-        notes: (f!.notes as string | null) ?? '',
-        resolutionNotes: (f!.resolution_notes as string | null) ?? '',
-        resolvedAt: (f!.resolved_at as string | null) ?? null,
+        dueDate: (f?.due_date as string | null | undefined) ?? null,
+        notes: (f?.notes as string | null | undefined) ?? '',
+        resolutionNotes: (f?.resolution_notes as string | null | undefined) ?? '',
+        resolvedAt: (f?.resolved_at as string | null | undefined) ?? null,
         evidences: evs.map((e) => ({ id: e.id, title: e.title, status: e.status })),
         mandatoryTypes: tipos.map((t) => t.name),
         proposal: proposal ? { status: 'resolved', reason: proposal.reason } : null,
@@ -157,7 +151,7 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
 }
 
 export async function saveSgaiObligation(input: {
-  id: string
+  code: string
   status: SgaiStatus
   ownerUserId: string | null
   dueDate: string | null
@@ -174,10 +168,19 @@ export async function saveSgaiObligation(input: {
   if (!ESTADOS.includes(input.status)) return { error: 'Estado no válido.' }
   if (input.status === 'resolved' && !input.resolutionNotes.trim()) return { error: 'Explica cómo se cumple para marcarla como resuelta.' }
 
+  if (!(SGAI_CLAUSES as readonly string[]).includes(input.code)) return { error: 'Obligación no encontrada.' }
+
+  // La fila se crea al guardar la cláusula por primera vez; si ya existe, no cambia.
+  const { error: altaErr } = await fluxion
+    .from('organization_obligations')
+    .upsert({ organization_id: profile.organization_id, obligation_code: input.code }, { onConflict: 'organization_id,obligation_code', ignoreDuplicates: true })
+  if (altaErr) return { error: 'No se pudo guardar: ' + altaErr.message }
+
   const { data: previa } = await fluxion
     .from('organization_obligations').select('id, obligation_code, status')
-    .eq('id', input.id).eq('organization_id', profile.organization_id).maybeSingle()
+    .eq('obligation_code', input.code).eq('organization_id', profile.organization_id).maybeSingle()
   if (!previa) return { error: 'Obligación no encontrada.' }
+  const id = previa.id as string
 
   const resuelta = input.status === 'resolved'
   const { error } = await fluxion
@@ -192,14 +195,14 @@ export async function saveSgaiObligation(input: {
       resolved_by: resuelta ? profile.user_id : null,
       updated_at: new Date().toISOString(),
     })
-    .eq('id', input.id)
+    .eq('id', id)
     .eq('organization_id', profile.organization_id)
   if (error) return { error: 'No se pudo guardar: ' + error.message }
 
-  await fluxion.from('organization_obligation_evidences').delete().eq('obligation_id', input.id).eq('organization_id', profile.organization_id)
+  await fluxion.from('organization_obligation_evidences').delete().eq('obligation_id', id).eq('organization_id', profile.organization_id)
   if (input.evidenceIds.length > 0) {
     const { error: evErr } = await fluxion.from('organization_obligation_evidences').insert(
-      input.evidenceIds.map((e) => ({ obligation_id: input.id, evidence_id: e, organization_id: profile.organization_id })),
+      input.evidenceIds.map((e) => ({ obligation_id: id, evidence_id: e, organization_id: profile.organization_id })),
     )
     if (evErr) return { error: 'Guardado, pero no se pudieron vincular las evidencias: ' + evErr.message }
   }
@@ -211,7 +214,7 @@ export async function saveSgaiObligation(input: {
     actor_email: profile.email ?? undefined,
     action: 'org.sgai_obligation_updated',
     target_type: 'organization',
-    target_id: input.id,
+    target_id: id,
     target_label: previa.obligation_code,
     metadata: { status: input.status, previous_status: previa.status, evidences: input.evidenceIds.length },
   })
@@ -220,14 +223,14 @@ export async function saveSgaiObligation(input: {
   return { ok: true }
 }
 
-export async function acceptSgaiProposal(id: string): Promise<{ ok: true } | { error: string }> {
+export async function acceptSgaiProposal(code: string): Promise<{ ok: true } | { error: string }> {
   const view = await getSgaiView()
   if ('error' in view) return view
   if (!view.canEdit) return { error: 'No tienes permiso para aceptar la propuesta.' }
-  const o = view.obligations.find((x) => x.id === id)
+  const o = view.obligations.find((x) => x.code === code)
   if (!o?.proposal) return { error: 'La propuesta ya no está vigente: revisa la obligación y resuélvela a mano si procede.' }
   return saveSgaiObligation({
-    id, status: 'resolved', ownerUserId: o.ownerUserId, dueDate: o.dueDate, notes: o.notes,
+    code, status: 'resolved', ownerUserId: o.ownerUserId, dueDate: o.dueDate, notes: o.notes,
     resolutionNotes: o.proposal.reason, evidenceIds: o.evidences.map((e) => e.id),
   })
 }

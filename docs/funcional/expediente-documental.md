@@ -33,6 +33,7 @@ fuente:
   - supabase/migrations/20261027170000_expediente_notificaciones_fria.sql
   - apps/web/app/(app)/inventario/[id]/expediente/[key]/expediente-tabs.tsx
   - apps/web/app/(app)/inventario/[id]/expediente/[key]/provider-docs-client.tsx
+  - apps/web/app/(app)/inventario/[id]/expediente/[key]/start-document-button.tsx
   - apps/web/lib/evaluation-status/reevaluation.ts
   - supabase/migrations/20261028160000_expediente_plan_vigilancia_poscomercializacion.sql
   - apps/web/lib/documents/derive-eu-registry.ts
@@ -80,8 +81,11 @@ lleva en su contexto (`prepared_by`) a quienes escribieron algún apartado, y ni
 pueden decidir, tampoco por delegación. La base de datos no deja aprobar un expediente desde la sesión de un
 usuario (`trg_document_lifecycle_rules`).
 
-Al abrir la vista, si el sistema no tiene un documento vivo para esa plantilla y la plantilla se redacta para
-ese sistema, se crea uno en borrador con la versión activa más reciente de la plantilla.
+Abrir la vista no crea nada. Si la plantilla se redacta para ese sistema y nadie lo ha empezado, muestra
+«(documento): sin empezar», el motivo por el que se exige y **Empezar documento**. Al pulsarlo se crea un borrador
+con la versión activa más reciente de la plantilla (`startDocument`); si otra persona lo ha empezado mientras
+tanto, se abre ese. La obligación no depende del botón: el documento cuenta como pendiente en la etapa de
+evaluación aunque no se haya empezado.
 
 ### Aplicabilidad por sistema (DP-11, B16a)
 
@@ -108,7 +112,7 @@ Sin roles declarados, la organización no se considera proveedora.
 - **FRIA como buena práctica** (DP-12, B29): si la organización es responsable del despliegue, la pestaña FRIA
   aparece aunque no aplique. Explica el motivo y, si el sistema es de alto riesgo del Anexo III y falta saber si
   la organización es organismo público (`aiact_inputs.publicBody` sin responder), lo pide con **Responder al
-  editar el sistema**. **Redactar como buena práctica** (`?vista=voluntaria`) crea el documento con el mismo ciclo,
+  editar el sistema**. **Redactar como buena práctica** crea el documento con el mismo ciclo,
   pero no cuenta como obligación ni en la etapa de evaluación, no muestra el panel de notificación a la autoridad
   y no abre la revisión anual (B21b).
 - **Documento que ha dejado de aplicar** (cambió la clasificación o el rol): se muestra con un aviso y se

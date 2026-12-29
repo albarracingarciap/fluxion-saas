@@ -59,7 +59,9 @@ export type SystemStageFacts = {
   /** Modos con severidad actual 9 sin acción en el plan (también los diferidos). */
   untreatedSevereModes: number
   expiredEvidences: number
-  /** Revisión de la evaluación o de acciones aceptadas con fecha pasada. */
+  /** Hay evidencias que vigilar; sin ellas, «Sin evidencias caducadas» aún no toca. */
+  hasEvidences?: boolean
+  /** Revisión de la evaluación o de acciones aceptadas o diferidas con fecha pasada. */
   overdueReviews: number
   /** Plazo del plan vencido sin cerrarlo. */
   planDeadlineOverdue: boolean
@@ -70,6 +72,8 @@ export type SystemStageFacts = {
    * Solo cuenta en alto riesgo con la organización como responsable del despliegue.
    */
   overdueOperationChecks?: number
+  /** Las dos verificaciones están hechas y en plazo (B28). */
+  operationChecksComplete?: boolean
 }
 
 export type StageItem = {
@@ -77,6 +81,11 @@ export type StageItem = {
   group: StageGroup
   label: string
   done: boolean
+  /**
+   * Aún no toca: no hay nada que comprobar porque falta un paso anterior. Nunca
+   * va con `done`: que no haya pendientes no es lo mismo que estar hecho.
+   */
+  notYet: boolean
   href: string
 }
 
@@ -98,8 +107,8 @@ const ALTO = 'high'
 
 export function systemStage(f: SystemStageFacts): SystemStage {
   const base = `/inventario/${f.systemId}`
-  const item = (group: StageGroup, key: string, label: string, done: boolean, href: string): StageItem =>
-    ({ key, group, label, done, href })
+  const item = (group: StageGroup, key: string, label: string, done: boolean, href: string, notYet = false): StageItem =>
+    ({ key, group, label, done: done && !notYet, notYet, href })
 
   if (f.level === 'prohibited') {
     const retirada = item('tratado', 'retirada', 'Práctica prohibida (AI Act, Art. 5): retirar o rediseñar el sistema', false, `${base}?tab=obligaciones`)
@@ -111,11 +120,15 @@ export function systemStage(f: SystemStageFacts): SystemStage {
 
   const items: StageItem[] = [
     item('clasificado', 'clasificacion',
-      f.reviewPending ? 'Revisar la reclasificación pendiente' : 'Clasificación AI Act confirmada',
+      f.reviewPending ? 'Revisar clasificación' : 'Clasificación AI Act confirmada',
       clasificado && !f.reviewPending, `${base}?tab=obligaciones`),
   ]
+  // Lo que depende de un plan aprobado no se da por hecho antes de tenerlo.
+  const sinPlanAprobado = !f.evaluationApproved || !f.planApproved
   if (!fueraDeAmbito) {
-    items.push(item('clasificado', 'obligaciones_aceptadas', 'Obligaciones aceptadas o excluidas con justificación', f.suggestedObligations === 0, `${base}?tab=obligaciones`))
+    items.push(item('clasificado', 'obligaciones_aceptadas',
+      f.suggestedObligations > 0 ? `Obligaciones por aceptar o excluir: ${f.suggestedObligations}` : 'Obligaciones aceptadas o excluidas con justificación',
+      f.suggestedObligations === 0, `${base}?tab=obligaciones`, !clasificado && f.suggestedObligations === 0))
 
     items.push(
       item('evaluado', 'evaluacion', 'Evaluación de riesgos y plan de tratamiento aprobados', f.evaluationApproved && f.planApproved, `${base}/fmea`),
@@ -127,23 +140,29 @@ export function systemStage(f: SystemStageFacts): SystemStage {
     }
 
     items.push(
-      item('tratado', 'acciones', 'Mitigaciones del plan cerradas con evidencia', f.openActions === 0, `${base}/fmea`),
-      item('tratado', 'modos_criticos', 'Sin modos de severidad 9 sin tratar', f.untreatedSevereModes === 0, `${base}/fmea`),
-      item('tratado', 'obligaciones_resueltas', 'Obligaciones resueltas', f.openObligations === 0, `${base}?tab=obligaciones`),
+      item('tratado', 'acciones', 'Mitigaciones del plan cerradas con evidencia', f.openActions === 0, `${base}/fmea`, sinPlanAprobado),
+      item('tratado', 'modos_criticos', 'Sin modos de severidad 9 sin tratar', f.untreatedSevereModes === 0, `${base}/fmea`, sinPlanAprobado),
+      item('tratado', 'obligaciones_resueltas', 'Obligaciones resueltas', f.openObligations === 0, `${base}?tab=obligaciones`,
+        f.openObligations === 0 && (f.suggestedObligations > 0 || !clasificado)),
     )
   }
 
   const vigencia = [
-    item('vigente', 'evidencias', 'Sin evidencias caducadas', f.expiredEvidences === 0, `${base}?tab=evidencias`),
-    item('vigente', 'revisiones', 'Sin revisiones vencidas', f.overdueReviews === 0, `${base}/fmea`),
-    item('vigente', 'plazo_plan', 'Plazo del plan de tratamiento al día', !f.planDeadlineOverdue, `${base}/fmea`),
+    item('vigente', 'evidencias', 'Sin evidencias caducadas', f.expiredEvidences === 0, `${base}?tab=evidencias`,
+      f.expiredEvidences === 0 && f.hasEvidences === false),
+    item('vigente', 'revisiones', 'Sin revisiones vencidas', f.overdueReviews === 0, `${base}/fmea`,
+      f.overdueReviews === 0 && !f.evaluationApproved),
+    item('vigente', 'plazo_plan', 'Plazo del plan de tratamiento al día', !f.planDeadlineOverdue, `${base}/fmea`,
+      !f.planDeadlineOverdue && !f.planApproved),
     // B21a: un disparador abierto (incidente grave, cambio de supuestos…) quita la vigencia.
-    item('vigente', 'reevaluacion', 'Sin reevaluaciones pendientes', (f.pendingReevaluations ?? 0) === 0, base),
+    item('vigente', 'reevaluacion', 'Sin reevaluaciones pendientes', (f.pendingReevaluations ?? 0) === 0, base,
+      (f.pendingReevaluations ?? 0) === 0 && !f.evaluationApproved),
   ]
   // B28: la verificación de los datos de entrada y la revisión del funcionamiento,
   // al día. Solo donde aplica el Art. 26 (el dato viene definido).
   if (f.overdueOperationChecks !== undefined) {
-    vigencia.push(item('vigente', 'operacion', 'Datos de entrada y funcionamiento verificados en plazo', f.overdueOperationChecks === 0, base))
+    vigencia.push(item('vigente', 'operacion', 'Datos de entrada y funcionamiento verificados en plazo', f.overdueOperationChecks === 0, base,
+      f.overdueOperationChecks === 0 && f.operationChecksComplete === false))
   }
   items.push(...vigencia)
 
@@ -156,11 +175,13 @@ export function systemStage(f: SystemStageFacts): SystemStage {
     if (fueraDeAmbito && etapa === 'clasificado') break
   }
 
-  const vigente = vigencia.every((i) => i.done)
+  // Lo que aún no toca no quita la vigencia ni es el siguiente paso.
+  const vencido = vigencia.find((i) => !i.done && !i.notYet)
+  const vigente = vencido === undefined
   const siguiente = fueraDeAmbito && stage === 'clasificado' ? null : ORDEN[ORDEN.indexOf(stage) + 1] ?? null
   const next =
     (siguiente ? items.find((i) => i.group === siguiente && !i.done) : undefined)
-    ?? (stage !== 'sin_clasificar' ? vigencia.find((i) => !i.done) : undefined)
+    ?? (stage !== 'sin_clasificar' ? vencido : undefined)
     ?? null
 
   return {

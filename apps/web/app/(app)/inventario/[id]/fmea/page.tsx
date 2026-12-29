@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
-import { ensureActiveFmeaEvaluation, requireFmeaContext } from '@/lib/fmea/data';
+import { canStartFmeaEvaluation } from '@/lib/auth/roles-flujo';
+import { findActiveFmeaEvaluation, loadFmeaSeed, requireFmeaContext, type FmeaEvaluationOpenResult } from '@/lib/fmea/data';
+
+import { StartEvaluationButton } from './start-evaluation-button';
 
 type FmeaEntryPageProps = {
   params: { id: string };
@@ -10,7 +13,7 @@ type FmeaEntryPageProps = {
 };
 
 export default async function FmeaEntryPage({ params, searchParams }: FmeaEntryPageProps) {
-  const { fluxion, membership, user } = await requireFmeaContext();
+  const { fluxion, membership } = await requireFmeaContext();
 
   const { data: system } = await fluxion
     .from('ai_systems')
@@ -21,11 +24,13 @@ export default async function FmeaEntryPage({ params, searchParams }: FmeaEntryP
 
   if (!system) notFound();
 
-  const result = await ensureActiveFmeaEvaluation({
-    organizationId: membership.organization_id,
-    aiSystemId: params.id,
-    userId: user.id,
-  });
+  // Abrir la página no crea nada: sin evaluación, se ofrece iniciarla.
+  const scope = { organizationId: membership.organization_id, aiSystemId: params.id };
+  const active = await findActiveFmeaEvaluation(scope);
+  const seed = active.evaluationId || active.error ? null : await loadFmeaSeed(scope);
+  const result: FmeaEvaluationOpenResult = seed && !seed.ok
+    ? seed.result
+    : { evaluationId: active.evaluationId, created: false, missingFailureModes: false, error: active.error };
 
   if (result.error) {
     return (
@@ -68,7 +73,7 @@ export default async function FmeaEntryPage({ params, searchParams }: FmeaEntryP
     );
   }
 
-  if (result.missingFailureModes || !result.evaluationId) {
+  if (result.missingFailureModes) {
     return (
       <div className="max-w-3xl mx-auto w-full animate-fadein pb-10">
         <div className="mb-6 flex items-center gap-2 text-[12px] font-plex text-lttm uppercase tracking-wider">
@@ -97,6 +102,39 @@ export default async function FmeaEntryPage({ params, searchParams }: FmeaEntryP
       </div>
     );
   }
+
+  if (seed?.ok) {
+    const modes = seed.regulatoryRows.length;
+    return (
+      <div className="max-w-3xl mx-auto w-full animate-fadein pb-10">
+        <div className="mb-6 flex items-center gap-2 text-[12px] font-plex text-lttm uppercase tracking-wider">
+          <Link href={`/inventario/${params.id}`} className="flex items-center gap-1.5 hover:text-brand-cyan transition-colors">
+            <ArrowLeft size={14} className="text-lttm" />
+            <span>Volver al sistema</span>
+          </Link>
+        </div>
+
+        <div className="bg-ltcard border border-ltb rounded-[14px] shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-8">
+          <div className="w-14 h-14 rounded-full bg-cyan-dim border border-cyan-border flex items-center justify-center mb-5">
+            <ShieldAlert className="w-6 h-6 text-brand-cyan" />
+          </div>
+          <h1 className="font-fraunces text-3xl font-semibold text-ltt mb-3">Evaluación de riesgos sin iniciar</h1>
+          <p className="font-sora text-[14px] text-ltt2 leading-relaxed mb-5">
+            <span className="font-semibold text-ltt">{system.name}</span> tiene{' '}
+            {modes === 1 ? '1 modo de fallo priorizado' : `${modes} modos de fallo priorizados`} para evaluar. Al iniciarla se
+            crea la versión 1, en borrador.
+          </p>
+          {canStartFmeaEvaluation(membership) ? (
+            <StartEvaluationButton systemId={params.id} />
+          ) : (
+            <p className="font-sora text-[13px] text-lttm">Tu rol permite consultarla cuando esté iniciada, pero no iniciarla.</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!result.evaluationId) notFound();
 
   const requestedItem = searchParams?.item;
 

@@ -14,6 +14,8 @@
 //
 // `showIf` oculta un campo que no aplica; un campo oculto no se exige.
 
+import { addedPractices, unconfirmedPractices, type ProhibitedPractice } from '@/lib/ai-act'
+
 export type Option = { value: string; label: string }
 
 type Base = {
@@ -601,6 +603,9 @@ export function missingRequired(answers: Answers): { section: string; label: str
           if (f.key === 'c2b_ninguno' && tieneAnexoIII(answers)) continue
           missing.push({ section: s.title, label: f.label })
         }
+        if (f.key === 'c1' && !opcional && practicasSinConfirmar(answers).length > 0) {
+          missing.push({ section: s.title, label: `${f.label}: confirma las incorporadas a la lista después de responder` })
+        }
         // El detalle de un sí/no se pide si se ha respondido; los marcados
         // «En caso afirmativo», solo con «Sí» (RN-V10).
         if (f.type === 'yesno' && f.detail?.required && !isEmpty(answers[f.key])) {
@@ -644,6 +649,32 @@ export function coherenceErrors(answers: Answers): string[] {
     }
   }
   return out
+}
+
+/** Prácticas incorporadas a la lista por las que ya se ha preguntado (C-32). No es un campo visible. */
+export const C1_CONFIRMADAS = 'c1_confirmadas'
+
+/** Prácticas prohibidas incorporadas después de responder y sin confirmar. */
+export function practicasSinConfirmar(answers: Answers): ProhibitedPractice[] {
+  if (isEmpty(answers.c1)) return []
+  return unconfirmedPractices({ practices: list(answers, 'c1'), confirmed: list(answers, C1_CONFIRMADAS) })
+}
+
+/**
+ * Cambia una respuesta. Al responder a las prácticas prohibidas anota por
+ * cuáles de las incorporadas después se ha preguntado: todas si se responde por
+ * primera vez o se marca «Ninguna» (la lista entera está a la vista); si no,
+ * solo las que se marcan.
+ */
+export function setAnswer(answers: Answers, key: string, value: string | string[]): Answers {
+  const next: Answers = { ...answers, [key]: value }
+  if (key !== 'c1' || !Array.isArray(value) || value.length === 0) return next
+  const nuevas = addedPractices()
+  const todas = isEmpty(answers.c1) || value.includes(NONE)
+  const previas = list(answers, C1_CONFIRMADAS)
+  const confirmadas = nuevas.filter((p) => todas || previas.includes(p) || value.includes(p))
+  if (confirmadas.length > 0) next[C1_CONFIRMADAS] = confirmadas
+  return next
 }
 
 /** Título con el que se reconoce el cuestionario en el listado. */

@@ -9,6 +9,7 @@ import type { SystemAuthorityRequest } from './authority-requests-card';
 import { loadSystemStages } from '@/lib/evaluation-status/load';
 import { obligationProposal, type ObligationProposal } from '@/lib/obligations/proposals';
 import { createComplianceClient } from '@/lib/supabase/compliance';
+import { canReconcile } from '@/lib/ai-act/reconciliation';
 import { createFluxionClient, createAdminFluxionClient } from '@/lib/supabase/fluxion';
 import { createClient } from '@/lib/supabase/server';
 
@@ -43,7 +44,7 @@ export default async function SystemDetailPage({
 
   const { data: membership, error: memberError } = await fluxion
     .from('profiles')
-    .select('organization_id')
+    .select('organization_id, role, roles')
     .eq('user_id', user.id)
     .single();
 
@@ -89,6 +90,7 @@ export default async function SystemDetailPage({
       aiact_scope_reason,
       aiact_result,
       aiact_review_pending,
+      aiact_inputs,
       value_chain_roles,
       processes_personal_data,
       data_categories,
@@ -715,6 +717,7 @@ export default async function SystemDetailPage({
   return (
     <SystemDetailClient
       system={{ ...system, origin_questionnaire: cuestionarioOrigen ?? null }}
+      canReconcile={canReconcile(membership)}
       stage={stageRow?.stage ?? null}
       stageOrganization={stageOrganization}
       deployment={stageRow?.deployment ?? null}

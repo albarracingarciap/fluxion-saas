@@ -196,6 +196,11 @@ Bloque **Supuestos clase 1 · Bloque A** (`c1`).
 - **RN-P12.** Una práctica prohibida no se puede volcar como sistema operativo sin aviso: el alta muestra
   «Práctica prohibida: el sistema no puede introducirse en el mercado ni utilizarse en la UE» y propone el
   estado **Retirado** o **Desarrollo** (ver RN-W07).
+- **RN-P13.** Una respuesta solo vale para las prácticas que estaban en la lista al responder. Si después se
+  incorpora otra, la clasificación queda **Pendiente de clasificar** hasta marcarla o confirmar que no se da,
+  salvo que ya haya una práctica prohibida sin excepción (RN-P10). Lo respondido se conserva. Responder por
+  primera vez o marcar «Ninguna de las anteriores» confirma la lista entera. Hoy no hay ninguna práctica
+  incorporada, así que la regla no actúa (C-32).
 
 ### 4.3 Alto riesgo por el Anexo I (AI Act, Art. 6.1)
 

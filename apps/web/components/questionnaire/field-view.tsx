@@ -2,6 +2,7 @@
 
 import { Check } from 'lucide-react'
 
+import { PracticasNuevas } from './practicas-nuevas'
 import { NONE, type Answers, type Field } from '@/lib/preliminary-questionnaire/schema'
 
 /**
@@ -21,11 +22,13 @@ const chip = (on: boolean) =>
   }`
 
 export function FieldView({
-  field, answers, set,
+  field, answers, set, readOnly = false,
 }: {
   field: Field
   answers: Answers
   set: (key: string, value: string | string[]) => void
+  /** De solo lectura no se vuelve a preguntar por las prácticas nuevas (C-32). */
+  readOnly?: boolean
 }) {
   const value = answers[field.key]
   const str = typeof value === 'string' ? value : ''
@@ -91,6 +94,10 @@ export function FieldView({
             </div>
           )}
         </>
+      )}
+
+      {field.type === 'checks' && field.key === 'c1' && !readOnly && (
+        <PracticasNuevas answers={answers} options={field.options} set={set} />
       )}
 
       {field.type === 'checks' && (

@@ -9,7 +9,7 @@ import {
   fallbackFieldsFromRow,
   loadAiActCatalog,
 } from '@/lib/ai-act/server'
-import type { AiActInputs, FallbackFields } from '@/lib/ai-act'
+import { awaitsPracticeConfirmation, CONFIRM_PRACTICES_FIRST, type AiActInputs, type FallbackFields } from '@/lib/ai-act'
 
 /**
  * Reclasificación desde **✏ Revisar clasificación** (B13a).
@@ -47,6 +47,12 @@ export async function POST(
     roles: (row.value_chain_roles as string[] | null) ?? [],
     catalog: await loadAiActCatalog(),
   })
+
+  // C-32: sin confirmar las prácticas nuevas no hay clasificación que proponer.
+  // Seguir propondría «Pendiente» y retiraría las obligaciones vigentes.
+  if (awaitsPracticeConfirmation(classification.result)) {
+    return NextResponse.json({ detail: CONFIRM_PRACTICES_FIRST }, { status: 422 })
+  }
 
   let res
   try {

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createFluxionClient } from '@/lib/supabase/fluxion';
 import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history';
 import { callClassificationService, classificationColumns, classifyWithCatalog, enginePayload, loadAiActCatalog } from '@/lib/ai-act/server';
+import { awaitsPracticeConfirmation, sameAiActInputs, type AiActInputs } from '@/lib/ai-act';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { normalizeOutputTypes } from '@/lib/ai-systems/output-types';
@@ -63,16 +64,6 @@ function normalizeDocStatus(value: unknown) {
   }
 
   return DOC_STATUS_VALUES.has(value) ? value : null;
-}
-
-/** JSON con las claves ordenadas, para comparar supuestos sin depender del orden. */
-function jsonEstable(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(jsonEstable).join(',')}]`;
-  if (v && typeof v === 'object') {
-    return `{${Object.keys(v as Record<string, unknown>).sort()
-      .map((k) => `${JSON.stringify(k)}:${jsonEstable((v as Record<string, unknown>)[k])}`).join(',')}}`;
-  }
-  return JSON.stringify(v ?? null);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -219,6 +210,15 @@ export async function updateAISystem(formData: Record<string, any>) {
   const bloqueo = prohibitedStatusError(formData.status, [nivelVigente, cls.level]);
   if (bloqueo) return { error: bloqueo };
 
+  // C-32: con prácticas nuevas sin confirmar no se reclasifica. El resto de la
+  // ficha se guarda; un cambio en los supuestos, no, porque se perdería.
+  const faltaConfirmar = awaitsPracticeConfirmation(cls);
+  const supuestosCambiados = Boolean(previo?.aiact_inputs && formData.aiactInputs
+    && !sameAiActInputs(previo.aiact_inputs as AiActInputs, formData.aiactInputs as AiActInputs));
+  if (faltaConfirmar && (supuestosCambiados || !previo?.aiact_inputs)) {
+    return { error: 'Antes de guardar los cambios en los supuestos AI Act, confirma las prácticas prohibidas nuevas (paso 3).' };
+  }
+
   const { data, error } = await fluxion
     .from('ai_systems')
     .update({
@@ -239,10 +239,11 @@ export async function updateAISystem(formData: Record<string, any>) {
   // servicio compara con la vigente; si cambia el nivel o las obligaciones,
   // abre una reclasificación que se concilia en la ficha. Si no cambia, se
   // actualiza su detalle (fundamento, versión de las reglas, supuestos).
-  let reclasificacion: 'propuesta' | 'sin_cambios' | 'pendiente_previa' | 'no_disponible' = 'no_disponible';
+  let reclasificacion: 'propuesta' | 'sin_cambios' | 'pendiente_previa' | 'practicas_sin_confirmar' | 'no_disponible' =
+    faltaConfirmar ? 'practicas_sin_confirmar' : 'no_disponible';
   try {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session?.access_token) {
+    if (session?.access_token && !faltaConfirmar) {
       const res = await callClassificationService({
         path: `/api/v1/systems/${systemId}/reclassify`,
         accessToken: session.access_token,
@@ -306,7 +307,8 @@ export async function updateAISystem(formData: Record<string, any>) {
 
   // B21a: cambiar los supuestos AI Act de un sistema que ya los tenía abre una
   // reevaluación. La primera vez que se rellenan no es un cambio.
-  if (previo?.aiact_inputs && formData.aiactInputs && jsonEstable(previo.aiact_inputs) !== jsonEstable(formData.aiactInputs)) {
+  // Confirmar que una práctica nueva no se da tampoco lo es (C-32).
+  if (supuestosCambiados) {
     await registerReevaluation({
       organizationId: membership.organization_id,
       systemId,

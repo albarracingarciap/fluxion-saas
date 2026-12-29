@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
+import { RECONCILE_NO_PERMISSION, canReconcile } from '@/lib/ai-act/reconciliation'
+import { getAppAuthState } from '@/lib/auth/app-state'
+
 const AGENT_URL = process.env.AGENT_SERVER_URL || 'http://localhost:8001'
 
 async function getUserToken(): Promise<string | null> {
@@ -29,6 +32,11 @@ export async function DELETE(
   const token = await getUserToken()
   if (!token) {
     return NextResponse.json({ error: 'No autenticado' }, { status: 401 })
+  }
+
+  const { profile } = await getAppAuthState()
+  if (!canReconcile(profile)) {
+    return NextResponse.json({ error: RECONCILE_NO_PERMISSION, detail: RECONCILE_NO_PERMISSION }, { status: 403 })
   }
 
   const agentResponse = await fetch(

@@ -23,6 +23,15 @@ export const SGAI_STATUS_LABEL: Record<SgaiStatus, string> = {
   resolved: 'Resuelta',
 }
 
+/**
+ * Cláusulas resueltas y total. La fila de una cláusula no existe hasta que se
+ * guarda por primera vez: sin fila, cuenta como pendiente.
+ */
+export function sgaiClauseSummary(rows: ReadonlyArray<{ obligation_code: string; status: string }>): { resolved: number; total: number } {
+  const resueltas = new Set(rows.filter((r) => r.status === 'resolved').map((r) => r.obligation_code))
+  return { resolved: SGAI_CLAUSES.filter((c) => resueltas.has(c)).length, total: SGAI_CLAUSES.length }
+}
+
 /** Meses que vale una revisión por la dirección para proponer el §9.3. */
 export const MANAGEMENT_REVIEW_MONTHS = 12
 

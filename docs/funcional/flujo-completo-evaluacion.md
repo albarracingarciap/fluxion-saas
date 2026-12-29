@@ -159,7 +159,11 @@ anteriores:
 | Clasificado | Nivel de riesgo determinado (o fuera del ámbito) sin reclasificación pendiente; ninguna obligación sugerida sin aceptar ni excluir |
 | Evaluado | Evaluación de riesgos y plan aprobados; AISIA aprobada; Anexo IV, ficha para el registro UE, plan de vigilancia poscomercialización (B26) y FRIA aprobados cuando la aplicabilidad (DP-11) manda redactarlos; en alto riesgo, responsable de supervisión humana designado |
 | Tratado | Mitigaciones del plan cerradas; ningún modo de severidad 9 sin acción en el plan (también los diferidos); obligaciones resueltas o excluidas |
-| Vigente | Sin evidencias caducadas; sin revisión de la evaluación ni de acciones aceptadas vencida; plazo del plan al día; sin reevaluaciones pendientes (B21a) |
+| Vigente | Sin evidencias caducadas; sin revisión vencida de la evaluación ni de acciones aceptadas o diferidas; plazo del plan al día, también antes de aprobarlo (el mismo criterio que [Planes de tratamiento](planes-de-tratamiento.md)); sin reevaluaciones pendientes (B21a) |
+
+Un requisito que depende de un paso anterior sin completar no se da por hecho: se muestra como «aún no toca». Por
+ejemplo, las mitigaciones sin un plan aprobado o las evidencias caducadas cuando no hay evidencias. No es el siguiente
+paso ni quita la vigencia.
 
 «Sin brechas críticas abiertas» no se comprueba aparte: las brechas críticas son obligaciones críticas sin
 resolver, modos de severidad 9 sin tratar o pendientes de cierre y evidencias caducadas o a punto de
@@ -227,7 +231,7 @@ documento funcional.
 | Registro y onboarding | Quien registra la organización (Administrador) | — |
 | Organización, usuarios, módulos | Administrador. Comités: también Responsable del SGAI y CAIO | — |
 | Políticas de aprobación | Administrador, Responsable del SGAI y CAIO (B11c) | — |
-| Alta, clasificación y obligaciones | Cualquier miembro | — (la conciliación la decide cualquiera) |
+| Alta, clasificación y obligaciones | Cualquier miembro | Conciliación: Administrador, Responsable del SGAI o Analista de cumplimiento (C-31) |
 | Modos de fallo y FMEA | Administrador, Responsable del SGAI, CAIO, DPO, Responsable del sistema, analistas | Segunda revisión: Responsable del SGAI, distinto del evaluador (B01) |
 | Plan de tratamiento | Analista de riesgos y Responsable del sistema (B01) | En Aprobaciones (B11e), con la política de su nivel; no decide quien lo envía |
 | Ejecución de acciones | Cualquier miembro | — |
@@ -480,7 +484,7 @@ flowchart LR
 ```mermaid
 flowchart TD
   A[Clasificación inicial<br/>al registrar] --> B{¿Es correcta?}
-  B -->|Sí| E[Aceptar sugerencias]
+  B -->|Sí| E[Aceptar las obligaciones]
   B -->|No| C[Clasificar con IA ·<br/>Revisar clasificación]
   C --> D{¿Cambian las<br/>obligaciones?}
   D -->|No| E
@@ -501,7 +505,7 @@ flowchart TD
    [reclasificación](../glosario.md#reclasificación) pendiente que hay que conciliar con **Confirmar
    cambios**. Los sistemas clasificados antes del motor único muestran «Pendiente de revisar con el motor
    nuevo» hasta que se concilia una reclasificación.
-2. **Aceptar o excluir obligaciones.** **Aceptar sugerencias** las pasa a «Pendiente». **Excluir** pide
+2. **Aceptar o excluir obligaciones.** **Aceptar las N obligaciones** pasa todas las sugeridas a «Pendiente»; también se aceptan una a una. **Excluir** pide
    justificación.
 3. **Trabajar cada obligación.** **Resolver →**: estado (Pendiente, En progreso, Resuelta, Bloqueada),
    prioridad, fecha objetivo, evidencias vinculadas (o **Nueva evidencia**) y notas.
@@ -548,6 +552,7 @@ flowchart TD
 > no retirados; §6.1.4, AISIA aprobada en todos; §7.2, alfabetización en IA válida de todos los miembros activos;
 > §9.3, revisión por la dirección celebrada en los últimos 12 meses) o por evidencias válidas de los tipos
 > obligatorios del catálogo. Las editan el Administrador, el Responsable del SGAI y el Analista de cumplimiento.
+> Abrir la vista no crea registros: una cláusula sin guardar se muestra como Pendiente.
 
 ---
 
@@ -726,7 +731,7 @@ Con el plan aprobado:
 
 ### 8.1 AISIA
 
-- **Vistas:** Ficha del sistema › **ISO 42001** › **Iniciar evaluación AISIA**;
+- **Vistas:** Ficha del sistema › **ISO 42001** › **Ir a la AISIA →**;
   [AISIA](aisia.md) (`/inventario/[id]/aisia/[assessmentId]`).
 - **Cuándo:** después del plan de tratamiento, porque S3 lee los modos de fallo y S4 el plan.
 
@@ -741,7 +746,7 @@ Con el plan aprobado:
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Borrador: Iniciar evaluación AISIA
+  [*] --> Borrador: Empezar documento
   Borrador --> En_revisión: Enviar para aprobación
   En_revisión --> Aprobada: Aprobar (en Aprobaciones)
   En_revisión --> Rechazada: Rechazar (en Aprobaciones)
@@ -1016,7 +1021,7 @@ Resumen de todo lo que se aprueba en el recorrido:
 
 | Objeto | Fase | Mecanismo hoy | Quién aprueba hoy | Segregación | Aviso | Acta | Efecto de aprobar |
 |---|---|---|---|---|---|---|---|
-| Clasificación AI Act | 3 | Ninguno (conciliación) | Cualquier miembro | No | No | No | Nueva clasificación vigente |
+| Clasificación AI Act | 3 | Ninguno (conciliación) | Administrador, Responsable del SGAI o Analista de cumplimiento (C-31) | No | No | No | Nueva clasificación vigente |
 | Exclusión de obligación | 3 | Ninguno | Cualquier miembro | No | No | No | Obligación excluida |
 | Segunda revisión FMEA | 4 | Propio del FMEA | Responsable del SGAI distinto del evaluador (B01) | Sí | No | No | Permite enviar el FMEA |
 | Evaluación FMEA | 4 | Ninguno | — | — | — | — | Queda «En revisión» |

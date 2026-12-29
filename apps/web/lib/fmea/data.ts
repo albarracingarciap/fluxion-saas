@@ -191,55 +191,119 @@ type PreviousItemValues = {
 };
 
 /**
- * Evaluación que se abre al entrar en el FMEA de un sistema (B07).
+ * Evaluación que se abre al entrar en el FMEA de un sistema (B07): la versión
+ * en curso (borrador o en revisión) o, si no hay, la vigente (aprobada), que se
+ * abre en solo lectura. Null si el sistema no tiene ninguna.
  *
- * Por orden: la versión en curso (borrador o en revisión); si no hay, la
- * vigente (aprobada), que se abre en solo lectura; y si el sistema no tiene
- * ninguna, se crea la versión 1. Una versión nueva de una evaluación aprobada
- * no se crea al entrar: se pide expresamente (`startFmeaReevaluationAction`).
+ * Solo lee: la primera versión se crea con **Iniciar evaluación**
+ * (`startFmeaEvaluationAction`) y las siguientes, con **Nueva versión**
+ * (`startFmeaReevaluationAction`).
  */
-export async function ensureActiveFmeaEvaluation(params: {
+export async function findActiveFmeaEvaluation(params: {
   organizationId: string;
   aiSystemId: string;
-  userId: string;
-}): Promise<FmeaEvaluationOpenResult> {
-  const { organizationId, aiSystemId, userId } = params;
+}): Promise<{ evaluationId: string | null; error?: string }> {
+  const { organizationId, aiSystemId } = params;
   const fluxion = createFluxionClient();
 
-  const { data: activeEvaluation } = await fluxion
-    .from('fmea_evaluations')
-    .select('id')
+  for (const states of [['draft', 'in_review'], ['approved']]) {
+    const { data, error } = await fluxion
+      .from('fmea_evaluations')
+      .select('id')
+      .eq('organization_id', organizationId)
+      .eq('system_id', aiSystemId)
+      .in('state', states)
+      .order('version', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    // Un fallo de lectura no es «no tiene evaluación»: no se ofrece crear otra.
+    if (error) return { evaluationId: null, error: 'No se pudieron leer las evaluaciones del sistema.' };
+    if (data) return { evaluationId: data.id };
+  }
+  return { evaluationId: null };
+}
+
+type FmeaSeedRow = { id: string; s_default: number; origin?: string | null };
+
+/** Modos con los que empezaría una evaluación o el motivo por el que aún no puede empezar. */
+export type FmeaSeed =
+  | { ok: true; failureModeIds: string[]; regulatoryRows: FmeaSeedRow[]; activatedCount: number; excludedBusiness: number }
+  | { ok: false; result: FmeaEvaluationOpenResult };
+
+/** Modos de fallo priorizados y regulatorios de un sistema. Solo lee. */
+export async function loadFmeaSeed(params: { organizationId: string; aiSystemId: string }): Promise<FmeaSeed> {
+  const { organizationId, aiSystemId } = params;
+  const fluxion = createFluxionClient();
+  const compliance = createComplianceClient();
+
+  const { data: systemModes } = await fluxion
+    .from('system_failure_modes')
+    .select('failure_mode_id, priority_status')
     .eq('organization_id', organizationId)
-    .eq('system_id', aiSystemId)
-    .in('state', ['draft', 'in_review'])
-    .order('version', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .eq('ai_system_id', aiSystemId)
+    .order('created_at', { ascending: true });
 
-  const { data: currentEvaluation } = activeEvaluation
-    ? { data: activeEvaluation }
-    : await fluxion
-        .from('fmea_evaluations')
-        .select('id')
-        .eq('organization_id', organizationId)
-        .eq('system_id', aiSystemId)
-        .eq('state', 'approved')
-        .order('version', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-  if (currentEvaluation) {
-    return {
-      evaluationId: currentEvaluation.id,
-      created: false,
-      missingFailureModes: false,
-      seedStrategy: null,
-      prioritizedCount: 0,
-      activatedCount: 0,
-    };
+  if (!systemModes || systemModes.length === 0) {
+    return { ok: false, result: { evaluationId: null, created: false, missingFailureModes: true } };
   }
 
-  return createFmeaEvaluationVersion({ organizationId, aiSystemId, userId });
+  const prioritizedModeIds = systemModes
+    .filter((row) => row.priority_status === 'prioritized')
+    .map((row) => row.failure_mode_id);
+
+  if (prioritizedModeIds.length === 0) {
+    return { ok: false, result: {
+      evaluationId: null,
+      created: false,
+      missingFailureModes: false,
+      missingPrioritizedModes: true,
+      prioritizedCount: 0,
+      activatedCount: systemModes.length,
+      error:
+        'Todavía no hay una cola priorizada para este sistema. Revisa la pestaña "Modos de fallo" y ejecuta la priorización antes de iniciar la evaluación FMEA.',
+    } };
+  }
+
+  const failureModeIds = prioritizedModeIds;
+
+  const { data: catalogRows, error: catalogError } = await compliance
+    .from('failure_modes')
+    .select('id, s_default, origin')
+    .in('id', failureModeIds);
+
+  if (catalogError || !catalogRows || catalogRows.length === 0) {
+    return { ok: false, result: { evaluationId: null, created: false, missingFailureModes: true } };
+  }
+
+  // El riesgo de negocio no entra en el FMEA.
+  //
+  // La gravedad de un sobrecoste y la de una discriminacion no son
+  // conmensurables en la misma escala de 1 a 5: en el mismo FMEA, un riesgo
+  // presupuestario puede adelantar a uno de derechos fundamentales. Ademas el
+  // expediente que sale de aqui es evidencia regulatoria, y un riesgo de
+  // viabilidad no lo es.
+  //
+  // No se pierden: siguen en `system_failure_modes` con su origen marcado,
+  // esperando al registro de riesgos de negocio.
+  const regulatoryRows = (catalogRows as FmeaSeedRow[]).filter((row) => row.origin !== 'negocio');
+
+  const excludedBusiness = catalogRows.length - regulatoryRows.length;
+
+  if (regulatoryRows.length === 0) {
+    return { ok: false, result: {
+      evaluationId: null,
+      created: false,
+      missingFailureModes: false,
+      missingPrioritizedModes: true,
+      prioritizedCount: 0,
+      activatedCount: systemModes.length,
+      error:
+        'Los modos priorizados de este sistema son todos de riesgo de negocio, '
+        + 'que no forman parte del FMEA regulatorio.',
+    } };
+  }
+
+  return { ok: true, failureModeIds, regulatoryRows, activatedCount: systemModes.length, excludedBusiness };
 }
 
 /**
@@ -260,77 +324,11 @@ export async function createFmeaEvaluationVersion(params: {
 }): Promise<FmeaEvaluationOpenResult> {
   const { organizationId, aiSystemId, userId, copyFromEvaluationId = null } = params;
   const fluxion = createFluxionClient();
-  const compliance = createComplianceClient();
 
-  const { data: systemModes } = await fluxion
-    .from('system_failure_modes')
-    .select('failure_mode_id, priority_status')
-    .eq('organization_id', organizationId)
-    .eq('ai_system_id', aiSystemId)
-    .order('created_at', { ascending: true });
-
-  if (!systemModes || systemModes.length === 0) {
-    return { evaluationId: null, created: false, missingFailureModes: true };
-  }
-
-  const prioritizedModeIds = systemModes
-    .filter((row) => row.priority_status === 'prioritized')
-    .map((row) => row.failure_mode_id);
-
-  if (prioritizedModeIds.length === 0) {
-    return {
-      evaluationId: null,
-      created: false,
-      missingFailureModes: false,
-      missingPrioritizedModes: true,
-      prioritizedCount: 0,
-      activatedCount: systemModes.length,
-      error:
-        'Todavía no hay una cola priorizada para este sistema. Revisa la pestaña "Modos de fallo" y ejecuta la priorización antes de iniciar la evaluación FMEA.',
-    };
-  }
-
-  const failureModeIds = prioritizedModeIds;
+  const seed = await loadFmeaSeed({ organizationId, aiSystemId });
+  if (!seed.ok) return seed.result;
+  const { failureModeIds, regulatoryRows, activatedCount, excludedBusiness } = seed;
   const seedStrategy = 'prioritized' as const;
-
-  const { data: catalogRows, error: catalogError } = await compliance
-    .from('failure_modes')
-    .select('id, s_default, origin')
-    .in('id', failureModeIds);
-
-  if (catalogError || !catalogRows || catalogRows.length === 0) {
-    return { evaluationId: null, created: false, missingFailureModes: true };
-  }
-
-  // El riesgo de negocio no entra en el FMEA.
-  //
-  // La gravedad de un sobrecoste y la de una discriminacion no son
-  // conmensurables en la misma escala de 1 a 5: en el mismo FMEA, un riesgo
-  // presupuestario puede adelantar a uno de derechos fundamentales. Ademas el
-  // expediente que sale de aqui es evidencia regulatoria, y un riesgo de
-  // viabilidad no lo es.
-  //
-  // No se pierden: siguen en `system_failure_modes` con su origen marcado,
-  // esperando al registro de riesgos de negocio.
-  const regulatoryRows = catalogRows.filter(
-    (row) => (row as { origin?: string | null }).origin !== 'negocio'
-  );
-
-  const excludedBusiness = catalogRows.length - regulatoryRows.length;
-
-  if (regulatoryRows.length === 0) {
-    return {
-      evaluationId: null,
-      created: false,
-      missingFailureModes: false,
-      missingPrioritizedModes: true,
-      prioritizedCount: 0,
-      activatedCount: systemModes.length,
-      error:
-        'Los modos priorizados de este sistema son todos de riesgo de negocio, '
-        + 'que no forman parte del FMEA regulatorio.',
-    };
-  }
 
   const { data: latestEvaluation } = await fluxion
     .from('fmea_evaluations')
@@ -480,8 +478,8 @@ export async function createFmeaEvaluationVersion(params: {
         items_copied: copiedItems,
         copied_from_evaluation_id: copyFromEvaluationId,
         seed_strategy: seedStrategy,
-        prioritized_count: prioritizedModeIds.length,
-        activated_count: systemModes.length,
+        prioritized_count: failureModeIds.length,
+        activated_count: activatedCount,
       },
     },
   ]);
@@ -495,7 +493,7 @@ export async function createFmeaEvaluationVersion(params: {
     // priorizados: si se dejaran fuera 3 de negocio y siguiera diciendo 119,
     // el numero no cuadraria con la lista y nadie sabria por que.
     prioritizedCount: regulatoryRows.length,
-    activatedCount: systemModes.length,
+    activatedCount,
     excludedBusiness,
   };
 }

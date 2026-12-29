@@ -19,7 +19,8 @@ type Props = {
   evidences: { id: string; title: string; ai_system_id: string }[]
   members: OrgMember[]
   aisiaStatusMap: Record<string, string>
-  isReadOnly?: boolean
+  /** Por qué no se puede editar (rol o estado); null si se puede. */
+  readOnlyReason?: string | null
   /** Control que se abre al entrar (`?control=A.x.y`). */
   initialControlCode?: string | null
 }
@@ -44,7 +45,8 @@ const DOMAIN_SHORT: Record<string, string> = {
 type ApplicabilityFilter = 'all' | 'applicable' | 'excluded'
 type StatusFilter = 'all' | 'not_started' | 'planned' | 'in_progress' | 'implemented' | 'externalized' | 'missing_justification'
 
-export function SoAClientView({ controls, aiSystems, inScopeSystems, evidences, members, aisiaStatusMap, isReadOnly = false, initialControlCode = null }: Props) {
+export function SoAClientView({ controls, aiSystems, inScopeSystems, evidences, members, aisiaStatusMap, readOnlyReason = null, initialControlCode = null }: Props) {
+  const isReadOnly = readOnlyReason !== null
   const [selectedControl, setSelectedControl] = useState<SoAControlRecord | null>(null)
   // Tras montar: el panel va en un portal y no existe en el render del servidor.
   useEffect(() => {
@@ -652,7 +654,7 @@ export function SoAClientView({ controls, aiSystems, inScopeSystems, evidences, 
           evidences={evidences}
           members={members}
           aisiaStatusMap={aisiaStatusMap}
-          isReadOnly={isReadOnly}
+          readOnlyReason={readOnlyReason}
           onClose={() => setSelectedControl(null)}
         />,
         document.body
@@ -689,7 +691,7 @@ function SoAEditSlideOver({
   evidences,
   members,
   aisiaStatusMap,
-  isReadOnly,
+  readOnlyReason,
   onClose,
 }: {
   control: SoAControlRecord
@@ -697,9 +699,10 @@ function SoAEditSlideOver({
   evidences: { id: string; title: string; ai_system_id: string }[]
   members: OrgMember[]
   aisiaStatusMap: Record<string, string>
-  isReadOnly: boolean
+  readOnlyReason: string | null
   onClose: () => void
 }) {
+  const isReadOnly = readOnlyReason !== null
   const catalogEntry = ISO_42001_CONTROLS.find((c) => c.id === control.id)
   const [descriptionOpen, setDescriptionOpen] = useState(false)
   const [isApplicable, setIsApplicable] = useState(control.isApplicable)
@@ -796,7 +799,7 @@ function SoAEditSlideOver({
           {isReadOnly && (
             <div className="p-3 rounded-lg bg-[#fffbeb] border border-[#fde68a] text-[#b45309] text-[13px] font-sora flex items-center gap-2">
               <ArrowRight size={14} className="shrink-0" />
-              Documento bloqueado. Solo lectura hasta iniciar una nueva revisión.
+              Solo lectura. {readOnlyReason}
             </div>
           )}
           {error && (

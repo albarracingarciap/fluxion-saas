@@ -10,13 +10,13 @@
  *   alta que también son supuestos).
  */
 import { ANNEX_III, type AiActInputs, type AnnexIIIPoint } from '@/lib/ai-act'
-import { C2B_KEYS, NONE, type Answers } from './schema'
+import { C1_CONFIRMADAS, C2B_KEYS, NONE, type Answers } from './schema'
 import { answersToInputs } from './to-aiact'
 
 /** Claves del cuestionario que forman el bloque «Supuestos AI Act» del alta. */
 export const SUPUESTOS_KEYS = [
   'q10_exclusiones',
-  'c1', 'c1_exc_riesgo_delito', 'c1_exc_riesgo_delito__detalle', 'c1_exc_emociones', 'c1_exc_emociones__detalle',
+  'c1', C1_CONFIRMADAS, 'c1_exc_riesgo_delito', 'c1_exc_riesgo_delito__detalle', 'c1_exc_emociones', 'c1_exc_emociones__detalle',
   'c1_exc_categorizacion_biometrica', 'c1_exc_categorizacion_biometrica__detalle',
   'c1_exc_rbi_tiempo_real', 'c1_exc_rbi_tiempo_real__detalle',
   'c2a', 'c2a_productos', ...C2B_KEYS, 'c2b_ninguno',
@@ -171,6 +171,7 @@ export function inputsToAnswers(i: AiActInputs | null | undefined): Answers | nu
   set('q10_exclusiones', i.exclusions ?? undefined)
   if (i.prohibited) {
     set('c1', casillas(i.prohibited.practices))
+    if (i.prohibited.confirmed?.length) a[C1_CONFIRMADAS] = i.prohibited.confirmed
     for (const [p, just] of Object.entries(i.prohibited.exceptions)) {
       a[`c1_exc_${p}`] = 'si'
       a[`c1_exc_${p}__detalle`] = just ?? ''

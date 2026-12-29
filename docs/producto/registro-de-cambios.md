@@ -96,6 +96,11 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | B06 · Aviso al aprobador y bandeja visible | Integrado en `main` | `fase0/b06-aviso-aprobaciones` | 2026-10-19 | No |
 | B03 · Cierre de acciones sin depender de tareas | Integrado en `main` | `fase0/b03-cierre-acciones` | 2026-10-19 | **Sí** · `20261019100000_plan_tareas_de_acciones.sql` |
 | B05 · Correcciones del FMEA y del plan | Integrado en `main` | `fase0/b05-correcciones-fmea-plan` | 2026-10-19 | No |
+| C-01 · Declaración de Aplicabilidad protegida (plan ISO 42001 y RIA) | En curso | — | 2026-12-28 | No |
+| C-31 · Reconciliación de la clasificación desbloqueada (plan ISO 42001 y RIA) | En curso | — | 2026-12-28 | **Sí** · `20261228090000_obligaciones_codigo_conciliacion.sql` y `20261228090100_obligaciones_unicas_activas.sql` |
+| C-32 (adelanto) · Volver a preguntar por prácticas prohibidas nuevas (plan ISO 42001 y RIA) | En curso | — | 2026-12-28 | No |
+| Corrección: cifras, etapas y aceptación de obligaciones (fuera del plan) | En curso | — | 2026-12-28 | No |
+| Rediseño, fase 2 · Abrir sin crear | En curso | — | 2026-12-28 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -124,6 +129,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261022110000_cuestionario_vinculo.sql` | B13c | Índice único sobre `preliminary_questionnaires.ai_system_id` (un cuestionario de origen por sistema) y trigger `trg_preliminary_questionnaire_locked` (un cuestionario vinculado no cambia sus respuestas ni su estado) | **Antes** de desplegar B13c. Si algún sistema tuviera ya dos cuestionarios vinculados, el índice fallará: desvincula los sobrantes antes |
 | `supabase/migrations/20261026090000_ai_act_gpai_catalogo.sql` | B13d | Sistemas con nivel `gpai` → categoría GPAI (`is_gpai`), «Pendiente de clasificar» y pendientes de revisar; CHECK que impide el valor; columna `compliance.obligations.retired_at`; Art. 50 dividido en 50.1 a 50.4 (la fila antigua queda retirada), Art. 6.4 nuevo y descripción del Art. 27; vista `compliance.v_system_obligations` reescrita con RN-O01 a RN-O07 | **Antes** de desplegar B13d, y **desplegar a la vez la web y el servicio de agentes** (el prompt de la clasificación con IA deja de ofrecer las obligaciones retiradas). Revisa el aviso `B13d: N sistemas con nivel GPAI…` |
 | `supabase/migrations/20261026100000_inventario_tipos_output.sql` | Tipos de output | Columna `ai_systems.output_types` (copia el tipo actual de cada sistema) y trigger `trg_ai_systems_output_types`, que mantiene `output_type` como tipo principal | **Antes** de desplegar, web y servicio de agentes a la vez |
+| `supabase/migrations/20261228090000_obligaciones_codigo_conciliacion.sql` | C-31 (1/2) | Rellena `obligation_code` en las obligaciones nacidas de una reconciliación y lista los duplicados activos, sin tocarlos | Antes o después de desplegar. Revisa los avisos «Obligación duplicada» |
+| `supabase/migrations/20261228090100_obligaciones_unicas_activas.sql` | C-31 (2/2) | Índice único: una obligación AI Act activa por sistema y código | **Después** de desplegar la web y el servicio de agentes. Si quedan duplicados se detiene sin cambiar nada: archívalos antes |
 
 ---
 
@@ -2979,3 +2986,123 @@ misma tarea (una sola). `tsc --noEmit` y `next lint` correctos. No se ha probado
 **Despliegue.** Aplicar la migración (independiente del despliegue) y desplegar la web.
 
 **Documentación.** `funcional/plan-de-tratamiento.md`.
+
+## C-01 · Declaración de Aplicabilidad protegida
+
+**Fecha:** 2026-12-28 · **Migración:** no · **Plan:** [cambios ISO 42001 y RIA](../compliance/plan-de-cambios.md)
+
+**Problema:** cualquier miembro podía cambiar la cabecera y los controles de la Declaración, también aprobada: las
+acciones escriben con service role sin comprobar el rol ni el estado.
+
+**Cambios:**
+
+| Área | Cambio |
+|---|---|
+| Servidor | `updateSoAMetadata`, `updateSoAControl`, `bulkUpdateApplicability`, `applySoASuggestions` y `acceptSoAProposal` exigen un rol de edición y el estado borrador (`lib/soa/permissions.ts`) |
+| Cabecera | Deja de admitir quién aprobó, su cargo y la fecha: los escribe el circuito, que ahora guarda también el rol principal de quien decide |
+| Pantalla | Los botones de edición solo se muestran a quien puede usarlos; el panel del control explica por qué es de solo lectura |
+
+## C-31 · Reconciliación de la clasificación desbloqueada
+
+**Fecha:** 2026-12-28 · **Migración:** **sí**, dos ficheros · **Decisión:** D-9 aceptada
+
+**Problema:** tras editar un sistema o recargar la ficha, la reclasificación pendiente no se podía resolver. Además,
+cerrar el panel la borraba, cualquier miembro podía conciliar, las obligaciones se guardaban sin código y se podían
+excluir sin aprobación.
+
+**Cambios:**
+
+| Área | Cambio |
+|---|---|
+| Ficha | Botón **Resolver** junto al aviso. Cerrar el panel ya no descarta la reclasificación; **Cancelar reclasificación** pide confirmación y muestra el error si falla |
+| Permisos (D-9) | Concilian y descartan Administrador, Responsable del SGAI y Analista de cumplimiento, comprobado en la web y en el servicio |
+| Obligaciones | Se guardan con `obligation_code`; si ya hay una activa, se reutiliza. La ficha busca solo entre las activas |
+| Exclusiones | Siguen la regla de la ficha (`excluirBrechas`): con política, quedan Pendientes hasta su aprobación |
+| Servicio | Rechaza una decisión que no corresponde al tipo de cambio |
+
+**Duplicados.** Consulta para revisarlos antes de la segunda migración:
+
+```sql
+SELECT o.ai_system_id, s.name, o.obligation_code, o.id, o.status, o.created_at, o.resolution_notes
+  FROM fluxion.system_obligations o
+  JOIN fluxion.ai_systems s ON s.id = o.ai_system_id
+ WHERE o.source_framework = 'AI_ACT' AND o.archived_at IS NULL
+   AND (o.ai_system_id, o.obligation_code) IN (
+     SELECT ai_system_id, obligation_code FROM fluxion.system_obligations
+      WHERE source_framework = 'AI_ACT' AND archived_at IS NULL AND obligation_code IS NOT NULL
+      GROUP BY 1, 2 HAVING count(*) > 1)
+ ORDER BY 1, 3, o.created_at;
+```
+
+**Verificación (C-01 y C-31).** `npm test` 236/236 (siete tests nuevos), `tsc --noEmit`, `next lint`,
+`check-server-actions.sh` y `check-python.sh` correctos. Endpoint de conciliación probado con una base de datos
+simulada, y las migraciones, en un Postgres embebido con tablas mínimas. No se ha probado en el navegador ni contra
+la base de datos real.
+
+**Despliegue.** Web y servicio de agentes **a la vez**: cambia el contrato de `reconcile`.
+
+## C-32 (adelanto) · Volver a preguntar por prácticas prohibidas nuevas
+
+**Fecha:** 2026-12-28 · **Migración:** no · **Decisión:** D-7 aceptada
+
+**Problema:** «Ninguna de las anteriores» se marcó con la lista de ese momento. Al incorporar una práctica, el motor
+daría por respondido algo que nadie vio.
+
+**Cambios:**
+
+| Área | Cambio |
+|---|---|
+| Motor (RN-P13) | Con prácticas incorporadas después y sin confirmar, el nivel es Pendiente. Las respuestas actuales cubren las ocho prácticas de hoy |
+| Cuestionario y Supuestos AI Act | Un aviso pregunta solo por las nuevas y conserva lo respondido |
+| Reclasificación | Sin confirmar, no se propone: evita retirar las obligaciones vigentes. La edición guarda el resto de la ficha y avisa |
+| Ficha | Aviso «Prácticas prohibidas nuevas sin confirmar», con enlace a la edición |
+| Reevaluación | Confirmar que una práctica no se da no abre «supuestos AI Act cambiados» |
+
+**Sin efecto por ahora.** No se ha añadido ninguna práctica ni ha cambiado `AIACT_RULES_VERSION`. Para incorporar una
+basta con añadirla al tipo, al catálogo y a las opciones del cuestionario; un test avisa si falta en este último.
+
+**Verificación.** `npm test` 246/246 (diez tests nuevos, que simulan una práctica nueva), `tsc --noEmit`, `next lint` y
+`check-server-actions.sh` correctos. No se ha probado en el navegador.
+
+## Corrección: cifras, etapas y aceptación de obligaciones (fuera del plan)
+
+**Fecha:** 2026-12-28 · **Migración:** no · **Origen:** diagnóstico previo al rediseño
+
+**Problema:** el Dashboard, la ficha, Gaps y Planes daban cifras distintas de lo mismo; la tarjeta de etapa marcaba en
+verde lo que aún no se podía comprobar; y las obligaciones que crea la clasificación, en estado «Sugerida», no tenían
+botón para aceptarse.
+
+**Cambios:**
+
+| Área | Cambio |
+|---|---|
+| Cumplimiento | Un solo cálculo para el Dashboard y la ficha: resueltas sobre no excluidas. **El porcentaje del Dashboard cambia**: lo que está en curso ya no suma 55. Sin obligaciones exigibles se muestra «—» y no baja la media |
+| Dashboard | Las brechas salen de la vista Gaps. El alto riesgo no cuenta los retirados. La Declaración separa «en progreso» de «sin iniciar» y los planes activos indican su estado |
+| Gaps | Las obligaciones archivadas por una reclasificación ya no cuentan |
+| Etapa de evaluación | Tres estados: hecho, pendiente y «aún no toca». Las revisiones y el plazo del plan vencen con el mismo criterio que en Planes |
+| Obligaciones | Las sugeridas se cuentan como «por aceptar», con **Aceptar las N obligaciones** y **Aceptar** o **Excluir** en cada fila. Sin registro guardado ya no se dan por resueltas según lo indicado en la ficha |
+
+**Verificación.** `npm test` 254/254 (ocho tests nuevos), `tsc --noEmit`, `next lint` y `check-server-actions.sh`
+correctos. No se ha probado en el navegador ni contra la base de datos real.
+
+## Rediseño, fase 2 · Abrir sin crear
+
+**Fecha:** 2026-12-28 · **Migración:** no · **Origen:** plan por fases del rediseño
+
+**Problema:** abrir la evaluación de riesgos de un sistema creaba su primera versión; abrir el sistema de gestión, las
+filas de sus cláusulas; y abrir un documento del expediente, su borrador. Una simple consulta dejaba registros.
+
+**Cambios:**
+
+| Área | Cambio |
+|---|---|
+| Evaluación de riesgos | Sin evaluación, la página muestra cuántos modos hay que evaluar y **Iniciar evaluación**. La inician los mismos roles que ya admitía la base de datos; los demás ven el aviso sin botón. Si otra persona la ha iniciado mientras tanto, se abre esa |
+| Sistema de gestión | Las cláusulas sin guardar se muestran como Pendiente. No hace falta un botón de inicio: la fila se crea al pulsar **Guardar** o **Aceptar propuesta** |
+| Expediente | La AISIA, la FRIA, el Anexo IV y los demás documentos se crean con **Empezar documento**, y la FRIA voluntaria, con **Redactar como buena práctica**. Mientras tanto, la vista indica por qué se exige y sigue contando como pendiente. Sustituye la decisión anterior de crearlos al abrirlos |
+| Ficha › ISO 42001 | **Iniciar evaluación AISIA** pasa a **Ir a la AISIA →**, porque ya no la crea |
+| Revisión por la dirección | El total de cláusulas es siempre el del catálogo. Antes, si nadie había abierto el sistema de gestión, el orden del día decía «0 de 0» |
+
+Lo ya creado no cambia.
+
+**Verificación.** `npm test` 256/256 (dos tests nuevos), `next lint`, `check-server-actions.sh` y `npm run build`
+correctos. No se ha probado en el navegador ni contra la base de datos real.

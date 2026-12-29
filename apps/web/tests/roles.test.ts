@@ -30,3 +30,12 @@ test('etiquetas de rol según el glosario', async () => {
   assert.equal(getRoleLabel(null), 'Lector')
   assert.equal(Object.keys(ROLE_LABELS).length, 10)
 })
+
+test('inician la evaluación de riesgos los roles que admite la base de datos', async () => {
+  const { canStartFmeaEvaluation } = await import('../lib/auth/roles-flujo')
+  for (const role of ['org_admin', 'sgai_manager', 'caio', 'dpo', 'risk_analyst', 'compliance_analyst', 'system_owner']) {
+    assert.equal(canStartFmeaEvaluation(role), true, role)
+  }
+  for (const role of ['executive', 'auditor', 'viewer']) assert.equal(canStartFmeaEvaluation(role), false, role)
+  assert.equal(canStartFmeaEvaluation({ role: 'auditor', roles: ['auditor', 'risk_analyst'] }), true)
+})

@@ -28,6 +28,7 @@ from fluxion_agents.prompts.classification import (
     build_classification_user_prompt,
 )
 from fluxion_agents.rag.retriever import retrieve_for_classification
+from fluxion_agents.reconciliation import NO_PERMISSION, can_reconcile, is_valid_resolution
 from fluxion_common.telemetry import llm_span
 
 logger = logging.getLogger("fluxion_agents.classification")
@@ -464,6 +465,8 @@ def register_classification_routes(
         """
         user = verify_token(authorization)
         profile = get_user_profile(user.id)
+        if not can_reconcile(profile):
+            raise HTTPException(403, NO_PERMISSION)
         org_id = profile["organization_id"]
         profile_id = profile["id"]
 
@@ -522,6 +525,16 @@ def register_classification_routes(
                     )
                 )
 
+        # La resolución debe corresponder al tipo de cambio, también en los diffs
+        # ya resueltos.
+        for diff in diffs.values():
+            resolution = diff["resolution"] or decisions_map[diff["id"]].resolution
+            if not is_valid_resolution(diff["diff_type"], resolution):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Decisión no válida para la obligación '{diff['obligation_label']}'."
+                )
+
         now = datetime.now(timezone.utc).isoformat()
 
         # Paso 1: persistir decisiones del usuario en los diffs que no estaban auto-resueltos
@@ -542,39 +555,61 @@ def register_classification_routes(
 
         # Paso 2: aplicar efectos sobre system_obligations para TODOS los diffs
         # (tanto auto-resueltos como resueltos por el usuario)
+        active_obligations = _get_active_obligations(sb, system_id)
+        exclusions: list[dict] = []
         for diff in diffs.values():
             resolution = diff["resolution"]
 
             if diff["diff_type"] == "added":
-                if resolution == "accepted":
-                    label = diff["obligation_label"]
+                key = diff["obligation_key"]
+                label = diff["obligation_label"]
+                # Puede haber ya una activa con ese código: conservada en una
+                # reclasificación anterior, aceptada en la ficha o de un intento
+                # que falló a medias. Se reutiliza en lugar de duplicarla.
+                existing = active_obligations.get(key)
+                if existing:
+                    obligation_id = existing["id"]
+                    changes = {"classification_event_id": request.event_id}
+                    if resolution == "accepted" and existing["status"] == "excluded":
+                        # Aceptarla revierte su exclusión, como al reactivar el gap.
+                        changes.update({
+                            "status": "pending",
+                            "exclusion_justification": None,
+                            "resolved_at": None,
+                            "resolved_by": None,
+                        })
+                        sb.schema("fluxion").table("gap_dispositions").delete() \
+                            .eq("organization_id", org_id) \
+                            .eq("gap_key", f"normativo:{obligation_id}") \
+                            .eq("status", "active") \
+                            .execute()
+                    sb.schema("fluxion").table("system_obligations") \
+                        .update(changes).eq("id", obligation_id).execute()
+                else:
+                    obligation_id = str(uuid4())
                     sb.schema("fluxion").table("system_obligations").insert({
-                        "id":                      str(uuid4()),
+                        "id":                      obligation_id,
                         "ai_system_id":            system_id,
                         "organization_id":         org_id,
                         "source_framework":        "AI_ACT",
                         "title":                   label,
-                        "obligation_key":          diff["obligation_key"],
+                        "obligation_code":         key,
+                        "obligation_key":          key,
                         "obligation_label":        label,
                         "status":                  "pending",
                         "classification_event_id": request.event_id,
                     }).execute()
 
-                elif resolution == "excluded":
-                    label = diff["obligation_label"]
-                    note = diff.get("resolution_note") or ""
-                    sb.schema("fluxion").table("system_obligations").insert({
-                        "id":                       str(uuid4()),
-                        "ai_system_id":             system_id,
-                        "organization_id":          org_id,
-                        "source_framework":         "AI_ACT",
-                        "title":                    label,
-                        "obligation_key":           diff["obligation_key"],
-                        "obligation_label":         label,
-                        "status":                   "excluded",
-                        "exclusion_justification":  note,
-                        "classification_event_id":  request.event_id,
-                    }).execute()
+                # La exclusión no se aplica aquí: la obligación queda Pendiente y
+                # la web pide la exclusión con la misma regla que la ficha, que
+                # pasa por aprobación si una política la gobierna (DP-07).
+                if resolution == "excluded" and not (existing and existing["status"] == "excluded"):
+                    exclusions.append({
+                        "obligation_id": obligation_id,
+                        "code":          key,
+                        "label":         label,
+                        "rationale":     diff.get("resolution_note") or "",
+                    })
 
             elif diff["diff_type"] == "removed":
                 if resolution == "archived" and diff.get("previous_obligation_id"):
@@ -648,6 +683,7 @@ def register_classification_routes(
                 "event_id": request.event_id,
                 "version":  event["version"],
                 "message":  f"Clasificación actualizada a versión {event['version']}.",
+                "exclusions": exclusions,
             }
         }
 
@@ -665,8 +701,9 @@ def register_classification_routes(
         """
         user = verify_token(authorization)
         profile = get_user_profile(user.id)
+        if not can_reconcile(profile):
+            raise HTTPException(403, NO_PERMISSION)
         org_id = profile["organization_id"]
-        profile_id = profile["id"]
 
         result = sb.schema("fluxion").table("classification_events") \
             .select("id") \

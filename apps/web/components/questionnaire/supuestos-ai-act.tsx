@@ -1,11 +1,11 @@
 'use client'
 
-import { SECTIONS, isVisible, type Answers, type Field } from '@/lib/preliminary-questionnaire/schema'
+import { C1_CONFIRMADAS, SECTIONS, isVisible, setAnswer, type Answers, type Field } from '@/lib/preliminary-questionnaire/schema'
 import { SUPUESTOS_KEYS } from '@/lib/preliminary-questionnaire/to-wizard'
 import { FieldView } from './field-view'
 
 /** Campos del bloque que se muestran (los detalles van dentro de su sí/no). */
-const VISIBLES = new Set<string>(SUPUESTOS_KEYS.filter((k) => !k.endsWith('__detalle') && k !== 'propiedad' && k !== 'prov_en_europa'))
+const VISIBLES = new Set<string>(SUPUESTOS_KEYS.filter((k) => !k.endsWith('__detalle') && k !== C1_CONFIRMADAS && k !== 'propiedad' && k !== 'prov_en_europa'))
 
 /** Bloques del cuestionario con algún campo del bloque «Supuestos AI Act». */
 const BLOQUES = SECTIONS.flatMap((s) => s.blocks)
@@ -41,7 +41,7 @@ export function SupuestosAiAct({
     )
   }
 
-  const set = (key: string, value: string | string[]) => onChange({ ...answers, [key]: value })
+  const set = (key: string, value: string | string[]) => onChange(setAnswer(answers, key, value))
 
   return (
     <div className="rounded-[10px] border border-cyan-border bg-ltcard p-4 flex flex-col gap-5">

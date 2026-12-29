@@ -7,6 +7,7 @@ audiencia: tecnica
 version: 0.1
 fuente:
   - apps/web/app/(app)/inventario/[id]/fmea/page.tsx
+  - apps/web/app/(app)/inventario/[id]/fmea/start-evaluation-button.tsx
   - apps/web/app/(app)/inventario/[id]/fmea/actions.ts
   - apps/web/app/(app)/inventario/[id]/fmea/evaluation-version-bar.tsx
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/evaluar/page.tsx
@@ -42,8 +43,9 @@ sistema de forma trazable y obtener las acciones que deben tratarse.
 ## Acceso y permisos
 
 - **Ruta de entrada:** `/inventario/[id]/fmea`.
-  - Abre la evaluación en curso, si no la vigente; solo crea la versión 1 si el sistema no tiene ninguna.
-  - Después redirige a `…/fmea/[evaluationId]/evaluar` o, si ya hay plan, al plan.
+  - Abre la evaluación en curso o, si no hay, la vigente. Sin ninguna, ofrece **Iniciar evaluación**: abrir la
+    página no crea nada.
+  - Si hay evaluación, redirige a `…/fmea/[evaluationId]/evaluar` o, si ya hay plan, al plan.
   - Con `?item=` abre ese ítem.
 - **Navegación:**
   - **Eval. riesgos** en la [Ficha del sistema](ficha-sistema.md);
@@ -74,9 +76,11 @@ confirmado el 2026-10-20). Para el resto de roles el botón no se muestra.
 | Todos los priorizados son de negocio | «Los modos priorizados de este sistema son todos de riesgo de negocio, que no forman parte del FMEA regulatorio.» |
 | Hay una evaluación en borrador o en revisión | Se abre esa |
 | No la hay, pero sí una aprobada | Se abre la vigente (la última aprobada), en solo lectura |
-| El sistema no tiene ninguna evaluación | Se crea la versión 1 con un ítem por modo priorizado. Historial «Evaluación FMEA iniciada» |
+| El sistema no tiene ninguna evaluación | «Evaluación de riesgos sin iniciar», con el número de modos priorizados y **Iniciar evaluación**. Al pulsarlo se crea la versión 1, en borrador, con un ítem por modo (`startFmeaEvaluationAction`). Historial «Evaluación FMEA iniciada» |
+| Ídem, con rol Directivo, Auditor o Lector | El mismo aviso, sin botón |
+| No se pueden leer las evaluaciones | Mensaje de error; no se ofrece iniciar otra |
 
-Una versión nueva no se crea al entrar: se abre con **Nueva versión** (ver [Versiones](#versiones)).
+Las versiones siguientes se abren con **Nueva versión** (ver [Versiones](#versiones)).
 
 ## Campos
 

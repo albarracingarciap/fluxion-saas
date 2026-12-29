@@ -103,8 +103,8 @@ Si el sistema no existe o es de otra organización, la vista devuelve «no encon
 |---|---|
 | Identidad | Nombre, versión, código interno y emoji del dominio |
 | Etiquetas | Nivel de riesgo AI Act, [categoría GPAI](../glosario.md#categoría-gpai) (si la tiene), estado, «Uso suspendido desde el …» (si lo está, B25a), origen, dominio, fecha de próxima auditoría |
-| **Compliance** | % de obligaciones resueltas sobre las no excluidas, y «N pendientes críticas» (pendientes más bloqueadas) |
-| **Obligaciones** | Total y desglose: resueltas, en curso, pendientes |
+| **Compliance** | % de obligaciones resueltas sobre las no excluidas («—» si no hay ninguna exigible), y «N por aceptar» o, si no quedan, «N pendientes» (pendientes más bloqueadas) |
+| **Obligaciones** | Total y desglose: por aceptar (sugeridas), resueltas, en curso, pendientes |
 | **Próx. hito** | Próxima auditoría y estado de certificación |
 | **Responsable** | Responsable y equipo |
 | Panel derecho | Anillo de cumplimiento AI Act, cobertura de evidencias, **Uso del sistema**, **Reevaluación necesaria** (si hay disparadores abiertos), **Etapa de evaluación**, **Responsables**, **Registro de logs** (si aplica), **Biometría remota en diferido** (si aplica), **Requerimientos de la autoridad** (si los hay), **Acciones rápidas** y dependencias externas |
@@ -171,7 +171,8 @@ historial (filtro **AI Act**) y en la auditoría.
 **Etapa de evaluación** (B18a, DP-02). La etapa alcanzada (Sin clasificar, Clasificado, Evaluado, Tratado,
 o Retirada o rediseño en una práctica prohibida, que además tiene abierta la [tarea](tareas.md) «Cesar el uso» hasta
 que el sistema pasa a Retirado, B27), **Siguiente:** con lo primero que falta y la lista de
-requisitos por etapa y de vigencia, cada uno con su enlace. Al pie, el requisito de la organización: si la
+requisitos por etapa y de vigencia, cada uno con su enlace y en uno de tres estados: hecho, pendiente o «aún no toca»
+(falta un paso anterior, así que no hay nada que comprobar). Solo lo hecho va en verde. Al pie, el requisito de la organización: si la
 Declaración de Aplicabilidad está aprobada y si el sistema está en su alcance (sin etiquetas de alcance,
 entran todos). Las reglas están en [etapa de evaluación](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado).
 
@@ -279,6 +280,9 @@ En el historial, la etiqueta **Requerimiento** y el filtro **Requerimientos** re
   pendiente, la insignia «Pendiente de revisar con el motor nuevo». Al pasar el cursor: «Se clasificó
   antes del motor único. Usa ✏ Revisar clasificación para revisarlo con las reglas actuales.». Desaparece
   al conciliar una reclasificación.
+- Si se han incorporado prácticas prohibidas después de responder a los supuestos AI Act (RN-P13), el aviso
+  «Prácticas prohibidas nuevas sin confirmar», que lleva a la edición. Hasta confirmarlas, **✏ Revisar
+  clasificación** y la clasificación con IA no proponen nada y lo explican.
 
 **Obligaciones aplicables:**
 
@@ -286,11 +290,11 @@ En el historial, la etiqueta **Requerimiento** y el filtro **Requerimientos** re
 |---|---|---|
 | Obligación | Título de la [obligación](../glosario.md#obligación) | `system_obligations.obligation_label` / `title` |
 | Referencia | Código del catálogo (`AI-ACT-ART9`…) | `obligation_key` / `obligation_code` |
-| Estado | Pendiente · En progreso · Resuelta · Bloqueada · Excluida. Debajo, «Propuesta: Resuelta» si lo hecho en otras fases la resuelve (B17c); la ayuda da el motivo | `status`; `obligationProposal` |
+| Estado | Sugerida (por aceptar o excluir) · Pendiente · En progreso · Resuelta · Bloqueada · Excluida. Debajo, «Propuesta: Resuelta» si lo hecho en otras fases la resuelve (B17c); la ayuda da el motivo | `status`; `obligationProposal` |
 | Evidencias | Sin evidencias · En curso · Documentada (alguna válida) · Resuelta · Bloqueada · Excluida | Evidencias vinculadas |
 
 En sistemas antiguos sin obligaciones registradas, la lista se deriva de la clasificación guardada en
-el sistema y se puede aceptar con **Aceptar sugerencias**. Al aceptar o excluir, el texto de la cabecera
+el sistema, en estado Sugerida. Al aceptar o excluir, el texto de la cabecera
 («Art. 9 — …», «Art. 26.1 — …») se traduce al código del catálogo (`catalogCodeFromRef`; cada apartado es su
 propio código desde B17a), para que case con las obligaciones ya guardadas.
 
@@ -443,14 +447,15 @@ Incluye el botón **Gestionar plan**. Si no hay plan: «No hay un plan activo» 
 |---|---|---|---|
 | **Clasificar con IA** | Todos | Pide al servicio de agentes una nueva clasificación con IA, apoyada en el [corpus normativo](../glosario.md#corpus-normativo), con el resultado del motor único como referencia | Si cambian el nivel de riesgo o el conjunto de obligaciones, crea una [reclasificación](../glosario.md#reclasificación) pendiente. Si no, avisa «El agente IA ha confirmado la clasificación actual — no hay cambios.» |
 | **✏ Revisar clasificación** › **Guardar revisión** | Todos | Reclasificación manual: el servidor clasifica con el motor único y los factores del modal | Ídem. Si no hay cambios: «La clasificación no ha cambiado. El conjunto de obligaciones se mantiene.» |
-| **Confirmar cambios** (reconciliación) | Todos | Concilia las obligaciones nuevas (aceptar o excluir con motivo) y las que desaparecen con trabajo hecho (conservar o archivar con nota) | La nueva clasificación pasa a vigente: actualiza el nivel, el fundamento, la explicación, las obligaciones y el ámbito de la cabecera, y retira «Pendiente de revisar con el motor nuevo». Historial «Clasificación AI Act conciliada» |
-| **Cancelar reclasificación** | Todos | Descarta la reclasificación pendiente | La borra |
-| **Aceptar** / **Aceptar sugerencias** | Todos | `acceptSystemObligations` | Crea las obligaciones en Pendiente. Historial «Obligaciones aceptadas» |
+| **Resolver** (junto a «Reclasificación vN pendiente de reconciliación») | Administrador, Responsable del SGAI, Analista de cumplimiento | Abre el panel de reconciliación. Cerrarlo con la X o pulsando fuera no decide nada: la reclasificación sigue pendiente | — |
+| **Confirmar cambios** (reconciliación) | Administrador, Responsable del SGAI, Analista de cumplimiento | Concilia las obligaciones nuevas (aceptar o excluir con motivo) y las que desaparecen con trabajo hecho (conservar o archivar con nota) | La nueva clasificación pasa a vigente: actualiza el nivel, el fundamento, la explicación, las obligaciones y el ámbito de la cabecera, y retira «Pendiente de revisar con el motor nuevo». Historial «Clasificación AI Act conciliada». Las obligaciones que se decide excluir siguen la regla de **Excluir**: si una política la gobierna, quedan Pendientes hasta que se aprueba |
+| **Cancelar reclasificación** | Administrador, Responsable del SGAI, Analista de cumplimiento | Descarta la reclasificación pendiente, previa confirmación | La borra, con los supuestos que la motivaron |
+| **Aceptar** / **Aceptar las N obligaciones** | Todos | `acceptSystemObligations`, en las obligaciones en estado Sugerida | Pasan a Pendiente; si no tenían registro, se crean. Historial «Obligaciones aceptadas» |
 | **Excluir** | Todos | `excludeSystemObligation`, con justificación de al menos 10 caracteres. Desde B17d es la exclusión de su brecha Obligación sin cubrir: si una política la gobierna (por defecto, DP-07), pasa por Aprobaciones | Si no hay política, la obligación queda Excluida («Obligación excluida y registrada en el historial de auditoría»). Si la hay: «Exclusión enviada a aprobación: la obligación sigue abierta hasta que se decida». Historial «Obligación excluida» al quedar activa |
 | **Resolver →** › **Guardar obligación** | Todos | `resolveSystemObligation` | Actualiza la obligación y sus evidencias vinculadas. Historial «Obligación resuelta» o «Obligación actualizada» |
 | **Aceptar propuesta** | Todos | `acceptObligationProposal` (B17c) | La obligación pasa a Resuelta con el motivo en sus notas de resolución. Historial «Obligación resuelta». Si la propuesta ya no está vigente: «La propuesta ya no está vigente: revisa la obligación y resuélvela a mano si procede.» |
 | **✏ Editar ficha** | Todos | Navega a [Edición de la ficha](ficha-sistema-edicion.md) | — |
-| **Iniciar evaluación AISIA** / **Continuar en el expediente →** / **Ver en el expediente →** | Todos | Navega a la [AISIA](aisia.md) del expediente, que se crea al abrirla por primera vez | — |
+| **Ir a la AISIA →** / **Continuar en el expediente →** / **Ver en el expediente →** | Todos | Navega a la [AISIA](aisia.md) del expediente, que se crea allí con **Empezar documento** | — |
 | **+ Añadir evidencia** / **Nueva evidencia** | Todos | `createSystemEvidence` | Historial «Evidencia registrada» |
 | Editar / eliminar evidencia | Todos | `updateSystemEvidence`, `deleteSystemEvidence` | Guarda una versión; si cambia el contenido de una evidencia ya enviada, vuelve a borrador. Historial «Evidencia actualizada» o «Evidencia eliminada». Los errores se muestran en la evidencia |
 | **Enviar a revisión** · **Reabrir** | Todos | Ciclo de revisión de la evidencia ([estado de la evidencia](../glosario.md#estado-de-la-evidencia)). **Enviar a revisión** abre la solicitud de aprobación y exige una política activa para las evidencias | Historial del evento correspondiente |
@@ -473,13 +478,9 @@ No hay botones de aprobar ni rechazar. Ver [AISIA](aisia.md).
 > **Pendiente de implementar.** **Refinar mediante IA** en Modos de fallo: aparece deshabilitado como
 > «Próximamente».
 
-> TODO: confirmar dos comportamientos de la reconciliación.
-> - Si se recarga la página con una reclasificación pendiente, el panel de reconciliación ya no se puede
->   abrir y los botones de clasificación quedan deshabilitados.
-> - Pulsar fuera del panel cancela la reclasificación.
-
-> TODO: confirmar el comportamiento con obligaciones nacidas de una reconciliación. Al resolverlas o
-> excluirlas, se crea una obligación duplicada en lugar de actualizarse.
+Los demás roles pueden proponer una reclasificación, pero no resolverla ni descartarla (C-31). Al conciliar, una
+obligación nueva que ya está activa en el sistema se reutiliza: no se duplica. Aceptar una que estaba excluida
+revierte su exclusión.
 
 Conciliar una clasificación con IA fija el nivel, el fundamento, la explicación y las obligaciones que
 propone el Asistente; el ámbito, la categoría GPAI, la versión de las reglas y los avisos salen del motor
@@ -492,6 +493,8 @@ motor dijera otra cosa, y la cabecera muestra la divergencia.
 |---|---|
 | Ya hay una reclasificación pendiente | «Hay una reclasificación pendiente de reconciliación. Resuelve los cambios antes de iniciar una nueva clasificación.» |
 | Servicio de agentes no disponible | En **Clasificar con IA**, «Error: No se pudo conectar con el agente de clasificación…»; en **✏ Revisar clasificación**, «Error al reclasificar. Intenta de nuevo.» |
+| Resolver o descartar una reclasificación sin permiso | «Solo el Administrador, el Responsable del SGAI o el Analista de cumplimiento pueden resolver una reclasificación.» |
+| La obligación está duplicada en el sistema | «No se pudo identificar la obligación: puede estar duplicada en este sistema. Avisa al Administrador.» |
 | Falta una decisión en la reconciliación | «Faltan decisiones en N obligación/es.» |
 | Excluir sin justificación | «Por favor, indica una justificación para la exclusión.» |
 | Evidencia de otro sistema | «Alguna de las evidencias seleccionadas no pertenece a este sistema.» |

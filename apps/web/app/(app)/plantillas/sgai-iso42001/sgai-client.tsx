@@ -60,7 +60,7 @@ export function SgaiClient({ view }: { view: SgaiView }) {
 
       <div className="flex flex-col gap-3">
         {view.obligations.map((o) => (
-          <Clausula key={o.id} o={o} view={view} abierta={abierta === o.id} onToggle={() => setAbierta(abierta === o.id ? null : o.id)} />
+          <Clausula key={o.code} o={o} view={view} abierta={abierta === o.code} onToggle={() => setAbierta(abierta === o.code ? null : o.code)} />
         ))}
       </div>
     </div>
@@ -126,7 +126,7 @@ function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView; view:
         <div className="px-5 pb-5 pt-1 border-t border-ltb flex flex-col gap-4">
           {o.proposal && view.canEdit && (
             <div>
-              <button type="button" onClick={() => run(() => acceptSgaiProposal(o.id))} disabled={pending}
+              <button type="button" onClick={() => run(() => acceptSgaiProposal(o.code))} disabled={pending}
                 className="px-3.5 py-1.5 rounded-[8px] bg-cyan-dim border border-cyan-border text-brand-cyan font-sora text-[12.5px] inline-flex items-center gap-1.5">
                 {pending && <Loader2 size={13} className="animate-spin" />} Aceptar propuesta
               </button>
@@ -185,7 +185,7 @@ function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView; view:
           {view.canEdit && (
             <div>
               <button type="button" disabled={pending}
-                onClick={() => run(() => saveSgaiObligation({ id: o.id, status, ownerUserId: owner || null, dueDate: dueDate || null, notes, resolutionNotes: resolution, evidenceIds }))}
+                onClick={() => run(() => saveSgaiObligation({ code: o.code, status, ownerUserId: owner || null, dueDate: dueDate || null, notes, resolutionNotes: resolution, evidenceIds }))}
                 className="px-4 py-2 rounded-[8px] bg-brand-cyan text-white font-sora text-[13px] disabled:opacity-50 inline-flex items-center gap-2">
                 {pending && <Loader2 size={13} className="animate-spin" />} Guardar
               </button>

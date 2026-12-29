@@ -24,6 +24,7 @@ type ResolveSystemObligationInput = {
 };
 
 const VALID_STATUSES = new Set(['pending', 'in_progress', 'resolved', 'blocked', 'excluded']);
+const OBLIGATION_LOOKUP_ERROR = 'No se pudo identificar la obligación: puede estar duplicada en este sistema. Avisa al Administrador.';
 const VALID_PRIORITIES = new Set(['low', 'medium', 'high', 'critical']);
 
 export async function resolveSystemObligation(input: ResolveSystemObligationInput) {
@@ -92,14 +93,18 @@ export async function resolveSystemObligation(input: ResolveSystemObligationInpu
     }
   }
 
-  const { data: existing } = await adminFluxion
+  // Solo la activa: las archivadas por una reclasificación conservan su código.
+  const { data: existing, error: existingError } = await adminFluxion
     .from('system_obligations')
     .select('id, status')
     .eq('organization_id', membership.organization_id)
     .eq('ai_system_id', input.aiSystemId)
     .eq('source_framework', 'AI_ACT')
     .eq('obligation_code', input.obligationCode)
+    .is('archived_at', null)
     .maybeSingle();
+  // Sin saber cuál es la fila no se guarda: crearía otro duplicado (C-31).
+  if (existingError) return { error: OBLIGATION_LOOKUP_ERROR };
 
   const now = new Date().toISOString();
   const obligationPayload = {
@@ -107,6 +112,7 @@ export async function resolveSystemObligation(input: ResolveSystemObligationInpu
     organization_id: membership.organization_id,
     source_framework: 'AI_ACT',
     obligation_code: input.obligationCode.trim(),
+    obligation_key: input.obligationCode.trim(),
     title: input.obligationTitle.trim(),
     description: `Obligación aplicable derivada de ${input.obligationTitle.trim()}.`,
     status: input.status,
@@ -223,17 +229,40 @@ export async function acceptSystemObligations(aiSystemId: string, obligations: {
 
   if (!system) return { error: 'No se encontró el sistema.' };
 
-  // Fetch existing to avoid duplicates
-  const { data: existing } = await adminFluxion
+  const { data: existing, error: existingError } = await adminFluxion
     .from('system_obligations')
-    .select('obligation_code')
+    .select('id, obligation_code, status')
+    .eq('organization_id', membership.organization_id)
     .eq('ai_system_id', aiSystemId)
-    .eq('source_framework', 'AI_ACT');
+    .eq('source_framework', 'AI_ACT')
+    .is('archived_at', null);
 
-  const existingCodes = new Set(existing?.map(e => e.obligation_code) ?? []);
+  // Sin saber cuáles existen no se guarda: crearía duplicados.
+  if (existingError) return { error: 'No se pudieron comprobar las obligaciones del sistema.' };
+
   // Códigos del catálogo (B13a), no el texto de la cabecera.
-  const toInsert = obligations
-    .map(o => ({ ...o, code: catalogCodeFromRef(o.code) ?? o.code }))
+  const pedidas = obligations.map(o => ({ ...o, code: catalogCodeFromRef(o.code) ?? o.code }));
+  const codigos = new Set(pedidas.map(o => o.code));
+  const existingCodes = new Set((existing ?? []).map(e => e.obligation_code));
+
+  // Las que dejó la clasificación en «Sugerida» pasan a «Pendiente». Las que ya
+  // tienen otro estado no se tocan.
+  const sugeridas = (existing ?? []).filter(e => e.status === 'suggested' && codigos.has(e.obligation_code)).map(e => e.id);
+  let aceptadas = 0;
+  if (sugeridas.length > 0) {
+    const { data: actualizadas, error } = await adminFluxion
+      .from('system_obligations')
+      .update({ status: 'pending' })
+      .eq('organization_id', membership.organization_id)
+      .eq('ai_system_id', aiSystemId)
+      .eq('status', 'suggested')
+      .in('id', sugeridas)
+      .select('id');
+    if (error) return { error: error.message };
+    aceptadas = (actualizadas ?? []).length;
+  }
+
+  const toInsert = pedidas
     .filter(o => !existingCodes.has(o.code))
     .map(o => ({
       ai_system_id: aiSystemId,
@@ -252,19 +281,25 @@ export async function acceptSystemObligations(aiSystemId: string, obligations: {
     if (error) return { error: error.message };
   }
 
+  const total = aceptadas + toInsert.length;
+  if (total === 0) {
+    revalidatePath(`/inventario/${aiSystemId}`);
+    return { success: true, count: 0 };
+  }
+
   await insertAiSystemHistoryEvents(fluxion, [
     {
       ai_system_id: aiSystemId,
       organization_id: membership.organization_id,
       event_type: 'obligations_accepted',
       event_title: 'Obligaciones aceptadas',
-      event_summary: `Se han aceptado ${toInsert.length} nuevas obligaciones para el sistema.`,
+      event_summary: total === 1 ? 'Se ha aceptado 1 obligación para el sistema.' : `Se han aceptado ${total} obligaciones para el sistema.`,
       actor_user_id: user.id,
     },
   ]);
 
   revalidatePath(`/inventario/${aiSystemId}`);
-  return { success: true, count: toInsert.length };
+  return { success: true, count: total };
 }
 
 export async function excludeSystemObligation(input: {
@@ -300,7 +335,7 @@ export async function excludeSystemObligation(input: {
   // Código del catálogo (B13a), no el texto de la cabecera.
   const code = catalogCodeFromRef(input.code) ?? input.code;
 
-  const { data: existing } = await adminFluxion
+  const { data: existing, error: existingError } = await adminFluxion
     .from('system_obligations')
     .select('id')
     .eq('ai_system_id', input.aiSystemId)
@@ -308,6 +343,7 @@ export async function excludeSystemObligation(input: {
     .eq('obligation_code', code)
     .is('archived_at', null)
     .maybeSingle();
+  if (existingError) return { error: OBLIGATION_LOOKUP_ERROR };
 
   // Excluir una obligación es excluir su «Obligación sin cubrir» (F-14, B17d):
   // pasa por la misma regla y, si una política lo pide, por aprobación (DP-07).

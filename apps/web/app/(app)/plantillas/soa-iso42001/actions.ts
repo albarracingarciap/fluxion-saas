@@ -7,12 +7,35 @@ import { getAppAuthState } from '@/lib/auth/app-state'
 import { createFluxionClient, createAdminFluxionClient } from '@/lib/supabase/fluxion'
 import { ISO_42001_CONTROLS } from '@/lib/templates/iso42001-catalog'
 import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history'
-import { hasAnyRole } from '@/lib/auth/roles'
+import { hasAnyRole, type RoleHolder } from '@/lib/auth/roles'
 import { syncAisiaSoaControls } from '@/lib/aisia/soa-sync'
 import { loadSoaProposalFacts } from '@/lib/soa/proposal-facts'
 import { soaControlProposal } from '@/lib/soa/proposals'
+import { SOA_EDIT_ROLES, SOA_REOPEN_ROLES, soaEditBlock } from '@/lib/soa/permissions'
 import { composeDocument } from '@/lib/documents/compose'
 import { cancelLiveApprovalRequest, hasApprovalPolicy, openApprovalRequest } from '@/lib/approvals/open'
+
+/**
+ * Motivo por el que el miembro no puede modificar la Declaración ahora, o null.
+ * Toda acción que escriba en ella debe llamarla: van con service role (C-01).
+ */
+async function soaBlock(
+  adminClient: ReturnType<typeof createAdminFluxionClient>,
+  organizationId: string,
+  holder: RoleHolder,
+): Promise<string | null> {
+  const { data: meta, error } = await adminClient
+    .from('organization_soa_metadata')
+    .select('lifecycle_status')
+    .eq('organization_id', organizationId)
+    .maybeSingle()
+  // Sin saber el estado no se escribe: una Declaración aprobada parecería borrador.
+  if (error) {
+    console.error('Error reading SoA status:', error)
+    return 'No se pudo comprobar el estado de la Declaración. Inténtalo de nuevo.'
+  }
+  return soaEditBlock(holder, meta?.lifecycle_status as string | null | undefined)
+}
 
 export async function initializeSoA(_formData: FormData) {
   const adminClient = createAdminFluxionClient()
@@ -70,6 +93,9 @@ export async function updateSoAControl(input: SoAControlUpdatePayload) {
 
   if (!user) redirect('/login')
   if (!membership || !onboardingCompleted || !profile) redirect('/onboarding')
+
+  const bloqueo = await soaBlock(adminClient, membership.organization_id, profile)
+  if (bloqueo) return { error: bloqueo }
 
   // `owner_user_id` referencia auth.users: el selector envía el user_id del
   // miembro. Se comprueba que pertenece a la organización, porque la escritura
@@ -184,14 +210,8 @@ export async function acceptSoAProposal(input: { id: string }) {
   if (!membership || !onboardingCompleted || !profile) redirect('/onboarding')
   const organizationId = membership.organization_id
 
-  const { data: meta } = await adminClient
-    .from('organization_soa_metadata')
-    .select('lifecycle_status')
-    .eq('organization_id', organizationId)
-    .maybeSingle()
-  if (((meta?.lifecycle_status as string | null) ?? 'draft') !== 'draft') {
-    return { error: 'La Declaración no está en borrador: inicia una nueva revisión para cambiar controles.' }
-  }
+  const bloqueo = await soaBlock(adminClient, organizationId, profile)
+  if (bloqueo) return { error: bloqueo }
 
   const { data: control } = await adminClient
     .from('organization_soa_controls')
@@ -258,11 +278,14 @@ export async function bulkUpdateApplicability(
   isApplicable: boolean
 ) {
   const adminClient = createAdminFluxionClient()
-  const { user, membership, onboardingCompleted } = await getAppAuthState()
+  const { user, profile, membership, onboardingCompleted } = await getAppAuthState()
 
   if (!user) redirect('/login')
   if (!membership || !onboardingCompleted) redirect('/onboarding')
   if (controlDbIds.length === 0) return { success: true }
+
+  const bloqueo = await soaBlock(adminClient, membership.organization_id, profile)
+  if (bloqueo) return { error: bloqueo }
 
   const { error } = await adminClient
     .from('organization_soa_controls')
@@ -282,21 +305,25 @@ export async function bulkUpdateApplicability(
   return { success: true }
 }
 
+/**
+ * Guarda la cabecera. No admite los datos de la aprobación (quién, cargo y
+ * fecha): los escribe el circuito (`lib/approvals/effects.ts`).
+ */
 export async function updateSoAMetadata(input: {
   version: string
   owner_name: string
-  approved_by: string
-  approved_by_role: string
-  approved_at: string | null
   next_review_date: string | null
   scope: string
   scope_system_tags: string[]
 }) {
-  const { user, membership, onboardingCompleted } = await getAppAuthState()
+  const { user, profile, membership, onboardingCompleted } = await getAppAuthState()
   const adminClient = createAdminFluxionClient()
 
   if (!user) redirect('/login')
   if (!membership || !onboardingCompleted) redirect('/onboarding')
+
+  const bloqueo = await soaBlock(adminClient, membership.organization_id, profile)
+  if (bloqueo) return { error: bloqueo }
 
   const { error } = await adminClient
     .from('organization_soa_metadata')
@@ -304,9 +331,6 @@ export async function updateSoAMetadata(input: {
       organization_id: membership.organization_id,
       version: input.version,
       owner_name: input.owner_name,
-      approved_by: input.approved_by,
-      approved_by_role: input.approved_by_role || null,
-      approved_at: input.approved_at || null,
       next_review_date: input.next_review_date || null,
       scope: input.scope,
       scope_system_tags: input.scope_system_tags,
@@ -321,10 +345,6 @@ export async function updateSoAMetadata(input: {
   revalidatePath('/plantillas/soa-iso42001')
   return { success: true }
 }
-
-const ROLES_CAN_SUBMIT = new Set(['sgai_manager', 'caio', 'dpo', 'compliance_analyst', 'org_admin'])
-/** Quién inicia una nueva revisión (vuelta a borrador). */
-const ROLES_CAN_REOPEN = new Set(['org_admin', 'sgai_manager', 'caio'])
 
 /**
  * Envía la Declaración a revisión o la devuelve a borrador. La aprobación se
@@ -344,10 +364,10 @@ export async function transitionSoAStatus(
   const roleHolder = profile
 
   // Role-gate transitions
-  if (newStatus === 'under_review' && !hasAnyRole(roleHolder, ROLES_CAN_SUBMIT)) {
+  if (newStatus === 'under_review' && !hasAnyRole(roleHolder, SOA_EDIT_ROLES)) {
     return { error: 'No tienes permisos para enviar el documento a revisión.' }
   }
-  if (newStatus === 'draft' && !hasAnyRole(roleHolder, ROLES_CAN_REOPEN)) {
+  if (newStatus === 'draft' && !hasAnyRole(roleHolder, SOA_REOPEN_ROLES)) {
     return { error: 'No tienes permisos para reabrir el documento SoA.' }
   }
 
@@ -556,11 +576,14 @@ export async function applySoASuggestions(
   items: { id: string; isApplicable: boolean; justification: string | null }[]
 ) {
   const adminClient = createAdminFluxionClient()
-  const { user, membership, onboardingCompleted } = await getAppAuthState()
+  const { user, profile, membership, onboardingCompleted } = await getAppAuthState()
 
   if (!user) redirect('/login')
   if (!membership || !onboardingCompleted) redirect('/onboarding')
   if (items.length === 0) return { success: true }
+
+  const bloqueo = await soaBlock(adminClient, membership.organization_id, profile)
+  if (bloqueo) return { error: bloqueo }
 
   const results = await Promise.all(
     items.map((item) =>

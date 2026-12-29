@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { hasValidLiteracy } from '@/lib/governance/oversight'
+import { sgaiClauseSummary } from '@/lib/iso/management-system'
 import { loadTrainings } from '@/lib/governance/oversight-server'
 import { normalizeDecisions } from '@/lib/governance/committee-sessions'
 import { createAdminFluxionClient } from '@/lib/supabase/fluxion'
@@ -104,13 +105,13 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
     overdueTreatmentActions: accionesVencidas,
     expiredEvidences: ((evidencias ?? []) as Array<{ status: string; expires_at: string | null }>)
       .filter((e) => e.status === 'expired' || (e.expires_at && e.expires_at < hoy)).length,
-    sgai: { resolved: filasClausula.filter((c) => c.status === 'resolved').length, total: filasClausula.length },
+    sgai: sgaiClauseSummary(filasClausula),
     soa: {
       lifecycle: (soaMeta?.lifecycle_status as string | null) ?? null,
       implemented: aplicables.filter((c) => c.status === 'implemented' || c.status === 'externalized').length,
       applicable: aplicables.length,
     },
-    internalAuditStatus: filasClausula.find((c) => c.obligation_code === 'ISO42001-9.2')?.status ?? null,
+    internalAuditStatus: filasClausula.find((c) => c.obligation_code === 'ISO42001-9.2')?.status ?? 'pending',
     literacy: {
       members: activosMiembros.length,
       withLiteracy: activosMiembros.filter((m) => hasValidLiteracy(trainings.get(m.id) ?? [], hoy)).length,

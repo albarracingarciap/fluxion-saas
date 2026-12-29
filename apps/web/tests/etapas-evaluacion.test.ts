@@ -28,7 +28,7 @@ test('sin clasificar mientras el nivel está pendiente o hay una reclasificació
   assert.equal(systemStage(con({ level: 'pending', scope: 'pending' })).stage, 'sin_clasificar')
   const s = systemStage(con({ reviewPending: true }))
   assert.equal(s.stage, 'sin_clasificar')
-  assert.equal(s.next?.label, 'Revisar la reclasificación pendiente')
+  assert.equal(s.next?.label, 'Revisar clasificación')
 })
 
 test('clasificado exige las obligaciones aceptadas o excluidas', () => {
@@ -117,4 +117,37 @@ test('un disparador de reevaluación abierto quita la vigencia (B21a)', () => {
   assert.equal(s.vigente, false)
   assert.equal(s.next?.key, 'reevaluacion')
   assert.equal(s.next?.href, '/inventario/s1')
+})
+
+test('lo que aún no toca no aparece como hecho ni como siguiente paso', () => {
+  // Sistema recién clasificado: sin evaluación, plan ni evidencias.
+  const s = systemStage(con({ suggestedObligations: 13, evaluationApproved: false, planApproved: false, aisiaApproved: false, hasEvidences: false }))
+  assert.equal(s.stage, 'sin_clasificar')
+  assert.equal(s.next?.label, 'Obligaciones por aceptar o excluir: 13')
+  for (const i of s.items.filter((x) => x.group === 'tratado' || x.group === 'vigente')) {
+    assert.equal(i.done, false, i.key)
+    assert.equal(i.notYet, true, i.key)
+  }
+  // Nada vencido: aunque aún no toque, no se da por perdida la vigencia.
+  assert.equal(s.vigente, true)
+})
+
+test('lo vencido se muestra pendiente aunque el plan no esté aprobado', () => {
+  const s = systemStage(con({ evaluationApproved: false, planApproved: false, overdueReviews: 28, planDeadlineOverdue: true }))
+  for (const key of ['revisiones', 'plazo_plan']) {
+    const i = s.items.find((x) => x.key === key)
+    assert.equal(i?.done, false, key)
+    assert.equal(i?.notYet, false, key)
+  }
+  assert.equal(s.vigente, false)
+})
+
+test('las obligaciones aceptadas y abiertas están pendientes, no «aún no toca»', () => {
+  const i = systemStage(con({ suggestedObligations: 1, openObligations: 2 })).items.find((x) => x.key === 'obligaciones_resueltas')
+  assert.equal(i?.notYet, false)
+  assert.equal(i?.done, false)
+})
+
+test('con todo hecho no queda nada por tocar', () => {
+  assert.ok(systemStage(completo).items.every((i) => i.done && !i.notYet))
 })

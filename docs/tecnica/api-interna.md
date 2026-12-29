@@ -160,7 +160,8 @@ data: {"type": "complete", "conversation_id": "0b6c…"}
   1. Lee el sistema con el cliente de sesión (RLS); 404 «Sistema no encontrado» si no es de la
      organización.
   2. Clasifica con el motor único (`classifyWithCatalog`): con los supuestos de `aiact_inputs` si los
-     hay; si no, con los campos de la ventana sobre los de la ficha.
+     hay; si no, con los campos de la ventana sobre los de la ficha. Si faltan prácticas prohibidas nuevas
+     por confirmar (RN-P13), responde 422 sin llamar al servicio. `reclassify-ai` hace lo mismo.
   3. Envía al servicio `{classification, factors, review_notes}`, donde `classification` es el
      `EngineClassification` y `factors` los campos de la ventana.
 - **Proceso en el servicio:**
@@ -186,11 +187,15 @@ data: {"type": "complete", "conversation_id": "0b6c…"}
   `divergence` en la de IA;
 - o `{"data":{"has_changes":false}}`.
 
-**`reconcile`:**
+**`reconcile`** (Administrador, Responsable del SGAI o Analista de cumplimiento; lo comprueban la ruta y el
+servicio):
 - **Entrada:** `{event_id, decisions:[{diff_id, resolution, resolution_note?}]}`.
 - **Proceso:**
-  - Una obligación añadida y aceptada se crea como pendiente; si se excluye, se crea como excluida con su
-    justificación.
+  - Una obligación añadida se crea como pendiente, con su `obligation_code`, o se reutiliza si ya está activa.
+  - Si se decide excluirla, el servicio la devuelve en `exclusions` y la ruta Next pide la exclusión con
+    `excluirBrechas`, la misma regla que la ficha: pasa por aprobación si una política la gobierna (DP-07).
+  - La resolución debe corresponder al tipo de cambio: `accepted` o `excluded` en las añadidas, `preserved` o
+    `archived` en las retiradas.
   - Las retiradas que se archivan quedan marcadas.
   - El evento pasa a `reconciled` y los anteriores a `superseded`.
   - Se actualiza la cabecera de la clasificación en `ai_systems`: nivel, base, justificación, etiquetas
@@ -199,9 +204,10 @@ data: {"type": "complete", "conversation_id": "0b6c…"}
     editados en la ventana de revisión. Ver [Servicio de agentes](servicio-agentes.md#motor-único-de-clasificación).
   - Si el servicio responde bien, la ruta Next registra en el historial del sistema el evento
     `classification_reconciled`, «Clasificación AI Act conciliada». Si falla, no bloquea la respuesta.
-- **Respuesta:** `{"data":{"event_id","version","message":"Clasificación actualizada a versión N."}}`.
+- **Respuesta:** `{"data":{"event_id","version","message":"Clasificación actualizada a versión N.","exclusions":[…]},
+  "exclusions":{"pendingApproval":n,"failed":[etiquetas]}}`. Las de `failed` siguen pendientes.
 
-**`DELETE classification-events`:** borra un evento en `pending_reconciliation` y responde
+**`DELETE classification-events`** (los mismos roles que `reconcile`): borra un evento en `pending_reconciliation` y responde
 `{"data":{"cancelled":true}}`.
 
 **Errores:**
@@ -210,8 +216,10 @@ data: {"type": "complete", "conversation_id": "0b6c…"}
 |---|---|
 | 404 | «Sistema no encontrado o sin acceso»; en las rutas Next `reclassify` y `reclassify-ai`, «Sistema no encontrado» |
 | 409 | «Hay una reclasificación pendiente de reconciliación. Resuelve los cambios antes de iniciar una nueva clasificación.» |
+| 403 | «Solo el Administrador, el Responsable del SGAI o el Analista de cumplimiento pueden resolver una reclasificación.» |
 | 404 | «Evento de clasificación no encontrado o ya reconciliado.» |
-| 422 | «Falta decisión para la obligación '{label}'.» / «La obligación '{label}' requiere una nota para ser {resolución}.» |
+| 422 | «Falta decisión para la obligación '{label}'.» / «La obligación '{label}' requiere una nota para ser {resolución}.» / «Decisión no válida para la obligación '{label}'.» |
+| 422 | En las rutas Next `reclassify` y `reclassify-ai`: «Hay prácticas prohibidas incorporadas después de responder a los supuestos AI Act. Confírmalas en Editar la ficha (paso 3, «Supuestos AI Act») y vuelve a clasificar.» |
 | 502 | «Error del agente IA: …» / «El agente devolvió una respuesta sin formato JSON válido.» |
 | 503 | «Cliente OpenAI no disponible»; en la ruta `reclassify-ai`, «No se pudo conectar con el agente de clasificación…»; en la ruta `reclassify`, «No se pudo conectar con el servicio de clasificación.» |
 
@@ -223,8 +231,7 @@ POST /api/v1/systems/7d1e…/reclassify
 ```
 
 > TODO: confirmar varios comportamientos de la clasificación.
-> - **Reconciliación:** no es atómica, y no se comprueba que la resolución elegida sea válida para el tipo
->   de cambio.
+> - **Reconciliación:** no es atómica. Si falla a mitad, se puede repetir sin duplicar obligaciones.
 > - **Proxy de `reconcile`:** no controla que el servicio de agentes esté caído o responda algo que no es
 >   JSON, y devuelve un error 500.
 

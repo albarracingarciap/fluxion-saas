@@ -12,10 +12,7 @@ import { AisiaAnalysisModal } from './aisia-analysis-modal'
 import { transitionSoAStatus, checkSoACompleteness } from './actions'
 import type { SoAMetadata, SoAControlRecord } from '@/lib/templates/data'
 import { hasAnyRole } from '@/lib/auth/roles'
-
-const ROLES_CAN_SUBMIT = new Set(['sgai_manager', 'caio', 'dpo', 'compliance_analyst', 'org_admin'])
-/** Quién inicia una nueva revisión. La aprobación se decide en Aprobaciones (B11g). */
-const ROLES_CAN_REOPEN = new Set(['org_admin', 'sgai_manager', 'caio'])
+import { SOA_REOPEN_ROLES, soaEditBlock } from '@/lib/soa/permissions'
 
 type Props = {
   metadata: SoAMetadata
@@ -78,12 +75,13 @@ export function HeaderActions({ metadata, availableTags, userRoles, lifecycleSta
     })
   }
 
-  const canSubmit = hasAnyRole({ roles: userRoles }, ROLES_CAN_SUBMIT)
-  const canReopen = hasAnyRole({ roles: userRoles }, ROLES_CAN_REOPEN)
+  // Enviar, analizar y editar: mismo rol y solo en borrador (C-01).
+  const canEditNow = soaEditBlock({ roles: userRoles }, lifecycleStatus) === null
+  const canReopen = hasAnyRole({ roles: userRoles }, SOA_REOPEN_ROLES)
 
   return (
     <>
-      {lifecycleStatus === 'draft' && canSubmit && (
+      {canEditNow && (
         <button
           onClick={handleSubmitForReview}
           disabled={isPending}
@@ -126,7 +124,7 @@ export function HeaderActions({ metadata, availableTags, userRoles, lifecycleSta
         </span>
       )}
 
-      {lifecycleStatus === 'draft' && (
+      {canEditNow && (
         <button
           onClick={() => setIsAisiaOpen(true)}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] bg-purple-50 border border-purple-200 text-purple-700 font-sora text-[13px] font-medium hover:bg-purple-100 transition-all"
@@ -152,13 +150,15 @@ export function HeaderActions({ metadata, availableTags, userRoles, lifecycleSta
         Ver Historial
       </button>
 
-      <button
-        onClick={() => setIsModalOpen(true)}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] bg-ltcard border border-ltb text-ltt font-sora text-[13px] font-medium hover:border-brand-cyan/40 hover:text-brand-cyan transition-all group"
-      >
-        <Settings2 size={16} className="text-lttm group-hover:text-brand-cyan transition-colors" />
-        Configurar Cabecera
-      </button>
+      {canEditNow && (
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] bg-ltcard border border-ltb text-ltt font-sora text-[13px] font-medium hover:border-brand-cyan/40 hover:text-brand-cyan transition-all group"
+        >
+          <Settings2 size={16} className="text-lttm group-hover:text-brand-cyan transition-colors" />
+          Configurar Cabecera
+        </button>
+      )}
 
       <MetadataModal
         isOpen={isModalOpen}
