@@ -79,7 +79,7 @@ Solo hay plazo si el incidente es grave (AI Act, Art. 73).
 >   aplican 15 días.
 
 **Avisos del responsable del despliegue · artículo 26.5** (B25b). Solo si el incidente es grave y **Nuestro
-rol** es Responsable del despliegue. Visible para todos; registran los avisos los roles de gobierno. Fluxion no
+rol** es Responsable del despliegue. Visible para todos; registran los avisos los roles de gobierno. CompaaS IA no
 envía los avisos: deja constancia ([aviso a terceros](../glosario.md#aviso-a-terceros)).
 
 | Paso | Se cumple cuando |
@@ -144,7 +144,7 @@ aparecen en el tablero de Ejecución.».
 | **Guardar** (investigación) | Gobierno | `updateIncident` | Al cerrar, guarda la fecha de cierre y quién cierra. «Incidente actualizado.» |
 | **← Incidentes** | Todos | Vuelve a la lista | — |
 
-**Avisos de plazo:** cada hora, para los incidentes graves con notificación pendiente o inicial, Fluxion
+**Avisos de plazo:** cada hora, para los incidentes graves con notificación pendiente o inicial, CompaaS IA
 avisa una sola vez por umbral:
 
 | Umbral | Aviso |

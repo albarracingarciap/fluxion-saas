@@ -30,7 +30,7 @@ fuente:
 # Análisis de modos de fallo (FMEA)
 
 El [análisis de modos de fallo (FMEA)](../glosario.md#análisis-de-modos-de-fallo-fmea) es el método con
-el que Fluxion evalúa el riesgo de cada [sistema de IA](../glosario.md#sistema-de-ia). Identifica las
+el que CompaaS IA evalúa el riesgo de cada [sistema de IA](../glosario.md#sistema-de-ia). Identifica las
 formas concretas en que el sistema puede fallar, valora cada una con escalas fijas y obtiene una
 [zona de riesgo](../glosario.md#zona-de-riesgo) que decide cuánto tratamiento y qué nivel de
 aprobación necesita.
@@ -44,14 +44,14 @@ Forma parte del [Core](../glosario.md#core).
 ## Problema que resuelve
 
 La evaluación de riesgos de IA suele hacerse con matrices genéricas que cada equipo rellena a su
-manera, sin conexión con la normativa ni trazabilidad. Fluxion la estructura:
+manera, sin conexión con la normativa ni trazabilidad. CompaaS IA la estructura:
 
 - **Punto de partida común:** un catálogo de más de 400 [modos de fallo](../glosario.md#modo-de-fallo),
   agrupados en seis [dimensiones de riesgo](../glosario.md#dimensión-de-riesgo) (técnica, seguridad,
   ética, gobernanza, ROI y legal) y anclados a los artículos de los que proceden. Cada modo trae una
   [severidad por defecto](../glosario.md#severidad-por-defecto-s_default) calculada con los
   [criterios R.I.D.E.](../glosario.md#criterios-ride).
-- **Menos trabajo:** Fluxion activa automáticamente los modos que aplican al sistema y prioriza cuáles
+- **Menos trabajo:** CompaaS IA activa automáticamente los modos que aplican al sistema y prioriza cuáles
   evaluar, de modo que el equipo no empieza ante cientos de filas.
 - **Escalas fijas y justificación:** cada modo se valora con la misma escala en todos los sistemas, y
   los cambios importantes respecto al valor por defecto exigen justificación o una segunda revisión.
@@ -98,7 +98,7 @@ flowchart LR
    - **[Detectabilidad real (D_real)](../glosario.md#detectabilidad-real-d_real)**, de 1 a 5, según la
      observabilidad, el testing y los controles que existen hoy.
 
-   Con esos dos valores Fluxion sugiere la [severidad actual (S_actual)](../glosario.md#severidad-actual-s_actual),
+   Con esos dos valores CompaaS IA sugiere la [severidad actual (S_actual)](../glosario.md#severidad-actual-s_actual),
    de 2 a 9, que el evaluador puede ajustar.
 
    Al entrar, la evaluación indica cuántos modos hay que evaluar y cuántos tienen severidad 8 o más, y
@@ -123,7 +123,7 @@ flowchart LR
 
    Si la severidad se ajusta a mano y baja 3 puntos o más, el modo requiere además una segunda revisión
    aprobada.
-5. **Zona de riesgo.** Fluxion calcula la zona del sistema con dos criterios:
+5. **Zona de riesgo.** CompaaS IA calcula la zona del sistema con dos criterios:
    - **La severidad actual más alta:** 9 lleva a Zona I, 8 a Zona II y 7 a Zona III.
    - **El perfil agregado**, cuántos modos superan ciertos umbrales y en cuántas dimensiones. Por
      ejemplo, tres modos de 8 o más en al menos dos dimensiones llevan a Zona I.

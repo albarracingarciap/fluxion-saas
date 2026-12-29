@@ -42,7 +42,7 @@ demuestran, listas para presentarlas ante un auditor o una autoridad. Forma part
 
 Las pruebas de cumplimiento suelen estar en carpetas compartidas, correos y gestores documentales, sin
 saber cuál es la versión vigente, quién la validó, qué obligación cubre ni cuándo deja de valer. Ante una
-auditoría, reunirlas lleva semanas. Fluxion:
+auditoría, reunirlas lleva semanas. CompaaS IA:
 
 - **Una biblioteca** para evidencias de un sistema concreto o de toda la organización, por ejemplo una
   política general.
@@ -51,7 +51,7 @@ auditoría, reunirlas lleva semanas. Fluxion:
 - **Vínculos:** cada evidencia se relaciona con las [obligaciones](obligaciones.md), los
   [modos de fallo](../glosario.md#modo-de-fallo) o los controles de la
   [Declaración de Aplicabilidad](../glosario.md#declaración-de-aplicabilidad-iso-42001) que respalda.
-- **Vigencia:** Fluxion calcula cada día las caducidades, avisa con 30 y 7 días de antelación y marca
+- **Vigencia:** CompaaS IA calcula cada día las caducidades, avisa con 30 y 7 días de antelación y marca
   como caducadas las vencidas.
 - **Integridad:** los ficheros se guardan con una huella de integridad y cada cambio queda en el
   historial de versiones.
@@ -95,10 +95,10 @@ stateDiagram-v2
 
    Toda evidencia nace en borrador: su estado no se elige, lo da la revisión. Los ficheros se suben de
    forma segura y se guardan con su huella de integridad.
-2. **Evidencias generadas por Fluxion.** El dossier técnico, la ficha para el registro UE y el informe
+2. **Evidencias generadas por CompaaS IA.** El dossier técnico, la ficha para el registro UE y el informe
    de brechas de un sistema se pueden guardar como evidencia en un clic. Los documentos de
    [Documentación del sistema](../glosario.md#documentación-del-sistema) quedan vinculados a una
-   evidencia al generarse. Cuando estas evidencias nacen pendientes de revisión, Fluxion abre su
+   evidencia al generarse. Cuando estas evidencias nacen pendientes de revisión, CompaaS IA abre su
    solicitud de aprobación automáticamente; si no hay política de aprobación activa para las evidencias,
    quedan en borrador.
 3. **[Revisión](../glosario.md#estado-de-la-evidencia).** El autor solicita la revisión, que abre una
@@ -117,7 +117,7 @@ stateDiagram-v2
    Para cada obligación, el catálogo indica qué tipos de evidencia se esperan.
 5. **Versiones.** Cada edición y cada cambio de estado, también el cambio de fichero y la caducidad, se
    guardan en el historial de la evidencia, que muestra qué cambió, quién lo cambió y cuándo.
-6. **Caducidad.** Cada mañana Fluxion revisa las fechas de caducidad:
+6. **Caducidad.** Cada mañana CompaaS IA revisa las fechas de caducidad:
    - genera alertas para las evidencias que caducan en 30 días, en 7 días o ya han caducado;
    - marca como «Caducada» las vencidas;
    - retira las alertas de las evidencias renovadas.

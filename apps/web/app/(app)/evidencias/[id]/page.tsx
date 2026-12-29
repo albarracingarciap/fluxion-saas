@@ -192,7 +192,7 @@ export default async function EvidenceDetailPage({
 
         {/* Metadata grid */}
         <div className="grid gap-3 grid-cols-2 md:grid-cols-4 mt-6">
-          <MetaCell label="Owner" value={ev.owner_name ?? '—'} />
+          <MetaCell label="Responsable" value={ev.owner_name ?? '—'} />
           <MetaCell label="Revisor" value={ev.reviewer_name ?? '—'} />
           <MetaCell label="Versión" value={ev.version ?? '—'} />
           <MetaCell label="Emitida" value={formatDate(ev.issued_at)} />

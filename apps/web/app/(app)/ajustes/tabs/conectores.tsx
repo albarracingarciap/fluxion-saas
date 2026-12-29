@@ -226,7 +226,7 @@ function ConnectionForm({
             Credenciales del servidor {typeInfo?.label ?? 'externo'}
           </p>
           <p className="font-sora text-[11.5px] text-lttm mt-0.5">
-            Son las del sistema al que nos conectamos, <strong>no las de tu cuenta de Fluxion</strong>.
+            Son las del sistema al que nos conectamos, <strong>no las de tu cuenta de CompaaS IA</strong>.
             Se guardan cifradas y no vuelven a mostrarse.
           </p>
         </div>
@@ -407,7 +407,7 @@ export function ConectoresTab() {
             <Plug size={12} /> Conectores ({rows?.length ?? 0})
           </p>
           <p className="font-sora text-[12.5px] text-lttm mt-1.5 max-w-2xl">
-            Sistemas externos que Fluxion consulta periódicamente para mantener al día el
+            Sistemas externos que CompaaS IA consulta periódicamente para mantener al día el
             expediente de tus sistemas de IA. Cada conexión necesita que su módulo esté
             desplegado y con una clave API con permiso <code className="font-plex">connectors:sync</code>.
           </p>

@@ -16,7 +16,7 @@ fuente:
 
 # Copias de seguridad
 
-Copias de la base de datos y de los ficheros de Fluxion: copias locales diarias en el servidor, copia
+Copias de la base de datos y de los ficheros de CompaaS IA: copias locales diarias en el servidor, copia
 externa cifrada en Backblaze B2 y prueba de restauración semanal.
 
 ## Componentes

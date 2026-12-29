@@ -4,9 +4,11 @@ import {
 } from 'lucide-react'
 
 import { getTelemetrySummary } from '@/lib/telemetry/data'
+import { UsoYCostePestanas } from './pestanas'
+import { plural } from '@/lib/plural'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Observabilidad · CompaaS IA' }
+export const metadata = { title: 'Uso y coste · CompaaS IA' }
 
 const RANGOS = [7, 30, 90]
 
@@ -57,12 +59,13 @@ export default async function ObservabilidadPage({
 
   return (
     <div className="max-w-[1100px] w-full mx-auto flex flex-col gap-5 animate-fadein pb-16">
+      <UsoYCostePestanas activa="consumo" />
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
-            <Activity size={12} /> Supervisión · Telemetría de modelos
+            <Activity size={12} /> Operación
           </p>
-          <h1 className="font-fraunces text-[26px] text-ltt mt-1">Observabilidad y coste</h1>
+          <h1 className="font-sora font-bold text-[26px] text-ltt mt-1">Uso y coste</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">
             Lo que gastan y lo que tardan las llamadas a modelos de la organización.
             Solo metadatos: aquí no se guarda el contenido de ninguna conversación.
@@ -70,18 +73,6 @@ export default async function ObservabilidadPage({
         </div>
 
         <div className="flex gap-1.5 shrink-0 items-center">
-          <Link
-            href="/observabilidad/tarifas"
-            className="px-3 py-1.5 rounded-[7px] font-sora text-[12.5px] border border-ltb text-lttm hover:text-ltt"
-          >
-            Tarifas
-          </Link>
-          <Link
-            href="/observabilidad/presupuestos"
-            className="px-3 py-1.5 rounded-[7px] font-sora text-[12.5px] border border-ltb text-lttm hover:text-ltt mr-1"
-          >
-            Presupuestos
-          </Link>
           {RANGOS.map((r) => (
             <Link
               key={r}
@@ -100,10 +91,10 @@ export default async function ObservabilidadPage({
 
       {s.calls === 0 ? (
         <div className="border border-dashed border-ltb rounded-[12px] p-10 text-center">
-          <p className="font-sora text-[13.5px] text-ltt">Todavía no hay telemetría.</p>
+          <p className="font-sora text-[13.5px] text-ltt">Todavía no hay datos de uso.</p>
           <p className="font-sora text-[12.5px] text-lttm mt-2 max-w-lg mx-auto">
-            Apunta el exportador de OpenTelemetry de tus servicios a Fluxion con una
-            clave de API que tenga el permiso <strong>Enviar telemetría</strong>. No
+            Apunta el exportador de OpenTelemetry de tus servicios a CompaaS IA con una
+            clave de API con el permiso <strong>Enviar telemetría</strong>. No
             hace falta instalar ningún SDK propietario.
           </p>
         </div>
@@ -161,7 +152,7 @@ export default async function ObservabilidadPage({
           {tasaError > 0 && (
             <p className="font-sora text-[12.5px] text-re flex items-center gap-1.5">
               <AlertTriangle size={13} />
-              {miles(s.errors)} llamadas con error ({(tasaError * 100).toFixed(1)} %)
+              {plural(s.errors, 'llamada', 'llamadas')} con error ({(tasaError * 100).toFixed(1)} %)
             </p>
           )}
 

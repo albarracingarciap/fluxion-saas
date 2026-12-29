@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { GitCompare, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { DeleteSnapshotButton } from './delete-snapshot-button'
+import { plural } from '@/lib/plural'
 
 type SnapshotRow = {
   id: string
@@ -37,7 +38,7 @@ export function SnapshotList({ snapshots }: { snapshots: SnapshotRow[] }) {
         <div className="px-5 py-3 border-b border-ltb bg-ltcard2 flex items-center justify-between gap-3">
           <p className="font-sora text-[12px] text-ltt2">
             {selected.length === 0
-              ? 'Selecciona dos snapshots para comparar'
+              ? 'Selecciona dos instantáneas para comparar'
               : selected.length === 1
                 ? '1 seleccionado — selecciona otro para comparar'
                 : '2 seleccionados'}
@@ -117,7 +118,7 @@ export function SnapshotList({ snapshots }: { snapshots: SnapshotRow[] }) {
                   {snap.medio}M
                 </span>
                 <span className="font-sora text-[11px] text-lttm w-14 text-right">
-                  {snap.total} gaps
+                  {plural(snap.total, 'gap', 'gaps')}
                 </span>
               </div>
 
@@ -126,7 +127,7 @@ export function SnapshotList({ snapshots }: { snapshots: SnapshotRow[] }) {
                 <Link
                   href={`/gaps/snapshots/${snap.id}`}
                   className="w-7 h-7 flex items-center justify-center rounded-[7px] text-lttm hover:text-brand-cyan hover:bg-cyan-dim2 transition-colors"
-                  title="Ver snapshot"
+                  title="Ver instantánea"
                 >
                   <Eye size={13} />
                 </Link>

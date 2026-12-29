@@ -25,7 +25,7 @@ fuente:
 
 # Despliegue
 
-Cómo se despliega Fluxion:
+Cómo se despliega CompaaS IA:
 - **Plataforma:** Dokploy (Docker Swarm con Traefik) sobre un VPS.
 - **Base de datos:** un stack propio de Supabase autoalojado.
 - **Ficheros:** MinIO.
@@ -35,7 +35,7 @@ Ver [Arquitectura](arquitectura.md).
 
 ## Componentes
 
-### Servicios de Fluxion
+### Servicios de CompaaS IA
 
 | Servicio | Tipo en Dokploy | Imagen base | Puerto | Dominio público |
 |---|---|---|---|---|
@@ -147,7 +147,7 @@ CT=<prefijo>-db /root/migrate.sh
 - **Orden de la línea base:**
   `00000000000000_extensions` → `…01_schema` → `…02_public_objects` → `…03_auth_storage` →
   `…04_cron_jobs` → `…05_seed_compliance`. La semilla del
-  [catálogo estándar](../glosario.md#catálogo-estándar-de-fluxion) es una migración más.
+  [catálogo estándar](../glosario.md#catálogo-estándar-de-compaas-ia) es una migración más.
 - **Requisito del fichero 03:** el stack debe haber arrancado una vez antes, para que GoTrue y storage-api
   creen sus tablas.
 - **Corpus del RAG:** se carga aparte. Ver [RAG y corpus normativo](rag.md#corpus).
@@ -200,7 +200,7 @@ No aplica.
 
 ### Separación de la base de datos
 
-Fluxion usaba una instancia de Supabase compartida con otros proyectos. `docs/infra/migracion-supabase-propio.md`
+CompaaS IA usaba una instancia de Supabase compartida con otros proyectos. `docs/infra/migracion-supabase-propio.md`
 documenta el paso a un stack propio:
 - el esquema se reconstruye con `migrate.sh`;
 - solo se trasladan los datos y el corpus;

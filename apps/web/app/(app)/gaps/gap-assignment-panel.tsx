@@ -104,7 +104,7 @@ export function GapAssignmentPanel(props: GapAssignmentPanelProps) {
                 onChange={(event) => setOwnerId(event.target.value)}
                 className="h-10 rounded-[8px] border border-ltb bg-white px-3 font-sora text-[12px] text-ltt outline-none focus:border-cyan-border"
               >
-                <option value="">Sin owner</option>
+                <option value="">Sin responsable</option>
                 {props.members.map((member) => (
                   <option key={member.id} value={member.id}>
                     {member.full_name} · {member.role}

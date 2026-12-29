@@ -34,7 +34,7 @@ causa, su impacto, sus acciones correctoras y su cierre documentado. Forma parte
 El AI Act obliga a notificar los incidentes graves de los sistemas de alto riesgo en plazos muy cortos:
 2, 10 o 15 días según el caso, contados desde que la organización tiene conocimiento. Calcular el plazo
 correcto, vigilar el reloj y conservar la prueba de la notificación es fácil de hacer mal bajo presión.
-Fluxion:
+CompaaS IA:
 
 - **Calcula el plazo** automáticamente a partir de la categoría del incidente y de la fecha en que se
   tuvo conocimiento.
@@ -66,7 +66,7 @@ stateDiagram-v2
 1. **Registro.**
    - Cualquier miembro registra el incidente con título, descripción, sistemas afectados y fechas: cuándo
      ocurrió y cuándo se tuvo conocimiento.
-   - Fluxion le asigna una referencia (INC-año-número).
+   - CompaaS IA le asigna una referencia (INC-año-número).
    - Avisa a las personas de gobierno y a los canales de Slack o Teams configurados.
 2. **Clasificación.** Las personas de gobierno deciden:
    - **Categoría:** fallecimiento, daño a la salud, infraestructura crítica, derechos fundamentales,
@@ -76,13 +76,13 @@ stateDiagram-v2
    - **Si hay infracción generalizada.**
    - **El papel de la organización:** proveedor o responsable del despliegue. El responsable del
      despliegue informa primero al proveedor.
-3. **Plazo.** Si el incidente es grave, Fluxion calcula la fecha límite de notificación:
+3. **Plazo.** Si el incidente es grave, CompaaS IA calcula la fecha límite de notificación:
    - **2 días:** infraestructura crítica o infracción generalizada.
    - **10 días:** fallecimiento.
    - **15 días:** el resto.
 
    Si no es grave, no hay obligación de notificar. La pantalla muestra el tiempo restante con un reloj.
-4. **Avisos de plazo.** Cada hora Fluxion revisa los plazos y, la primera vez que se alcanza cada
+4. **Avisos de plazo.** Cada hora CompaaS IA revisa los plazos y, la primera vez que se alcanza cada
    umbral, avisa en la aplicación y en Slack o Teams. Los umbrales son la mitad del plazo, el 80 %
    consumido y el plazo vencido. Los avisos van al responsable del incidente y a las personas de gobierno.
 5. **Notificación.** Se registra la notificación enviada: inicial o completa, autoridad, fecha y

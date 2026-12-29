@@ -81,11 +81,11 @@ export function RecordResidualModal({
               </p>
               <div className="flex items-center gap-4 mt-1.5">
                 <span className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">
-                  S actual <span className="text-ltt font-semibold">{actual}</span>
+                  Severidad actual <span className="text-ltt font-semibold">{actual}</span>
                 </span>
                 {target !== null && (
                   <span className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">
-                    Target <span className="text-brand-cyan font-semibold">{target}</span>
+                    Objetivo <span className="text-brand-cyan font-semibold">{target}</span>
                   </span>
                 )}
               </div>
@@ -138,8 +138,8 @@ export function RecordResidualModal({
                     }
                     <p className={`font-sora text-[11px] ${isOnTarget ? 'text-gr' : 'text-or'}`}>
                       {isOnTarget
-                        ? `Target alcanzado — reducción de ${actual - sAchieved} punto${actual - sAchieved !== 1 ? 's' : ''}.`
-                        : `Slippage — S alcanzado (${sAchieved}) supera el target (${target}).`
+                        ? `Objetivo alcanzado: reducción de ${actual - sAchieved} punto${actual - sAchieved !== 1 ? 's' : ''}.`
+                        : `Objetivo no alcanzado: la severidad residual (${sAchieved}) supera el objetivo (${target}).`
                       }
                     </p>
                   </div>
@@ -159,9 +159,9 @@ export function RecordResidualModal({
                 className="mt-0.5 w-4 h-4 accent-brand-cyan cursor-pointer shrink-0"
               />
               <div>
-                <p className="font-sora text-[12px] text-ltt">No se pudo medir el S residual</p>
+                <p className="font-sora text-[12px] text-ltt">No se pudo medir la severidad residual</p>
                 <p className="font-sora text-[11px] text-lttm mt-0.5">
-                  Se registrará como slippage — la acción se cerrará sin valor de eficacia.
+                  Se registrará como objetivo no alcanzado: la acción se cerrará sin dato de eficacia.
                 </p>
               </div>
             </label>

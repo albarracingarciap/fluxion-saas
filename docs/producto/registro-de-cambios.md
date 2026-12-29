@@ -105,7 +105,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 3 · Recorrido del sistema y C-30 | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 4 · Inicio y lista de sistemas | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 5 · Mi trabajo | Integrado en `main` | — | 2026-12-29 | No |
-| Rediseño, fase 6 · ISO 42001 | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 6 · ISO 42001 | Integrado en `main` | — | 2026-12-29 | No |
+| Rediseño, fase 7 · Riesgos, Operación y textos | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3278,3 +3279,44 @@ nombre «Cláusulas 6 a 10». Queda decidir si se añaden las cláusulas que no 
 **Verificación.** `npm test` 308/308 (doce tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
 `npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
 SGAI y Lector. No se ha probado contra la base de datos real.
+
+## Rediseño, fase 7 · Riesgos, Operación y textos
+
+**Fecha:** 2026-12-29 · **Migración:** no
+
+**Problema.** Las pantallas de Riesgos mezclaban términos del código y en inglés («slippage», «owner», «S_actual»,
+«draft»), había botones que no hacían nada y los gaps críticos quedaban debajo de varios bloques explicativos. Las
+revisiones pendientes eran una pantalla aparte, sin sitio en el menú.
+
+**Cambios.**
+- **Planes:** las revisiones pendientes son el filtro **Pendientes de revisar**. Admite los demás filtros.
+  `/planes/revisiones-pendientes` redirige.
+- **Gaps:** los filtros, los grupos y la lista van antes que los indicadores por tipo y la exposición por sistema, con los
+  críticos primero.
+- **Uso y coste:** pestañas **Consumo**, **Presupuestos** y **Tarifas de modelos** en las tres pantallas.
+- **Botones:** **Preguntar al asistente** (antes «Abrir agente») abre el asistente.
+- **Textos:** unos 140 pasan a los términos del glosario, también en los mensajes, el historial y la cabecera de los CSV.
+
+**Se retira.** **Exportar PDF** de la ficha y **Refinar mediante IA**, que no hacían nada; el enlace de contraseña
+olvidada, sustituido por un texto; y en Gaps el bloque **Estado inicial del módulo** y las cuatro cifras que repetían las
+de los filtros. En revisiones pendientes, las cifras de sistemas y planes afectados se resumen en una frase.
+
+**Efecto en los clientes.** Dos columnas del CSV de planes cambian de nombre: «Responsable principal» y «Días hasta la
+fecha límite». Los textos ya guardados en el historial no cambian.
+
+**Prevención.** `tests/textos.test.ts` falla si vuelve un término desaconsejado a la interfaz o si un botón no tiene acción.
+
+**Marca (C-29).** Los textos visibles dicen CompaaS IA en lugar de Fluxion: pantallas, correos, avisos de Slack y Teams,
+PDF, impresión e instrucciones del asistente y de la clasificación. También la documentación de negocio, funcional y
+técnica. La Declaración impresa muestra ahora el nombre de la organización, donde ponía «Fluxion SaaS» fijo. No cambian
+las cabeceras `X-Fluxion-*`, las variables `FLUXION_*`, el esquema, los paquetes ni los dominios. Los textos ya guardados
+conservan el nombre anterior. El glosario, el inventario y `CLAUDE.md` también se actualizan (TODO 333), con el término
+«Catálogo estándar de CompaaS IA». Afecta también a los servicios agents, renderer, telemetry y connector-shadow-ai. Si
+`RESEND_FROM_EMAIL` está definida, el nombre del remitente de los correos se cambia ahí.
+
+**Pendiente de decidir.** TODO 332. La recuperación de contraseña (329) queda aplazada hasta ver la integración con
+la suite; el PDF resumen de la ficha (330) no se hace.
+
+**Verificación.** `npm test` 314/314 (seis tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
+`npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
+SGAI y Lector antes del cambio de marca, comprobado solo con los tests y la compilación. No se ha probado contra la base de datos real.

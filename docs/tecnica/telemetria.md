@@ -50,7 +50,7 @@ El servicio escribe directamente en la base de datos, y no por la API de ingesta
 | Objeto | Tipo | Campos clave | Migración |
 |---|---|---|---|
 | `telemetry.llm_spans` | tabla particionada por mes (`started_at`) | `organization_id`, `ai_system_id`, `trace_id`, `span_id`, `operation_name`, `provider_name`, `request_model`, `response_model`, `input_tokens`, `output_tokens`, `cached_tokens`, `reasoning_tokens`, `service_name`, `environment`, `duration_ms`, `ttft_ms`, `error_type`, `cost_input`, `cost_output`, `cost_total`, `currency`, `cost_status` (`exact`, `estimated`, `unknown`), `price_id`, `attributes`. PK `(organization_id, started_at, trace_id, span_id)` | `20260821090000_telemetry_core.sql`, `20260822120000_telemetry_ttft.sql` |
-| `telemetry.model_prices` | tabla | `organization_id` (NULL = catálogo de Fluxion), `provider`, `model`, `effective_from`, precios por millón de entrada, salida, caché y razonamiento, `currency` | `20260821090000…`, `20260824090000_model_prices_per_org.sql` |
+| `telemetry.model_prices` | tabla | `organization_id` (NULL = catálogo de CompaaS IA), `provider`, `model`, `effective_from`, precios por millón de entrada, salida, caché y razonamiento, `currency` | `20260821090000…`, `20260824090000_model_prices_per_org.sql` |
 | `telemetry.price_at(provider, model, fecha, org)` | función | Tarifa vigente; la propia gana al catálogo | ídem |
 | `telemetry.rollup_daily` | tabla | Llamadas, errores, tokens, `cost_total`, `calls_costed`, p50/p95 de duración y del primer token. Valores centinela para sistema y modelo nulos | `20260822090000_telemetry_rollups.sql` |
 | `telemetry.rollup_runs` | tabla | Registro de cada cálculo | ídem |

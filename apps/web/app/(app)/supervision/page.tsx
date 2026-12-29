@@ -78,7 +78,7 @@ export default async function SupervisionPage({
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
             <Eye size={12} /> Operación · Artículo 14
           </p>
-          <h1 className="font-fraunces text-[26px] text-ltt mt-1">Supervisión humana</h1>
+          <h1 className="font-sora font-bold text-[26px] text-ltt mt-1">Supervisión humana</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">
             Evidencia de que las decisiones de la IA se revisan de verdad. La pregunta
             que hace un auditor no es si hay supervisión, sino cuántas veces la persona

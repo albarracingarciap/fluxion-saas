@@ -7,7 +7,8 @@ audiencia: tecnica
 version: 0.1
 fuente:
   - apps/web/app/(app)/planes/revisiones-pendientes/page.tsx
-  - apps/web/app/(app)/planes/revisiones-pendientes/pending-reviews-client.tsx
+  - apps/web/app/(app)/planes/pending-reviews-list.tsx
+  - apps/web/lib/treatment-plans/reviews.ts
   - apps/web/lib/treatment-plans/data.ts
   - apps/web/app/api/cron/review-reminders/route.ts
   - apps/web/components/layout/overdue-reviews-banner.tsx
@@ -25,7 +26,8 @@ continua.
 
 ## Acceso y permisos
 
-- **Ruta:** `/planes/revisiones-pendientes`
+- **Ruta:** `/planes?reviews=1`. Es el filtro **Pendientes de revisar** de [Planes de tratamiento](planes-de-tratamiento.md).
+  `/planes/revisiones-pendientes` redirige aquí, para los enlaces guardados.
 - **Navegación:**
   - botón **N revisiones pendientes** de [Planes de tratamiento](planes-de-tratamiento.md);
   - aviso de revisiones de la [Navegación](navegacion.md);
@@ -38,17 +40,15 @@ continua.
 
 ## Campos
 
-### Indicadores
+### Filtros
 
-- **Total pendientes**;
-- **Vencidas** (incluye las que vencen hoy);
-- **Próximas (≤ 30 días)**;
-- **Sistemas afectados**;
-- **Planes afectados**.
+Se aplican los de Planes (búsqueda, sistema, aprobador, estado, zona, nivel y vencimiento), a través del plan de cada
+revisión. Las revisiones de un plan reemplazado se muestran, con la etiqueta «Reemplazado», mientras no haya otro
+filtro: así la cuenta coincide con la del aviso.
 
 ### Lista
 
-Filtro **Urgencia**: Todas · Vencidas · Próximas. Agrupada por sistema y por plan.
+Filtro **Urgencia**, con el número de cada uno: Todas · Vencidas (incluye las que vencen hoy) · Próximas. Agrupada por sistema y por plan.
 
 | Campo | Contenido | Origen (`tabla.columna`) |
 |---|---|---|
@@ -87,7 +87,7 @@ No aplica.
 
 Una revisión está **vencida** si su fecha es hoy o anterior, y **próxima** si vence en 30 días o menos.
 
-Sin revisiones, la vista muestra «Sin revisiones pendientes».
+Sin revisiones, la vista muestra «Sin revisiones pendientes». Si es por los filtros, lo indica.
 
 ## Vistas relacionadas
 

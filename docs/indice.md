@@ -11,7 +11,7 @@ fuente:
 
 # Índice de la documentación
 
-Punto de entrada a la documentación de Fluxion. Hay tres tipos de documento:
+Punto de entrada a la documentación de CompaaS IA. Hay tres tipos de documento:
 
 | Tipo | Para quién | Qué encontrarás |
 |---|---|---|
@@ -29,7 +29,7 @@ de cada uno está en [`_mapa.md`](_mapa.md).
 
 ### Visión general
 
-- [Visión general de Fluxion](negocio/vision-general.md): qué es, qué problema resuelve y recorrido completo
+- [Visión general de CompaaS IA](negocio/vision-general.md): qué es, qué problema resuelve y recorrido completo
 - [Módulos y planes](negocio/modulos-y-planes.md): Core, módulos contratables, activación y planes
 - [Plataforma](negocio/plataforma.md): organización, miembros, roles, comités, avisos e integraciones
 - [Hoja de ruta](negocio/hoja-de-ruta.md): módulos y funcionalidades previstos

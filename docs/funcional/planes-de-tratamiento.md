@@ -46,8 +46,8 @@ Se calculan sobre toda la organización y no cambian con los filtros:
 | **Progreso medio** | Media del % de acciones completadas de los activos |
 | **Cerrados** · **Total** | El total no incluye los reemplazados |
 | **Acciones vencidas** | Acciones no cerradas con fecha objetivo pasada |
-| **Tasa slippage** | Mitigaciones cerradas sin alcanzar el objetivo residual |
-| **Mediana cierre** | De los planes cerrados |
+| **Objetivo no alcanzado** | Mitigaciones cerradas sin alcanzar el objetivo residual |
+| **Mediana de cierre** | De los planes cerrados |
 | **Revisiones pendientes** | Acciones aceptadas o pospuestas con revisión en 30 días o vencida |
 
 ### Filtros
@@ -58,12 +58,12 @@ Se guardan en la URL.
 |---|---|
 | Búsqueda | Código, sistema o ID interno |
 | Sistema · Aprobador | Uno de la lista |
-| Orden | Deadline ↑ (por defecto) · Deadline ↓ · Progreso ↓ · Progreso ↑ · Creación ↓ · Actualización ↓ |
+| Orden | Fecha límite: antes primero (por defecto) o después primero · Más avanzados · Menos avanzados · Creados hace menos · Actualizados hace menos |
 | **Estado** | Borrador · En aprobación · Aprobado · En ejecución · Cerrado (varios) |
 | **Zona al crear** | Zona I a IV |
 | **Nivel de aprobación** | Nivel 1 · Nivel 2 · Alta dirección |
 | **Vencimiento** | Vencidos · Próx. 30 días · Próx. 90 días · Sin fecha |
-| **Revisiones** | Con revisiones |
+| **Revisiones** | Pendientes de revisar (`?reviews=1`): cambia la tabla de planes por la lista de [Revisiones pendientes](revisiones-pendientes.md) |
 
 ### Tabla
 
@@ -75,9 +75,9 @@ Se muestran 30 por página.
 | **Plan** | Código |
 | **Estado** | Borrador · En aprobación · Aprobado · En ejecución · Cerrado · Reemplazado |
 | **Zona / modos** | Zona al crear y número de modos de Zona I y II |
-| **Owner / Aprobación** | Responsable más frecuente de las acciones, nivel y aprobador, revisiones pendientes |
+| **Responsable / Aprobación** | Responsable más frecuente de las acciones, nivel y aprobador, revisiones pendientes |
 | **Progreso** | Barra y «x/y acciones» |
-| **Fecha límite** | «Vencido hace N d», «Hoy» o «En N d» |
+| **Fecha límite** | Fecha y, debajo, «Vencido hace N d», «Hoy» o «En N d». Un plan cerrado o reemplazado con la fecha pasada solo muestra la fecha |
 
 ## Acciones
 
@@ -87,7 +87,7 @@ Se muestran 30 por página.
 | **Exportar CSV (n)** | Todos | Descarga `planes-tratamiento.csv` con los planes filtrados (22 columnas: código, sistema, estado, zonas, nivel, aprobador, acciones, progreso, fechas…) | — |
 | **Limpiar filtros** | Todos | Quita los filtros | También quita «Mostrar reemplazados» |
 | **Mostrar reemplazados** / **Ocultar reemplazados** | Todos | Cambia el listado | — |
-| **N revisiones pendientes** | Todos | Navega a [Revisiones pendientes](revisiones-pendientes.md) | — |
+| **N revisiones pendientes** | Todos | Aplica el filtro **Pendientes de revisar** | — |
 
 ## Validaciones
 

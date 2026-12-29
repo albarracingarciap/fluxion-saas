@@ -91,7 +91,7 @@ export function TechnicalDossierView({
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 min-w-[320px]">
                 <div className="bg-ltcard border border-ltb rounded-[12px] p-4">
-                  <div className="font-plex text-[9.5px] uppercase tracking-[0.9px] text-lttm mb-1">ISO score</div>
+                  <div className="font-plex text-[9.5px] uppercase tracking-[0.9px] text-lttm mb-1">Puntuación ISO</div>
                   <div className="font-sora text-[28px] font-bold text-ltt leading-none">{system.iso_42001_score ?? 0}%</div>
                 </div>
                 <div className="bg-ltcard border border-ltb rounded-[12px] p-4">
@@ -172,7 +172,7 @@ export function TechnicalDossierView({
                     <div>{system.external_provider || system.provider_origin || '—'}</div>
                   </div>
                   <div className="bg-ltcard border border-ltb rounded-[12px] p-3">
-                    <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Frameworks</div>
+                    <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Librerías de IA</div>
                     <div>{system.frameworks || '—'}</div>
                   </div>
                   <div className="bg-ltcard border border-ltb rounded-[12px] p-3 md:col-span-2">
@@ -224,7 +224,7 @@ export function TechnicalDossierView({
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px] font-sora text-lttm">
                   <div className="bg-ltcard border border-ltb rounded-[12px] p-3">
-                    <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">AI owner</div>
+                    <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Responsable del sistema</div>
                     <div>{system.ai_owner || '—'}</div>
                   </div>
                   <div className="bg-ltcard border border-ltb rounded-[12px] p-3">
@@ -254,7 +254,7 @@ export function TechnicalDossierView({
             <section className="border border-ltb rounded-[12px] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-ltb bg-ltcard2 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-brand-cyan" />
-                <h2 className="font-sora text-[16px] font-semibold text-ltt">Controles y compliance</h2>
+                <h2 className="font-sora text-[16px] font-semibold text-ltt">Controles y cumplimiento</h2>
               </div>
               <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-[12px] font-sora text-lttm">
                 <div className="bg-ltcard border border-ltb rounded-[12px] p-3">
@@ -391,7 +391,7 @@ export function TechnicalDossierView({
                             <div>{formatTechnicalDossierDate(plan.approved_at)}</div>
                           </div>
                           <div>
-                            <div className="font-plex text-[9px] uppercase tracking-[0.7px] text-lttm">Deadline</div>
+                            <div className="font-plex text-[9px] uppercase tracking-[0.7px] text-lttm">Fecha límite</div>
                             <div>{formatTechnicalDossierDate(plan.deadline)}</div>
                           </div>
                         </div>

@@ -16,7 +16,7 @@ fuente:
 
 # Hoja de ruta
 
-Funcionalidades y módulos de Fluxion que están decididos pero aún no disponibles. Sirve para responder
+Funcionalidades y módulos de CompaaS IA que están decididos pero aún no disponibles. Sirve para responder
 qué viene después y para no presentar como existente lo que todavía no lo es.
 
 > **Pendiente de definir.** Fechas y prioridades. Ninguna funcionalidad de esta lista tiene fecha
@@ -61,9 +61,9 @@ construirá.
 | [Generador de documentos](../glosario.md#generador-de-documentos) | Redacción automática de los documentos regulatorios | Plantillas y exportación a PDF; idioma y pie de página ya configurables en la organización |
 | Revisión IA de la [priorización](../glosario.md#priorización) | Propuesta de qué modos de fallo evaluar primero | El modelo de datos ya admite priorizaciones de origen IA |
 | Generación IA en la evaluación de impacto | Propuesta de contenido para las secciones de la AISIA | Registro previsto de cada generación |
-| Refinamiento IA en la ficha del sistema | Opción «Refinar mediante IA» | Marcada como próximamente en la aplicación |
+| Refinamiento IA en la ficha del sistema | Opción «Refinar mediante IA» | Sin fecha; el botón se ha retirado de la aplicación hasta que exista |
 | Clasificación automática | Reclasificación sin intervención | Marcada como «Fase 2» en la aplicación |
-| Modelo configurable por organización | Que cada organización elija el modelo de IA que usa Fluxion | Hoy se usa GPT de OpenAI para todas |
+| Modelo configurable por organización | Que cada organización elija el modelo de IA que usa CompaaS IA | Hoy se usa GPT de OpenAI para todas |
 
 > TODO: confirmar el alcance de «Refinar mediante IA» y de la clasificación automática; en la
 > aplicación solo aparecen como etiquetas.
@@ -81,7 +81,7 @@ construirá.
 
 | Funcionalidad | Qué aportará | Base |
 |---|---|---|
-| Catálogo por organización | Cada organización mantiene su copia del [catálogo de tablas básicas](../glosario.md#catálogo-de-tablas-básicas), parte del [catálogo estándar de Fluxion](../glosario.md#catálogo-estándar-de-fluxion) y recibe sus actualizaciones como oferta, que el administrador acepta o rechaza | Catálogo único compartido |
+| Catálogo por organización | Cada organización mantiene su copia del [catálogo de tablas básicas](../glosario.md#catálogo-de-tablas-básicas), parte del [catálogo estándar de CompaaS IA](../glosario.md#catálogo-estándar-de-compaas-ia) y recibe sus actualizaciones como oferta, que el administrador acepta o rechaza | Catálogo único compartido |
 | Documentos propios en el corpus | Que el Asistente SGAI consulte también las políticas y documentos de la organización | Estructura de datos prevista |
 | Actualización del corpus normativo | Herramienta independiente para incorporar nueva normativa y guías al [corpus normativo](../glosario.md#corpus-normativo) | Requisitos ya definidos |
 

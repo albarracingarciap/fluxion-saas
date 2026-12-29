@@ -7,6 +7,7 @@ import { AssistantHeader } from './AssistantHeader'
 import { MessageBubble, type Message } from './MessageBubble'
 import { AssistantInput } from './AssistantInput'
 import { SuggestionChips } from './SuggestionChips'
+import { OPEN_ASSISTANT_EVENT } from './open-assistant'
 
 export function AssistantPanel() {
   const [isOpen, setIsOpen] = useState(false)
@@ -27,6 +28,13 @@ export function AssistantPanel() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
+
+  // Otras pantallas pueden abrirlo (ficha del sistema)
+  useEffect(() => {
+    const abrir = () => setIsOpen(true)
+    window.addEventListener(OPEN_ASSISTANT_EVENT, abrir)
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, abrir)
+  }, [])
 
   // Abortar stream al desmontar
   useEffect(() => {

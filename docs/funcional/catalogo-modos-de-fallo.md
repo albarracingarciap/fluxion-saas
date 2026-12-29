@@ -24,7 +24,7 @@ criterios R.I.D.E. y severidad por defecto.
 
 ## Propósito
 
-Mantener la lista de formas en que un sistema de IA puede fallar, de la que Fluxion activa en cada
+Mantener la lista de formas en que un sistema de IA puede fallar, de la que CompaaS IA activa en cada
 sistema las que le aplican.
 
 ## Acceso y permisos

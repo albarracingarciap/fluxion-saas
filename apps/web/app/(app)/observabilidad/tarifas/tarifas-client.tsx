@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
+import { UsoYCostePestanas } from '../pestanas'
 import {
-  ArrowLeft, Tag, Plus, Trash2, Loader2, AlertTriangle, X, Lock, Pencil,
+  Tag, Plus, Trash2, Loader2, AlertTriangle, X, Lock, Pencil,
 } from 'lucide-react'
 
 import { savePrice, deletePrice, type PriceRow, type MissingPrice } from './actions'
@@ -164,16 +164,14 @@ export function TarifasClient({ prices, missing }: {
 
   return (
     <div className="max-w-[1000px] w-full mx-auto flex flex-col gap-5 animate-fadein pb-16">
-      <Link href="/observabilidad" className="font-sora text-[12.5px] text-lttm hover:text-ltt flex items-center gap-1.5 w-fit">
-        <ArrowLeft size={14} /> Observabilidad
-      </Link>
+      <UsoYCostePestanas activa="tarifas" />
 
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
             <Tag size={12} /> Control de gasto
           </p>
-          <h1 className="font-fraunces text-[26px] text-ltt mt-1">Tarifas de modelos</h1>
+          <h1 className="font-sora font-bold text-[26px] text-ltt mt-1">Tarifas de modelos</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">
             El coste se calcula al recibir cada llamada con la tarifa vigente ese día
             y se congela. Cambiar un precio no reescribe el pasado: es lo que evita
@@ -299,7 +297,7 @@ export function TarifasClient({ prices, missing }: {
       </div>
 
       <p className="font-sora text-[11.5px] text-lttm">
-        Las tarifas del catálogo las mantiene Fluxion y las comparten todas las
+        Las tarifas del catálogo las mantiene CompaaS IA y las comparten todas las
         organizaciones. Si tienes precios negociados, crea la tuya para el mismo
         modelo: prevalece sobre la del catálogo.
       </p>

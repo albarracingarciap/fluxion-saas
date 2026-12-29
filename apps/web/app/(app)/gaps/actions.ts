@@ -80,7 +80,7 @@ export async function saveGapAnalysisSnapshot(input?: { systemId?: string | null
 
   if (error || !snapshot) {
     console.error('saveGapAnalysisSnapshot error:', error)
-    return { error: error?.message ?? 'No se pudo guardar el snapshot del análisis de gaps.' }
+    return { error: error?.message ?? 'No se pudo guardar la instantánea del análisis de gaps.' }
   }
 
   if (system) {

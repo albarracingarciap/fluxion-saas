@@ -36,7 +36,7 @@ precio no reescribe el pasado: es lo que evita que el informe de marzo cambie en
 > **Pendiente de definir.** Qué roles pueden mantener las tarifas.
 
 Hay dos tipos de tarifa:
-- **Catálogo:** las mantiene Fluxion y las comparten todas las organizaciones. No se editan desde la
+- **Catálogo:** las mantiene CompaaS IA y las comparten todas las organizaciones. No se editan desde la
   aplicación.
 - **Propia:** la crea la organización y prevalece sobre la del catálogo, por ejemplo con precios
   negociados.
@@ -88,7 +88,7 @@ la del catálogo.
 | **Nueva tarifa** / **Poner tarifa** / lápiz | Todos | Abre el formulario, vacío, con proveedor y modelo, o con la tarifa | — |
 | **Guardar** | Todos | `savePrice`: crea o actualiza la tarifa propia | Solo afecta a las llamadas que lleguen después |
 | Papelera | Todos | `deletePrice`: borra la tarifa propia, sin confirmación | — |
-| **← Observabilidad** | Todos | Vuelve a [Coste y uso de IA](coste-uso-ia.md) | — |
+| Pestaña **Consumo** | Todos | Navega a [Coste y uso de IA](coste-uso-ia.md) | — |
 
 > TODO: confirmar el tratamiento de errores al borrar. La vista no los muestra.
 

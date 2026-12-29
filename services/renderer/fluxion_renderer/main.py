@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI):
             _browser = None
 
 
-app = FastAPI(title="Fluxion · renderer", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="CompaaS IA · renderer", version="1.0.0", lifespan=lifespan)
 
 
 class RenderRequest(BaseModel):

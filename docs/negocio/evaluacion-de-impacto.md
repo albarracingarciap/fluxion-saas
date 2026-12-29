@@ -89,7 +89,7 @@ stateDiagram-v2
 ```
 
 1. **Inicio.** Se abre desde la ficha del sistema. Hay una AISIA viva por sistema.
-2. **Apartados.** Seis secciones. Lo que Fluxion ya sabe se rellena solo y se mantiene al día; el resto lo
+2. **Apartados.** Seis secciones. Lo que CompaaS IA ya sabe se rellena solo y se mantiene al día; el resto lo
    redacta la organización:
 
    | Sección | Se rellena con | Se redacta |
@@ -118,7 +118,7 @@ aprobado y el resto como borrador, con todo lo que se había redactado.
 1. Para cada sistema se registran los riesgos de negocio (por ejemplo, de retorno de la inversión o
    técnicos con impacto económico), con:
    - probabilidad e impacto, de 1 a 5;
-   - la exposición, que Fluxion calcula como su producto.
+   - la exposición, que CompaaS IA calcula como su producto.
 2. Se decide una respuesta: mitigar, aceptar, transferir o evitar. Aceptar exige una justificación.
 3. No requiere aprobación ni forma parte de la documentación regulatoria.
 
@@ -139,11 +139,11 @@ aprobado y el resto como borrador, con todo lo que se había redactado.
    (Anexo III) y la excepción del Art. 6.3, obligaciones de transparencia y relación con modelos de IA de
    uso general. Cada bloque se responde de forma explícita, con una opción «Ninguno» cuando no aplica: una
    pregunta sin responder no equivale a «no».
-3. Mientras se rellena, Fluxion muestra en todas las secciones una **clasificación preliminar**: nivel de
+3. Mientras se rellena, CompaaS IA muestra en todas las secciones una **clasificación preliminar**: nivel de
    riesgo o ámbito, fundamento, avisos, roles en la cadena de valor y obligaciones sugeridas. La calcula
    el mismo motor de clasificación que el alta del sistema. Es una propuesta: la
    [clasificación AI Act](../glosario.md#clasificación-ai-act) del sistema se fija al darlo de alta.
-4. Se guarda como borrador hasta completarlo. Para completarlo, Fluxion exige los campos obligatorios y
+4. Se guarda como borrador hasta completarlo. Para completarlo, CompaaS IA exige los campos obligatorios y
    que no haya respuestas contradictorias (por ejemplo, indicar que no se usa IA y marcar supuestos). Al
    completarlo, guarda la clasificación preliminar.
 5. Los cuestionarios se listan, con su clasificación preliminar, y se pueden retomar desde el panel
@@ -153,7 +153,7 @@ aprobado y el resto como borrador, con todo lo que se había redactado.
    inventario**. El alta se abre con las respuestas ya rellenas (nombre, descripción, uso previsto, tipo
    de resultado, origen del sistema, roles, responsable…) y con los supuestos AI Act del cuestionario. La
    persona revisa y completa los datos y registra el sistema. Si la clasificación del alta difiere de la
-   preliminar, Fluxion lo indica, y el historial del sistema guarda las dos.
+   preliminar, CompaaS IA lo indica, y el historial del sistema guarda las dos.
 7. Al registrar el sistema, el cuestionario queda vinculado a él y pasa a ser de solo lectura: los cambios
    se hacen en la ficha del sistema, que enlaza con su cuestionario de origen. Cada cuestionario da lugar a
    un solo sistema. Si se elimina el sistema, el cuestionario vuelve a ser editable.

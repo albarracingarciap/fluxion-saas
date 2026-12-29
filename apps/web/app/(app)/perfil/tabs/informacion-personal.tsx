@@ -98,7 +98,7 @@ export function InformacionPersonalTab({
               value={formData.department}
               onChange={(e) => setFormData({ ...formData, department: e.target.value })}
               className={inputCls}
-              placeholder="Ej. Compliance / IT"
+              placeholder="Ej. Cumplimiento / Sistemas"
             />
           </div>
 
@@ -140,7 +140,7 @@ export function InformacionPersonalTab({
               value={formData.bio}
               onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
               className={inputCls + ' resize-none min-h-[80px]'}
-              placeholder="Una o dos frases sobre ti que aparecerán en hovers de owner y firmas de exports."
+              placeholder="Una o dos frases sobre ti que aparecerán junto a tu nombre y en las firmas de los documentos."
               maxLength={BIO_MAX_LENGTH + 50}
               rows={3}
             />

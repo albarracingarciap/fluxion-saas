@@ -6,6 +6,7 @@ import type { UnifiedGapRecord } from '@/lib/gaps/data'
 import { canExcludeGapLayer, gapExclusionNeedsApproval } from '@/lib/gaps/exclusion-rules'
 import { bulkSetGapDispositionAction } from './actions'
 import { GapPortal } from './gap-portal'
+import { plural } from '@/lib/plural'
 
 type Props = {
   selectedGaps: UnifiedGapRecord[]
@@ -110,7 +111,7 @@ export function BulkDispositionModal({ selectedGaps: seleccion, onClose, onSucce
           <div className="rounded-[10px] border border-ltb bg-ltbg px-3 py-2.5">
             <p className="font-sora text-[12px] text-ltt2">
               Se excluirán{' '}
-              <span className="font-semibold text-ltt">{selectedGaps.length} gaps</span> con la
+              <span className="font-semibold text-ltt">{plural(selectedGaps.length, 'gap', 'gaps')}</span> con la
               misma justificación y tipo de exclusión.
             </p>
           </div>

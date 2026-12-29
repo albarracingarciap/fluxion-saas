@@ -56,12 +56,12 @@ export default async function GapSnapshotsIndexPage() {
             Análisis de gaps
           </p>
           <h1 className="font-sora font-bold text-[28px] leading-none text-ltt">
-            Historial de snapshots
+            Historial de instantáneas
           </h1>
           <p className="font-sora text-[13px] text-ltt2 mt-2">
             {rows.length === 0
-              ? 'Aún no hay snapshots guardados.'
-              : `${rows.length} snapshot${rows.length !== 1 ? 's' : ''} guardado${rows.length !== 1 ? 's' : ''}.`}
+              ? 'Aún no hay instantáneas guardadas.'
+              : `${rows.length} instantánea${rows.length !== 1 ? 's' : ''} guardada${rows.length !== 1 ? 's' : ''}.`}
           </p>
         </div>
       </section>
@@ -71,7 +71,7 @@ export default async function GapSnapshotsIndexPage() {
         <section className="bg-ltcard border border-ltb rounded-[14px] p-12 flex flex-col items-center gap-4 text-center">
           <Camera size={32} className="text-lttm opacity-40" />
           <p className="font-sora text-[14px] text-ltt2 max-w-[360px]">
-            Guarda un snapshot desde la pantalla de análisis de gaps para comenzar a registrar el estado de la organización en el tiempo.
+            Guarda una instantánea desde la pantalla de análisis de gaps para comenzar a registrar el estado de la organización en el tiempo.
           </p>
           <Link
             href="/gaps"

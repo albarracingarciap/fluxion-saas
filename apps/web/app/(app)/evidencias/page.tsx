@@ -197,7 +197,7 @@ function EvidenceRow({
               {evidence.title}
             </p>
             <p className="font-sora text-[12px] text-ltt2 mt-2">
-              {evidence.system_name} · {evidence.evidence_type} · {evidence.owner_name ?? 'Sin owner'}
+              {evidence.system_name} · {evidence.evidence_type} · {evidence.owner_name ?? 'Sin responsable'}
             </p>
           </div>
           <div className="shrink-0 flex flex-col items-end gap-2">
@@ -240,8 +240,8 @@ function EvidenceRow({
 
         <div className="grid gap-3 md:grid-cols-4 mt-5">
           <div className="rounded-[12px] border border-ltb bg-ltbg px-3.5 py-3">
-            <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Owner</p>
-            <p className="font-sora text-[12px] font-medium text-ltt mt-1">{evidence.owner_name ?? 'Sin owner'}</p>
+            <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Responsable</p>
+            <p className="font-sora text-[12px] font-medium text-ltt mt-1">{evidence.owner_name ?? 'Sin responsable'}</p>
           </div>
           <div className="rounded-[12px] border border-ltb bg-ltbg px-3.5 py-3">
             <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Obligaciones vinculadas</p>
@@ -414,7 +414,7 @@ export default async function EvidencesPage({
         <IntelSeparator />
         <IntelItem tone="re" label="Caducadas" value={data.summary.expired} />
         <IntelSeparator />
-        <IntelItem label="Sin owner" value={data.summary.unassigned} />
+        <IntelItem label="Sin responsable" value={data.summary.unassigned} />
         <IntelSeparator />
         <IntelItem
           label="Trazabilidad"
@@ -442,7 +442,7 @@ export default async function EvidencesPage({
                 <div>
                   <p className="font-sora text-[13px] font-semibold text-ltt">Biblioteca documental transversal</p>
                   <p className="font-sora text-[12px] text-ltt2 mt-1">
-                    Esta primera versión ya consolida evidencias manuales y snapshots documentales con contexto de sistema, owner, caducidad y trazabilidad básica frente a obligaciones.
+                    Reúne las evidencias subidas a mano y las instantáneas de informes, con su sistema, responsable, caducidad y las obligaciones que demuestran.
                   </p>
                 </div>
               </div>
@@ -455,7 +455,7 @@ export default async function EvidencesPage({
                 detail={`${data.summary.by_origin.manual} manuales`}
               />
               <MiniCard
-                label="Snapshots"
+                label="Instantáneas"
                 value={String(
                   data.summary.by_origin.gap_report +
                     data.summary.by_origin.technical_dossier +
@@ -466,7 +466,7 @@ export default async function EvidencesPage({
                 detail="Informes congelados trazables"
               />
               <MiniCard
-                label="Sin owner"
+                label="Sin responsable"
                 value={String(data.summary.unassigned)}
                 detail={`${data.summary.without_expiry} sin expiración`}
               />
@@ -517,7 +517,7 @@ export default async function EvidencesPage({
             <div className="rounded-[12px] border border-ltb bg-ltbg px-4 py-3">
               <p className="font-sora text-[13px] font-semibold text-ltt">Gobierno operativo</p>
               <p className="font-sora text-[12px] text-ltt2 mt-1">
-                {data.summary.unassigned} evidencias siguen sin owner asignado.
+                {data.summary.unassigned} evidencias siguen sin responsable asignado.
               </p>
             </div>
           </div>
@@ -546,7 +546,7 @@ export default async function EvidencesPage({
             <div className="rounded-[14px] border border-ltb bg-ltbg px-5 py-5">
               <p className="font-sora text-[13px] font-semibold text-ltt">Distribución por origen</p>
               <p className="font-sora text-[12px] text-ltt2 mt-1">
-                Te permite distinguir entre carga manual, snapshots documentales y artefactos generados desde otros módulos.
+                Te permite distinguir entre carga manual, instantáneas de informes y documentos generados desde otros módulos.
               </p>
               <div className="mt-5 space-y-4">
                 {originBreakdown.length === 0 ? (
@@ -583,7 +583,7 @@ export default async function EvidencesPage({
                 detail="Cubren 2 o más obligaciones"
               />
               <MiniCard
-                label="Con snapshot"
+                label="Con instantánea"
                 value={String(snapshotBackedEvidences.length)}
                 detail="Soporte congelado y trazable"
               />
@@ -600,7 +600,7 @@ export default async function EvidencesPage({
 
             <div className="rounded-[14px] border border-dashed border-ltb bg-ltbg p-4">
               <p className="font-sora text-[12.5px] text-ltt2">
-                La trazabilidad básica se apoya hoy en el número de obligaciones vinculadas, el origen documental y la detección de snapshots. Más adelante podemos enriquecerla con cobertura por obligación y reutilización entre artefactos.
+                La trazabilidad se basa en las obligaciones vinculadas, el origen del documento y si procede de una instantánea.
               </p>
             </div>
           </div>
@@ -755,7 +755,7 @@ export default async function EvidencesPage({
                       : activeScope === 'expired'
                         ? 'Caducadas'
                         : activeScope === 'unassigned'
-                          ? 'Sin owner'
+                          ? 'Sin responsable'
                           : activeScope === 'orphan'
                             ? 'Huérfanas'
                             : 'Vence pronto'}
@@ -764,7 +764,7 @@ export default async function EvidencesPage({
                     {[
                       ['all', 'Todas'],
                       ['expired', 'Caducadas'],
-                      ['unassigned', 'Sin owner'],
+                      ['unassigned', 'Sin responsable'],
                       ['orphan', 'Huérfanas'],
                       ['expiring', 'Vence pronto'],
                     ].map(([scope, label]) => (
@@ -794,7 +794,7 @@ export default async function EvidencesPage({
               <div className="rounded-[12px] border border-dashed border-ltb bg-ltbg p-5">
                 <p className="font-sora text-[13px] font-semibold text-ltt">Sin evidencias registradas todavía</p>
                 <p className="font-sora text-[12px] text-ltt2 mt-2">
-                  Cuando los sistemas empiecen a cargar evidencias o a generar snapshots documentales, aquí aparecerá la biblioteca transversal de la organización.
+                  Cuando los sistemas empiecen a cargar evidencias o a generar instantáneas de informes, aquí aparecerá la biblioteca transversal de la organización.
                 </p>
               </div>
             ) : filteredLibrary.length > 0 ? (
@@ -928,7 +928,7 @@ export default async function EvidencesPage({
               <div>
                 <p className="font-sora text-[13px] font-semibold text-ltt">Trabajo diario de validación documental</p>
                 <p className="font-sora text-[12px] text-ltt2 mt-1">
-                  Esta cola concentra borradores, evidencias pendientes de validar, rechazadas y piezas con metadata insuficiente para que la revisión no quede repartida por sistema.
+                  Esta cola concentra borradores, evidencias pendientes de validar, rechazadas y piezas con datos insuficientes para que la revisión no quede repartida por sistema.
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -950,7 +950,7 @@ export default async function EvidencesPage({
                 <MiniCard
                   label="Incompletas"
                   value={String(reviewBuckets.incomplete.length)}
-                  detail="Owner o metadata débil"
+                  detail="Sin responsable o con datos incompletos"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -970,7 +970,7 @@ export default async function EvidencesPage({
                   href={buildHref({ system: activeSystem, status: 'all', type: activeType, scope: 'unassigned' })}
                   className="px-2.5 py-1 rounded-full border border-ltb bg-ltcard text-lttm font-plex text-[10px] uppercase tracking-[0.7px] hover:border-cyan-border hover:text-brand-cyan transition-colors"
                 >
-                  Sin owner
+                  Sin responsable
                 </Link>
               </div>
             </div>
@@ -979,7 +979,7 @@ export default async function EvidencesPage({
               <div className="rounded-[12px] border border-dashed border-ltb bg-ltbg p-5">
                 <p className="font-sora text-[13px] font-semibold text-ltt">Sin revisión pendiente</p>
                 <p className="font-sora text-[12px] text-ltt2 mt-2">
-                  No hay evidencias en draft, pending_review o rejected en este momento.
+                  No hay evidencias en borrador, pendientes de revisión ni rechazadas en este momento.
                 </p>
               </div>
             ) : (

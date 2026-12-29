@@ -28,7 +28,7 @@ fuente:
 
 # Eventos y avisos
 
-Cómo se avisa a las personas y a los sistemas cuando ocurre algo en Fluxion. Hay cinco mecanismos:
+Cómo se avisa a las personas y a los sistemas cuando ocurre algo en CompaaS IA. Hay cinco mecanismos:
 
 - [señales de riesgo](../glosario.md#señal-de-riesgo);
 - [avisos en la app](../glosario.md#aviso-en-la-app);
@@ -112,9 +112,9 @@ El correo solo se envía con Resend y si se cumplen todas estas condiciones:
 | `approval.pending` | — (no aparece en la lista) |
 
 **Formato:**
-- **Slack:** `{"text": "<emoji> *<título>*\n<texto>\n<url|Abrir en Fluxion>"}`. El emoji depende del
+- **Slack:** `{"text": "<emoji> *<título>*\n<texto>\n<url|Abrir en CompaaS IA>"}`. El emoji depende del
   nivel: ℹ️ info, ⚠️ warning, 🚨 critical.
-- **Teams:** tarjeta `MessageCard` con color por nivel y el botón «Abrir en Fluxion».
+- **Teams:** tarjeta `MessageCard` con color por nivel y el botón «Abrir en CompaaS IA».
 
 **Envío:**
 - `enqueueChannelMessage` guarda la entrega e intenta enviarla en el momento.

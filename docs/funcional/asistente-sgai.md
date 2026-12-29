@@ -27,7 +27,7 @@ pantallas.
 ## Propósito
 
 Responder preguntas sobre el AI Act, ISO/IEC 42001, el estado del SGAI de la organización y el uso de
-Fluxion, con referencias normativas.
+CompaaS IA, con referencias normativas.
 
 ## Acceso y permisos
 
@@ -42,9 +42,9 @@ Fluxion, con referencias normativas.
 
 ## Campos
 
-**Cabecera:** «Asistente SGAI · Fluxion · Gobernanza IA», **+ Nueva** y cerrar.
+**Cabecera:** «Asistente SGAI · CompaaS IA · Gobernanza IA», **+ Nueva** y cerrar.
 
-**Pantalla vacía:** «Pregúntame sobre el AI Act, ISO 42001, el estado de tu SGAI o cómo usar Fluxion.» y
+**Pantalla vacía:** «Pregúntame sobre el AI Act, ISO 42001, el estado de tu SGAI o cómo usar CompaaS IA.» y
 tres preguntas sugeridas según la pantalla:
 
 | Pantalla | Ejemplo de sugerencia |

@@ -62,7 +62,7 @@ def _senal_credencial(repo, hallazgos: list[dict], system_id: str | None) -> dic
         "title": f"Credenciales de IA expuestas en {repo.name}",
         "summary": (
             f"Se han detectado {len(credenciales)} posibles credenciales en el codigo de "
-            f"{repo.full_name}: {donde}. Fluxion no almacena el valor encontrado. "
+            f"{repo.full_name}: {donde}. CompaaS IA no almacena el valor encontrado. "
             f"Rotalas y sacalas del repositorio: el historial de Git conserva lo borrado."
         ),
         "metric_name": "shadow_ai.exposed_credentials",

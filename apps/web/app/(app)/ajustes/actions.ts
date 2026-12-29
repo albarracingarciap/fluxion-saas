@@ -951,7 +951,7 @@ export async function testNotificationChannel(id: string): Promise<{ success?: t
     channelId:      id,
     eventType:      'channel.test',
     message: {
-      title: 'Prueba de canal · Fluxion',
+      title: 'Prueba de canal · CompaaS IA',
       text:  'Si ves este mensaje, el canal está bien configurado y recibirá los avisos de incidentes.',
       level: 'info',
     },

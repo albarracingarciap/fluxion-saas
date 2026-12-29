@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
         await store.close_pool()
 
 
-app = FastAPI(title="Fluxion · telemetría", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="CompaaS IA · telemetría", version="1.0.0", lifespan=lifespan)
 
 
 # HEAD además de GET: muchos monitores de disponibilidad usan HEAD por omisión,

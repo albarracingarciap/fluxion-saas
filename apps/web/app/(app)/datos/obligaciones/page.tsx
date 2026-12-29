@@ -159,7 +159,7 @@ export default function ObligacionesPage() {
             </div>
             <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Catálogo: Obligaciones</h1>
             <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">
-              Catálogo maestro de obligaciones normativas por framework. Sirve como base para mapear qué evidencias son requeridas por cada artículo o cláusula.
+              Catálogo maestro de obligaciones normativas por marco. Sirve como base para mapear qué evidencias son requeridas por cada artículo o cláusula.
             </p>
           </div>
           {canEdit && (
@@ -183,7 +183,7 @@ export default function ObligacionesPage() {
 
       {/* Filtro framework */}
       <div className="flex items-center gap-2 mb-4 flex-wrap">
-        <span className="font-plex text-[11px] uppercase tracking-[0.8px] text-lttm">Framework:</span>
+        <span className="font-plex text-[11px] uppercase tracking-[0.8px] text-lttm">Marco:</span>
         {['', ...FRAMEWORKS.map(f => f.value)].map(fw => (
           <button
             key={fw}
@@ -220,7 +220,7 @@ export default function ObligacionesPage() {
               <thead className="bg-ltcard3 border-b border-ltb font-plex text-[10.5px] uppercase tracking-wider text-lttm">
                 <tr>
                   <th className="px-5 py-3 font-medium w-[140px]">Código</th>
-                  <th className="px-5 py-3 font-medium w-[120px]">Framework</th>
+                  <th className="px-5 py-3 font-medium w-[120px]">Marco</th>
                   <th className="px-5 py-3 font-medium w-[120px]">Artículo</th>
                   <th className="px-5 py-3 font-medium">Título</th>
                   <th className="px-5 py-3 font-medium w-[110px]">Ámbito</th>
@@ -329,7 +329,7 @@ export default function ObligacionesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-plex uppercase text-ltt2 mb-1.5">Framework</label>
+                    <label className="block text-[11px] font-plex uppercase text-ltt2 mb-1.5">Marco</label>
                     <select
                       value={formData.framework} required
                       onChange={e => setFormData(p => ({

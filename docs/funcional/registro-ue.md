@@ -22,12 +22,12 @@ fuente:
 La [ficha para el registro UE](../glosario.md#ficha-para-el-registro-ue) es una plantilla del
 [Expediente documental](expediente-documental.md) (`eu_registry`, B16b, DP-06): reúne los datos del Anexo VIII
 del AI Act que hay que presentar en la base de datos de la UE. Tiene el ciclo, la aprobación, el PDF y la
-evidencia del expediente; este documento describe solo lo propio de la ficha. Fluxion no envía nada a la base de
+evidencia del expediente; este documento describe solo lo propio de la ficha. CompaaS IA no envía nada a la base de
 datos de la UE: la presentación es manual.
 
 ## Propósito
 
-Preparar el registro del sistema en la base de datos de la UE con los datos que Fluxion ya tiene de la
+Preparar el registro del sistema en la base de datos de la UE con los datos que CompaaS IA ya tiene de la
 organización y del sistema, y redactar el resto.
 
 ## Acceso y permisos

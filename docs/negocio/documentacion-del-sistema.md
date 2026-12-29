@@ -25,7 +25,7 @@ fuente:
 # Documentación del sistema
 
 [Documentación del sistema](../glosario.md#documentación-del-sistema) es un módulo que genera los
-documentos regulatorios de cada sistema de IA con la estructura exacta que exige la norma. Fluxion
+documentos regulatorios de cada sistema de IA con la estructura exacta que exige la norma. CompaaS IA
 rellena lo que ya sabe del sistema, la organización completa el resto, el documento se aprueba y se
 entrega en PDF con huella de integridad.
 
@@ -43,7 +43,7 @@ herramienta y no por los apartados de la norma, los huecos son difíciles de ver
 
 - **Estructura oficial:** cada documento sigue los apartados del texto legal, verificados contra la
   fuente oficial.
-- **Menos redacción:** los apartados que Fluxion puede deducir de la ficha del sistema, del análisis de
+- **Menos redacción:** los apartados que CompaaS IA puede deducir de la ficha del sistema, del análisis de
   modos de fallo o del historial se rellenan solos. La organización solo redacta lo que falta.
 - **Sin aprobaciones con huecos:** un documento no se puede aprobar mientras tenga apartados
   obligatorios sin cubrir.
@@ -91,9 +91,9 @@ flowchart LR
    organización frente a él. Si el sistema es de alto riesgo pero la organización no es su proveedora, la
    documentación técnica no se redacta: se adjunta como evidencia la que entrega el proveedor (instrucciones
    de uso, declaración UE de conformidad, número de registro). Si la organización es la proveedora, se
-   redacta en Fluxion.
+   redacta en CompaaS IA.
    La FRIA aprobada se notifica a la autoridad de vigilancia del mercado y la ficha para el registro UE se presenta en
-   la base de datos de la UE. Fluxion no los envía, pero deja constancia de cuándo, a quién y con qué referencia, y
+   la base de datos de la UE. CompaaS IA no los envía, pero deja constancia de cuándo, a quién y con qué referencia, y
    avisa mientras no conste. La FRIA cita los riesgos para los derechos fundamentales del análisis de riesgos y la
    DPIA del sistema, a la que complementa.
 2. **Composición.** Cada apartado indica si es obligatorio, una guía de qué debe contener y de dónde
@@ -103,7 +103,7 @@ flowchart LR
    personas; el resto se compone en cada momento a partir de los datos.
 4. **Revisión y aprobación.** El documento se redacta en borrador, se envía a revisión (donde ya no se
    edita; si hay que cambiar algo, vuelve a borrador) y se aprueba en los
-   [flujos de aprobación](flujos-de-aprobacion.md). Fluxion impide enviarlo mientras falte algún apartado
+   [flujos de aprobación](flujos-de-aprobacion.md). CompaaS IA impide enviarlo mientras falte algún apartado
    obligatorio e indica cuáles. Cada paso queda en el historial del sistema.
 5. **Versiones.** Un documento aprobado no se modifica: al reabrirlo nace una versión nueva en borrador con
    el mismo contenido, y la aprobada queda como sustituida, con sus PDF.
@@ -118,13 +118,13 @@ flowchart LR
 
    Se pueden descargar los PDF generados anteriormente, de todas las versiones.
 
-Fluxion no deja enviar al servicio de PDF ningún enlace ni credencial de la aplicación: recibe el
+CompaaS IA no deja enviar al servicio de PDF ningún enlace ni credencial de la aplicación: recibe el
 documento ya construido.
 
 > TODO: confirmar si el PDF debe usar la identidad visual configurada en la organización (logotipo,
 > idioma y pie de los documentos). Hoy solo incluye el nombre de la organización.
 
-> TODO: confirmar si Fluxion indica para qué sistemas aplica cada documento. Hoy los cuatro se ofrecen
+> TODO: confirmar si CompaaS IA indica para qué sistemas aplica cada documento. Hoy los cuatro se ofrecen
 > en todos los sistemas, sea cual sea su nivel de riesgo o el rol de la organización.
 
 > **Pendiente de implementar.**

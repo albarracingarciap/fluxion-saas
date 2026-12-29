@@ -22,7 +22,7 @@ fuente:
 
 La [Declaración de Aplicabilidad ISO 42001](../glosario.md#declaración-de-aplicabilidad-iso-42001) es el
 documento en que la organización declara, para cada uno de los 38 controles del Anexo A de ISO/IEC 42001,
-si le aplica, por qué y en qué estado de implantación está. Fluxion la construye a partir del trabajo
+si le aplica, por qué y en qué estado de implantación está. CompaaS IA la construye a partir del trabajo
 hecho en los sistemas y propone la aplicabilidad y la justificación de cada control con IA.
 
 ## Propósito
@@ -38,7 +38,7 @@ recorrido que pertenece a la organización y no a un sistema concreto. Forma par
 
 La Declaración de Aplicabilidad es un documento obligatorio para certificarse en ISO/IEC 42001. Suele
 redactarse en una hoja de cálculo, desconectada de los sistemas y de los riesgos reales, y se
-desactualiza pronto. Fluxion:
+desactualiza pronto. CompaaS IA:
 
 - **Parte del catálogo oficial:** los 38 controles del Anexo A, agrupados en sus nueve apartados (A.2
   Políticas relacionadas con la IA a A.10 Relaciones con terceros y clientes).
@@ -82,7 +82,7 @@ flowchart TD
 2. **Datos generales.** En la cabecera se registran los datos del documento, entre ellos el alcance:
    las etiquetas que determinan qué sistemas entran en el sistema de gestión. Si no se definen etiquetas,
    entran todos los sistemas.
-3. **Propuesta desde las evaluaciones de impacto.** Fluxion lee las AISIA aprobadas de los sistemas en
+3. **Propuesta desde las evaluaciones de impacto.** CompaaS IA lee las AISIA aprobadas de los sistemas en
    alcance y propone, con IA, la aplicabilidad y una justificación para cada control. Requiere al menos
    un sistema en alcance y al menos una AISIA aprobada; si no, explica qué falta. La IA también ayuda a
    redactar la justificación de un control concreto.
@@ -97,7 +97,7 @@ flowchart TD
 
    Las propuestas de la IA se aplican revisándolas una a una, y la aplicabilidad se puede marcar en
    bloque.
-5. **Completitud.** Fluxion comprueba que todos los controles aplicables tienen justificación y señala
+5. **Completitud.** CompaaS IA comprueba que todos los controles aplicables tienen justificación y señala
    los que faltan.
 6. **Revisión y aprobación.**
    - Solo se puede enviar a revisión con todos los controles aplicables justificados y con una política

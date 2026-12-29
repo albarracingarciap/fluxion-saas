@@ -93,7 +93,7 @@ Las versiones siguientes se abren con **Nueva versión** (ver [Versiones](#versi
   - Zona II · revisión prioritaria;
   - Zona III · seguimiento;
   - Zona IV · estable.
-- **Indicadores:** Evaluados, Pendientes, Pospuestos, 2ª revisión, S_actual = 9, Tareas delegadas y
+- **Indicadores:** Evaluados, Pendientes, Pospuestos, 2ª revisión, Severidad 9, Tareas delegadas y
   [Suelo AI Act](../glosario.md#suelo-ai-act).
 
 ### Resumen al entrar
@@ -188,8 +188,8 @@ Paginación de 20.
 | Criterios R·I·D·E | solo lectura | — | [Criterios R.I.D.E.](../glosario.md#criterios-ride) del catálogo | `compliance.failure_modes` |
 | **O · Ocurrencia en este sistema** | deslizador 1-5 | Sí | Por defecto 3. Improbable (1-2), Moderado (3), Probable (4-5) | `fmea_items.o_value` |
 | **D_real · Detectabilidad real** | deslizador 1-5 | Sí | Por defecto 3. Detectable (1-2), Moderado (3), Difícil de detectar (4-5) | `d_real_value` |
-| **S_actual sugerido** | calculado | — | Ver regla. Con 9: «⚠ S_actual = 9 activa Zona I y bloquea el despliegue hasta revisión.» | — |
-| **Ajustar S_actual manualmente** | número 2-9 | No | Sustituye al sugerido | `s_actual` |
+| **Severidad actual sugerida** | calculado | — | Ver regla. Con 9: «⚠ La severidad 9 activa Zona I y bloquea el despliegue hasta revisión.» | — |
+| **Ajustar la severidad a mano** | número 2-9 | No | Sustituye al sugerido | `s_actual` |
 | **Justificación** | texto largo | Según regla | Mínimo 50 caracteres cuando es obligatoria | `narrative_justification` |
 
 **Regla de severidad sugerida** (entre 2 y 9):
@@ -234,7 +234,7 @@ Solo la puede resolver un usuario distinto del evaluador.
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
-| **Confirmar S_actual** | Roles con permiso | `saveFmeaItem`: confirma el ítem | Historial «Modo de fallo evaluado» y del ítem. Si se reconfirma, la segunda revisión vuelve a empezar |
+| **Confirmar severidad** | Roles con permiso | `saveFmeaItem`: confirma el ítem | Historial «Modo de fallo evaluado» y del ítem. Si se reconfirma, la segunda revisión vuelve a empezar |
 | **Posponer** | Ídem | Pospone el ítem y borra sus valores | Historial «Modo de fallo pospuesto» |
 | Confirmación con aviso de propagación | Ídem | Si la severidad es 4 o más y el modo puede causar o amplificar otros modos activos, muestra «Advertencia de propagación causal» con la lista | — |
 | **Guardar borrador** y guardado automático (2,5 s tras cada cambio) | Ídem | `saveFmeaDraft` | Guarda todos los ítems. Historial «Borrador FMEA guardado» |

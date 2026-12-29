@@ -28,7 +28,7 @@ fuente:
 
 # Tareas programadas
 
-Trabajos que Fluxion ejecuta periódicamente. Hay nueve:
+Trabajos que CompaaS IA ejecuta periódicamente. Hay nueve:
 - siete son endpoints `/api/cron/*` de la web, que llama el crontab del servidor;
 - tres son funciones SQL que ejecuta pg_cron dentro de la base de datos.
 

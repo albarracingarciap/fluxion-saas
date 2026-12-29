@@ -214,7 +214,7 @@ enviar. Crea o activa antes otra política que cubra esa plantilla.»
 | **Historial de sincronizaciones** | Administrador | Muestra las 8 últimas con su resultado y cifras | — |
 | Eliminar conexión | Administrador | Pide confirmación y ejecuta `deleteConnectorConnection` | Borra también la credencial. Auditoría `connector.deleted` |
 | **Crear canal** / **Guardar cambios** | Administrador | `saveNotificationChannel` | URL en Vault. Sin auditoría |
-| **Enviar mensaje de prueba** | Administrador | `testNotificationChannel` | Envía «Prueba de canal · Fluxion» y lo registra en el historial de envíos |
+| **Enviar mensaje de prueba** | Administrador | `testNotificationChannel` | Envía «Prueba de canal · CompaaS IA» y lo registra en el historial de envíos |
 | **Historial de envíos** | Administrador | Muestra los 8 últimos envíos con estado, intentos y error | — |
 | Eliminar canal | Administrador | Pide confirmación y ejecuta `deleteNotificationChannel` | Sin auditoría |
 | **Guardar** (política) | Administrador | `saveApprovalPolicy` | Las solicitudes en curso conservan su copia de la política. Auditoría `approval_policy.saved` |

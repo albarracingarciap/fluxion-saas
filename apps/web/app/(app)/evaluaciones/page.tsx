@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { getAppAuthState } from '@/lib/auth/app-state'
 import { buildEvaluationsDashboardData } from '@/lib/evaluations/data'
+import { plural } from '@/lib/plural'
 
 const STATUS_LABELS: Record<string, string> = {
   produccion: 'Producción',
@@ -97,7 +98,7 @@ export default async function EvaluacionesPage() {
         <KpiCard
           label="Escalados Zona I"
           value={String(dashboard.kpis.zoneI)}
-          detail={`${dashboard.kpis.linkedTasksActive} tareas FMEA activas`}
+          detail={`${plural(dashboard.kpis.linkedTasksActive, 'tarea activa', 'tareas activas')} de los planes`}
           accent="red"
           Icon={Siren}
         />
@@ -113,17 +114,24 @@ export default async function EvaluacionesPage() {
   )
 }
 
+const FMEA_STATE_LABELS: Record<string, string> = {
+  draft: 'Borrador',
+  in_review: 'En aprobación',
+  approved: 'Aprobado',
+  superseded: 'Reemplazado',
+}
+
 function EvaluationsHero() {
   return (
     <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm mb-2">
-            Pipeline de evaluación
+            Riesgos y tratamiento
           </p>
           <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Evaluaciones</h1>
           <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[720px]">
-            Vista transversal de los sistemas con cola priorizada, evaluaciones FMEA activas, segundas revisiones y planes de tratamiento en curso.
+            En qué punto está la evaluación de riesgos de cada sistema y qué toca hacer en ella. Abre un sistema para continuar donde se quedó.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -132,14 +140,14 @@ function EvaluationsHero() {
             className="flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium hover:bg-ltbg transition-colors"
           >
             <Boxes size={14} />
-            Ver inventario
+            Ver sistemas
           </Link>
           <Link
             href="/dashboard"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"
           >
             <LayoutDashboard size={14} />
-            Dashboard global
+            Ir a Inicio
           </Link>
         </div>
       </div>
@@ -253,10 +261,10 @@ function PipelineCard({ pipeline }: { pipeline: EvaluationsDashboardData['pipeli
     <div className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
       <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center justify-between">
         <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-          Pipeline de evaluaciones
+          Evaluaciones por sistema
         </h2>
         <span className="font-plex text-[10px] uppercase tracking-[0.8px] px-2 py-1 rounded-full bg-cyan-dim text-brand-cyan border border-cyan-border">
-          {pipeline.length} sistemas
+          {plural(pipeline.length, 'sistema', 'sistemas')}
         </span>
       </div>
 
@@ -338,7 +346,7 @@ function PipelineCard({ pipeline }: { pipeline: EvaluationsDashboardData['pipeli
               </div>
 
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5 mt-4">
-                <MiniMetric label="FMEA" value={row.fmeaState ? (row.fmeaVersion ? `v${row.fmeaVersion} · ${row.fmeaState}` : row.fmeaState) : 'Sin iniciar'} />
+                <MiniMetric label="Análisis de modos de fallo" value={row.fmeaState ? (row.fmeaVersion ? `v${row.fmeaVersion} · ${FMEA_STATE_LABELS[row.fmeaState] ?? row.fmeaState}` : FMEA_STATE_LABELS[row.fmeaState] ?? row.fmeaState) : 'Sin iniciar'} />
                 <MiniMetric label="Pendientes" value={`${row.fmeaPendingCount} · ${row.fmeaSkippedCount} pospuestos`} />
                 <MiniMetric label="2ª revisión" value={String(row.secondReviewPendingCount)} />
                 <DeadlineMetric
@@ -370,7 +378,7 @@ function ImmediateAttentionCard({ dashboard }: { dashboard: EvaluationsDashboard
             <div className="rounded-[12px] border border-dashed border-ltb bg-ltbg p-4">
               <p className="font-sora text-[13px] font-semibold text-ltt">Sin alertas urgentes</p>
               <p className="font-sora text-[12px] text-ltt2 mt-2">
-                No hay escalados de Zona I ni bloqueos graves pendientes en el pipeline actual.
+                No hay escalados de Zona I ni bloqueos graves pendientes en las evaluaciones actuales.
               </p>
             </div>
           ) : (
@@ -497,7 +505,7 @@ function DeadlineMetric({
   if (!deadline || !planStatus) {
     return (
       <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
-        <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm">Deadline</p>
+        <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm">Fecha límite del plan</p>
         <p className="font-sora text-[12px] text-lttm mt-1">Sin plan</p>
       </div>
     )
@@ -512,7 +520,7 @@ function DeadlineMetric({
   return (
     <div className={`rounded-[10px] border px-3 py-2 ${overdue ? 'border-reb bg-red-dim' : 'border-ltb bg-ltcard'}`}>
       <p className={`font-plex text-[10px] uppercase tracking-[0.8px] ${overdue ? 'text-re' : 'text-lttm'}`}>
-        Deadline{overdue ? ' · Vencido' : ''}
+        Fecha límite del plan{overdue ? ' · Vencido' : ''}
       </p>
       <p className={`font-sora text-[12px] mt-1 flex items-center gap-1 ${overdue ? 'text-re font-medium' : 'text-ltt'}`}>
         {overdue && <Clock size={11} />}

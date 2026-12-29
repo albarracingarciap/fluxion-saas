@@ -30,7 +30,7 @@ fuente:
 
 # Configuración
 
-Variables de entorno de cada componente de Fluxion: obligatorias, valores por defecto y comportamiento si
+Variables de entorno de cada componente de CompaaS IA: obligatorias, valores por defecto y comportamiento si
 faltan. No se incluyen valores de secretos.
 
 ## Componentes

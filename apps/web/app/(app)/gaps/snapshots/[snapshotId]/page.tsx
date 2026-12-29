@@ -52,7 +52,7 @@ export default async function GapAnalysisSnapshotPage({
       title={snapshot.title}
       data={data}
       createdAt={snapshot.created_at}
-      titleSuffix="snapshot"
+      titleSuffix="instantánea"
       actions={
         <div className="flex items-center gap-2 print:hidden">
           <ExportCsvButton

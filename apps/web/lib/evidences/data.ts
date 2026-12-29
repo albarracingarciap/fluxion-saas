@@ -211,14 +211,14 @@ function getQuickAction(params: {
       return {
         label:
           params.origin === 'gap_report'
-            ? 'Abrir gap report'
+            ? 'Abrir informe de gaps'
             : params.origin === 'technical_dossier'
               ? 'Abrir dossier'
               : params.origin === 'eu_registry'
-                ? 'Abrir registro EU'
+                ? 'Abrir registro UE'
                 : params.origin === 'gap_analysis'
-                  ? 'Abrir snapshot'
-                  : 'Abrir snapshot',
+                  ? 'Abrir instantánea'
+                  : 'Abrir instantánea',
         url: snapshotUrl,
       }
     }

@@ -28,7 +28,7 @@ const PAGE_SUGGESTIONS: Record<string, string[]> = {
   ],
   default: [
     '¿Qué exige el AI Act para sistemas de alto riesgo?',
-    '¿Cómo funciona la metodología R·I·D·E de Fluxion?',
+    '¿Cómo funciona la metodología R·I·D·E de CompaaS IA?',
     '¿Puedo certificarme en ISO 42001 con gaps abiertos?',
   ],
 }
@@ -53,7 +53,7 @@ export function SuggestionChips({ pathname, onSelect }: SuggestionChipsProps) {
     <div className="flex flex-col gap-4 px-4 py-4">
       <div className="flex flex-col items-center gap-1 pt-4">
         <p className="font-sora text-[12.5px] text-lttm text-center leading-relaxed">
-          Pregúntame sobre el AI Act, ISO 42001, el estado<br />de tu SGAI o cómo usar Fluxion.
+          Pregúntame sobre el AI Act, ISO 42001, el estado<br />de tu SGAI o cómo usar CompaaS IA.
         </p>
       </div>
       <div className="flex flex-col gap-2">

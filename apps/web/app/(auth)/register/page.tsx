@@ -5,7 +5,7 @@ import { signup } from "../actions"
 
 export const metadata: Metadata = {
   title: "Registro | CompaaS IA",
-  description: "Crea tu cuenta corporativa de gobierno de IA en Fluxion.",
+  description: "Crea tu cuenta corporativa de gobierno de IA en CompaaS IA.",
 }
 
 export default function RegisterPage({

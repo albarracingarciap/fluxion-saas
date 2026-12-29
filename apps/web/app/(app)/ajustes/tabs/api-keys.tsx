@@ -374,7 +374,7 @@ export function ApiKeysTab() {
         <p className="font-sora text-[12px] text-lttm leading-relaxed">
           <span className="font-medium text-ltt">Autenticación:</span> incluye el header{' '}
           <code className="font-plex text-[11.5px] bg-ltcard border border-ltb rounded px-1.5 py-0.5 text-brand-cyan">Authorization: Bearer {'<tu_clave>'}</code>{' '}
-          en cada llamada a la API de Fluxion.
+          en cada llamada a la API de CompaaS IA.
         </p>
       </div>
     </>

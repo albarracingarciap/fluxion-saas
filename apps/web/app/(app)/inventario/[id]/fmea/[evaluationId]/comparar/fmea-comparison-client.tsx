@@ -186,7 +186,7 @@ function DimensionRow({ dim }: { dim: FmeaDimensionComparisonRow }) {
               </span>
             </span>
             <span>
-              Avg:{' '}
+              Media:{' '}
               <span className="text-ltt font-medium">
                 {dim.prev_avg_s ?? '—'} → {dim.curr_avg_s ?? '—'}
               </span>
@@ -198,7 +198,7 @@ function DimensionRow({ dim }: { dim: FmeaDimensionComparisonRow }) {
       {open && (
         <div className="border-t border-ltb bg-ltbg px-4 py-3 text-[12px] font-sora text-ltt2 grid grid-cols-3 gap-4">
           <div>
-            <div className="font-plex text-[10px] uppercase tracking-[0.9px] text-lttm mb-1">Avg S_actual</div>
+            <div className="font-plex text-[10px] uppercase tracking-[0.9px] text-lttm mb-1">Severidad actual media</div>
             <div className="text-ltt font-medium">
               {dim.prev_avg_s ?? '—'} → {dim.curr_avg_s ?? '—'}
               {dim.avg_delta !== null && (
@@ -209,7 +209,7 @@ function DimensionRow({ dim }: { dim: FmeaDimensionComparisonRow }) {
             </div>
           </div>
           <div>
-            <div className="font-plex text-[10px] uppercase tracking-[0.9px] text-lttm mb-1">Máx S_actual</div>
+            <div className="font-plex text-[10px] uppercase tracking-[0.9px] text-lttm mb-1">Severidad actual máxima</div>
             <div className="text-ltt font-medium">
               {dim.prev_max_s ?? '—'} → {dim.curr_max_s ?? '—'}
             </div>

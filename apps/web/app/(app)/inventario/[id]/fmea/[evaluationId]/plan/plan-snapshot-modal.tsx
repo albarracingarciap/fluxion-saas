@@ -268,7 +268,7 @@ export function PlanSnapshotModal({
               <div className="overflow-x-auto">
                 {actions.length === 0 ? (
                   <p className="text-center font-sora text-[13px] text-lttm py-8">
-                    No hay acciones capturadas en este snapshot.
+                    No hay acciones capturadas en esta instantánea.
                   </p>
                 ) : (
                   <table className="w-full text-left border-collapse">

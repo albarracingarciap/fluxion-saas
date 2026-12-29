@@ -13,6 +13,7 @@ import { BulkAssignModal } from './bulk-assign-modal'
 import { BulkCreateTasksModal } from './bulk-create-tasks-modal'
 import { BulkDispositionModal } from './bulk-disposition-modal'
 import { SEVERITY_META, LAYER_META, LAYER_LABELS } from './gap-ui-constants'
+import { plural } from '@/lib/plural'
 
 type Modal = 'assign' | 'create-tasks' | 'dispose' | null
 
@@ -202,7 +203,7 @@ function SeveritySection({
           {meta.section}
         </span>
         <span className={`font-plex text-[10px] uppercase tracking-[0.7px] px-2 py-1 rounded-full border ${meta.badge}`}>
-          {items.length} gaps
+          {plural(items.length, 'gap', 'gaps')}
         </span>
         {layerBreakdown.map((entry) => (
           <span

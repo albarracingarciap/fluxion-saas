@@ -162,7 +162,7 @@ Cada guardado de un control queda en **Ver Historial › Cambios en controles**,
 
 > TODO: confirmar dos efectos secundarios.
 > - **Aplicar propuestas:** también borra la justificación de los controles que quedan excluidos.
-> - **Vista de impresión:** muestra «Fluxion SaaS» como organización y «Página 1 de 1» fijos.
+> - **Vista de impresión:** muestra «Página 1 de 1» fijo.
 
 La decisión se toma en [Aprobaciones](aprobaciones.md): ver allí qué efecto tiene aprobarla o rechazarla
 (al rechazarse vuelve a borrador). `transitionSoAStatus` solo admite `under_review` y `draft`. En la base de

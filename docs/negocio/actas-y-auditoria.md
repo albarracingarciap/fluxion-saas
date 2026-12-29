@@ -65,7 +65,7 @@ flowchart LR
 
 1. **Decisión colegiada.** Una solicitud de aprobación incluye un paso resuelto por un comité, con su
    quórum.
-2. **Cierre.** Al aprobarse o rechazarse la solicitud, Fluxion genera el acta con el contenido de la
+2. **Cierre.** Al aprobarse o rechazarse la solicitud, CompaaS IA genera el acta con el contenido de la
    decisión:
    - objeto aprobado;
    - política aplicada;
@@ -74,7 +74,7 @@ flowchart LR
    - resultado y fechas.
 3. **Consulta.** El acta aparece junto a la solicitud en **Aprobaciones**, con su enlace de descarga.
 4. **Garantía.** Si el acta no se puede generar, la decisión sigue siendo válida: los votos ya están
-   registrados y no se pueden modificar. Fluxion muestra un aviso.
+   registrados y no se pueden modificar. CompaaS IA muestra un aviso.
 
 > **Pendiente de implementar.**
 > - Paquetes de auditoría: exportación conjunta de la información de un sistema o de la organización

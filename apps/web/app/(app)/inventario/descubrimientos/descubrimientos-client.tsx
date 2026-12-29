@@ -191,7 +191,7 @@ function DiscoveryCard({
               ))}
               {findings.some((f) => f.finding_type === 'credential') && (
                 <p className="font-sora text-[11.5px] text-re mt-1.5">
-                  Hay credenciales en el código. Fluxion no guarda su valor, pero
+                  Hay credenciales en el código. CompaaS IA no guarda su valor, pero
                   conviene rotarlas: el historial de Git conserva lo borrado aunque
                   se quiten hoy.
                 </p>

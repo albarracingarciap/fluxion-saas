@@ -42,9 +42,9 @@ módulo:
   predefinidos agrupados en cinco familias (error del modelo, falta de contexto, criterio humano,
   proceso, otros).
 - **Avisa antes que las métricas:** las personas notan que un modelo empeora antes que los indicadores
-  estadísticos. Fluxion compara la discordancia reciente de cada sistema con su propia línea base y avisa
+  estadísticos. CompaaS IA compara la discordancia reciente de cada sistema con su propia línea base y avisa
   si sube de forma significativa.
-- **Sin datos personales:** se registra la decisión y su referencia, no el caso. Fluxion rechaza los
+- **Sin datos personales:** se registra la decisión y su referencia, no el caso. CompaaS IA rechaza los
   envíos que contienen campos con aspecto de dato personal.
 
 ## Roles
@@ -61,13 +61,13 @@ módulo:
 ```mermaid
 flowchart LR
   A[Persona revisa la<br/>propuesta del sistema] --> B[Decisión y motivo]
-  B -->|envío automático| C[Fluxion]
+  B -->|envío automático| C[CompaaS IA]
   C --> D[Indicadores de<br/>supervisión]
   C --> E{¿Sube la<br/>discordancia?}
   E -->|Sí| F[Señal y aviso<br/>a Slack/Teams]
 ```
 
-1. **Integración.** La aplicación en la que trabajan los supervisores envía a Fluxion cada decisión,
+1. **Integración.** La aplicación en la que trabajan los supervisores envía a CompaaS IA cada decisión,
    con una [clave API](../glosario.md#clave-api). Cada decisión incluye:
    - el sistema;
    - una referencia opaca del caso;
@@ -80,7 +80,7 @@ flowchart LR
    - discordancias sin motivo.
 
    Los indicadores se desglosan por sistema y por motivo.
-3. **Alerta de discordancia.** Cada día Fluxion compara la última semana de cada sistema con los dos
+3. **Alerta de discordancia.** Cada día CompaaS IA compara la última semana de cada sistema con los dos
    meses anteriores. Si la discordancia sube al menos 8 puntos, con un mínimo de 30 decisiones recientes
    y 50 de referencia, registra una [señal de riesgo](../glosario.md#señal-de-riesgo) y avisa a los
    canales de Slack o Teams configurados.

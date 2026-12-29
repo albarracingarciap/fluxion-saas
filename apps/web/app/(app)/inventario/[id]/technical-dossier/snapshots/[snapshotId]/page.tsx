@@ -46,7 +46,7 @@ export default async function TechnicalDossierSnapshotPage({ params }: Technical
     <TechnicalDossierView
       aiSystemId={params.id}
       dossier={snapshot.payload as TechnicalDossierData}
-      titleSuffix="snapshot"
+      titleSuffix="instantánea"
       backHref={`/inventario/${params.id}/technical-dossier`}
       actions={<TechnicalDossierPrintButton />}
     />

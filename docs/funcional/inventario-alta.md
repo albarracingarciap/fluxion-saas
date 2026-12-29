@@ -163,7 +163,7 @@ el botón **Marcar como Retirado**, que pone el estado en Retirado. No bloquea e
 | **Tu papel frente a este sistema** | selección múltiple | Marcado | Proveedor · Responsable del despliegue · Importador · Distribuidor · Representante autorizado. Explica el Art. 25 | `value_chain_roles` ([rol en la cadena de valor](../glosario.md#rol-en-la-cadena-de-valor)) |
 | **Modelo fundacional externo**, **Proveedor del modelo** | texto | No | Solo con proveedor externo o SaaS | `external_model`, `external_provider` |
 | **Nombre del modelo / repositorio**, **Licencia** | texto | No | Solo con Open Source | `oss_model_name`, `oss_license` |
-| **Frameworks y librerías principales** | texto | No | — | `frameworks` |
+| **Librerías de IA principales** | texto | No | — | `frameworks` |
 | **Se aplica fine-tuning o reentrenamiento sobre modelo base** | interruptor | No | — | `has_fine_tuning` |
 | **El sistema usa herramientas o APIs externas (capacidad agéntica)** | interruptor | No | — | `has_external_tools` |
 | **Entornos activos** | casillas | No | Producción, Preproducción, Staging, Desarrollo, Piloto, DR / Backup | `active_environments` |
@@ -174,7 +174,7 @@ el botón **Marcar como Retirado**, que pone el estado en Retirado. No bloquea e
 
 | Campo | Tipo | Obligatorio | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|---|---|
-| **Responsable del sistema IA (AI Owner)** | texto | Marcado | Texto libre, no vinculado a un miembro | `ai_owner` |
+| **Responsable indicado en la ficha** | texto | Marcado | Texto libre, no vinculado a un miembro | `ai_owner` |
 | **Equipo responsable** | texto | Marcado | — | `responsible_team` |
 | **Responsable técnico** | texto | No | — | `tech_lead` |
 | **Sponsor ejecutivo** | texto | No | — | `executive_sponsor` |

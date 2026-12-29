@@ -26,7 +26,7 @@ fuente:
 
 # Almacenamiento de ficheros
 
-Dónde y cómo guarda Fluxion los ficheros. Hay dos almacenes:
+Dónde y cómo guarda CompaaS IA los ficheros. Hay dos almacenes:
 
 | Almacén | Contenido |
 |---|---|

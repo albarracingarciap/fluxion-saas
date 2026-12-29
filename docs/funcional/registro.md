@@ -19,13 +19,13 @@ Alta de una cuenta de usuario y, salvo que exista una invitación, de una nueva
 
 ## Propósito
 
-Crear la cuenta corporativa con la que una organización empieza a usar Fluxion. Es también la vía por
+Crear la cuenta corporativa con la que una organización empieza a usar CompaaS IA. Es también la vía por
 la que una persona invitada crea su usuario.
 
 ## Acceso y permisos
 
 - **Ruta:** `/register`
-- **Navegación:** enlace **¿No tienes cuenta? Regístrate en Fluxion** en [Inicio de sesión](login.md).
+- **Navegación:** enlace **¿No tienes cuenta? Regístrate en CompaaS IA** en [Inicio de sesión](login.md).
 - **Disponibilidad:** Core.
 
 | Rol | Ver | Acciones permitidas |

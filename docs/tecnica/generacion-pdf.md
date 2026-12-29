@@ -22,7 +22,7 @@ fuente:
 
 # Generación de PDF
 
-Cómo produce Fluxion los PDF de los documentos regulatorios del
+Cómo produce CompaaS IA los PDF de los documentos regulatorios del
 [expediente documental](../funcional/expediente-documental.md) y de las [actas](../glosario.md#acta) de
 aprobación.
 

@@ -26,7 +26,7 @@ fuente:
 
 # Perfil
 
-Datos personales, cuenta, seguridad y preferencias de la persona que usa Fluxion.
+Datos personales, cuenta, seguridad y preferencias de la persona que usa CompaaS IA.
 
 ## Propósito
 
@@ -93,7 +93,7 @@ La vista tiene seis pestañas y es el único lugar de los ajustes personales. To
 | Campo | Tipo | Obligatorio | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|---|---|
 | **Zona horaria** | selector | No | 12 ciudades europeas, 7 americanas y UTC. Por defecto Madrid | `profiles.preferences.timezone` |
-| **Idioma de la interfaz** | selector deshabilitado | — | Solo Español («Más idiomas disponibles próximamente») | No se guarda |
+| **Idioma de la interfaz** | selector deshabilitado | — | Solo Español («La aplicación está disponible en español») | No se guarda |
 | **Formato de fecha** | selector | No | DD/MM/YYYY (por defecto), MM/DD/YYYY, YYYY-MM-DD, D MMM YYYY | `profiles.preferences.date_format` |
 | **Primer día de la semana** | selector | No | Lunes (por defecto) o Domingo | `profiles.preferences.week_starts_on` |
 

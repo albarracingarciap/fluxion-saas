@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   CalendarClock,
-  ClipboardList,
   FileWarning,
   History,
   Info,
@@ -30,6 +29,7 @@ import { CreateGapGroupTasksButton } from './create-gap-group-tasks-button'
 import { GapFocusScroller } from './gap-focus-scroller'
 import { ExportCsvButton } from './export-csv-button'
 import { BulkSelectionQueue } from './bulk-selection-queue'
+import { plural } from '@/lib/plural'
 
 const LAYER_LABELS = {
   normativo: 'Normativo',
@@ -212,13 +212,6 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
   const dueSoonCount = data.gaps.filter(
     (gap) => !gap.overdue && typeof gap.days_until_due === 'number' && gap.days_until_due <= 7
   ).length
-  const operationalBlockerCount = data.gaps.filter(
-    (gap) =>
-      !gap.owner_id ||
-      !gap.due_date ||
-      gap.overdue ||
-      (!gap.overdue && typeof gap.days_until_due === 'number' && gap.days_until_due <= 7)
-  ).length
 
   const myGapsCount = currentUserId
     ? data.gaps.filter((gap) => gap.owner_id === currentUserId).length
@@ -302,11 +295,11 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm mb-2">
-              Radar transversal
+              Riesgos y tratamiento
             </p>
             <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">Análisis de gaps</h1>
             <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">
-              Vista consolidada de gaps normativos, evaluación FMEA, tratamiento pendiente y caducidades próximas. Esta pantalla es de lectura y te deriva al módulo origen para actuar.
+              Lo que falta por resolver en todos los sistemas, con los críticos primero. Cada gap lleva a la pantalla donde se resuelve.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -315,7 +308,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium bg-white hover:bg-ltbg transition-colors"
             >
               <History size={15} />
-              Ver snapshots
+              Instantáneas
             </Link>
             <Link
               href="/gaps/excluded"
@@ -336,7 +329,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
               href="/inventario"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"
             >
-              Ver inventario
+              Ver sistemas
               <ArrowRight size={15} />
             </Link>
           </div>
@@ -361,211 +354,6 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
         <IntelItem label="Caducidades próximas" value={data.caducities.length} />
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-        <KpiCard
-          label="Gaps normativos"
-          value={String(data.summary.by_layer.normativo)}
-          detail="Tipo A · acción inmediata"
-          accent="red"
-          Icon={FileWarning}
-        />
-        <KpiCard
-          label="Gaps FMEA"
-          value={String(data.summary.by_layer.fmea)}
-          detail="Modos S≥7 sin tratamiento"
-          accent="amber"
-          Icon={AlertTriangle}
-        />
-        <KpiCard
-          label="Controles pendientes"
-          value={String(data.summary.by_layer.control)}
-          detail="Mitigaciones sin cierre completo"
-          accent="cyan"
-          Icon={ShieldAlert}
-        />
-        <KpiCard
-          label="Declaración"
-          value={String(data.summary.by_layer.soa)}
-          detail="Controles aplicables sin implantar"
-          accent="cyan"
-          Icon={ShieldCheck}
-        />
-        <KpiCard
-          label="Caducidades"
-          value={String(data.summary.by_layer.caducidad)}
-          detail="Evidencias en ventana de 30 días"
-          accent="green"
-          Icon={CalendarClock}
-        />
-      </section>
-
-      <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-        <section className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
-          <div className="px-5 py-4 border-b border-ltb bg-ltcard2">
-            <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-              Estado inicial del módulo
-            </h2>
-          </div>
-          <div className="p-5 space-y-4">
-            <div className="rounded-[12px] border border-ltb bg-ltbg p-4">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-[10px] bg-cyan-dim2 border border-cyan-border flex items-center justify-center shrink-0">
-                  <ClipboardList size={18} className="text-brand-cyan" />
-                </div>
-                <div>
-                  <p className="font-sora text-[13px] font-semibold text-ltt">Radar unificado operativo</p>
-                  <p className="font-sora text-[12px] text-ltt2 mt-1">
-                    Consolida cinco capas reales del producto: normativo, FMEA, controles de mitigación, controles de la Declaración y caducidades, manteniendo la acción principal en el módulo origen.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-2">
-              <MiniCard
-                label="Gaps abiertos"
-                value={String(data.summary.total)}
-                detail={`${data.summary.by_layer.normativo} normativos · ${data.summary.by_layer.fmea} FMEA`}
-              />
-              <MiniCard
-                label="Capas activas"
-                value={String(
-                  [
-                    data.summary.by_layer.normativo,
-                    data.summary.by_layer.fmea,
-                    data.summary.by_layer.control,
-                    data.summary.by_layer.soa,
-                    data.summary.by_layer.caducidad,
-                  ].filter((count) => count > 0).length
-                )}
-                detail={`${data.summary.by_layer.control} controles · ${data.summary.by_layer.soa} de la Declaración · ${data.summary.by_layer.caducidad} caducidades`}
-              />
-            </div>
-
-            <div className="rounded-[12px] border border-dashed border-ltb bg-ltbg p-4">
-              <p className="font-sora text-[12.5px] text-ltt2">
-                La intención de esta pantalla es priorizar trabajo, no editarlo aquí: cada fila te lleva al punto exacto donde el gap se resuelve en compliance, FMEA, plan de tratamiento o evidencias.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
-          <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center gap-2">
-            <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-              Exposición por sistema
-            </h2>
-            <div className="relative group">
-              <Info size={13} className="text-lttm cursor-help" />
-              <div className="absolute left-0 top-full mt-2 z-[60] hidden group-hover:block w-[280px] rounded-[10px] border border-ltb bg-ltcard shadow-[0_4px_20px_rgba(0,0,0,0.12)] p-3 pointer-events-none">
-                <p className="font-plex text-[9.5px] uppercase tracking-[0.7px] text-lttm mb-2">Cómo se calcula</p>
-                <div className="space-y-1.5 font-sora text-[11px] text-ltt2">
-                  <div className="flex items-start gap-2">
-                    <span className="shrink-0 font-plex text-[9px] uppercase tracking-[0.5px] px-1.5 py-0.5 rounded bg-red-dim text-re border border-reb">Correctiva</span>
-                    <span>Gaps normativos críticos ×15 (máx 45) + altos ×8 (máx 24) + controles pendientes ×3 (máx 15)</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="shrink-0 font-plex text-[9px] uppercase tracking-[0.5px] px-1.5 py-0.5 rounded bg-ordim text-or border border-orb">FMEA</span>
-                    <span>Modos S=9 ×15 + S=8 ×8 + S=7 ×4 (máx 60)</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="shrink-0 font-plex text-[9px] uppercase tracking-[0.5px] px-1.5 py-0.5 rounded bg-[#f4f0fb] text-[#6b3bbf] border border-[#c2a8e8]">Preventiva</span>
-                    <span>Evidencias expiradas ×5 + ≤14d ×5 + 15-30d ×2 (máx 15)</span>
-                  </div>
-                  <p className="text-lttm mt-1 pt-1 border-t border-ltb">Suma de las tres presiones, cap a 100.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="p-5 flex flex-col gap-4">
-            <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm">
-              Índice de exposición por sistema · menor es mejor
-            </p>
-            {data.exposure.length === 0 ? (
-              <div className="rounded-[12px] border border-dashed border-ltb bg-ltbg p-5">
-                <p className="font-sora text-[13px] font-semibold text-ltt">Sin exposición agregada todavía</p>
-                <p className="font-sora text-[12px] text-ltt2 mt-2">
-                  Cuando existan gaps abiertos o caducidades próximas, aquí aparecerá el índice de exposición por sistema.
-                </p>
-              </div>
-            ) : (
-              data.exposure.slice(0, 6).map((row) => (
-                <Link
-                  key={row.system_id}
-                  href={`/inventario/${row.system_id}`}
-                  className="rounded-[12px] border border-ltb bg-ltbg px-4 py-3 hover:border-cyan-border hover:shadow-[0_4px_16px_rgba(0,173,239,0.08)] transition-all"
-                >
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <div>
-                      <p className="font-sora text-[13px] font-semibold text-ltt">{row.system_name}</p>
-                      <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm mt-1">{row.system_code}</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {row.current_zone ? (
-                        <span className={`font-plex text-[10px] uppercase tracking-[0.7px] px-2 py-1 rounded-full border ${ZONE_META[row.current_zone] ?? 'bg-ltcard text-lttm border-ltb'}`}>
-                          {ZONE_LABELS[row.current_zone] ?? row.current_zone}
-                        </span>
-                      ) : null}
-                      <span
-                        className={`font-sora font-bold text-[26px] ${
-                          row.exposure_score >= 70
-                            ? 'text-re'
-                            : row.exposure_score >= 40
-                              ? 'text-or'
-                              : row.exposure_score >= 20
-                                ? 'text-brand-cyan'
-                                : 'text-gr'
-                        }`}
-                      >
-                        {row.exposure_score}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-[#d9e6f4] overflow-hidden">
-                    <div
-                      className={`h-full rounded-full relative overflow-hidden ${
-                        row.exposure_score >= 70
-                          ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171]'
-                          : row.exposure_score >= 40
-                            ? 'bg-gradient-to-r from-[#d97706] to-[#fb923c]'
-                            : row.exposure_score >= 20
-                              ? 'bg-gradient-to-r from-brand-cyan to-[#33c3f5]'
-                              : 'bg-gradient-to-r from-[#16a34a] to-[#4ade80]'
-                      }`}
-                      style={{ width: `${row.exposure_score}%` }}
-                    >
-                      <span className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent)] animate-[shimmer_2.4s_infinite]" />
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
-                    <p className="font-sora text-[12px] text-lttm">
-                      {row.gaps_normativo_count} normativos · {row.gaps_fmea_count} FMEA · {row.gaps_control_count} controles · {row.gaps_soa_count} de la Declaración · {row.gaps_caducidad_count} caducidades
-                    </p>
-                    <p className="font-sora text-[12px] text-brand-cyan inline-flex items-center gap-1">
-                      Abrir sistema
-                      <ArrowRight size={13} />
-                    </p>
-                  </div>
-                  <div className="grid gap-2 md:grid-cols-3 mt-3">
-                    <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
-                      <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Presión correctiva</p>
-                      <p className="font-sora text-[12px] font-medium text-ltt mt-1">{row.corrective_pressure}</p>
-                    </div>
-                    <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
-                      <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Riesgo activo</p>
-                      <p className="font-sora text-[12px] font-medium text-ltt mt-1">{row.active_risk_pressure}</p>
-                    </div>
-                    <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
-                      <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Presión preventiva</p>
-                      <p className="font-sora text-[12px] font-medium text-ltt mt-1">{row.preventive_pressure}</p>
-                    </div>
-                  </div>
-                </Link>
-              ))
-            )}
-          </div>
-        </section>
-      </div>
 
       <section className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
         <div className="px-5 py-4 border-b border-ltb bg-ltcard2">
@@ -599,14 +387,8 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
             <FilterChip
               href={buildGapFilterHref(currentParams, 'severity', 'critico', { toggle: true })}
               active={severityFilter === 'critico'}
-              label="Solo críticos"
+              label={`Solo críticos (${data.summary.critico})`}
               tone="red"
-            />
-            <FilterChip
-              href={buildGapFilterHref(currentParams, 'unassigned', 'true', { toggle: true })}
-              active={unassignedOnly}
-              label="Sin owner"
-              tone="amber"
             />
             <FilterChip
               href={buildGapFilterHref(currentParams, 'overdue', 'true', { toggle: true })}
@@ -616,11 +398,11 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
             />
           </FilterGroup>
 
-          <FilterGroup label="Bloqueos operativos">
+          <FilterGroup label="Qué les falta">
             <FilterChip
               href={buildGapFilterHref(currentParams, 'unassigned', 'true', { toggle: true })}
               active={unassignedOnly}
-              label={`Sin owner (${unassignedCount})`}
+              label={`Sin responsable (${unassignedCount})`}
               tone="amber"
             />
             <FilterChip
@@ -663,7 +445,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
             <FilterChip
               href={buildGapViewHref(currentParams, 'hybrid')}
               active={viewMode === 'hybrid'}
-              label="Híbrida"
+              label="Grupos y lista"
             />
             <FilterChip
               href={buildGapViewHref(currentParams, 'groups')}
@@ -673,32 +455,9 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
             <FilterChip
               href={buildGapViewHref(currentParams, 'detail')}
               active={viewMode === 'detail'}
-              label="Detalle"
+              label="Lista"
             />
           </FilterGroup>
-
-          <div className="grid gap-3 md:grid-cols-4">
-            <MiniCard
-              label="Bloqueos"
-              value={String(operationalBlockerCount)}
-              detail="Owner, fecha o vencimiento"
-            />
-            <MiniCard
-              label="Sin owner"
-              value={String(unassignedCount)}
-              detail="Requieren responsable"
-            />
-            <MiniCard
-              label="Sin fecha"
-              value={String(noDueDateCount)}
-              detail="Planificación incompleta"
-            />
-            <MiniCard
-              label="Vence pronto"
-              value={String(dueSoonCount)}
-              detail="≤ 7 días y no vencido"
-            />
-          </div>
         </div>
       </section>
 
@@ -706,14 +465,16 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
         <section className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
           <div className="px-5 py-4 border-b border-ltb bg-ltcard2">
             <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-              Grupos de trabajo detectados
+              Gaps agrupados · los críticos primero
             </h2>
           </div>
           <div className="p-5 space-y-4">
             <div className="rounded-[12px] border border-ltb bg-ltbg px-4 py-3">
               <p className="font-sora text-[12px] text-ltt2">
-                Mostrando <span className="font-semibold text-ltt">{filteredGroups.length}</span> grupos derivados de{' '}
-                <span className="font-semibold text-ltt">{filteredGaps.length}</span> gaps filtrados.
+                {filteredGroups.length > 12 ? 'Los 12 primeros de ' : ''}
+                <span className="font-semibold text-ltt">{filteredGroups.length}</span>{' '}
+                {filteredGroups.length === 1 ? 'grupo' : 'grupos'}, a partir de{' '}
+                <span className="font-semibold text-ltt">{filteredGaps.length}</span> {filteredGaps.length === 1 ? 'gap' : 'gaps'}.
               </p>
             </div>
             {filteredGroups.length === 0 ? (
@@ -743,7 +504,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
         <section className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
           <div className="px-5 py-4 border-b border-ltb bg-ltcard2">
             <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-              Cola unificada de gaps
+              Lista de gaps · los críticos primero
             </h2>
           </div>
           <BulkSelectionQueue
@@ -768,7 +529,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
             Caducidades próximas
           </h2>
           <span className="font-plex text-[10px] uppercase tracking-[0.8px] px-2 py-1 rounded-full bg-[#f4f0fb] text-[#6b3bbf] border border-[#c2a8e8]">
-            {data.caducities.length} evidencias
+            {plural(data.caducities.length, 'evidencia', 'evidencias')}
           </span>
         </div>
         <div className="p-5">
@@ -782,9 +543,9 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
           ) : (
             <div className="space-y-5">
               <div className="rounded-[12px] border border-[#d9d1ef] bg-[#faf7ff] p-4">
-                <p className="font-sora text-[13px] font-semibold text-ltt">Capa preventiva separada de la cola correctiva</p>
+                <p className="font-sora text-[13px] font-semibold text-ltt">Todavía no son gaps</p>
                 <p className="font-sora text-[12px] text-ltt2 mt-2">
-                  Estas evidencias todavía no son un gap correctivo estructural, pero sí un foco de seguimiento inmediato para evitar incumplimientos, caducidades críticas o bloqueos de revisión.
+                  Son evidencias que caducan pronto o acaban de caducar. Renuévalas a tiempo para que no se conviertan en un gap.
                 </p>
               </div>
 
@@ -840,7 +601,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
                       <p className="font-sora text-[14px] font-semibold text-ltt leading-[1.35]">{gap.title}</p>
                       <p className="font-sora text-[12px] text-ltt2 mt-2">{gap.context_label}</p>
                       <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm mt-2">
-                        {gap.system_name} · {gap.source_ref} · {gap.owner_name ?? 'Sin owner'}
+                        {gap.system_name} · {gap.source_ref} · {gap.owner_name ?? 'Sin responsable'}
                       </p>
                     </div>
                     <div className="shrink-0 flex flex-col items-end gap-2">
@@ -864,7 +625,7 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
                     </div>
                     <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
                       <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Responsable</p>
-                      <p className="font-sora text-[12px] font-medium text-ltt mt-1">{gap.owner_name ?? 'Sin owner'}</p>
+                      <p className="font-sora text-[12px] font-medium text-ltt mt-1">{gap.owner_name ?? 'Sin responsable'}</p>
                     </div>
                     <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
                       <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Fecha límite</p>
@@ -911,6 +672,160 @@ export default async function GapsPage({ searchParams }: GapsPageProps) {
               ))}
               </div>
             </div>
+          )}
+        </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <KpiCard
+          label="Gaps normativos"
+          value={String(data.summary.by_layer.normativo)}
+          detail="Tipo A · acción inmediata"
+          accent="red"
+          Icon={FileWarning}
+        />
+        <KpiCard
+          label="Gaps FMEA"
+          value={String(data.summary.by_layer.fmea)}
+          detail="Severidad 7 o más sin tratamiento"
+          accent="amber"
+          Icon={AlertTriangle}
+        />
+        <KpiCard
+          label="Controles pendientes"
+          value={String(data.summary.by_layer.control)}
+          detail="Mitigaciones sin cierre completo"
+          accent="cyan"
+          Icon={ShieldAlert}
+        />
+        <KpiCard
+          label="Declaración"
+          value={String(data.summary.by_layer.soa)}
+          detail="Controles aplicables sin implantar"
+          accent="cyan"
+          Icon={ShieldCheck}
+        />
+        <KpiCard
+          label="Caducidades"
+          value={String(data.summary.by_layer.caducidad)}
+          detail="Evidencias en ventana de 30 días"
+          accent="green"
+          Icon={CalendarClock}
+        />
+      </section>
+
+      <section className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
+        <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center gap-2">
+          <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
+            Exposición por sistema
+          </h2>
+          <div className="relative group">
+            <Info size={13} className="text-lttm cursor-help" />
+            <div className="absolute left-0 top-full mt-2 z-[60] hidden group-hover:block w-[280px] rounded-[10px] border border-ltb bg-ltcard shadow-[0_4px_20px_rgba(0,0,0,0.12)] p-3 pointer-events-none">
+              <p className="font-plex text-[9.5px] uppercase tracking-[0.7px] text-lttm mb-2">Cómo se calcula</p>
+              <div className="space-y-1.5 font-sora text-[11px] text-ltt2">
+                <div className="flex items-start gap-2">
+                  <span className="shrink-0 font-plex text-[9px] uppercase tracking-[0.5px] px-1.5 py-0.5 rounded bg-red-dim text-re border border-reb">Correctiva</span>
+                  <span>Gaps normativos críticos ×15 (máx 45) + altos ×8 (máx 24) + controles pendientes ×3 (máx 15)</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="shrink-0 font-plex text-[9px] uppercase tracking-[0.5px] px-1.5 py-0.5 rounded bg-ordim text-or border border-orb">FMEA</span>
+                  <span>Modos S=9 ×15 + S=8 ×8 + S=7 ×4 (máx 60)</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="shrink-0 font-plex text-[9px] uppercase tracking-[0.5px] px-1.5 py-0.5 rounded bg-[#f4f0fb] text-[#6b3bbf] border border-[#c2a8e8]">Preventiva</span>
+                  <span>Evidencias expiradas ×5 + ≤14d ×5 + 15-30d ×2 (máx 15)</span>
+                </div>
+                <p className="text-lttm mt-1 pt-1 border-t border-ltb">Suma de las tres, con un máximo de 100.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="p-5 flex flex-col gap-4">
+          <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm">
+            Índice de exposición por sistema · menor es mejor
+          </p>
+          {data.exposure.length === 0 ? (
+            <div className="rounded-[12px] border border-dashed border-ltb bg-ltbg p-5">
+              <p className="font-sora text-[13px] font-semibold text-ltt">Sin exposición agregada todavía</p>
+              <p className="font-sora text-[12px] text-ltt2 mt-2">
+                Cuando existan gaps abiertos o caducidades próximas, aquí aparecerá el índice de exposición por sistema.
+              </p>
+            </div>
+          ) : (
+            data.exposure.slice(0, 6).map((row) => (
+              <Link
+                key={row.system_id}
+                href={`/inventario/${row.system_id}`}
+                className="rounded-[12px] border border-ltb bg-ltbg px-4 py-3 hover:border-cyan-border hover:shadow-[0_4px_16px_rgba(0,173,239,0.08)] transition-all"
+              >
+                <div className="flex items-center justify-between gap-3 mb-2">
+                  <div>
+                    <p className="font-sora text-[13px] font-semibold text-ltt">{row.system_name}</p>
+                    <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm mt-1">{row.system_code}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {row.current_zone ? (
+                      <span className={`font-plex text-[10px] uppercase tracking-[0.7px] px-2 py-1 rounded-full border ${ZONE_META[row.current_zone] ?? 'bg-ltcard text-lttm border-ltb'}`}>
+                        {ZONE_LABELS[row.current_zone] ?? row.current_zone}
+                      </span>
+                    ) : null}
+                    <span
+                      className={`font-sora font-bold text-[26px] ${
+                        row.exposure_score >= 70
+                          ? 'text-re'
+                          : row.exposure_score >= 40
+                            ? 'text-or'
+                            : row.exposure_score >= 20
+                              ? 'text-brand-cyan'
+                              : 'text-gr'
+                      }`}
+                    >
+                      {row.exposure_score}
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[#d9e6f4] overflow-hidden">
+                  <div
+                    className={`h-full rounded-full relative overflow-hidden ${
+                      row.exposure_score >= 70
+                        ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171]'
+                        : row.exposure_score >= 40
+                          ? 'bg-gradient-to-r from-[#d97706] to-[#fb923c]'
+                          : row.exposure_score >= 20
+                            ? 'bg-gradient-to-r from-brand-cyan to-[#33c3f5]'
+                            : 'bg-gradient-to-r from-[#16a34a] to-[#4ade80]'
+                    }`}
+                    style={{ width: `${row.exposure_score}%` }}
+                  >
+                    <span className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.35),transparent)] animate-[shimmer_2.4s_infinite]" />
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
+                  <p className="font-sora text-[12px] text-lttm">
+                    {row.gaps_normativo_count} normativos · {row.gaps_fmea_count} FMEA · {row.gaps_control_count} controles · {row.gaps_soa_count} de la Declaración · {row.gaps_caducidad_count} caducidades
+                  </p>
+                  <p className="font-sora text-[12px] text-brand-cyan inline-flex items-center gap-1">
+                    Abrir sistema
+                    <ArrowRight size={13} />
+                  </p>
+                </div>
+                <div className="grid gap-2 md:grid-cols-3 mt-3">
+                  <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
+                    <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Presión correctiva</p>
+                    <p className="font-sora text-[12px] font-medium text-ltt mt-1">{row.corrective_pressure}</p>
+                  </div>
+                  <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
+                    <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Riesgo activo</p>
+                    <p className="font-sora text-[12px] font-medium text-ltt mt-1">{row.active_risk_pressure}</p>
+                  </div>
+                  <div className="rounded-[10px] border border-ltb bg-ltcard px-3 py-2">
+                    <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Presión preventiva</p>
+                    <p className="font-sora text-[12px] font-medium text-ltt mt-1">{row.preventive_pressure}</p>
+                  </div>
+                </div>
+              </Link>
+            ))
           )}
         </div>
       </section>
@@ -1103,7 +1018,7 @@ function GapGroupCard({
                   {SEVERITY_META[group.severity_max].label}
                 </span>
                 <span className="font-plex text-[10px] uppercase tracking-[0.7px] px-2 py-1 rounded-full border border-ltb bg-ltbg text-lttm">
-                  {group.items_count} gaps
+                  {plural(group.items_count, 'gap', 'gaps')}
                 </span>
               </div>
               <p className="font-sora text-[14px] font-semibold text-ltt leading-[1.35]">{group.title}</p>
@@ -1122,7 +1037,7 @@ function GapGroupCard({
             <div className="rounded-[10px] border border-ltb bg-ltbg px-3 py-2">
               <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Responsable sugerido</p>
               <p className="font-sora text-[12px] font-medium text-ltt mt-1">
-                {group.owner_hint ?? 'Sin owner dominante'}
+                {group.owner_hint ?? 'Sin responsable principal'}
               </p>
             </div>
             <div className="rounded-[10px] border border-ltb bg-ltbg px-3 py-2">

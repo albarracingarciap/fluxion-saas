@@ -1,6 +1,6 @@
 ---
 id: NEG-VISION
-titulo: Visión general de Fluxion
+titulo: Visión general de CompaaS IA
 tipo: negocio
 modulo: transversal
 audiencia: comercial
@@ -17,16 +17,16 @@ fuente:
   - recursos/baseline/rag_corpus.manifest.json
 ---
 
-# Visión general de Fluxion
+# Visión general de CompaaS IA
 
-Fluxion es una plataforma de gobernanza y gestión de riesgos de la inteligencia artificial. Permite a
+CompaaS IA es una plataforma de gobernanza y gestión de riesgos de la inteligencia artificial. Permite a
 una organización saber qué [sistemas de IA](../glosario.md#sistema-de-ia) tiene, qué le exige la
 normativa por cada uno, qué riesgos presentan, qué está haciendo para tratarlos y con qué
 [evidencias](../glosario.md#evidencia) lo demuestra.
 
 ## Propósito
 
-Fluxion reúne en un solo lugar el ciclo completo de cumplimiento de la IA:
+CompaaS IA reúne en un solo lugar el ciclo completo de cumplimiento de la IA:
 - El [inventario de sistemas de IA](../glosario.md#inventario-de-sistemas-de-ia).
 - La [clasificación AI Act](../glosario.md#clasificación-ai-act) y las
   [obligaciones](../glosario.md#obligación) que se derivan de ella.
@@ -50,25 +50,25 @@ controles justificados e información documentada. Sin una herramienta, ese trab
 repartido en hojas de cálculo, documentos sueltos y correos, y aparecen cuatro problemas:
 
 - **Falta de visibilidad:** no se sabe con certeza cuántos sistemas de IA hay ni cuáles son de alto
-  riesgo. Fluxion mantiene el inventario y puede detectar automáticamente sistemas no declarados (con
+  riesgo. CompaaS IA mantiene el inventario y puede detectar automáticamente sistemas no declarados (con
   el módulo [Descubrimiento de inventario](../glosario.md#descubrimiento-de-inventario)).
 - **Obligaciones sin aterrizar:** pasar del texto del Reglamento a qué hay que hacer en cada sistema es
-  laborioso. Fluxion propone la clasificación y las obligaciones aplicables a partir de los datos del
+  laborioso. CompaaS IA propone la clasificación y las obligaciones aplicables a partir de los datos del
   sistema, y una persona las revisa.
-- **Evaluación de riesgos sin método común:** cada equipo valora el riesgo a su manera. Fluxion parte
+- **Evaluación de riesgos sin método común:** cada equipo valora el riesgo a su manera. CompaaS IA parte
   de un [catálogo de tablas básicas](../glosario.md#catálogo-de-tablas-básicas) con cientos de
   [modos de fallo](../glosario.md#modo-de-fallo) y escalas fijas, y calcula una
   [zona de riesgo](../glosario.md#zona-de-riesgo) comparable entre sistemas.
 - **Trazabilidad para auditoría:** demostrar ante un auditor o una autoridad qué se decidió, quién y
-  con qué prueba exige reconstruir el histórico. En Fluxion cada decisión queda versionada, con su
+  con qué prueba exige reconstruir el histórico. En CompaaS IA cada decisión queda versionada, con su
   aprobación, sus evidencias e [instantáneas](../glosario.md#instantánea) fechadas.
 
 ## Roles
 
-Fluxion distingue diez [roles](../glosario.md#rol). El detalle está en
+CompaaS IA distingue diez [roles](../glosario.md#rol). El detalle está en
 [Plataforma](plataforma.md#roles).
 
-| Rol | Responsabilidad en Fluxion |
+| Rol | Responsabilidad en CompaaS IA |
 |---|---|
 | Administrador | Configura la organización, gestiona miembros, roles y módulos |
 | Responsable del SGAI | Coordina el ciclo de gobernanza de la IA |
@@ -105,13 +105,13 @@ flujos de aprobación. Hasta completar el onboarding, la aplicación no deja con
 **1. Alta y clasificación de cada sistema.**
 - El sistema se registra con un asistente por pasos, o se incorpora desde un
   [sistema detectado](../glosario.md#sistema-detectado-pendiente-de-alta).
-- Fluxion propone su [nivel de riesgo AI Act](../glosario.md#nivel-de-riesgo-ai-act). Una persona lo
+- CompaaS IA propone su [nivel de riesgo AI Act](../glosario.md#nivel-de-riesgo-ai-act). Una persona lo
   confirma.
 - Del nivel de riesgo y del [rol en la cadena de valor](../glosario.md#rol-en-la-cadena-de-valor) salen
   las obligaciones aplicables, cada una con su artículo.
 
 **2. Evaluación y tratamiento del riesgo.**
-- Fluxion activa en el sistema los modos de fallo que le aplican y los
+- CompaaS IA activa en el sistema los modos de fallo que le aplican y los
   [prioriza](../glosario.md#priorización).
 - El equipo evalúa cada modo priorizado (ocurrencia, detectabilidad y severidad) y de ahí resulta la
   zona de riesgo del sistema. Nunca queda por debajo del [suelo AI Act](../glosario.md#suelo-ai-act).
@@ -131,7 +131,7 @@ flujos de aprobación. Hasta completar el onboarding, la aplicación no deja con
 
 **4. Nivel organización.**
 - Se elabora la Declaración de Aplicabilidad ISO 42001 a partir de las evaluaciones de impacto
-  aprobadas: Fluxion no la propone sin al menos una aprobada.
+  aprobadas: CompaaS IA no la propone sin al menos una aprobada.
 - El [análisis de brechas](../glosario.md#brecha) muestra en un solo lugar lo que falta: obligaciones
   sin cubrir, riesgos sin tratar, controles sin implantar y evidencias caducadas.
 
@@ -153,7 +153,7 @@ preguntas sobre la normativa y los sistemas de la organización, apoyándose en 
 
 ## Relación normativa
 
-| Norma | Referencia | Qué cubre Fluxion |
+| Norma | Referencia | Qué cubre CompaaS IA |
 |---|---|---|
 | AI Act | Art. 5, 6, 50 y Anexo III | Clasificación del sistema por nivel de riesgo |
 | AI Act | Art. 3.3 a 3.7 | Rol de la organización en la cadena de valor, que determina las obligaciones |
@@ -171,7 +171,7 @@ preguntas sobre la normativa y los sistemas de la organización, apoyándose en 
 | RGPD | Art. 35 | Evaluación de impacto relativa a la protección de datos (DPIA) |
 
 El corpus normativo del Asistente SGAI incluye además el MDR, el IVDR, DORA, el ENS y las guías de la
-AESIA. Esas normas no tienen hoy un flujo de cumplimiento propio en Fluxion.
+AESIA. Esas normas no tienen hoy un flujo de cumplimiento propio en CompaaS IA.
 
 > TODO: confirmar qué marcos, además del AI Act y de ISO/IEC 42001, se presentan comercialmente como
 > cubiertos. En la organización se pueden declarar como [marcos aplicables](../glosario.md#marco-aplicable),

@@ -316,7 +316,7 @@ export default function ObligacionEvidenciaPage() {
             <table className="w-full text-left">
               <thead className="bg-ltcard3 border-b border-ltb font-plex text-[10.5px] uppercase tracking-wider text-lttm">
                 <tr>
-                  <th className="px-5 py-3 font-medium w-[120px]">Framework</th>
+                  <th className="px-5 py-3 font-medium w-[120px]">Marco</th>
                   <th className="px-5 py-3 font-medium">Obligación</th>
                   <th className="px-5 py-3 font-medium">Tipo de Evidencia</th>
                   <th className="px-5 py-3 font-medium w-[130px]">Nivel</th>

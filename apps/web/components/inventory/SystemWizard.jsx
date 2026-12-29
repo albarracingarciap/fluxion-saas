@@ -598,7 +598,7 @@ function LivePreview({f,step,analysing,mode,preliminaryLabel}){
             <div className="p-sec">Madurez ISO 42001</div>
             <div className="iso-gauge">
               <div className="iso-hd">
-                <div className="iso-ttl">Score de gobierno IA</div>
+                <div className="iso-ttl">Puntuación de gobierno de IA</div>
                 <div className="iso-pct" style={{color:isoColor}}>{iso.score}%</div>
               </div>
               <div className="iso-bar"><div className="iso-fill" style={{width:`${iso.score}%`}}/></div>
@@ -980,7 +980,7 @@ function Step5({f,set,cbToggle}){return(<>
     </div>
   )}
   <div className="field">
-    <Lbl>Frameworks y librerías principales</Lbl>
+    <Lbl>Librerías de IA principales</Lbl>
     <input className="inp" placeholder="ej. PyTorch 2.1, scikit-learn 1.3, LangChain, FastAPI..." value={f.frameworks} onChange={e=>set("frameworks",e.target.value)}/>
   </div>
   <Toggle on={f.hasFineTuning} onToggle={()=>set("hasFineTuning",!f.hasFineTuning)}
@@ -1028,7 +1028,7 @@ function Step5({f,set,cbToggle}){return(<>
 function Step6({f,set}){return(<>
   <div className="field-row fr2">
     <div className="field">
-      <Lbl req tags={["aiact","iso"]}>Responsable del sistema IA (AI Owner)</Lbl>
+      <Lbl req tags={["aiact","iso"]}>Responsable indicado en la ficha</Lbl>
       <input className="inp" placeholder="Nombre y apellidos" value={f.aiOwner} onChange={e=>set("aiOwner",e.target.value)}/>
     </div>
     <div className="field">

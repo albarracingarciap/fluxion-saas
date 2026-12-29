@@ -15,7 +15,7 @@ fuente:
 # Catálogo de tablas básicas
 
 Página de entrada al [catálogo de tablas básicas](../glosario.md#catálogo-de-tablas-básicas): los datos
-de referencia con los que trabaja Fluxion.
+de referencia con los que trabaja CompaaS IA.
 
 ## Propósito
 
@@ -33,8 +33,8 @@ Dar acceso a cada tabla del catálogo y a sus relaciones. La vista se titula **C
 | Todos los roles | Sí | Navegar |
 
 Hoy hay un único catálogo, común a todas las organizaciones: el
-[catálogo estándar de Fluxion](../glosario.md#catálogo-estándar-de-fluxion). Lo modifica solo la
-administración de la plataforma (`profiles.platform_role` = `platform_admin`, equipo de Fluxion); el resto
+[catálogo estándar de CompaaS IA](../glosario.md#catálogo-estándar-de-compaas-ia). Lo modifica solo la
+administración de la plataforma (`profiles.platform_role` = `platform_admin`, equipo de CompaaS IA); el resto
 de roles lo consultan. Cada acción de escritura lo comprueba en el servidor (`lib/auth/platform.ts`) y las
 vistas ocultan los botones de alta, edición y borrado (`canEditCatalogs`).
 

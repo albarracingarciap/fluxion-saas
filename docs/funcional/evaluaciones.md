@@ -48,7 +48,7 @@ cada sistema, qué requiere atención inmediata y cuál es el siguiente paso.
 Número de sistemas en cada [zona de riesgo](../glosario.md#zona-de-riesgo), según su evaluación más
 reciente. Solo aparece si algún sistema está evaluado.
 
-### Pipeline de evaluaciones
+### Evaluaciones por sistema
 
 Una fila por sistema, sin filtros ni paginación. El orden prioriza los sistemas con modos de severidad 9,
 los planes vencidos y las segundas revisiones pendientes.
@@ -59,10 +59,10 @@ los planes vencidos y las segundas revisiones pendientes.
 | Etapa | El [paso del recorrido](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado) y, detrás, el punto del ciclo: Plan en borrador · Plan en aprobación · FMEA en borrador · FMEA en revisión · Plan en ejecución · Evaluación vigente · Pendiente de iniciar · Sin cola priorizada. Por ejemplo, «Paso 5 de 7 · Tratar · Plan en ejecución» |
 | Cola | Número de modos prioritarios y en observación |
 | Etiquetas | Vencido · zona · zona objetivo del plan · número de tareas |
-| **FMEA** | Versión y estado, o «Sin iniciar» |
+| **Análisis de modos de fallo** | Versión y estado, o «Sin iniciar» |
 | **Pendientes** | Ítems pendientes y pospuestos |
 | **2ª revisión** | Ítems pendientes de segunda revisión |
-| **Deadline** | Fecha límite del plan, «Vencido» o «Sin plan» |
+| **Fecha límite del plan** | Fecha límite del plan, «Vencido» o «Sin plan» |
 | **Última actividad** | Última modificación de la evaluación o del plan |
 | Acción | Abrir plan · Continuar FMEA · Ver evaluación · Iniciar FMEA · Abrir sistema |
 
@@ -89,14 +89,13 @@ los sistemas retirados. Si no falta nada: **Todos los sistemas están al día**.
 > - Los modos de severidad 9 se cuentan también en ítems pendientes. El guardado automático de la
 >   evaluación les da una severidad sugerida, y eso puede disparar «Zona I» sin que nadie haya evaluado.
 > - **2ª revisión** incluye las rechazadas y las de evaluaciones antiguas.
-> - El estado del FMEA se muestra en inglés (`draft`, `in_review`).
 
 ## Acciones
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | Pulsar una fila o su acción | Todos | Navega al plan, a la [Evaluación FMEA](fmea-evaluacion.md), al inicio del FMEA o a la [Ficha del sistema](ficha-sistema.md) | — |
-| **Ver inventario** / **Dashboard global** | Todos | Navegación | — |
+| **Ver sistemas** / **Ir a Inicio** | Todos | Navegación | — |
 
 ## Validaciones
 

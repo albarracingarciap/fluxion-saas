@@ -7,7 +7,10 @@ import { ChevronLeft, ChevronRight, FileDown, RefreshCw, Search, X } from 'lucid
 
 import { getZoneClasses, getZoneLabel, type FmeaZone } from '@/lib/fmea/domain'
 import type { TreatmentPlanStatus, TreatmentApprovalLevel } from '@/lib/fmea/treatment-plan'
-import type { TreatmentPlanListRow, DeadlineBucket } from '@/lib/treatment-plans/data'
+import type { TreatmentPlanListRow, DeadlineBucket, PendingReviewAction } from '@/lib/treatment-plans/data'
+import { reviewsForPlans } from '@/lib/treatment-plans/reviews'
+import { AI_ACT_RISK_LABEL } from '@/lib/treatment-plans/labels'
+import { PendingReviewsList } from './pending-reviews-list'
 import { exportTreatmentPlansCsv } from '@/lib/treatment-plans/csv'
 
 const PAGE_SIZE = 30
@@ -49,12 +52,12 @@ const DEADLINE_BUCKET_LABEL: Record<DeadlineBucket, string> = {
 }
 
 const SORT_LABEL: Record<SortKey, string> = {
-  deadline_asc:  'Deadline ↑',
-  deadline_desc: 'Deadline ↓',
-  progress_desc: 'Progreso ↓',
-  progress_asc:  'Progreso ↑',
-  created_desc:  'Creación ↓',
-  updated_desc:  'Actualización ↓',
+  deadline_asc:  'Fecha límite: antes primero',
+  deadline_desc: 'Fecha límite: después primero',
+  progress_desc: 'Más avanzados primero',
+  progress_asc:  'Menos avanzados primero',
+  created_desc:  'Creados hace menos',
+  updated_desc:  'Actualizados hace menos',
 }
 
 type Member = { id: string; full_name: string }
@@ -64,6 +67,8 @@ type Props = {
   plans: TreatmentPlanListRow[]
   systems: SystemOption[]
   members: Member[]
+  /** Acciones con la revisión vencida o a 30 días. Solo llegan con el filtro de revisiones. */
+  reviewActions: PendingReviewAction[]
 }
 
 function parseMulti(value: string | null): string[] {
@@ -71,7 +76,7 @@ function parseMulti(value: string | null): string[] {
   return value.split(',').map((v) => v.trim()).filter(Boolean)
 }
 
-export function PlansViewClient({ plans, systems, members }: Props) {
+export function PlansViewClient({ plans, systems, members, reviewActions }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [, startTransition] = useTransition()
@@ -170,8 +175,6 @@ export function PlansViewClient({ plans, systems, members }: Props) {
       )
     }
 
-    if (pendingReviewsOnly) rows = rows.filter((r) => r.pending_reviews_count > 0)
-
     const sorted = [...rows].sort((a, b) => {
       switch (sort) {
         case 'deadline_asc':
@@ -193,7 +196,7 @@ export function PlansViewClient({ plans, systems, members }: Props) {
 
     void today
     return sorted
-  }, [plans, statuses, zones, approvalLevels, systemId, approverId, deadlineBucket, q, sort, pendingReviewsOnly])
+  }, [plans, statuses, zones, approvalLevels, systemId, approverId, deadlineBucket, q, sort])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
@@ -208,8 +211,9 @@ export function PlansViewClient({ plans, systems, members }: Props) {
     deadlineBucket !== null ||
     systemId !== '' ||
     approverId !== '' ||
-    q.trim() !== '' ||
-    pendingReviewsOnly
+    q.trim() !== ''
+
+  const visibleReviews = reviewsForPlans(reviewActions, plans, filtered, hasFilters)
 
   return (
     <>
@@ -277,7 +281,7 @@ export function PlansViewClient({ plans, systems, members }: Props) {
             )}
           </button>
 
-          {hasFilters && (
+          {(hasFilters || pendingReviewsOnly) && (
             <button
               type="button"
               onClick={clearAll}
@@ -343,7 +347,7 @@ export function PlansViewClient({ plans, systems, members }: Props) {
 
           <FilterGroup label="Revisiones">
             <FilterChip
-              label="Con revisiones"
+              label="Pendientes de revisar"
               active={pendingReviewsOnly}
               tone="or"
               icon={<RefreshCw size={10} />}
@@ -353,7 +357,9 @@ export function PlansViewClient({ plans, systems, members }: Props) {
         </div>
       </section>
 
-      {filtered.length === 0 ? (
+      {pendingReviewsOnly ? (
+        <PendingReviewsList actions={visibleReviews} filtered={hasFilters} />
+      ) : filtered.length === 0 ? (
         <div className="rounded-[12px] border border-ltb bg-ltcard p-10 text-center shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
           <h2 className="font-sora font-bold text-[22px] text-ltt mb-2">
             Ningún plan coincide con los filtros aplicados
@@ -372,7 +378,7 @@ export function PlansViewClient({ plans, systems, members }: Props) {
                   <Th className="w-[11%]">Plan</Th>
                   <Th className="w-[11%]">Estado</Th>
                   <Th className="w-[12%]">Zona / modos</Th>
-                  <Th className="w-[12%]">Owner / Aprobación</Th>
+                  <Th className="w-[12%]">Responsable / Aprobación</Th>
                   <Th className="w-[14%]">Progreso</Th>
                   <Th className="w-[16%]">Fecha límite</Th>
                 </tr>
@@ -440,7 +446,7 @@ function PlanRow({
   const statusMeta = STATUS_META[plan.status]
   const href = `/inventario/${plan.system_id}/fmea/${plan.evaluation_id}/plan`
   const aiActLabel = plan.system_aiact_risk_level
-    ? plan.system_aiact_risk_level.replaceAll('_', ' ')
+    ? AI_ACT_RISK_LABEL[plan.system_aiact_risk_level] ?? plan.system_aiact_risk_level.replaceAll('_', ' ')
     : null
 
   return (
@@ -485,12 +491,12 @@ function PlanRow({
           <div className="mt-1.5 flex flex-wrap gap-1">
             {plan.modes_count_zone_i > 0 && (
               <span className="inline-flex items-center px-1.5 py-0.5 rounded-[5px] border border-reb bg-red-dim font-plex text-[9.5px] uppercase tracking-[1px] text-re">
-                Z1: {plan.modes_count_zone_i}
+                Zona I: {plan.modes_count_zone_i}
               </span>
             )}
             {plan.modes_count_zone_ii > 0 && (
               <span className="inline-flex items-center px-1.5 py-0.5 rounded-[5px] border border-orb bg-ordim font-plex text-[9.5px] uppercase tracking-[1px] text-or">
-                Z2: {plan.modes_count_zone_ii}
+                Zona II: {plan.modes_count_zone_ii}
               </span>
             )}
           </div>
@@ -498,7 +504,7 @@ function PlanRow({
       </td>
       <td className="px-4 py-3 align-top">
         <div className="font-sora text-[12.5px] text-ltt leading-snug">
-          {dominantOwnerName ?? <span className="text-lttm">Sin owner asignado</span>}
+          {dominantOwnerName ?? <span className="text-lttm">Sin responsable</span>}
         </div>
         <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mt-0.5">
           {APPROVAL_LEVEL_LABEL[plan.approval_level]}
@@ -531,9 +537,11 @@ function PlanRow({
       </td>
       <td className="px-4 py-3 align-top">
         <div className={`font-sora text-[13px] ${plan.is_overdue ? 'text-re font-semibold' : 'text-ltt'}`}>
-          {plan.deadline}
+          {plan.deadline
+            ? new Date(`${plan.deadline}T00:00:00`).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+            : 'Sin fecha'}
         </div>
-        {plan.days_to_deadline !== null && (
+        {plan.days_to_deadline !== null && (plan.is_overdue || plan.days_to_deadline >= 0) && (
           <div
             className={`font-plex text-[10px] uppercase tracking-[1px] mt-0.5 ${
               plan.is_overdue

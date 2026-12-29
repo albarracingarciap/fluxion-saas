@@ -260,7 +260,7 @@ export function ExpedienteClient({ doc, renders, templates, templateKey, aiSyste
         )}
         <p className="font-sora text-[12.5px] text-lttm mt-2 max-w-2xl">
           Está organizado por los epígrafes de la norma, no por las pantallas de
-          Fluxion, para que lo que falte se pueda citar por su número.
+          CompaaS IA, para que lo que falte se pueda citar por su número.
         </p>
       </div>
 

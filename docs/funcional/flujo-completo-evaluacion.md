@@ -68,7 +68,7 @@ fuente:
 
 # Flujo completo, del onboarding al sistema evaluado
 
-Recorrido de punta a punta por Fluxion: desde que una organización se registra hasta que uno o varios
+Recorrido de punta a punta por CompaaS IA: desde que una organización se registra hasta que uno o varios
 [sistemas de IA](../glosario.md#sistema-de-ia) quedan evaluados frente al AI Act y a ISO/IEC 42001, con
 el circuito de aprobaciones y de evidencias de cada etapa. Describe el flujo **tal como funciona hoy**,
 señala los huecos (*gaps*) y añade sugerencias y aclaraciones.
@@ -78,7 +78,7 @@ señala los huecos (*gaps*) y añade sugerencias y aclaraciones.
 
 ## Propósito
 
-- Dar a quien configura, da soporte o forma en Fluxion una guía ordenada del trabajo completo, con las
+- Dar a quien configura, da soporte o forma en CompaaS IA una guía ordenada del trabajo completo, con las
   vistas, las acciones y lo que bloquea cada paso.
 - Reunir en un único sitio el circuito de [aprobaciones](../glosario.md#flujos-de-aprobación) y de
   [evidencias](../glosario.md#evidencia), que en la aplicación está repartido entre muchas vistas.
@@ -587,7 +587,7 @@ flowchart LR
    Los [riesgos de negocio](../glosario.md#riesgo-de-negocio) salen del FMEA y se valoran aparte (ver
    [fase 6](#82-riesgos-de-negocio)).
 3. **Evaluar** (**Eval. riesgos**). Para cada modo, [ocurrencia](../glosario.md#ocurrencia-o) y
-   [detectabilidad real](../glosario.md#detectabilidad-real-d_real); Fluxion sugiere la
+   [detectabilidad real](../glosario.md#detectabilidad-real-d_real); CompaaS IA sugiere la
    [severidad actual](../glosario.md#severidad-actual-s_actual). Al entrar, la evaluación indica cuántos
    modos hay y cuántos tienen severidad 8 o más, y ordena por criticidad. Se trabaja por
    [estimación por familia](../glosario.md#estimación-por-familia) por defecto y modo a modo para las
@@ -854,7 +854,7 @@ Transversal: las evidencias se crean en varias fases y se revisan en un único c
 | Acción del plan (fichero o URL) | 5 | Biblioteca (B12), etiqueta `accion-plan` | Pendiente de revisión, con su solicitud abierta; sin política, borrador | Sí, en Aprobaciones |
 | Expediente › **Generar PDF** | 7 | Biblioteca | **Válida** si el expediente está aprobado; si no, pendiente de revisión con su solicitud abierta (sin política, borrador) (B09, B11g) | Solo si el expediente no está aprobado |
 | Informes › **Guardar como evidencia** | 7 | Biblioteca | Pendiente de revisión, con su solicitud de aprobación abierta; sin política, borrador (B11g) | Sí |
-| Brechas › **Guardar snapshot** | 9 | Instantánea (no es evidencia) | — | — |
+| Brechas › **Guardar instantánea** | 9 | Instantánea (no es evidencia) | — | — |
 
 ### 10.2 Ciclo de revisión
 
@@ -944,7 +944,7 @@ flowchart TD
 - **Qué hace:** calcula en cada visita las [brechas](../glosario.md#brecha) de todos los sistemas:
   Obligación sin cubrir, Riesgo sin tratar, Control sin implantar y Evidencia caducada.
 - **Acciones:** **Asignar**, **Crear tarea**, **Excluir** (Brecha asumida o Fuera de alcance, con
-  justificación y caducidad opcional) y **Guardar snapshot**.
+  justificación y caducidad opcional) y **Guardar instantánea**.
 - **Cierre:** una brecha se cierra resolviendo su origen (obligación, plan, evidencia), no desde esta
   vista.
 
@@ -959,7 +959,7 @@ flowchart TD
 
 ### 11.3 Cláusulas del sistema de gestión
 
-> **⚠ GAP-31 · ISO/IEC 42001 solo se cubre por el Anexo A.** Fluxion cubre la evaluación de riesgos y su
+> **⚠ GAP-31 · ISO/IEC 42001 solo se cubre por el Anexo A.** CompaaS IA cubre la evaluación de riesgos y su
 > tratamiento (§6.1.2, §6.1.3, §8.2, §8.3), la evaluación de impacto (§6.1.4) y la Declaración de
 > Aplicabilidad, pero el resto de requisitos del [SGAI](../glosario.md#sgai-sistema-de-gestión-de-la-ia)
 > no tienen flujo: política de IA, objetivos, competencia, auditoría interna, revisión por la dirección y
@@ -1063,7 +1063,7 @@ Resumen de todo lo que se aprueba en el recorrido:
 | 7 · Documentos | Anexo IV, FRIA, DPIA, ficha del modelo | **Generar PDF** | **No** (nace válida) |
 | 7 · Informes | Dossier, registro UE, informe de brechas | **Guardar como evidencia** | Sí |
 | 9 · Declaración | La Declaración aprobada | **Exportar PDF** del navegador; al aprobarse, PDF del hito como evidencia de la organización (B19) | Hito: no (nace válida) |
-| 9 · Brechas | Estado en una fecha | **Guardar snapshot** (instantánea, no evidencia) | — |
+| 9 · Brechas | Estado en una fecha | **Guardar instantánea** (instantánea, no evidencia) | — |
 
 > **⚠ GAP-33 · Las piezas clave no se guardan como evidencia.** ✔ Resuelto en B19 para la evaluación de
 > riesgos y la Declaración: al aprobarse en Flujos de aprobación se genera un PDF inmutable (bucket de
@@ -1166,7 +1166,7 @@ En orden de prioridad.
 - **Disponibilidad.** AISIA, riesgos de negocio y cuestionario preliminar son del módulo Evaluación de
   impacto, y el expediente del módulo Documentación del sistema. Hoy funcionan sin el módulo activo,
   porque el control por módulo no está implementado.
-- **Registro UE.** Fluxion prepara la ficha; la inscripción la hace la organización a mano.
+- **Registro UE.** CompaaS IA prepara la ficha; la inscripción la hace la organización a mano.
 - **Riesgos de negocio** no forman parte de la evaluación regulatoria.
 - **Brechas.** Se calculan en cada visita; una brecha se cierra en su origen.
 

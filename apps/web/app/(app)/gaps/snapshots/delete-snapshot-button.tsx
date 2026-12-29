@@ -35,7 +35,7 @@ export function DeleteSnapshotButton({ snapshotId, snapshotTitle }: Props) {
         type="button"
         onClick={() => setOpen(true)}
         className="w-7 h-7 flex items-center justify-center rounded-[7px] text-lttm hover:text-re hover:bg-redim transition-colors"
-        title="Eliminar snapshot"
+        title="Eliminar instantánea"
       >
         <Trash2 size={13} />
       </button>
@@ -52,7 +52,7 @@ export function DeleteSnapshotButton({ snapshotId, snapshotTitle }: Props) {
               <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <AlertTriangle size={15} className="text-re" />
-                  <p className="font-sora text-[14px] font-semibold text-ltt">Eliminar snapshot</p>
+                  <p className="font-sora text-[14px] font-semibold text-ltt">Eliminar instantánea</p>
                 </div>
                 <button
                   type="button"

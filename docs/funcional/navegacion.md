@@ -29,7 +29,7 @@ ruta propia.
 
 ## Propósito
 
-Dar acceso a todas las áreas de Fluxion y mostrar en todo momento los avisos que requieren atención:
+Dar acceso a todas las áreas de CompaaS IA y mostrar en todo momento los avisos que requieren atención:
 sistemas detectados pendientes, incidentes con plazo, revisiones periódicas y notificaciones.
 
 ## Acceso y permisos

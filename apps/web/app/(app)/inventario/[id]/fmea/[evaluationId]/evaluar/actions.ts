@@ -254,7 +254,7 @@ export async function saveFmeaItem(input: SaveFmeaItemInput) {
       event_summary:
         input.status === 'skipped'
           ? 'Se pospuso un modo de fallo dentro de la evaluación FMEA.'
-          : `Se confirmó un modo de fallo con S_actual ${input.sActual}.`,
+          : `Se confirmó un modo de fallo con severidad actual ${input.sActual}.`,
       actor_user_id: user.id,
       payload: {
         evaluation_id: input.evaluationId,

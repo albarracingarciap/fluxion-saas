@@ -46,7 +46,7 @@ export default async function GapReportSnapshotPage({ params }: GapReportSnapsho
     <GapReportView
       aiSystemId={params.id}
       report={snapshot.payload as GapReportData}
-      titleSuffix="snapshot"
+      titleSuffix="instantánea"
       backHref={`/inventario/${params.id}/gap-report`}
       actions={<GapReportPrintButton />}
     />

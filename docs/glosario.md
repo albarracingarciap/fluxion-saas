@@ -58,10 +58,10 @@ fuente:
 
 # Glosario
 
-Terminología oficial de Fluxion. Toda la documentación usa estos términos y evita los sinónimos marcados como «No usar».
+Terminología oficial de CompaaS IA. Toda la documentación usa estos términos y evita los sinónimos marcados como «No usar».
 
 Cada entrada tiene cinco campos:
-- **Definición:** qué significa en Fluxion.
+- **Definición:** qué significa en CompaaS IA.
 - **No usar:** sinónimos desaconsejados.
 - **En el código:** entidad, tabla o valor donde se refleja. Solo para documentos funcionales y técnicos; en los de negocio no se cita.
 - **Normativa:** referencia al AI Act (Reglamento (UE) 2024/1689) o a ISO/IEC 42001:2023, cuando la relación es directa.
@@ -74,7 +74,7 @@ Los artículos del AI Act se citan según su texto oficial en español. Las clá
 ## 1. Sistema de IA e inventario
 
 ### Sistema de IA
-- **Definición:** sistema basado en máquinas que la organización desarrolla, adquiere o usa y que, a partir de datos de entrada, genera predicciones, contenidos, recomendaciones o decisiones. Es el objeto central de Fluxion: todo lo demás (clasificación, obligaciones, riesgos, evidencias) se refiere a un sistema de IA.
+- **Definición:** sistema basado en máquinas que la organización desarrolla, adquiere o usa y que, a partir de datos de entrada, genera predicciones, contenidos, recomendaciones o decisiones. Es el objeto central de CompaaS IA: todo lo demás (clasificación, obligaciones, riesgos, evidencias) se refiere a un sistema de IA.
 - **No usar:** «modelo» (un sistema puede contener varios modelos), «aplicación IA», «caso de uso», «activo IA».
 - **En el código:** `fluxion.ai_systems`.
 - **Normativa:** AI Act, Art. 3.1 (definición de sistema de IA).
@@ -118,7 +118,7 @@ Los artículos del AI Act se citan según su texto oficial en español. Las clá
 - **En el código:** `fluxion.discovered_assets`, con `status` ∈ `pending`, `linked`, `ignored`.
 
 ### Conector MLflow
-- **Definición:** fuente de Descubrimiento de inventario que lee el registro de modelos de MLflow de la organización y publica en Fluxion los modelos registrados y sus promociones.
+- **Definición:** fuente de Descubrimiento de inventario que lee el registro de modelos de MLflow de la organización y publica en CompaaS IA los modelos registrados y sus promociones.
 - **No usar:** «Conector MLOps».
 - **En el código:** `services/connector-mlflow`; tipo de conexión `mlflow` en `fluxion.connector_connections`.
 
@@ -137,22 +137,22 @@ Los artículos del AI Act se citan según su texto oficial en español. Las clá
 ## 2. Marco normativo y clasificación
 
 ### AI Act
-- **Definición:** Reglamento (UE) 2024/1689 de inteligencia artificial. Es el marco principal de la clasificación y de las obligaciones de Fluxion.
+- **Definición:** Reglamento (UE) 2024/1689 de inteligencia artificial. Es el marco principal de la clasificación y de las obligaciones de CompaaS IA.
 - **No usar:** «Ley de IA» a secas, «RIA».
 - > TODO: confirmar si se prefiere «Reglamento de IA» como nombre en español en los documentos de negocio.
 
 ### ISO/IEC 42001
-- **Definición:** norma internacional de sistemas de gestión de la inteligencia artificial. Fluxion la usa para la Declaración de Aplicabilidad, la evaluación de impacto y el enfoque de gestión de riesgos.
+- **Definición:** norma internacional de sistemas de gestión de la inteligencia artificial. CompaaS IA la usa para la Declaración de Aplicabilidad, la evaluación de impacto y el enfoque de gestión de riesgos.
 - **No usar:** «ISO 42001» sin «IEC» en documentos formales (en la interfaz se admite la forma corta), «la ISO de IA».
 
 ### SGAI (Sistema de gestión de la IA)
-- **Definición:** conjunto de políticas, procesos y responsabilidades con que la organización gobierna sus sistemas de IA. Fluxion es la herramienta que lo soporta.
+- **Definición:** conjunto de políticas, procesos y responsabilidades con que la organización gobierna sus sistemas de IA. CompaaS IA es la herramienta que lo soporta.
 - **No usar:** «AIMS» (salvo entre paréntesis), «sistema de gestión IA» sin artículo.
 - **En el código:** rol `sgai_manager`; Asistente SGAI; vista **ISO 42001 › Sistema de gestión** (`/plantillas/sgai-iso42001`), donde se siguen sus [cláusulas](#cláusula-del-sistema-de-gestión).
 - **Normativa:** ISO/IEC 42001, §4.4.
 
 ### Cláusula del sistema de gestión
-- **Definición:** obligación de ISO/IEC 42001 que se cumple a nivel de organización, no de cada sistema: objetivos (§6.2), evaluación de impacto (§6.1.4), recursos (§7.1), competencia (§7.2), planificación y control operacional (§8.1), evaluación de riesgos (§8.2), seguimiento y medición (§9.1), auditoría interna (§9.2), revisión por la dirección (§9.3) y acción correctiva (§10.2). Cada una tiene estado (**Pendiente**, **En curso** o **Resuelta**), responsable, fecha límite y evidencias; para resolverla hay que explicar cómo se cumple. No se excluye, porque es un requisito de la norma. Fluxion propone resolverla cuando los datos de la aplicación lo acreditan (por ejemplo, §8.2 con la evaluación de riesgos aprobada en todos los sistemas del alcance de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001)) o cuando tiene evidencias válidas de los tipos que pide el catálogo. Se gestiona en **ISO 42001 › Sistema de gestión**.
+- **Definición:** obligación de ISO/IEC 42001 que se cumple a nivel de organización, no de cada sistema: objetivos (§6.2), evaluación de impacto (§6.1.4), recursos (§7.1), competencia (§7.2), planificación y control operacional (§8.1), evaluación de riesgos (§8.2), seguimiento y medición (§9.1), auditoría interna (§9.2), revisión por la dirección (§9.3) y acción correctiva (§10.2). Cada una tiene estado (**Pendiente**, **En curso** o **Resuelta**), responsable, fecha límite y evidencias; para resolverla hay que explicar cómo se cumple. No se excluye, porque es un requisito de la norma. CompaaS IA propone resolverla cuando los datos de la aplicación lo acreditan (por ejemplo, §8.2 con la evaluación de riesgos aprobada en todos los sistemas del alcance de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001)) o cuando tiene evidencias válidas de los tipos que pide el catálogo. Se gestiona en **ISO 42001 › Sistema de gestión**.
 - **No usar:** «control» (reservado para los del Anexo A), «obligación ISO» a secas.
 - **En el código:** catálogo `compliance.obligations` (códigos `ISO42001-6.2`…`ISO42001-10.2`); por organización, `fluxion.organization_obligations` con `status` ∈ `pending`, `in_progress`, `resolved`, y `organization_obligation_evidences`.
 - **Normativa:** ISO/IEC 42001, cláusulas 6 a 10.
@@ -230,7 +230,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **Normativa:** AI Act, Art. 2 y Art. 3.1.
 
 ### Obligación
-- **Definición:** requisito normativo concreto que aplica a un sistema de IA según su clasificación AI Act y el rol de la organización en la cadena de valor: el nivel de riesgo, la categoría GPAI, los supuestos del Art. 50 (cada apartado obliga al proveedor o al responsable del despliegue), la excepción del Art. 6.3 y los supuestos del Art. 27.1. Fluxion lo sugiere y la organización lo acepta, lo resuelve o lo excluye.
+- **Definición:** requisito normativo concreto que aplica a un sistema de IA según su clasificación AI Act y el rol de la organización en la cadena de valor: el nivel de riesgo, la categoría GPAI, los supuestos del Art. 50 (cada apartado obliga al proveedor o al responsable del despliegue), la excepción del Art. 6.3 y los supuestos del Art. 27.1. CompaaS IA lo sugiere y la organización lo acepta, lo resuelve o lo excluye.
 - **Obligación retirada:** obligación del catálogo que ya no se sugiere a ningún sistema, pero se conserva en los sistemas que la tenían (por ejemplo, el Art. 50 sin dividir, sustituido por los Art. 50.1 a 50.4). El catálogo la marca como «Retirada».
 - **No usar:** «requisito» (reservado para el catálogo `compliance.requirements`, sin uso), «deber».
 - **En el código:** catálogo `compliance.obligations` (códigos `AI-ACT-ART…`, `retired_at` para las retiradas); por sistema, `fluxion.system_obligations` con `status` ∈ `suggested`, `pending`, `in_progress`, `resolved`, `blocked`, `excluded`.
@@ -241,12 +241,12 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 ## 3. Riesgo
 
 ### Riesgo
-- **Definición:** en Fluxion, posibilidad de que un sistema de IA cause un daño, medida mediante sus modos de fallo. El riesgo de un sistema se expresa con su zona de riesgo.
+- **Definición:** en CompaaS IA, posibilidad de que un sistema de IA cause un daño, medida mediante sus modos de fallo. El riesgo de un sistema se expresa con su zona de riesgo.
 - **No usar:** «amenaza», «vulnerabilidad» (son tipos de causa, no el riesgo).
 - **Normativa:** AI Act, Art. 3.2 y Art. 9 (sistema de gestión de riesgos); ISO/IEC 42001, §6.1.2.
 
 ### Modo de fallo
-- **Definición:** forma concreta en que un sistema de IA puede fallar y causar daño (por ejemplo, «deriva del modelo» o «inyección de prompts»). Fluxion mantiene un catálogo de modos de fallo y activa en cada sistema los que le aplican.
+- **Definición:** forma concreta en que un sistema de IA puede fallar y causar daño (por ejemplo, «deriva del modelo» o «inyección de prompts»). CompaaS IA mantiene un catálogo de modos de fallo y activa en cada sistema los que le aplican.
 - **No usar:** «riesgo» (un riesgo se materializa a través de uno o varios modos de fallo), «vector de riesgo», «amenaza».
 - **En el código:** catálogo `compliance.failure_modes`; por sistema, `fluxion.system_failure_modes`.
 
@@ -319,7 +319,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** `fmea_items.d_real_value`.
 
 ### Severidad actual (S_actual)
-- **Definición:** gravedad de un modo de fallo en el sistema concreto, evaluada por una persona a partir de la severidad por defecto, la ocurrencia y la detectabilidad real. Escala de 2 a 9. Fluxion sugiere un valor, y apartarse mucho de la severidad por defecto exige justificación.
+- **Definición:** gravedad de un modo de fallo en el sistema concreto, evaluada por una persona a partir de la severidad por defecto, la ocurrencia y la detectabilidad real. Escala de 2 a 9. CompaaS IA sugiere un valor, y apartarse mucho de la severidad por defecto exige justificación.
 - **No usar:** «severidad evaluada», «riesgo actual».
 - **En el código:** `fmea_items.s_actual`; `calculateSuggestedSActual` en `lib/fmea/domain.ts`.
 
@@ -565,7 +565,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** `compliance.evidence_types` (EVT-*); `compliance.obligation_evidence_types.requirement_level`.
 
 ### Brecha
-- **Definición:** carencia detectada en el cumplimiento o en el tratamiento del riesgo de un sistema de IA. Fluxion las calcula automáticamente.
+- **Definición:** carencia detectada en el cumplimiento o en el tratamiento del riesgo de un sistema de IA. CompaaS IA las calcula automáticamente.
 - **Término admitido:** «gap». Es el que usa la interfaz (**Análisis de gaps**, **Gaps excluidos**) y el habitual entre los profesionales con los que trabaja el producto (decisión del 2026-10-21). En la documentación se puede usar cualquiera de los dos.
 - **No usar:** «incumplimiento», «no conformidad» (término de auditoría con otro significado).
 - **En el código:** cálculo en `lib/gaps/data.ts`; decisiones en `fluxion.gap_dispositions`.
@@ -643,7 +643,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 
 ### Aplicabilidad de un documento
 - **Definición:** si un documento del expediente se exige a un sistema y cómo, según el [rol en la cadena de valor](#rol-en-la-cadena-de-valor) de la organización y la clasificación AI Act del sistema (DP-11). Tiene tres modos:
-  - **Se redacta:** Fluxion compone el documento y la organización lo completa, lo aprueba y lo entrega en PDF.
+  - **Se redacta:** CompaaS IA compone el documento y la organización lo completa, lo aprueba y lo entrega en PDF.
   - **[Documentación del proveedor](#documentación-del-proveedor):** el documento no se redacta; se adjunta lo que entrega el proveedor.
   - **No aplica:** el documento no se exige a ese sistema y no se muestra, salvo que ya estuviera redactado.
 
@@ -659,12 +659,12 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **Normativa:** AI Act, Art. 13 (instrucciones de uso), Art. 47 (declaración UE de conformidad) y Art. 49 (registro).
 
 ### Informes del sistema
-- **Definición:** informes que Fluxion componía con los datos de un sistema de IA: el dossier técnico, la ficha para el registro UE y el informe de brechas del sistema. Desde B16 (DP-06) se consolidan: el dossier técnico se retira (su contenido está en la ficha del sistema y en el Anexo IV), la [ficha para el registro UE](#ficha-para-el-registro-ue) es un documento del [expediente documental](#expediente-documental) y el informe de brechas es el análisis de brechas filtrado por el sistema, con su [instantánea](#instantánea). Las instantáneas guardadas antes se conservan.
+- **Definición:** informes que CompaaS IA componía con los datos de un sistema de IA: el dossier técnico, la ficha para el registro UE y el informe de brechas del sistema. Desde B16 (DP-06) se consolidan: el dossier técnico se retira (su contenido está en la ficha del sistema y en el Anexo IV), la [ficha para el registro UE](#ficha-para-el-registro-ue) es un documento del [expediente documental](#expediente-documental) y el informe de brechas es el análisis de brechas filtrado por el sistema, con su [instantánea](#instantánea). Las instantáneas guardadas antes se conservan.
 - **No usar:** «reportes».
 - **En el código:** análisis de brechas por sistema: `/gaps?system_id=…`, `lib/gaps/by-system.ts`; instantáneas antiguas: `lib/ai-systems/{technical-dossier,eu-registry,gap-report}.ts` (solo tipos).
 
 ### Ficha para el registro UE
-- **Definición:** documento del [expediente documental](#expediente-documental) con los datos del Anexo VIII del AI Act que la organización presenta en la base de datos de la UE. Tiene tres secciones y cada sistema muestra la que le corresponde (DP-11): A, proveedor de un sistema de alto riesgo; B, proveedor que aplica la excepción del Art. 6.3; C, responsable del despliegue que es autoridad pública. Si la organización no es proveedora de un sistema de alto riesgo, aporta en su lugar el número de registro del proveedor como documentación del proveedor. Los sistemas solo de infraestructura crítica se registran a nivel nacional. La presentación es manual: Fluxion prepara la información.
+- **Definición:** documento del [expediente documental](#expediente-documental) con los datos del Anexo VIII del AI Act que la organización presenta en la base de datos de la UE. Tiene tres secciones y cada sistema muestra la que le corresponde (DP-11): A, proveedor de un sistema de alto riesgo; B, proveedor que aplica la excepción del Art. 6.3; C, responsable del despliegue que es autoridad pública. Si la organización no es proveedora de un sistema de alto riesgo, aporta en su lugar el número de registro del proveedor como documentación del proveedor. Los sistemas solo de infraestructura crítica se registran a nivel nacional. La presentación es manual: CompaaS IA prepara la información.
 - **No usar:** «registro UE» a secas (es la base de datos oficial, no el documento).
 - **En el código:** `fluxion.documents` con `template_key = 'eu_registry'`; `lib/documents/derive-eu-registry.ts`; aplicabilidad en `lib/documents/applicability.ts`. La vista anterior `/inventario/[id]/eu-registry` redirige al expediente.
 - **Normativa:** AI Act, Art. 49, Art. 71 y Anexo VIII.
@@ -749,14 +749,14 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **Normativa:** AI Act, Art. 26.5.
 
 ### Aviso a terceros
-- **Definición:** constancia de que la organización ha informado de una suspensión del uso o de un incidente al proveedor, al importador, al distribuidor o a la autoridad de vigilancia del mercado, con fecha y, si los hay, canal, referencia y evidencia. Fluxion no envía el aviso: registra que se hizo.
+- **Definición:** constancia de que la organización ha informado de una suspensión del uso o de un incidente al proveedor, al importador, al distribuidor o a la autoridad de vigilancia del mercado, con fecha y, si los hay, canal, referencia y evidencia. CompaaS IA no envía el aviso: registra que se hizo.
 - **No usar:** «notificación» para los avisos al proveedor, al importador o al distribuidor (la notificación es a la autoridad, Art. 73), «comunicación».
 - **En el código:** `fluxion.external_notices` (`recipient` ∈ `provider`, `importer`, `distributor`, `authority`; `suspension_id` o `incident_id`).
 - **Normativa:** AI Act, Art. 26.5.
 
 ### Registro de logs
-- **Definición:** declaración, para cada sistema de IA de alto riesgo en el que la organización es responsable del despliegue, de dónde se guardan los registros que el sistema genera automáticamente, quién los controla (la organización, el proveedor o ambos) y cuántos meses se conservan, con una evidencia y una verificación periódica. Si los controla la organización, deben conservarse al menos 6 meses: una cifra menor se puede guardar, pero avisa y no da por cumplida la obligación. La verificación vale 12 meses. Está **completo** con la ubicación, la conservación mínima (o a cargo del proveedor), la evidencia válida y la verificación vigente. Es declarativo: Fluxion no se conecta a las fuentes de los registros.
-- **No usar:** «retención de logs» (la retención de Ajustes es la de los datos de Fluxion), «trazas» (son las de Coste y uso de IA).
+- **Definición:** declaración, para cada sistema de IA de alto riesgo en el que la organización es responsable del despliegue, de dónde se guardan los registros que el sistema genera automáticamente, quién los controla (la organización, el proveedor o ambos) y cuántos meses se conservan, con una evidencia y una verificación periódica. Si los controla la organización, deben conservarse al menos 6 meses: una cifra menor se puede guardar, pero avisa y no da por cumplida la obligación. La verificación vale 12 meses. Está **completo** con la ubicación, la conservación mínima (o a cargo del proveedor), la evidencia válida y la verificación vigente. Es declarativo: CompaaS IA no se conecta a las fuentes de los registros.
+- **No usar:** «retención de logs» (la retención de Ajustes es la de los datos de CompaaS IA), «trazas» (son las de Coste y uso de IA).
 - **En el código:** `fluxion.system_log_retention` (`controlled_by` ∈ `organization`, `provider`, `shared`); `lib/governance/logs.ts` (`LOG_MIN_MONTHS`, `LOG_VERIFY_MONTHS`).
 - **Normativa:** AI Act, Art. 26.6.
 
@@ -787,7 +787,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 **Condición de Vigente (B28):** donde son obligatorios, una verificación de los datos de entrada o una revisión del funcionamiento vencida quita la condición «Vigente» de la [etapa de evaluación](#etapa-de-evaluación). Quince días antes del vencimiento se crea la tarea **Verificar los datos de entrada** o **Revisar el funcionamiento**.
 
 ### Señal de riesgo
-- **Definición:** observación que un módulo o una integración envía a Fluxion sobre un sistema de IA (por ejemplo, un modelo promocionado o un presupuesto superado). Según su gravedad, queda en el historial, genera un aviso o crea una tarea.
+- **Definición:** observación que un módulo o una integración envía a CompaaS IA sobre un sistema de IA (por ejemplo, un modelo promocionado o un presupuesto superado). Según su gravedad, queda en el historial, genera un aviso o crea una tarea.
 - **No usar:** «señal» a secas, «evento», «alerta».
 - **En el código:** `fluxion.signals`.
 
@@ -849,7 +849,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** módulo `telemetry`; `telemetry.llm_spans`, `telemetry.rollup_daily`; vista `/observabilidad`.
 
 ### Tarifa de modelo
-- **Definición:** precio por token de un modelo de IA, con fecha de vigencia, que se usa para calcular el coste. Puede ser del catálogo de Fluxion o propia de la organización.
+- **Definición:** precio por token de un modelo de IA, con fecha de vigencia, que se usa para calcular el coste. Puede ser del catálogo de CompaaS IA o propia de la organización.
 - **No usar:** «precio».
 - **En el código:** `telemetry.model_prices`.
 
@@ -864,22 +864,22 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** `fluxion.tasks` (`status` ∈ `todo`, `in_progress`, `blocked`, `in_review`, `done`, `cancelled`; `source_type`).
 
 ### Aviso en la app
-- **Definición:** notificación que una persona recibe dentro de Fluxion (campana de la barra superior).
+- **Definición:** notificación que una persona recibe dentro de CompaaS IA (campana de la barra superior).
 - **No usar:** «notificación push», «alerta».
 - **En el código:** `fluxion.notifications`.
 
 ### Aviso a Slack/Teams
-- **Definición:** mensaje que Fluxion envía a un canal de Slack o Microsoft Teams de la organización cuando ocurre un evento configurado (por ejemplo, el plazo de un incidente).
+- **Definición:** mensaje que CompaaS IA envía a un canal de Slack o Microsoft Teams de la organización cuando ocurre un evento configurado (por ejemplo, el plazo de un incidente).
 - **No usar:** «canal de aviso» como nombre de la funcionalidad, «notificación».
 - **En el código:** `fluxion.notification_channels`, `fluxion.channel_deliveries`; `lib/channels/send.ts`.
 
 ### Integración saliente (webhook)
-- **Definición:** envío automático y firmado de eventos de Fluxion (por ejemplo, una aprobación o una tarea completada) a un sistema externo de la organización.
+- **Definición:** envío automático y firmado de eventos de CompaaS IA (por ejemplo, una aprobación o una tarea completada) a un sistema externo de la organización.
 - **No usar:** «outbox», «callback».
 - **En el código:** `fluxion.webhooks`, `fluxion.outbox_events`, `fluxion.outbox_deliveries`; `lib/outbox/*`.
 
 ### Clave API
-- **Definición:** credencial (prefijo `flx_`) con la que un módulo o un sistema externo envía datos a Fluxion. Tiene permisos acotados (scopes) y puede revocarse.
+- **Definición:** credencial (prefijo `flx_`) con la que un módulo o un sistema externo envía datos a CompaaS IA. Tiene permisos acotados (scopes) y puede revocarse.
 - **No usar:** «token», «API key».
 - **En el código:** `fluxion.api_keys`; `lib/auth/scopes.ts`.
 
@@ -888,7 +888,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 ## 7. Organización, acceso y producto
 
 ### Organización
-- **Definición:** cliente de Fluxion. Todos sus datos están aislados de los de otras organizaciones.
+- **Definición:** cliente de CompaaS IA. Todos sus datos están aislados de los de otras organizaciones.
 - **No usar:** «tenant», «empresa», «cuenta».
 - **En el código:** `fluxion.organizations`; `organization_id` en todas las tablas de datos de cliente.
 
@@ -937,7 +937,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - El Auditor nunca decide en los flujos de aprobación, ni por delegación: audita lo aprobado (DP-01).
 
 ### Administración de la plataforma
-- **Definición:** equipo de Fluxion que mantiene el catálogo estándar de Fluxion. No es un rol de la organización: es el único que modifica los catálogos de **Datos** (crear, editar, borrar, y retirar o recuperar obligaciones), que hoy comparten todas las organizaciones.
+- **Definición:** equipo de CompaaS IA que mantiene el catálogo estándar de CompaaS IA. No es un rol de la organización: es el único que modifica los catálogos de **Datos** (crear, editar, borrar, y retirar o recuperar obligaciones), que hoy comparten todas las organizaciones.
 - **No usar:** «superadministrador», «administrador» a secas (es el rol de la organización).
 - **En el código:** `profiles.platform_role` = `platform_admin` (enum `fluxion.platform_role`); `lib/auth/platform.ts` (`requirePlatformAdmin`). El valor `partner` no tiene uso.
 
@@ -966,25 +966,25 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** `lib/modules/registry.ts`; `fluxion.organization_modules` (`status` ∈ `enabled`, `disabled`, `trial`).
 
 ### Plan
-- **Definición:** modalidad de contratación de Fluxion.
+- **Definición:** modalidad de contratación de CompaaS IA.
 - **No usar:** «licencia», «suscripción».
 - **En el código:** `organizations.plan` (`starter` por defecto).
 - > **Pendiente de definir.** Contenido y precio de cada plan.
 
 ### Catálogo de tablas básicas
-- **Definición:** conjunto de datos de referencia con que trabaja Fluxion: modos de fallo, controles, tipos de evidencia, obligaciones, sus relaciones y el grafo causal. Lo mantiene el administrador de cada organización. Las organizaciones parten de una copia del catálogo estándar de Fluxion y reciben como oferta sus actualizaciones.
+- **Definición:** conjunto de datos de referencia con que trabaja CompaaS IA: modos de fallo, controles, tipos de evidencia, obligaciones, sus relaciones y el grafo causal. Lo mantiene el administrador de cada organización. Las organizaciones parten de una copia del catálogo estándar de CompaaS IA y reciben como oferta sus actualizaciones.
 - **No usar:** «Base de datos», «datos maestros», «Catálogo metodológico» (nombre anterior).
 - **En el código:** esquema `compliance`; vistas `/datos/*`.
 - > **Pendiente de implementar.** Hoy el catálogo es único y lo comparten todas las organizaciones (`_inventario.md` §14.1). Mientras no exista la copia por organización, solo lo modifica la administración de la plataforma; el resto de miembros lo consulta.
 - > TODO: confirmar el nombre definitivo. El inventario usa «Catálogo metodológico» (§9, decisión 20) y «Catálogo de tablas básicas» (§13.2, §14.1).
 
-### Catálogo estándar de Fluxion
-- **Definición:** versión de referencia del catálogo de tablas básicas que mantiene el equipo de Fluxion (la administración de la plataforma) y de la que parte cada organización nueva.
+### Catálogo estándar de CompaaS IA
+- **Definición:** versión de referencia del catálogo de tablas básicas que mantiene el equipo de CompaaS IA (la administración de la plataforma) y de la que parte cada organización nueva.
 - **No usar:** «semilla», «plantilla base».
 - **En el código:** `supabase/migrations/00000000000005_seed_compliance.sql` y migraciones posteriores que lo amplían.
 
 ### Asistente SGAI
-- **Definición:** asistente conversacional de Fluxion que responde preguntas sobre el SGAI y los sistemas de la organización, apoyándose en el corpus normativo.
+- **Definición:** asistente conversacional de CompaaS IA que responde preguntas sobre el SGAI y los sistemas de la organización, apoyándose en el corpus normativo.
 - **No usar:** «Agente 4», «chatbot», «copiloto».
 - **En el código:** `services/agents/fluxion_agents/routes/assistant.py`; `components/assistant/*`.
 

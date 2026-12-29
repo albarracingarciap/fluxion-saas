@@ -31,7 +31,7 @@ auditor o en una revisión de la dirección.
 
 | Pantalla | Ruta | Navegación |
 |---|---|---|
-| Historial | `/gaps/snapshots` | **Ver snapshots** en el [Análisis de brechas](brechas.md) |
+| Historial | `/gaps/snapshots` | **Instantáneas** en el [Análisis de brechas](brechas.md) |
 | Detalle | `/gaps/snapshots/[snapshotId]` | Desde el historial, al guardar una instantánea o desde una evidencia con origen en el análisis de brechas |
 | Comparativa | `/gaps/snapshots/compare?a=…&b=…` | Botón **Comparar** del historial |
 
@@ -87,14 +87,14 @@ reactivada, como nueva.
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
-| **Ver snapshot** | Todos | Abre el detalle | — |
+| **Ver instantánea** | Todos | Abre el detalle | — |
 | **Comparar** | Todos | Abre la comparativa de las dos seleccionadas | — |
-| **Eliminar snapshot** | Todos | Pide confirmación («Esta acción no se puede deshacer») y ejecuta `deleteGapAnalysisSnapshotAction` | Borra la instantánea |
+| **Eliminar instantánea** | Todos | Pide confirmación («Esta acción no se puede deshacer») y ejecuta `deleteGapAnalysisSnapshotAction` | Borra la instantánea |
 | **Exportar CSV** (detalle) | Todos | Descarga las brechas activas de la instantánea | — |
 | **Exportar / Imprimir** (detalle) | Todos | Imprime desde el navegador | — |
 | **Historial** / **Volver** | Todos | Navegación | — |
 
-> TODO: confirmar contra la base de datos desplegada que **Comparar** y **Eliminar snapshot** funcionan.
+> TODO: confirmar contra la base de datos desplegada que **Comparar** y **Eliminar instantánea** funcionan.
 > Leen y borran con los permisos del usuario, y la tabla de instantáneas no tiene políticas de acceso en
 > las migraciones del repositorio. Según el repositorio, la comparativa daría «no encontrado» y el borrado
 > no borraría nada, sin mostrar error.
@@ -112,7 +112,7 @@ reactivada, como nueva.
 No aplica: las instantáneas son inmutables.
 
 Mensajes cuando no hay datos:
-- **Historial vacío:** «Aún no hay snapshots guardados.», con el botón **Ir a análisis de gaps**.
+- **Historial vacío:** «Aún no hay instantáneas guardadas.», con el botón **Ir a análisis de gaps**.
 - **Comparativa sin cambios:** «Ningún gap nuevo.», «Ningún gap cerrado.», etc.
 
 ## Vistas relacionadas

@@ -24,7 +24,7 @@ fuente:
 # Obligaciones
 
 Las [obligaciones](../glosario.md#obligación) son los requisitos normativos concretos que aplican a
-cada [sistema de IA](../glosario.md#sistema-de-ia). Fluxion las sugiere a partir de la clasificación y
+cada [sistema de IA](../glosario.md#sistema-de-ia). CompaaS IA las sugiere a partir de la clasificación y
 la organización las acepta, las trabaja hasta resolverlas y aporta las [evidencias](../glosario.md#evidencia)
 que lo demuestran.
 
@@ -37,12 +37,12 @@ parte del [Core](../glosario.md#core).
 ## Problema que resuelve
 
 Saber que un sistema es de alto riesgo no dice qué hay que hacer. Las obligaciones del AI Act están
-repartidas en decenas de artículos y dependen del papel que la organización tenga en el sistema. Fluxion:
+repartidas en decenas de artículos y dependen del papel que la organización tenga en el sistema. CompaaS IA:
 
 - **Bajada a tierra:** cada obligación aparece con su artículo de referencia, una descripción y su
   estado.
 - **Lista de trabajo:** cada obligación tiene responsable, prioridad, fecha límite y notas de trabajo.
-- **Prueba:** cada obligación se vincula a las evidencias que la cubren. Fluxion indica qué
+- **Prueba:** cada obligación se vincula a las evidencias que la cubren. CompaaS IA indica qué
   [tipos de evidencia](../glosario.md#tipo-de-evidencia) se esperan para cada una.
 - **Visión de conjunto:** las obligaciones sin resolver aparecen como [brechas](../glosario.md#brecha)
   en el análisis de brechas.
@@ -74,7 +74,7 @@ stateDiagram-v2
   Pendiente --> Excluida
 ```
 
-1. **Sugerencia.** Al clasificar el sistema, Fluxion crea, en estado «Sugerida», las obligaciones del
+1. **Sugerencia.** Al clasificar el sistema, CompaaS IA crea, en estado «Sugerida», las obligaciones del
    catálogo que corresponden a su nivel de riesgo, a su categoría de modelo de uso general, a sus
    supuestos concretos (por ejemplo, cada apartado del Art. 50) y al papel de la organización en la
    cadena de valor. Ver [Clasificación AI Act](clasificacion-ai-act.md#flujo-de-trabajo).
@@ -92,7 +92,7 @@ stateDiagram-v2
 
 ### Catálogo de obligaciones
 
-Fluxion mantiene un catálogo de obligaciones dentro del
+CompaaS IA mantiene un catálogo de obligaciones dentro del
 [catálogo de tablas básicas](../glosario.md#catálogo-de-tablas-básicas):
 
 | Marco | Contenido |

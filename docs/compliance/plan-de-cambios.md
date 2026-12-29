@@ -601,6 +601,8 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-29 · Marca CompaaS IA · S
 
+**Implementado el 2026-12-29**, pendiente de integrar. Sin constante única: un test impide que vuelva la marca anterior.
+
 - **Problema.** Está más extendido de lo que dice el informe: también sale en correos (`lib/notifications/email.ts`), avisos a canales (`lib/channels/send.ts`), vista de impresión de la Declaración (`soa-print-view.tsx`), exportación FMEA, descripción de evidencias (`lib/documents/render.ts`), inicio de sesión, asistente y sus instrucciones (`services/agents`).
 - **Cambio.** Constante única de marca para los textos visibles.
 - **No tocar** las cabeceras `X-Fluxion-*` de los webhooks, porque romperían integraciones, ni los nombres de código, esquema y dominios.

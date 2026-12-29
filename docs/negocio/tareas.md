@@ -24,7 +24,7 @@ fuente:
 # Tareas
 
 Las [tareas](../glosario.md#tarea) son el trabajo concreto que hay que hacer para cumplir: implantar un
-control, cerrar una brecha, completar una evaluación o resolver un incidente. Fluxion las genera desde
+control, cerrar una brecha, completar una evaluación o resolver un incidente. CompaaS IA las genera desde
 el resto de módulos y permite también crearlas a mano, organizarlas en lista, tablero o calendario y
 medir su cumplimiento.
 
@@ -37,7 +37,7 @@ lugar, conectadas con el riesgo o la obligación que las origina. Forma parte de
 
 Las decisiones de gobierno se quedan en papel si no se convierten en trabajo asignado y seguido. Llevar
 ese trabajo en una herramienta aparte rompe el vínculo con el riesgo que lo justifica y obliga a
-duplicar información. Fluxion:
+duplicar información. CompaaS IA:
 
 - **Conecta las tareas con su origen:** brechas, evaluaciones, modos de fallo, acciones del plan de
   tratamiento, [señales de riesgo](../glosario.md#señal-de-riesgo) críticas e incidentes.
@@ -103,10 +103,10 @@ stateDiagram-v2
    - **Métricas:** por estado, prioridad, origen y sistema, y tendencia de las últimas 8 semanas.
    - **Edición en bloque.**
 5. **Plantillas y recurrencias.**
-   - Las plantillas pueden ser personales, compartidas o predefinidas por Fluxion.
+   - Las plantillas pueden ser personales, compartidas o predefinidas por CompaaS IA.
    - Las tareas recurrentes se generan solas con frecuencia diaria, semanal, quincenal, mensual,
      trimestral o anual, y también se pueden lanzar a mano.
-6. **Integración.** Al completarse una tarea, Fluxion puede notificarlo a un sistema externo mediante
+6. **Integración.** Al completarse una tarea, CompaaS IA puede notificarlo a un sistema externo mediante
    una [integración saliente](../glosario.md#integración-saliente-webhook).
 
 > TODO: confirmar el criterio de la métrica «SLA cumplimiento».

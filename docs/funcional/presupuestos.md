@@ -65,7 +65,7 @@ El periodo es siempre mensual y la moneda, siempre USD. Solo puede haber un pres
 
 **Aviso al alcanzar un umbral:**
 
-1. Cada hora, Fluxion compara el gasto del mes con cada presupuesto.
+1. Cada hora, CompaaS IA compara el gasto del mes con cada presupuesto.
 2. Si se alcanza un umbral nuevo:
    - registra una [señal de riesgo](../glosario.md#señal-de-riesgo): media, alta desde el 80 % o crítica
      desde el 100 %;
@@ -91,7 +91,7 @@ El periodo es siempre mensual y la moneda, siempre USD. Solo puede haber un pres
 | **Nuevo** | Todos | Abre el formulario | — |
 | **Guardar** | Todos | `saveBudget`: crea el presupuesto | — |
 | Papelera (**Borrar presupuesto**) | Todos | `deleteBudget`: borra el presupuesto y su registro de avisos, sin confirmación | — |
-| **← Observabilidad** | Todos | Vuelve a [Coste y uso de IA](coste-uso-ia.md) | — |
+| Pestaña **Consumo** | Todos | Navega a [Coste y uso de IA](coste-uso-ia.md) | — |
 
 ## Validaciones
 

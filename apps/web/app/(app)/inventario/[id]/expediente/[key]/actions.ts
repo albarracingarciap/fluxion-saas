@@ -553,7 +553,7 @@ export async function generateDocumentRender(input: {
     documentId: input.documentId,
     profileId: profile.id,
     userId: profile.user_id,
-    profileName: profile.full_name ?? 'Fluxion',
+    profileName: profile.full_name ?? 'CompaaS IA',
   })
 
   if (res.error) return { error: res.error }

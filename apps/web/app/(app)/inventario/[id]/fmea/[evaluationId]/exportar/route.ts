@@ -239,7 +239,7 @@ export async function GET(
   ${rowsHtml}
 
   <div class="doc-footer">
-    <span>Fluxion SAAS — Módulo FMEA</span>
+    <span>CompaaS IA — Módulo FMEA</span>
     <span>Generado: ${printedAt}</span>
   </div>
 </div>

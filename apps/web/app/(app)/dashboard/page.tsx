@@ -102,7 +102,7 @@ export default async function DashboardPage() {
       <h2 className="font-sora text-[17px] font-semibold text-ltt mt-2 -mb-2">Indicadores</h2>
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Compliance global"
+          label="Cumplimiento global"
           value={formatPct(dashboard.kpis.complianceGlobal)}
           detail={dashboard.kpis.isoAverage === null ? 'ISO 42001 sin valorar' : `${dashboard.kpis.isoAverage}% ISO 42001 medio`}
           accent="cyan"
@@ -125,7 +125,7 @@ export default async function DashboardPage() {
         <KpiCard
           label="Evidencias OK"
           value={String(dashboard.kpis.evidencesValid)}
-          detail={`${dashboard.kpis.evidencesPending} pendientes de revisión`}
+          detail={`${plural(dashboard.kpis.evidencesPending, 'pendiente', 'pendientes')} de revisión`}
           accent="green"
           Icon={FileCheck2}
         />
@@ -290,10 +290,10 @@ function EvidenceHealthCard({ kpis }: { kpis: DashboardData['kpis'] }) {
             </p>
           </div>
 
-          {/* Stat: Sin owner */}
+          {/* Stat: Sin responsable */}
           <div className={`rounded-[12px] border px-4 py-3 ${kpis.evidencesNoOwner > 0 ? 'border-orb bg-ordim' : 'border-ltb bg-ltbg'}`}>
             <p className={`font-plex text-[10px] uppercase tracking-[0.7px] ${kpis.evidencesNoOwner > 0 ? 'text-or' : 'text-lttm'}`}>
-              Sin owner
+              Sin responsable
             </p>
             <p className={`font-sora font-bold text-[28px] mt-1 ${kpis.evidencesNoOwner > 0 ? 'text-or' : 'text-ltt'}`}>
               {kpis.evidencesNoOwner}
@@ -329,7 +329,7 @@ function ComplianceOverviewCard({ dashboard }: { dashboard: DashboardData }) {
     <div className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
       <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center justify-between">
         <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-          Estado de compliance
+          Estado de cumplimiento
         </h2>
         <span className="font-plex text-[10px] uppercase tracking-[0.8px] px-2 py-1 rounded-full bg-cyan-dim text-brand-cyan border border-cyan-border">
           {dashboard.kpis.systemsHighRisk} alto riesgo
@@ -449,7 +449,7 @@ function SystemsHealthCard({ systems }: { systems: HealthSystem[] }) {
                     {formatPct(system.compliancePercent)}
                   </p>
                   <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm mt-1">
-                    compliance
+                    cumplimiento
                   </p>
                 </div>
               </div>
@@ -467,10 +467,10 @@ function SystemsHealthCard({ systems }: { systems: HealthSystem[] }) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 mt-2">
                 <p className="font-sora text-[12px] text-ltt2">
-                  {system.gapCount ?? '—'} gaps · {system.pendingEvidenceCount} evidencias pendientes
+                  {system.gapCount === null ? 'Gaps sin calcular' : plural(system.gapCount, 'gap', 'gaps')} · {plural(system.pendingEvidenceCount, 'evidencia pendiente', 'evidencias pendientes')}
                 </p>
                 <p className="font-sora text-[12px] text-lttm">
-                  {system.criticalGapCount === null ? '' : system.criticalGapCount > 0 ? `${system.criticalGapCount} gaps críticos` : 'Sin gaps críticos'}
+                  {system.criticalGapCount === null ? '' : system.criticalGapCount > 0 ? plural(system.criticalGapCount, 'gap crítico', 'gaps críticos') : 'Sin gaps críticos'}
                 </p>
               </div>
             </div>
@@ -500,7 +500,7 @@ function TopRiskSubcategoriesCard({
           key={item.label}
           label={item.label}
           value={item.score}
-          detail={`${item.count} modos`}
+          detail={plural(item.count, 'modo', 'modos')}
           tone={item.score >= 250 ? 'red' : item.score >= 140 ? 'amber' : 'orange'}
         />
       ))}
@@ -527,7 +527,7 @@ function TopCriticalFailureModesCard({
           key={item.code}
           label={`${item.code} · ${item.name}`}
           value={item.maxScore}
-          detail={`${item.systemsAffected} sistemas`}
+          detail={plural(item.systemsAffected, 'sistema', 'sistemas')}
           tone={item.maxScore >= 90 ? 'purple' : item.maxScore >= 75 ? 'cyan' : 'amber'}
         />
       ))}
@@ -647,6 +647,7 @@ function InlineBadge({
 // ---------------------------------------------------------------------------
 
 import type { TreatmentPlansSummary } from '@/lib/treatment-plans/data'
+import { plural } from '@/lib/plural'
 
 function TreatmentPlansCard({ summary }: { summary: TreatmentPlansSummary }) {
   const hasUrgency = summary.overdueActionsCount > 0 || (summary.slippageRate !== null && summary.slippageRate > 0) || summary.overdueReviewsCount > 0
@@ -668,11 +669,11 @@ function TreatmentPlansCard({ summary }: { summary: TreatmentPlansSummary }) {
           )}
           {summary.pendingReviewsCount > 0 && (
             <Link
-              href="/planes/revisiones-pendientes"
+              href="/planes?reviews=1"
               className="inline-flex items-center gap-1 font-sora text-[11.5px] text-or hover:opacity-80 transition-opacity"
             >
               <RefreshCw size={11} />
-              {summary.pendingReviewsCount} revisiones
+              {summary.pendingReviewsCount} {summary.pendingReviewsCount === 1 ? 'revisión' : 'revisiones'}
             </Link>
           )}
           <Link
@@ -714,7 +715,7 @@ function TreatmentPlansCard({ summary }: { summary: TreatmentPlansSummary }) {
             <div className="flex items-center gap-1.5">
               <TrendingDown size={11} className={summary.slippageRate !== null && summary.slippageRate > 0 ? 'text-or' : 'text-lttm'} />
               <p className={`font-plex text-[10px] uppercase tracking-[0.7px] ${summary.slippageRate !== null && summary.slippageRate > 0 ? 'text-or' : 'text-lttm'}`}>
-                Tasa slippage
+                Objetivo no alcanzado
               </p>
             </div>
             <p className={`font-sora font-bold text-[28px] mt-1 ${summary.slippageRate !== null && summary.slippageRate > 0 ? 'text-or' : 'text-ltt'}`}>
@@ -734,7 +735,7 @@ function TreatmentPlansCard({ summary }: { summary: TreatmentPlansSummary }) {
               {summary.medianDaysToClose !== null ? `${summary.medianDaysToClose}d` : '—'}
             </p>
             <p className="font-sora text-[11px] text-ltt2 mt-0.5">
-              {summary.medianDaysToClose !== null ? 'días de creación a cierre' : `${summary.closed} planes cerrados`}
+              {summary.medianDaysToClose !== null ? 'días de creación a cierre' : plural(summary.closed, 'plan cerrado', 'planes cerrados')}
             </p>
           </div>
 
@@ -806,7 +807,7 @@ function EmptyDashboard({ organizationName, firstFocus }: { organizationName: st
               Registra el primer sistema
             </h2>
             <p className="font-sora text-[13.5px] text-lttm max-w-[400px] leading-relaxed mb-8">
-              Fluxion necesita al menos un sistema en el inventario para activar métricas, clasificación regulatoria y seguimiento de cumplimiento.
+              CompaaS IA necesita al menos un sistema en el inventario para activar métricas, clasificación regulatoria y seguimiento de cumplimiento.
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-3">
               <Link
@@ -846,7 +847,7 @@ function EmptyDashboard({ organizationName, firstFocus }: { organizationName: st
                 description="Evaluación inicial del sistema para empezar a medir riesgo, controles y madurez."
               />
               <EmptyStep
-                title="Dashboard con datos reales"
+                title="Inicio con datos reales"
                 description="El tablero dejará de estar vacío y empezará a mostrar indicadores útiles."
               />
             </div>

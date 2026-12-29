@@ -205,17 +205,17 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
     const groups = [
       {
         id: 'zona_i',
-        label: 'Tratamiento crítico · S_actual = 9',
+        label: 'Tratamiento crítico · Severidad 9',
         items: actions.filter((action) => action.s_actual_at_creation === 9),
       },
       {
         id: 'zona_ii',
-        label: 'Tratamiento prioritario · S_actual = 8',
+        label: 'Tratamiento prioritario · Severidad 8',
         items: actions.filter((action) => action.s_actual_at_creation === 8),
       },
       {
         id: 'zona_iii',
-        label: 'Tratamiento relevante · S_actual = 7',
+        label: 'Tratamiento relevante · Severidad 7',
         items: actions.filter((action) => action.s_actual_at_creation === 7),
       },
     ];
@@ -708,7 +708,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
-              Slippage ({slippageCount})
+              Objetivo no alcanzado ({slippageCount})
             </button>
           )}
 

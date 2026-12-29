@@ -150,7 +150,7 @@ export function PlanStatsBar({
               <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-0.5">Vencen pronto</div>
               <div className={`font-sora text-[13px] ${dueSoonCount > 0 ? 'text-or' : 'text-[#3d5a82]'}`}>
                 {dueSoonCount > 0
-                  ? `${dueSoonCount} acción${dueSoonCount !== 1 ? 'es' : ''} ≤7 días`
+                  ? `${dueSoonCount} ${dueSoonCount === 1 ? 'acción' : 'acciones'} en 7 días`
                   : 'Ninguna'}
               </div>
             </div>
@@ -159,7 +159,7 @@ export function PlanStatsBar({
           <div className="px-5 py-3 flex items-start gap-2">
             <TrendingDown className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#94b0c8]" />
             <div>
-              <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-0.5">Tasa slippage</div>
+              <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-0.5">Objetivo no alcanzado</div>
               <div className={`font-sora text-[13px] ${slippageRate !== null && slippageRate > 0 ? 'text-or' : 'text-[#3d5a82]'}`}>
                 {slippageRate !== null ? `${slippageRate}% de mitigaciones` : 'Sin datos aún'}
               </div>
@@ -169,7 +169,7 @@ export function PlanStatsBar({
           <div className="px-5 py-3 flex items-start gap-2">
             <ListTodo className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#94b0c8]" />
             <div>
-              <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-0.5">Mediana cierre</div>
+              <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-0.5">Mediana de cierre</div>
               <div className="font-sora text-[13px] text-white">
                 {medianDaysToClose !== null ? `${medianDaysToClose} días` : 'Sin datos aún'}
               </div>

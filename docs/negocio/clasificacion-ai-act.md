@@ -35,7 +35,7 @@ fuente:
 La [clasificación AI Act](../glosario.md#clasificación-ai-act) determina el
 [nivel de riesgo AI Act](../glosario.md#nivel-de-riesgo-ai-act) de cada
 [sistema de IA](../glosario.md#sistema-de-ia) y, con él, las [obligaciones](../glosario.md#obligación)
-que le aplican. Fluxion la propone a partir de los datos del inventario y una persona concilia cualquier cambio.
+que le aplican. CompaaS IA la propone a partir de los datos del inventario y una persona concilia cualquier cambio.
 
 ## Propósito
 
@@ -46,7 +46,7 @@ clasificación al día cuando el sistema cambia. Forma parte del [Core](../glosa
 
 Clasificar un sistema exige recorrer las prácticas prohibidas, los supuestos de alto riesgo del
 Anexo III y las obligaciones de transparencia, y documentar por qué se llega a una conclusión. Hacerlo a
-mano es lento, poco homogéneo entre equipos y difícil de mantener cuando el sistema evoluciona. Fluxion
+mano es lento, poco homogéneo entre equipos y difícil de mantener cuando el sistema evoluciona. CompaaS IA
 aporta:
 
 - **Propuesta inmediata:** al dar de alta un sistema se obtiene una primera clasificación por reglas.
@@ -92,7 +92,7 @@ flowchart TD
   H -->|Sí| J[Conciliación de obligaciones<br/>por una persona] --> K[Nueva versión vigente]
 ```
 
-1. **Clasificación inicial.** Al dar de alta el sistema, el motor de clasificación de Fluxion lo
+1. **Clasificación inicial.** Al dar de alta el sistema, el motor de clasificación de CompaaS IA lo
    clasifica. Primero comprueba si el sistema está dentro del [ámbito del AI Act](../glosario.md#ámbito-del-ai-act): si no es un sistema de IA
    o está excluido (por ejemplo, por uso exclusivamente militar o de investigación), el resultado es «No
    es un sistema de IA» o «Fuera del ámbito», sin nivel de riesgo. Dentro del ámbito, aplica un orden
@@ -128,7 +128,7 @@ flowchart TD
    Los supuestos se recogen de dos formas:
    - en el [cuestionario preliminar](../glosario.md#cuestionario-preliminar), que propone con ellos una
      clasificación preliminar. Al dar de alta el sistema desde el cuestionario, sus supuestos pasan al
-     alta y, si la clasificación final difiere de la preliminar, Fluxion lo indica y el historial guarda
+     alta y, si la clasificación final difiere de la preliminar, CompaaS IA lo indica y el historial guarda
      las dos;
    - en el bloque **Supuestos AI Act** del alta y de la edición del sistema, con las mismas preguntas del
      cuestionario. Es opcional: sin él, la clasificación es aproximada.
@@ -145,7 +145,7 @@ flowchart TD
 
    Se apoya en el [corpus normativo](../glosario.md#corpus-normativo) y usa el resultado del motor de
    clasificación como referencia: si sus conclusiones no coinciden, lo indica en la explicación. Si la clasificación
-   propuesta es la misma que la vigente, Fluxion lo comunica y no cambia nada.
+   propuesta es la misma que la vigente, CompaaS IA lo comunica y no cambia nada.
 3. **Revisión manual.** Una persona puede ajustar los factores que determinan la clasificación (dominio,
    tipo de resultado, si afecta a personas, biometría, infraestructura crítica, modelo de uso general…).
    Antes de guardar ve la clasificación resultante y sus obligaciones.
@@ -155,7 +155,7 @@ flowchart TD
    solo: la propone y queda constancia en el historial del sistema. Solo puede haber una reclasificación
    pendiente por sistema, y se puede cancelar.
 5. **Conciliación de obligaciones.** Si la nueva clasificación cambia el conjunto de obligaciones,
-   Fluxion muestra la diferencia y pide una decisión:
+   CompaaS IA muestra la diferencia y pide una decisión:
    - **Obligaciones nuevas:** se aceptan o se excluyen.
    - **Obligaciones que desaparecen y ya tenían trabajo** (en curso o resueltas): se conservan activas
      o se archivan con una nota.
@@ -165,7 +165,7 @@ flowchart TD
    Al terminar, la nueva clasificación pasa a ser la vigente, con su nivel, su fundamento y su
    explicación; la anterior queda en el histórico y el historial del sistema registra la conciliación.
 
-Un sistema clasificado como «Práctica prohibida» no puede desplegarse en la UE: Fluxion lo indica como
+Un sistema clasificado como «Práctica prohibida» no puede desplegarse en la UE: CompaaS IA lo indica como
 retirada o rediseño obligatorio.
 
 **Modelos de IA de uso general.** No son un nivel de riesgo, sino una

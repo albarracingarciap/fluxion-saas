@@ -130,7 +130,7 @@ Las pestañas y las subrutas de instantáneas se documentan dentro de su vista.
 | FUN-FMEA-COMPARAR | `docs/funcional/fmea-comparativa.md` | funcional | tecnica | analisis-modos-de-fallo | `(app)/inventario/[id]/fmea/[evaluationId]/comparar/*` | borrador |
 | FUN-PLAN | `docs/funcional/plan-de-tratamiento.md` | funcional | tecnica | plan-de-tratamiento | `(app)/inventario/[id]/fmea/[evaluationId]/plan/*`, `lib/fmea/treatment-plan*.ts`, `lib/treatment-plans/*` | borrador |
 | FUN-PLANES | `docs/funcional/planes-de-tratamiento.md` | funcional | tecnica | plan-de-tratamiento | `(app)/planes/{page.tsx,plans-view-client.tsx}` | borrador |
-| FUN-REVISIONES | `docs/funcional/revisiones-pendientes.md` | funcional | tecnica | plan-de-tratamiento | `(app)/planes/revisiones-pendientes/*`, `components/layout/overdue-reviews-banner.tsx` | borrador |
+| FUN-REVISIONES | `docs/funcional/revisiones-pendientes.md` | funcional | tecnica | plan-de-tratamiento | `(app)/planes/{pending-reviews-list.tsx,revisiones-pendientes/page.tsx}`, `lib/treatment-plans/reviews.ts`, `components/layout/overdue-reviews-banner.tsx` | borrador |
 | FUN-BRECHAS | `docs/funcional/brechas.md` | funcional | tecnica | brechas | `(app)/gaps/*.tsx`, `(app)/gaps/actions.ts`, `lib/gaps/*` | borrador |
 | FUN-BRECHAS-EXCLUIDAS | `docs/funcional/brechas-excluidas.md` | funcional | tecnica | brechas | `(app)/gaps/excluded/page.tsx`, `(app)/gaps/export-excluded-csv-button.tsx` | borrador |
 | FUN-BRECHAS-INSTANTANEAS | `docs/funcional/brechas-instantaneas.md` | funcional | tecnica | brechas | `(app)/gaps/snapshots/**`, `lib/gaps/compare.ts` | borrador |

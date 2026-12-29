@@ -6,6 +6,7 @@ import { X, UserCheck, ChevronDown, Loader2, CheckCircle2 } from 'lucide-react'
 
 import type { UnifiedGapRecord, GapAssignableMember, GapLayer } from '@/lib/gaps/data'
 import { bulkUpdateGapAssignmentAction } from './actions'
+import { plural } from '@/lib/plural'
 
 const ASSIGNABLE_LAYERS: GapLayer[] = ['normativo', 'control', 'caducidad']
 
@@ -150,7 +151,7 @@ export function BulkAssignModal({ selectedGaps, members, onClose, onSuccess }: P
                 className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-brand-cyan to-brand-blue text-white rounded-[8px] font-sora text-[12px] font-medium disabled:opacity-50 shadow-[0_2px_8px_rgba(0,173,239,0.3)]"
               >
                 {isPending ? <Loader2 size={13} className="animate-spin" /> : <UserCheck size={13} />}
-                Aplicar a {assignableGaps.length} gaps
+                Aplicar a {plural(assignableGaps.length, 'gap', 'gaps')}
               </button>
             )}
           </div>

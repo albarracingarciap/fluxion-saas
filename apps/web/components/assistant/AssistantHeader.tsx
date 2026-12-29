@@ -19,7 +19,7 @@ export function AssistantHeader({ onClose, onNewConversation }: AssistantHeaderP
             Asistente SGAI
           </div>
           <div className="font-plex text-[11px] text-dkt2 leading-tight mt-0.5">
-            Fluxion · Gobernanza IA
+            CompaaS IA · Gobernanza IA
           </div>
         </div>
       </div>

@@ -425,7 +425,7 @@ function Editor({ inicial, opciones, onClose, onSaved }: {
 
                   {s.approver_type === 'committee' && opciones.committees.length > 0 && (
                     <p className="font-sora text-[11.5px] text-lttm mt-2">
-                      Solo votan los miembros del comité con cuenta en Fluxion. Los externos
+                      Solo votan los miembros del comité con cuenta en CompaaS IA. Los externos
                       constan en el comité pero no pueden emitir voto, así que cuéntalos fuera
                       al fijar el quórum.
                     </p>

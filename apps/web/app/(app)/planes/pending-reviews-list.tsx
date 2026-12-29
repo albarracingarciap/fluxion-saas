@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, Clock, RefreshCw } from 'lucide-react'
 import type { PendingReviewAction } from '@/lib/treatment-plans/data'
 import type { ReviewStatus } from '@/lib/fmea/treatment-plan'
+import { plural } from '@/lib/plural'
 
 type UrgencyFilter = 'all' | 'overdue' | 'upcoming'
 
@@ -79,7 +80,12 @@ function groupActions(actions: PendingReviewAction[]): SystemGroup[] {
   return Array.from(systemMap.values())
 }
 
-export function PendingReviewsClient({ actions }: { actions: PendingReviewAction[] }) {
+/** Revisiones pendientes: el contenido de Planes con el filtro «Pendientes de revisar». */
+export function PendingReviewsList({ actions, filtered: hasPlanFilters }: {
+  actions: PendingReviewAction[]
+  /** Hay otros filtros de Planes aplicados: cambia el texto cuando no queda ninguna. */
+  filtered: boolean
+}) {
   const [urgencyFilter, setUrgencyFilter] = useState<UrgencyFilter>('all')
 
   const filtered = useMemo(() => {
@@ -95,8 +101,26 @@ export function PendingReviewsClient({ actions }: { actions: PendingReviewAction
   const overdueCount = actions.filter((a) => a.review_status === 'overdue_review' || a.review_status === 'due').length
   const upcomingCount = actions.filter((a) => a.review_status === 'upcoming').length
 
+  if (actions.length === 0) {
+    return (
+      <div className="rounded-[12px] border border-ltb bg-ltcard p-10 text-center shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+        <h2 className="font-sora font-bold text-[22px] text-ltt mb-2">Sin revisiones pendientes</h2>
+        <p className="font-sora text-[13.5px] text-ltt2 max-w-[480px] mx-auto">
+          {hasPlanFilters
+            ? 'Ninguna coincide con los filtros aplicados. Límpialos para ver todas.'
+            : 'Ninguna acción aceptada o diferida tiene la revisión vencida ni prevista en los próximos 30 días.'}
+        </p>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-5">
+      <p className="font-sora text-[13px] text-ltt2 max-w-[760px]">
+        Riesgos que se aceptaron o se pospusieron y que toca volver a valorar, en{' '}
+        {plural(new Set(actions.map((a) => a.system_id)).size, 'sistema', 'sistemas')}.
+        Abre el plan para registrar la revisión.
+      </p>
       {/* Filter chips */}
       <div className="flex items-center gap-2 flex-wrap">
         <span className="font-plex text-[10px] uppercase tracking-[1px] text-lttm">Urgencia:</span>
@@ -149,6 +173,11 @@ export function PendingReviewsClient({ actions }: { actions: PendingReviewAction
                     <span className="font-plex text-[11px] uppercase tracking-[1px] text-ltt font-medium">
                       {plan.plan_code}
                     </span>
+                    {plan.plan_status === 'superseded' && (
+                      <span className="font-plex text-[10px] uppercase tracking-[0.8px] px-2 py-0.5 rounded-[5px] border border-ltb text-lttm">
+                        Reemplazado
+                      </span>
+                    )}
                     <span className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm">
                       {plan.actions.length} {plan.actions.length === 1 ? 'acción' : 'acciones'}
                     </span>
@@ -186,7 +215,7 @@ function ActionReviewRow({ action }: { action: PendingReviewAction }) {
   return (
     <div className="px-4 py-3 flex items-center gap-4 hover:bg-ltbg transition-colors">
       {/* S score */}
-      <div className={`w-9 h-9 rounded-[8px] border flex items-center justify-center font-fraunces text-[18px] shrink-0 ${
+      <div className={`w-9 h-9 rounded-[8px] border flex items-center justify-center font-sora font-bold text-[16px] shrink-0 ${
         action.s_actual_at_creation >= 9
           ? 'border-reb bg-red-dim text-re'
           : action.s_actual_at_creation >= 7
@@ -239,7 +268,7 @@ function ActionReviewRow({ action }: { action: PendingReviewAction }) {
       {/* Review count */}
       {action.review_count > 0 && (
         <span className="font-plex text-[10px] text-lttm shrink-0">
-          {action.review_count} {action.review_count === 1 ? 'revisión' : 'revisiones'} previas
+          {action.review_count} {action.review_count === 1 ? 'revisión previa' : 'revisiones previas'}
         </span>
       )}
     </div>

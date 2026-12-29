@@ -495,7 +495,7 @@ export default function UsersPage() {
                     value={inviteMessage}
                     onChange={(e) => setInviteMessage(e.target.value)}
                     className={inputCls + ' resize-none mt-2'}
-                    placeholder="Ej. Hola, te invito a unirte al workspace de Fluxion para gestionar el SGAI de nuestra organización."
+                    placeholder="Ej. Hola, te invito a unirte al workspace de CompaaS IA para gestionar el SGAI de nuestra organización."
                     maxLength={300}
                   />
                 )}

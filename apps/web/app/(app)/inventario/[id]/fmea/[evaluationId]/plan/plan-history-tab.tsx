@@ -23,7 +23,7 @@ const EVENT_LABELS: Record<string, string> = {
   duedate_changed: 'Fecha objetivo cambiada',
   residual_target_changed: 'S residual objetivo cambiado',
   residual_achieved_recorded: 'S residual alcanzado registrado',
-  slippage_accepted: 'Slippage aceptado',
+  slippage_accepted: 'Cierre sin alcanzar el objetivo',
   task_status_changed: 'Tarea actualizada',
   closed: 'Acción cerrada',
 };
@@ -195,7 +195,7 @@ function SnapshotDetail({ data }: { data: PlanSnapshot }) {
         )}
         {Boolean(ps.deadline) && (
           <div>
-            <span className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm block">Deadline</span>
+            <span className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm block">Fecha límite</span>
             <span className="font-sora text-[12px] text-ltt">
               {new Date(`${String(ps.deadline)}T00:00:00`).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}
             </span>
@@ -294,7 +294,7 @@ export function PlanHistoryTab({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-ltcard text-lttm border border-ltb">
             <GitCommit className="w-3 h-3" />
-            {snapshotCount} snapshots
+            {snapshotCount} {snapshotCount === 1 ? 'instantánea' : 'instantáneas'}
           </span>
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-ltcard text-lttm border border-ltb">
             <Zap className="w-3 h-3" />
@@ -437,7 +437,7 @@ export function PlanHistoryTab({
                                       setModalSnapshot(entry.data as PlanSnapshot);
                                     }}
                                     className="p-1 rounded-[6px] text-lttm hover:text-brand-blue hover:bg-[#e8f0fe] transition-colors mt-0.5"
-                                    title="Ver snapshot completo"
+                                    title="Ver instantánea completa"
                                   >
                                     <Maximize2 size={13} />
                                   </button>

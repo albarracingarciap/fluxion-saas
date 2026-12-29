@@ -172,7 +172,7 @@ papel, la vista pide confirmación.
 ### Plan
 
 En solo lectura: plan activo (Starter, Pro o Enterprise), fecha de inicio y vigencia. Para cambiarlo hay
-que contactar con el equipo de Fluxion.
+que contactar con el equipo de CompaaS IA.
 
 ### Módulos
 

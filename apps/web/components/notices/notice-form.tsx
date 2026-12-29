@@ -60,7 +60,7 @@ export function NoticeForm({
 
   return (
     <div className="mt-3 pt-3 border-t border-ltb">
-      <p className="font-sora text-[11px] text-lttm">Fluxion no envía el aviso: deja constancia de que se hizo.</p>
+      <p className="font-sora text-[11px] text-lttm">CompaaS IA no envía el aviso: deja constancia de que se hizo.</p>
       <label className={labelCls}>Destinatario</label>
       <select className={inputCls} value={recipient} onChange={(e) => setRecipient(e.target.value as NoticeRecipient)} disabled={saving}>
         {recipients.map((r) => <option key={r} value={r}>{NOTICE_RECIPIENT_LABEL[r]}</option>)}

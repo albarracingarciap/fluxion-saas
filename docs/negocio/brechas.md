@@ -22,7 +22,7 @@ fuente:
 
 El análisis de [brechas](../glosario.md#brecha) muestra en una sola vista todo lo que le falta a la
 organización para cumplir: obligaciones sin cubrir, riesgos sin tratar, controles sin implantar y
-evidencias caducadas, en todos sus sistemas de IA. Fluxion lo calcula automáticamente a partir del
+evidencias caducadas, en todos sus sistemas de IA. CompaaS IA lo calcula automáticamente a partir del
 trabajo hecho en el resto de la plataforma.
 
 ## Propósito
@@ -34,7 +34,7 @@ carencia a un responsable y demostrar el progreso con fotos fechadas. Forma part
 
 Las carencias de cumplimiento están dispersas: una obligación sin resolver en un sistema, una mitigación
 sin evidencia en otro plan, una evidencia que caduca la semana que viene. Encontrarlas exige revisar
-cada sistema por separado. Fluxion:
+cada sistema por separado. CompaaS IA:
 
 - **Reúne** todas las brechas de todos los sistemas, ordenadas por gravedad.
 - **No exige mantenimiento:** las brechas se calculan solas; se cierran cuando se resuelve el origen.
@@ -68,7 +68,7 @@ flowchart LR
   B --> F[Instantánea<br/>y comparación]
 ```
 
-1. **Cálculo.** Fluxion detecta cuatro [tipos de brecha](../glosario.md#tipo-de-brecha):
+1. **Cálculo.** CompaaS IA detecta cuatro [tipos de brecha](../glosario.md#tipo-de-brecha):
 
    | Tipo | Cuándo aparece | Gravedad |
    |---|---|---|

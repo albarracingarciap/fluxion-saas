@@ -29,7 +29,7 @@ fuentes:
 ## Propósito
 
 Que el [inventario de sistemas de IA](inventario.md) esté completo sin depender solo de que cada equipo
-declare lo que usa, y que los cambios relevantes de un modelo ya inventariado lleguen a Fluxion. Es un
+declare lo que usa, y que los cambios relevantes de un modelo ya inventariado lleguen a CompaaS IA. Es un
 [módulo](../glosario.md#módulo) contratable.
 
 ## Problema que resuelve

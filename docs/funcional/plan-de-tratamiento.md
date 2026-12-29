@@ -83,7 +83,7 @@ El plan solo se puede editar en borrador. En el resto de estados se muestra en s
 |---|---|
 | Cabecera | Nombre del sistema; código del plan (PTR-…), versión de la evaluación y código del sistema |
 | Barra de estado | Zona proyectada, [nivel de aprobación](../glosario.md#nivel-de-aprobación), fecha límite, acciones definidas, tareas completadas, estado del plan, zona al crear, suelo AI Act, pendientes, cadencia, **Aprobado por** (quien emitió la decisión final; «Pendiente en Aprobaciones» mientras está en revisión, «—» antes) |
-| Eficacia | Acciones vencidas, que vencen en 7 días, tasa de slippage (mitigaciones cerradas sin severidad residual o por encima del objetivo) y mediana de días de cierre |
+| Eficacia | Acciones vencidas, que vencen en 7 días, objetivo no alcanzado (mitigaciones cerradas sin severidad residual o por encima del objetivo) y mediana de días de cierre |
 | **Progreso de ejecución** | % de acciones completadas o aceptadas, contadores por estado, días restantes, acciones vencidas, tareas vinculadas |
 | Avisos | Revisiones vencidas o próximas; acciones vencidas; Zona I (la aprueba la Revisión por la Dirección en Aprobaciones; el acta se genera al cerrarse); acciones sin definir o incompletas |
 | **Riesgo residual asumido** | Texto libre (`treatment_plans.residual_risk_notes`) y resumen: acciones candidatas, aceptaciones, nivel requerido |
@@ -92,11 +92,11 @@ El plan solo se puede editar en borrador. En el resto de estados se muestra en s
 
 Pestañas **Acciones** e **Historial de auditoría**. Las acciones se agrupan en tres bloques según la
 severidad actual del modo:
-- **Tratamiento crítico · S_actual = 9**;
-- **Tratamiento prioritario · S_actual = 8**;
-- **Tratamiento relevante · S_actual = 7**.
+- **Tratamiento crítico · Severidad 9**;
+- **Tratamiento prioritario · Severidad 8**;
+- **Tratamiento relevante · Severidad 7**.
 
-Filtros: **Vencidas**, **Vencen pronto**, **Slippage**.
+Filtros: **Vencidas**, **Vencen pronto**, **Objetivo no alcanzado**.
 
 | Columna | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|
@@ -166,7 +166,7 @@ guardado automático. Los controles nuevos (de plantilla o propios) se crean con
 | Mitigar sin control | «Selecciona un control sugerido o define un control propio para la acción de mitigación.» |
 | Control propio con título corto | «El control propio necesita un título de al menos 5 caracteres.» |
 | Objetivo residual no menor que la actual | «El S residual objetivo debe ser menor que el S actual del modo de fallo.» |
-| Aceptar con severidad 9 | «Los modos con S_actual = 9 no pueden marcarse como aceptados.» |
+| Aceptar con severidad 9 | «Los modos con severidad actual 9 no pueden marcarse como aceptados.» |
 | Aceptar con justificación corta o sin fecha de revisión | «La aceptación requiere una justificación de al menos 100 caracteres.» / «La aceptación requiere una fecha de revisión obligatoria.» |
 | Transferir, Evitar o Diferir con justificación corta | «Necesitas una justificación de al menos 50 caracteres para documentar esta decisión.» |
 | Diferir más de 90 días | «Un diferimiento superior a 90 días requiere una justificación reforzada de al menos 100 caracteres.» |
@@ -227,7 +227,7 @@ cuando no queda ninguna. Si una acción se reabre, el plan vuelve a «En ejecuci
 | Elemento | Contenido |
 |---|---|
 | Instantáneas | Enviado a aprobación · Aprobado · Devuelto al autor · Ejecución iniciada · Plan cerrado · Reemplazado por nuevo plan |
-| Decisiones | Opción seleccionada · Responsable cambiado · Fecha objetivo cambiada · S residual alcanzado registrado · Slippage aceptado · Tarea actualizada |
+| Decisiones | Opción seleccionada · Responsable cambiado · Fecha objetivo cambiada · S residual alcanzado registrado · Cierre sin alcanzar el objetivo · Tarea actualizada |
 | Detalle de cada instantánea | Plan y acciones en ese momento, con **Comparar con anterior** |
 
 ## Vistas relacionadas

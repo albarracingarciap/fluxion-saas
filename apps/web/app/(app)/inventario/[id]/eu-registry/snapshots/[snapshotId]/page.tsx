@@ -46,7 +46,7 @@ export default async function EuRegistrySnapshotPage({ params }: EuRegistrySnaps
     <EuRegistryView
       aiSystemId={params.id}
       registry={snapshot.payload as EuRegistryData}
-      titleSuffix="snapshot"
+      titleSuffix="instantánea"
       backHref={`/inventario/${params.id}/eu-registry`}
       actions={<EuRegistryPrintButton />}
     />

@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { ArrowLeft, Coins, Plus, Trash2, Loader2, AlertTriangle, X } from 'lucide-react'
+import { UsoYCostePestanas } from '../pestanas'
+import { Coins, Plus, Trash2, Loader2, AlertTriangle, X } from 'lucide-react'
 
 import { saveBudget, deleteBudget, type BudgetRow } from './actions'
 
@@ -125,20 +125,18 @@ export function PresupuestosClient({ budgets, systems }: {
 
   return (
     <div className="max-w-[900px] w-full mx-auto flex flex-col gap-5 animate-fadein pb-16">
-      <Link href="/observabilidad" className="font-sora text-[12.5px] text-lttm hover:text-ltt flex items-center gap-1.5 w-fit">
-        <ArrowLeft size={14} /> Observabilidad
-      </Link>
+      <UsoYCostePestanas activa="presupuestos" />
 
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
             <Coins size={12} /> Control de gasto
           </p>
-          <h1 className="font-fraunces text-[26px] text-ltt mt-1">Presupuestos de IA</h1>
+          <h1 className="font-sora font-bold text-[26px] text-ltt mt-1">Presupuestos de IA</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">
-            El aviso llega por los mismos canales que los incidentes: campana, Slack
-            y Teams. Se comprueba cada hora, porque un bucle descontrolado se come
-            el presupuesto de un mes en una tarde.
+            Cuánto se puede gastar al mes y a partir de qué porcentaje avisar. El gasto se
+            comprueba cada hora y el aviso llega por los mismos canales que los incidentes:
+            campana, Slack y Teams.
           </p>
         </div>
         {!creando && (

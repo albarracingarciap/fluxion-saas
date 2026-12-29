@@ -41,7 +41,7 @@ Además, la latencia afecta a la experiencia de quien usa el sistema. El módulo
   llamada queda fijado con el precio de su momento.
 - **Avisa a tiempo:** presupuestos mensuales con umbral de aviso, para la organización o para un sistema.
 - **Protege los datos:** solo se guardan metadatos de cada llamada. El contenido de prompts y respuestas
-  se descarta aunque se envíe, para que Fluxion no trate los datos personales que contienen.
+  se descarta aunque se envíe, para que CompaaS IA no trate los datos personales que contienen.
 
 ## Roles
 
@@ -50,7 +50,7 @@ Además, la latencia afecta a la experiencia de quien usa el sistema. El módulo
 | Responsable del SGAI, CAIO | Consultan el coste y definen presupuestos |
 | Responsable del sistema | Sigue el coste y la latencia de sus sistemas |
 | Directivo | Consulta el gasto agregado |
-| Equipo técnico de la organización | Envía las trazas a Fluxion desde sus aplicaciones |
+| Equipo técnico de la organización | Envía las trazas a CompaaS IA desde sus aplicaciones |
 
 > **Pendiente de definir.** Qué roles pueden gestionar tarifas y presupuestos. Hoy lo puede hacer
 > cualquier miembro de la organización.
@@ -59,15 +59,15 @@ Además, la latencia afecta a la experiencia de quien usa el sistema. El módulo
 
 ```mermaid
 flowchart LR
-  A[Aplicaciones de la<br/>organización] -->|trazas estándar| B[Fluxion]
+  A[Aplicaciones de la<br/>organización] -->|trazas estándar| B[CompaaS IA]
   B --> C[Coste por llamada<br/>con la tarifa vigente]
   C --> D[Panel de coste y uso]
   C --> E{¿Presupuesto<br/>superado?}
   E -->|Sí| F[Señal y aviso<br/>a Slack/Teams]
 ```
 
-1. **Conexión.** El equipo técnico configura sus aplicaciones para enviar trazas a Fluxion con el
-   estándar OpenTelemetry, autenticadas con una [clave API](../glosario.md#clave-api). Fluxion se queda
+1. **Conexión.** El equipo técnico configura sus aplicaciones para enviar trazas a CompaaS IA con el
+   estándar OpenTelemetry, autenticadas con una [clave API](../glosario.md#clave-api). CompaaS IA se queda
    solo con las llamadas a modelos de IA y descarta el resto.
 2. **Tarifas.** La organización registra el precio por token de los modelos que usa, con fecha de
    vigencia. Si un modelo no tiene tarifa, su coste figura como desconocido y la pantalla lo señala. Si
@@ -78,7 +78,7 @@ flowchart LR
    - Muestra también el desglose por modelo y por sistema, y los modelos sin tarifa.
    - Los datos se agregan cada hora.
 4. **Presupuestos.** Se define un presupuesto mensual para la organización o para un sistema, con el
-   porcentaje a partir del cual avisar. Cada hora Fluxion compara el gasto con los presupuestos. Al
+   porcentaje a partir del cual avisar. Cada hora CompaaS IA compara el gasto con los presupuestos. Al
    alcanzarse un umbral, registra una [señal de riesgo](../glosario.md#señal-de-riesgo) y avisa a los
    canales de Slack o Teams configurados.
 

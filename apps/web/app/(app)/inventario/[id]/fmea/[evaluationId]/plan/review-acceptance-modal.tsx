@@ -166,7 +166,7 @@ export function ReviewAcceptanceModal({
                   Opción <span className="text-or font-semibold">{optionLabel}</span>
                 </span>
                 <span className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">
-                  S actual <span className="text-ltt font-semibold">{action.s_actual_at_creation}</span>
+                  Severidad actual <span className="text-ltt font-semibold">{action.s_actual_at_creation}</span>
                 </span>
                 {action.review_due_date && (
                   <span className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">

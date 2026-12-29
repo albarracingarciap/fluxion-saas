@@ -147,7 +147,7 @@ export function buildDocumentHtml(doc: ComposedDocument, ctx: RenderContext): st
     </dl>
     <p class="verify">
       La huella corresponde a los datos con los que se compuso este documento, no
-      al fichero: el hash del PDF no puede figurar dentro del propio PDF. Fluxion
+      al fichero: el hash del PDF no puede figurar dentro del propio PDF. CompaaS IA
       conserva ambos, junto al estado congelado del sistema en el momento de
       generarlo, bajo la referencia indicada.
     </p>

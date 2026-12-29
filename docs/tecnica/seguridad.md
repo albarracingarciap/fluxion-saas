@@ -40,7 +40,7 @@ fuente:
 
 # Seguridad
 
-Mecanismos de seguridad de Fluxion: autenticación, autorización, aislamiento entre organizaciones,
+Mecanismos de seguridad de CompaaS IA: autenticación, autorización, aislamiento entre organizaciones,
 credenciales de máquina, secretos, ficheros, trazabilidad y minimización de datos.
 
 Este documento describe lo que está implementado. Los permisos de cada vista están en los documentos

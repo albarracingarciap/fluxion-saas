@@ -58,7 +58,7 @@ fuente:
 
 # Modelo de datos
 
-Entidades principales de Fluxion, cómo se relacionan y cómo se aíslan los datos de cada
+Entidades principales de CompaaS IA, cómo se relacionan y cómo se aíslan los datos de cada
 organización. La fuente de verdad es `supabase/migrations/`. Este documento describe el esquema vigente
 y omite las tablas legacy o sin uso.
 
@@ -355,7 +355,7 @@ erDiagram
 
 | Tabla | Término | Campos clave | Migración |
 |---|---|---|---|
-| `fluxion.document_templates` | [Documentación del sistema](../glosario.md#documentación-del-sistema) | `key` ∈ `annex_iv`, `fria`, `dpia`, `model_card`, `approval_minutes`, `eu_registry` (B16b, Anexo VIII), `post_market_plan` (B26, Art. 72), `aisia` (B15; la AISIA es este documento desde que se retiraron las tablas `aisia_*`, `20261027140000`); `organization_id` nulo significa plantilla de Fluxion | `20260819200000`, `20261027120000`, `20261027150000`, `20261028160000` |
+| `fluxion.document_templates` | [Documentación del sistema](../glosario.md#documentación-del-sistema) | `key` ∈ `annex_iv`, `fria`, `dpia`, `model_card`, `approval_minutes`, `eu_registry` (B16b, Anexo VIII), `post_market_plan` (B26, Art. 72), `aisia` (B15; la AISIA es este documento desde que se retiraron las tablas `aisia_*`, `20261027140000`); `organization_id` nulo significa plantilla de CompaaS IA | `20260819200000`, `20261027120000`, `20261027150000`, `20261028160000` |
 | `fluxion.document_notifications` | — | Notificación de un documento aprobado a una autoridad o presentación en un registro (FRIA, Art. 27.3; ficha para el registro UE, Art. 49): `authority`, `notified_at`, `reference`, `notes`. Solo inserción, y solo de documentos aprobados de la organización (RLS) | `20261027170000` |
 | `fluxion.documents` | — | `template_key`, `template_version`, `status` ∈ `draft`, `in_review`, `approved`, `superseded`, `content jsonb` (con `author_id` por apartado), `version`, `previous_id`. Un solo documento no sustituido por sistema y plantilla | `20260819210000`, `20261020120000` |
 | `fluxion.document_renders` | — | PDF generado, inmutable (trigger); `storage_*`, `checksum_sha256`, `content_sha256` | `20260819230000` |
@@ -459,5 +459,5 @@ Detalle en [seguridad.md](seguridad.md).
 | Nombre de migración | `<timestamp>_<modulo>_<descripcion>.sql` | En `supabase/migrations/`. Una migración aplicada no se edita: se corrige con otra |
 | Registro de migraciones | `supabase_migrations.schema_migrations` | Lo mantiene `infra/db/migrate.sh` |
 | Esquemas expuestos | `PGRST_DB_SCHEMAS` | Debe incluir `fluxion`, `compliance`, `rag` y `telemetry` |
-| Catálogo inicial | `00000000000005_seed_compliance.sql` | [Catálogo estándar de Fluxion](../glosario.md#catálogo-estándar-de-fluxion): 418 modos de fallo, 59 plantillas de control, 19 obligaciones y 20 tipos de evidencia, ampliados por migraciones posteriores |
+| Catálogo inicial | `00000000000005_seed_compliance.sql` | [Catálogo estándar de CompaaS IA](../glosario.md#catálogo-estándar-de-compaas-ia): 418 modos de fallo, 59 plantillas de control, 19 obligaciones y 20 tipos de evidencia, ampliados por migraciones posteriores |
 | Histórico | `recursos/db/_legacy/` | Solo documental; no se aplica |

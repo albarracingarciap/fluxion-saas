@@ -30,7 +30,7 @@ Gestión de los [miembros](../glosario.md#miembro) de la organización: alta, in
 
 ## Propósito
 
-Controlar quién accede a la organización en Fluxion y con qué rol, y conservar el historial de cambios
+Controlar quién accede a la organización en CompaaS IA y con qué rol, y conservar el historial de cambios
 de rol y de estado de cada miembro.
 
 ## Acceso y permisos

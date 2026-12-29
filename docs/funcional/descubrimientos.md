@@ -72,7 +72,7 @@ repositorio?** despliega los [hallazgos](../glosario.md#hallazgo-de-ia-no-declar
 | Ubicación | Fichero y línea | `file_path`, `line_number` |
 | Gravedad | Solo por color: rojo (crítica), naranja (alta), gris (resto) | `severity` |
 
-Si hay alguna credencial, se muestra el aviso «Hay credenciales en el código. Fluxion no guarda su
+Si hay alguna credencial, se muestra el aviso «Hay credenciales en el código. CompaaS IA no guarda su
 valor, pero conviene rotarlas…».
 
 > TODO: confirmar el orden de los hallazgos. Se ordenan por gravedad como texto, así que los críticos

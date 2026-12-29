@@ -625,7 +625,7 @@ export function EvidencesLibraryClient({ evidences, organizationId, inApprovalCi
                     {evidence.title}
                   </Link>
                   <p className="font-sora text-[12px] text-ltt2 mt-2">
-                    {evidence.system_name} · {evidence.evidence_type} · {evidence.owner_name ?? 'Sin owner'}
+                    {evidence.system_name} · {evidence.evidence_type} · {evidence.owner_name ?? 'Sin responsable'}
                   </p>
                   {evidence.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
@@ -773,8 +773,8 @@ export function EvidencesLibraryClient({ evidences, organizationId, inApprovalCi
 
               <div className="grid gap-3 md:grid-cols-4 mt-5">
                 <div className="rounded-[12px] border border-ltb bg-ltbg px-3.5 py-3">
-                  <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Owner</p>
-                  <p className="font-sora text-[12px] font-medium text-ltt mt-1">{evidence.owner_name ?? 'Sin owner'}</p>
+                  <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Responsable</p>
+                  <p className="font-sora text-[12px] font-medium text-ltt mt-1">{evidence.owner_name ?? 'Sin responsable'}</p>
                 </div>
                 <div className="rounded-[12px] border border-ltb bg-ltbg px-3.5 py-3">
                   <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Obligaciones vinculadas</p>

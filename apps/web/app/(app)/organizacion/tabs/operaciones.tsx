@@ -204,7 +204,7 @@ export function OperacionesTab({ formData, setFormData, isAdmin }: Props) {
               onChange={(e) => set('doc_footer_text', e.target.value)}
               rows={2}
               className={inputCls + ' resize-none'}
-              placeholder="Ej. Documento confidencial · Generado por Fluxion AI Governance · www.empresa.com"
+              placeholder="Ej. Documento confidencial · Generado por CompaaS IA · www.empresa.com"
             />
             <p className="font-sora text-[11.5px] text-lttm mt-1.5">
               Aparece en el pie de todos los documentos generados por el Agente 3.

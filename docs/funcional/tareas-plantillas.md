@@ -36,7 +36,7 @@ comprobación.
 
 **Secciones:**
 - **Mis plantillas**;
-- **Plantillas del sistema (solo lectura)**, predefinidas por Fluxion.
+- **Plantillas del sistema (solo lectura)**, predefinidas por CompaaS IA.
 
 **Cada tarjeta:**
 - nombre y prioridad;

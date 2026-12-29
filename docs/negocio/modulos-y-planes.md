@@ -19,7 +19,7 @@ fuente:
 
 # Módulos y planes
 
-Fluxion se compone de un [Core](../glosario.md#core), incluido siempre, y de
+CompaaS IA se compone de un [Core](../glosario.md#core), incluido siempre, y de
 [módulos](../glosario.md#módulo) que cada [organización](../glosario.md#organización) contrata y
 activa por separado. Este documento explica qué incluye cada parte, cómo se activa un módulo y en qué
 punto están los planes.
@@ -101,7 +101,7 @@ Los módulos no disponibles se describen en la [Hoja de ruta](hoja-de-ruta.md).
 
 ### Activación de un módulo
 
-1. Al crearse una organización, Fluxion activa automáticamente una prueba de 30 días de los módulos
+1. Al crearse una organización, CompaaS IA activa automáticamente una prueba de 30 días de los módulos
    disponibles.
 2. El administrador puede activar en prueba, renovar o desactivar cualquier módulo disponible desde la
    ficha de la organización, eligiendo una duración de 30, 60, 90 o 120 días.
@@ -117,9 +117,9 @@ Los módulos no disponibles se describen en la [Hoja de ruta](hoja-de-ruta.md).
 
 ### Planes
 
-Fluxion contempla tres planes: Starter, Pro y Enterprise. Una organización nueva empieza en Starter. El
+CompaaS IA contempla tres planes: Starter, Pro y Enterprise. Una organización nueva empieza en Starter. El
 plan aparece en la ficha de la organización a título informativo; para cambiarlo, la aplicación indica
-que hay que contactar con el equipo de Fluxion.
+que hay que contactar con el equipo de CompaaS IA.
 
 > **Pendiente de definir.** Qué incluye cada plan, su precio y su relación con los módulos. Hoy el
 > plan no condiciona ninguna funcionalidad.

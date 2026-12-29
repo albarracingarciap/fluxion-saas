@@ -72,7 +72,9 @@ La vista no restringe ninguna acción por rol. El límite para excluir lo pone l
 | **Controles pendientes** | Brechas «Control sin implantar» |
 | **Declaración** | Brechas «Control de la Declaración sin implantar» |
 | **Caducidades** | Brechas «Evidencia caducada», incluidas las ya caducadas |
-| **Estado inicial del módulo** | Total de brechas abiertas y capas activas |
+
+Orden de la pantalla: indicadores por gravedad, filtros, grupos, lista, caducidades próximas, indicadores por tipo y
+exposición por sistema. Los grupos y la lista van siempre con las brechas críticas primero.
 
 ### Tipos de brecha
 
@@ -102,11 +104,11 @@ Cada sistema muestra también su [zona de riesgo](../glosario.md#zona-de-riesgo)
 
 | Grupo | Filtros |
 |---|---|
-| Estado general | Todos · Mis gaps · Solo críticos · Sin owner · Vencidos |
-| Bloqueos operativos | Sin owner · Sin fecha · Vence pronto (7 días o menos) |
+| Estado general | Todos · Mis gaps · Solo críticos · Vencidos |
+| Qué les falta | Sin responsable · Sin fecha · Vence pronto (7 días o menos) |
 | Tipo de gap | Normativo · FMEA · Control · Declaración · Caducidad |
 | Sistema | Uno por sistema |
-| Vista | Híbrida (grupos y cola) · Grupos · Detalle (cola) |
+| Vista | Grupos y lista · Grupos · Lista |
 
 Los filtros se combinan entre sí. **Todos** los quita todos.
 
@@ -138,7 +140,7 @@ Cada tarjeta muestra:
 | Etiquetas | Tipo, gravedad y código del sistema |
 | Título y contexto | Por ejemplo, «Modo S=8 sin tratamiento» o «Control implementado, falta evidencia» |
 | **Sistema** | Nombre |
-| **Responsable** | Nombre, o «Sin owner» |
+| **Responsable** | Nombre, o «Sin responsable» |
 | **Plazo** | «Vencido (fecha)», «fecha · N días» o «Sin fecha objetivo» |
 | Origen | Referencia del objeto de origen |
 
@@ -165,10 +167,10 @@ Las mismas evidencias aparecen también en la cola, que es donde se pueden selec
 | **Excluir** | Roles con permiso | Modal de [disposición](../glosario.md#disposición-de-la-brecha) | La brecha sale de la cola y pasa a [Brechas excluidas](brechas-excluidas.md). Si una política de aprobación gobierna su capa (por defecto, Riesgo sin tratar y Obligación sin cubrir, DP-07), la exclusión queda pendiente y abre una solicitud en [Aprobaciones](aprobaciones.md): la brecha sigue en la cola con **Exclusión pendiente de aprobación** (enlace a Brechas excluidas) en lugar de **Excluir** (B11d) |
 | Selección múltiple › **Asignar** / **Crear tareas** / **Excluir** / **Exportar** | Según la acción | Acciones en bloque sobre las brechas seleccionadas de la página visible | FMEA queda excluida de la asignación y de las tareas |
 | **Exportar CSV** | Todos | Descarga las brechas filtradas | Columnas: Clave, Capa, Severidad, Sistema (código), Sistema, Título, Responsable, Fecha límite, Vencido, Días hasta vencimiento, Contexto, Origen |
-| **Guardar snapshot** | Todos | `saveGapAnalysisSnapshot` | Crea una [instantánea](../glosario.md#instantánea) de la organización y navega a ella |
+| **Guardar instantánea** | Todos | `saveGapAnalysisSnapshot` | Crea una [instantánea](../glosario.md#instantánea) de la organización y navega a ella |
 | **Guardar instantánea del sistema** (con el filtro de un sistema, B16c) | Todos | `saveGapAnalysisSnapshot({ systemId })`: el análisis reducido a ese sistema, con sus resúmenes recalculados (`filterGapsDataBySystem`) | Instantánea del sistema (`system_report_snapshots.ai_system_id`) y evidencia del sistema en revisión («Análisis de gaps · {sistema} · {fecha}», tipo informe, etiqueta `analisis-gaps`), que abre su solicitud en [Aprobaciones](aprobaciones.md). Historial «Análisis de gaps guardado como evidencia». Navega a la instantánea. No aparece en el historial de instantáneas de la organización, que solo compara las de toda la organización |
 | **Exportar / Imprimir** | Todos | Imprime la página desde el navegador | — |
-| **Ver snapshots** · **Excluidos** · **Ver inventario** | Todos | Navegan a [Instantáneas de brechas](brechas-instantaneas.md), [Brechas excluidas](brechas-excluidas.md) e [Inventario](inventario.md) | — |
+| **Instantáneas** · **Excluidos** · **Ver sistemas** | Todos | Navegan a [Instantáneas de brechas](brechas-instantaneas.md), [Brechas excluidas](brechas-excluidas.md) e [Inventario](inventario.md) | — |
 
 ### Excluir obligación y posponer evidencia (F-14, B17d)
 

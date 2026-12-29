@@ -129,7 +129,7 @@ export function GapCard({ gap, members, taskStatus, selected, onToggleSelect }: 
             <div className="rounded-[10px] border border-ltb bg-ltbg px-3 py-2">
               <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm">Responsable</p>
               <p className="font-sora text-[12px] font-medium text-ltt mt-1">
-                {gap.owner_name ?? 'Sin owner'}
+                {gap.owner_name ?? 'Sin responsable'}
               </p>
             </div>
             <div className="rounded-[10px] border border-ltb bg-ltbg px-3 py-2">

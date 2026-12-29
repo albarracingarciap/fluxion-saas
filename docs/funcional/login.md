@@ -15,7 +15,7 @@ fuente:
 
 # Inicio de sesión
 
-Pantalla de acceso a Fluxion con correo electrónico y contraseña.
+Pantalla de acceso a CompaaS IA con correo electrónico y contraseña.
 
 ## Propósito
 
@@ -53,8 +53,8 @@ Encima del formulario se muestran, si llegan en la URL:
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **Iniciar sesión** | Cualquiera | Server action `login`: `supabase.auth.signInWithPassword` | Si es correcto, redirige a `/dashboard` u `/onboarding`. Si falla, vuelve a `/login?error=Credenciales incorrectas`. No escribe en la base de datos ni en el registro de auditoría |
-| **¿Olvidaste la contraseña?** | — | No hace nada (`href="#"`) | — |
-| **¿No tienes cuenta? Regístrate en Fluxion** | Cualquiera | Navega a `/register` | — |
+| ¿Has olvidado la contraseña? | — | Texto: «Avisa a quien administra la plataforma en tu organización.» La aplicación no tiene recuperación de contraseña | — |
+| **¿No tienes cuenta? Regístrate en CompaaS IA** | Cualquiera | Navega a `/register` | — |
 
 > **Pendiente de implementar.** Recuperación de contraseña. No existe ninguna ruta de restablecimiento.
 

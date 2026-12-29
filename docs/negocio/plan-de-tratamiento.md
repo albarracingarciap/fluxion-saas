@@ -12,7 +12,7 @@ fuente:
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/plan/actions.ts
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/evaluar/actions.ts
   - apps/web/app/(app)/planes/page.tsx
-  - apps/web/app/(app)/planes/revisiones-pendientes/page.tsx
+  - apps/web/app/(app)/planes/pending-reviews-list.tsx
   - apps/web/app/api/cron/review-reminders/route.ts
   - apps/web/lib/fmea/lifecycle-rules.ts
   - supabase/migrations/00000000000001_schema.sql
@@ -37,7 +37,7 @@ seguir su ejecución hasta reducir el riesgo a un nivel aceptado. Forma parte de
 
 Evaluar el riesgo no basta: el AI Act y la ISO/IEC 42001 piden adoptar medidas, que alguien con
 autoridad acepte el riesgo residual y que se pueda demostrar. Sin una herramienta, las decisiones de
-tratamiento quedan en actas sueltas y no se sabe si se ejecutaron. El plan de tratamiento de Fluxion
+tratamiento quedan en actas sueltas y no se sabe si se ejecutaron. El plan de tratamiento de CompaaS IA
 aporta:
 
 - **Una decisión por riesgo:** cada modo con severidad alta tiene su
@@ -56,7 +56,7 @@ aporta:
 |---|---|
 | Analista de riesgos | Prepara el plan y decide la opción de tratamiento de cada modo |
 | Responsable del sistema | Ejecuta las acciones, implanta los controles y aporta las evidencias |
-| Aprobador del plan | Aprueba o rechaza el plan. Fluxion lo asigna al crearlo según el nivel de aprobación |
+| Aprobador del plan | Aprueba o rechaza el plan. CompaaS IA lo asigna al crearlo según el nivel de aprobación |
 | Responsable de cada acción | Ejecuta su acción dentro del plazo |
 | Auditor | Consulta el plan, su aprobación y su historial |
 
@@ -82,7 +82,7 @@ riesgos: al aprobarse el plan, la evaluación queda aprobada y vigente. Si la ev
 tratar, el plan se envía igualmente a aprobación, sin acciones, y se cierra al aprobarse.
 
 1. **Creación.** Al enviar el [análisis de modos de fallo](analisis-modos-de-fallo.md) a revisión,
-   Fluxion crea el plan en borrador con una acción por cada modo de severidad actual 7 o más, o que
+   CompaaS IA crea el plan en borrador con una acción por cada modo de severidad actual 7 o más, o que
    pasó por segunda revisión. Si se corrige la evaluación tras un rechazo, el plan se ajusta al
    reenviarla. El plan registra:
    - la zona de partida;
@@ -101,7 +101,7 @@ tratar, el plan se envía igualmente a aprobación, sin acciones, y se cierra al
 
    Cada acción tiene responsable y fecha límite. Se pueden asignar, fechar o cambiar de opción varias
    acciones a la vez.
-3. **Zona objetivo.** Con las severidades residuales objetivo de las mitigaciones, Fluxion calcula la
+3. **Zona objetivo.** Con las severidades residuales objetivo de las mitigaciones, CompaaS IA calcula la
    zona que alcanzará el sistema al completar el plan. Nunca queda por debajo del suelo AI Act.
 4. **Envío a aprobación.** El plan solo se puede enviar cuando todas las acciones están decididas y
    completas.
@@ -124,7 +124,7 @@ tratar, el plan se envía igualmente a aprobación, sin acciones, y se cierra al
    - El plan muestra el progreso, las advertencias (por ejemplo, plazos vencidos) y su historial.
 7. **[Revisión periódica](../glosario.md#revisión-periódica).**
    - Las acciones aceptadas o pospuestas se revisan con la frecuencia que marca la zona.
-   - Cada lunes, Fluxion avisa a cada responsable de las revisiones que vencen en los próximos 30 días
+   - Cada lunes, CompaaS IA avisa a cada responsable de las revisiones que vencen en los próximos 30 días
      o ya vencidas.
    - Un aviso en la parte superior de la aplicación recuerda las revisiones atrasadas.
 8. **Nueva versión.** Cuando se aprueba una nueva versión de la evaluación, el plan anterior queda

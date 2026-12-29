@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import type { GapsDataResult, GapSeverity } from '@/lib/gaps/data'
+import { plural } from '@/lib/plural'
 
 const SEVERITY_LABELS: Record<GapSeverity, string> = {
   critico: 'Crítico',
@@ -69,7 +70,7 @@ export function GapAnalysisSnapshotView({
                   </span>
                   {createdAt ? (
                     <span className="inline-flex items-center px-2.5 py-1 rounded-[6px] border border-ltb bg-ltcard">
-                      Snapshot {new Date(createdAt).toLocaleString('es-ES')}
+                      Instantánea del {new Date(createdAt).toLocaleString('es-ES')}
                     </span>
                   ) : null}
                 </div>
@@ -92,7 +93,7 @@ export function GapAnalysisSnapshotView({
                   <h2 className="font-sora text-[16px] font-semibold text-ltt">Resumen ejecutivo</h2>
                 </div>
                 <p className="font-sora text-[13px] leading-relaxed text-ltt2 mb-4">
-                  Snapshot transversal del radar de gaps de la organización. Consolida gaps normativos, evaluación FMEA, tratamiento pendiente y caducidades para revisión ejecutiva o auditoría.
+                  Instantánea del análisis de gaps de la organización. Reúne gaps normativos, evaluación FMEA, tratamiento pendiente y caducidades para revisión ejecutiva o auditoría.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px] font-sora text-lttm">
                   <InfoCard label="Normativo">
@@ -135,7 +136,7 @@ export function GapAnalysisSnapshotView({
                 </div>
                 <div className="divide-y divide-ltb">
                   {topGroups.length === 0 ? (
-                    <div className="p-5 text-[13px] font-sora text-lttm">No hay grupos detectados en este snapshot.</div>
+                    <div className="p-5 text-[13px] font-sora text-lttm">No hay grupos detectados en esta instantánea.</div>
                   ) : (
                     topGroups.map((group) => (
                       <div key={group.group_id} className="p-5">
@@ -145,11 +146,11 @@ export function GapAnalysisSnapshotView({
                             <div className="text-[12px] font-sora text-lttm">{group.subtitle}</div>
                           </div>
                           <span className="inline-flex items-center px-2 py-0.5 rounded-[5px] text-[10px] font-plex border border-ltb bg-ltcard text-lttm">
-                            {SEVERITY_LABELS[group.severity_max]} · {group.items_count} gaps
+                            {SEVERITY_LABELS[group.severity_max]} · {plural(group.items_count, 'gap', 'gaps')}
                           </span>
                         </div>
                         <div className="text-[12px] font-sora text-lttm">
-                          {group.systems_count} sistemas · {group.owner_hint ?? 'Owner por determinar'}
+                          {plural(group.systems_count, 'sistema', 'sistemas')} · {group.owner_hint ?? 'Responsable por determinar'}
                         </div>
                       </div>
                     ))
@@ -221,7 +222,7 @@ export function GapAnalysisSnapshotView({
                 </div>
                 <div className="divide-y divide-ltb">
                   {topCaducities.length === 0 ? (
-                    <div className="p-5 text-[13px] font-sora text-lttm">No hay caducidades activas en este snapshot.</div>
+                    <div className="p-5 text-[13px] font-sora text-lttm">No hay caducidades activas en esta instantánea.</div>
                   ) : (
                     topCaducities.map((gap) => (
                       <div key={gap.key} className="p-5">

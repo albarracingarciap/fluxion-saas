@@ -43,7 +43,7 @@ const LEVEL_EMOJI: Record<string, string> = {
 
 function slackPayload(msg: ChannelMessage): unknown {
   const emoji = LEVEL_EMOJI[msg.level ?? 'info']
-  const link = msg.url ? `\n<${msg.url}|Abrir en Fluxion>` : ''
+  const link = msg.url ? `\n<${msg.url}|Abrir en CompaaS IA>` : ''
   return { text: `${emoji} *${msg.title}*\n${msg.text}${link}` }
 }
 
@@ -64,7 +64,7 @@ function teamsPayload(msg: ChannelMessage): unknown {
     title: msg.title,
     text: msg.text,
     potentialAction: msg.url
-      ? [{ '@type': 'OpenUri', name: 'Abrir en Fluxion', targets: [{ os: 'default', uri: msg.url }] }]
+      ? [{ '@type': 'OpenUri', name: 'Abrir en CompaaS IA', targets: [{ os: 'default', uri: msg.url }] }]
       : undefined,
   }
 }

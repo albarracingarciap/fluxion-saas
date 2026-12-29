@@ -172,7 +172,7 @@ Otros errores: «Indica la autoridad que lo emite.», «Indica qué se pide.», 
 recepción.», «La respuesta no puede ser anterior a la recepción.», «Solo los roles de gobierno pueden gestionar los
 requerimientos de la autoridad.».
 
-**Avisos de plazo** (B25e). Además de la tarea «Responder…», cada día Fluxion avisa en la app al responsable y a
+**Avisos de plazo** (B25e). Además de la tarea «Responder…», cada día CompaaS IA avisa en la app al responsable y a
 los roles de gobierno, y a Slack o Teams, de los requerimientos Recibidos o En preparación:
 
 | Umbral | Aviso |

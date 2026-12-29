@@ -57,7 +57,7 @@ y exportan a PDF los documentos regulatorios de un sistema de IA. Hay seis plant
 
 ## Propósito
 
-Montar cada documento por los epígrafes de la norma. Lo que ya está en Fluxion se rellena solo
+Montar cada documento por los epígrafes de la norma. Lo que ya está en CompaaS IA se rellena solo
 (derivado), y lo demás se redacta a mano. La vista señala los apartados obligatorios sin cubrir y genera
 entregables PDF inmutables que se registran como evidencia.
 
@@ -121,7 +121,7 @@ Sin roles declarados, la organización no se considera proveedora.
 ### Notificación del documento aprobado (B17b)
 
 La FRIA aprobada se notifica a la autoridad de vigilancia del mercado (AI Act, Art. 27.3) y la ficha para el registro
-UE se presenta en la base de datos de la UE (Art. 49). Fluxion no envía nada: el panel **Notificación a la autoridad de
+UE se presenta en la base de datos de la UE (Art. 49). CompaaS IA no envía nada: el panel **Notificación a la autoridad de
 vigilancia del mercado** (FRIA) o **Presentación en la base de datos de la UE** (ficha para el registro UE) deja
 constancia.
 
@@ -140,7 +140,7 @@ constancia.
 - Antes de aprobar: «Se registra cuando el documento esté aprobado.».
 
 **FRIA v2** (`20261027170000`): el apartado 27.3 deja de ser obligatorio para enviar a aprobación (la notificación se
-registra después). Dos apartados se trazan con el resto de Fluxion (`lib/documents/derive-fria.ts`), también en las
+registra después). Dos apartados se trazan con el resto de CompaaS IA (`lib/documents/derive-fria.ts`), también en las
 FRIA ya creadas con la v1:
 - **27.1.d · Riesgos específicos de perjuicio:** versión y zona del análisis de riesgos vigente, los modos de fallo de
   las dimensiones ética y legal con severidad actual 7 o más, y las instrucciones de uso del proveedor adjuntas como
@@ -203,7 +203,7 @@ apartados obligatorios están cubiertos».
 | Referencia y título | Por ejemplo «IV.2.e». Si el apartado es opcional, lleva «cuando proceda» |
 | Guía | Qué debe contener, según la plantilla |
 | Fuente | **Ficha del sistema**, **FMEA y tratamiento**, **Historial** o **Redacción propia** |
-| **Derivado automáticamente** | Texto que Fluxion compone en cada lectura a partir de la ficha, la última evaluación FMEA, el último plan de tratamiento, las decisiones de [supervisión humana](../glosario.md#supervisión-humana) de los últimos 180 días y los últimos 15 eventos del historial |
+| **Derivado automáticamente** | Texto que CompaaS IA compone en cada lectura a partir de la ficha, la última evaluación FMEA, el último plan de tratamiento, las decisiones de [supervisión humana](../glosario.md#supervisión-humana) de los últimos 180 días y los últimos 15 eventos del historial |
 | **Redactado** | Texto escrito por el usuario, guardado en `documents.content` |
 | Vacío | «Sin contenido. Es un apartado obligatorio del expediente.» o, si es opcional, «… si no aplica a este sistema, déjalo así.» |
 

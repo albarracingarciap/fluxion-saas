@@ -45,7 +45,7 @@ export default async function SoAPage({
 }: {
   searchParams?: Record<string, string | string[] | undefined>
 }) {
-  const { user, profile, membership, onboardingCompleted } = await getAppAuthState()
+  const { user, profile, membership, organization, onboardingCompleted } = await getAppAuthState()
 
   if (!user) {
     redirect('/login')
@@ -170,6 +170,7 @@ export default async function SoAPage({
           />
 
           <SoAPrintView
+            organizationName={organization?.name ?? ''}
             metadata={data.metadata}
             controls={data.controls}
             aiSystems={data.aiSystems.map(s => ({ id: s.id, name: s.name }))}

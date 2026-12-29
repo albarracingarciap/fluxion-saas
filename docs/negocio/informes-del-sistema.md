@@ -20,7 +20,7 @@ fuente:
 # Informes del sistema
 
 Hasta B16, cada sistema de IA tenía tres [informes del sistema](../glosario.md#informes-del-sistema) que
-Fluxion componía con sus datos: el dossier técnico, la ficha para el registro UE y el informe de brechas del
+CompaaS IA componía con sus datos: el dossier técnico, la ficha para el registro UE y el informe de brechas del
 sistema. Se solapaban entre sí y con el Anexo IV, y calculaban datos parecidos con reglas distintas: por
 ejemplo, el número de modos de fallo no coincidía de uno a otro. Desde B16 (decisión DP-06) esa información
 vive en un solo sitio para cada uso.

@@ -1,13 +1,17 @@
-# CLAUDE.md — Fluxion
+# CLAUDE.md — CompaaS IA
 
 Idioma del proyecto: **español** (código, comentarios, commits y documentación).
 
 ## Proyecto
 
-Fluxion es una plataforma SaaS multi-tenant de gobernanza de IA y gestión de riesgos de sistemas de IA:
+CompaaS IA es una plataforma SaaS multi-tenant de gobernanza de IA y gestión de riesgos de sistemas de IA:
 inventario de sistemas, clasificación AI Act, análisis de modos de fallo (FMEA), plan de tratamiento,
 brechas, evidencias, Declaración de Aplicabilidad ISO/IEC 42001, incidentes y tareas. El detalle
 funcional está en [`docs/_inventario.md`](docs/_inventario.md).
+
+El producto se llama **CompaaS IA** en todo texto visible y en la documentación. «Fluxion» se conserva solo en
+lo técnico: repositorio, esquema `fluxion`, paquetes `fluxion_*`, variables `FLUXION_*`, cabeceras `X-Fluxion-*` y
+dominios.
 
 ### Stack
 
@@ -77,7 +81,7 @@ Python: los dos fallos que detectan compilan sin error y solo rompen en ejecuci�
 
 ## Documentación
 
-La documentación técnica y de negocio de Fluxion se genera en `docs/` en formato Markdown y se
+La documentación técnica y de negocio de CompaaS IA se genera en `docs/` en formato Markdown y se
 integrará en la plataforma CloudFramework.
 
 ### Ficheros de control

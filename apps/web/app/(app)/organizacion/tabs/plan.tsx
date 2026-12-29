@@ -26,7 +26,7 @@ export function PlanTab({ plan, planStartedAt, planExpiresAt }: Props) {
       <SectionHeader
         icon={<CreditCard size={16} className="text-ltt2" />}
         title="Plan contratado"
-        description="Información sobre la suscripción activa. Para cambiar de plan contacta con el equipo de Fluxion."
+        description="Información sobre la suscripción activa. Para cambiar de plan contacta con el equipo de CompaaS IA."
       />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="rounded-[9px] border border-ltb bg-ltcard2 px-4 py-3">

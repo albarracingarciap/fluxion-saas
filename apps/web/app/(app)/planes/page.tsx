@@ -3,10 +3,12 @@ import { redirect } from 'next/navigation'
 import { ClipboardList, Eye, EyeOff, LayoutGrid, RefreshCw, ShieldAlert } from 'lucide-react'
 
 import { getAppAuthState } from '@/lib/auth/app-state'
+import { createComplianceClient } from '@/lib/supabase/compliance'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
 import {
   fetchTreatmentPlans,
   computeTreatmentPlansSummary,
+  fetchPendingReviewActions,
 } from '@/lib/treatment-plans/data'
 import { PlansViewClient } from './plans-view-client'
 
@@ -29,8 +31,9 @@ export default async function PlanesPage({ searchParams }: PageProps) {
   const orgId = membership.organization_id
 
   const includeSuperseded = getSingleParam(searchParams?.superseded) === '1'
+  const reviewsOnly = getSingleParam(searchParams?.reviews) === '1'
 
-  const [plans, summary, systemsRes, membersRes] = await Promise.all([
+  const [plans, summary, systemsRes, membersRes, reviewActions] = await Promise.all([
     fetchTreatmentPlans(fluxion, orgId, { includeSuperseded }),
     computeTreatmentPlansSummary(fluxion, orgId),
     fluxion
@@ -44,6 +47,7 @@ export default async function PlanesPage({ searchParams }: PageProps) {
       .eq('organization_id', orgId)
       .neq('is_active', false)
       .order('full_name'),
+    reviewsOnly ? fetchPendingReviewActions(fluxion, createComplianceClient(), orgId) : Promise.resolve([]),
   ])
 
   const systems = (systemsRes.data ?? []) as { id: string; name: string }[]
@@ -67,14 +71,14 @@ export default async function PlanesPage({ searchParams }: PageProps) {
               Planes de tratamiento
             </h1>
             <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[760px]">
-              Vista transversal de todos los planes generados desde evaluaciones FMEA.
-              Filtra por estado, zona, sistema o vencimiento para priorizar la ejecución.
+              Qué se ha decidido hacer con cada riesgo, quién responde y para cuándo. Abre un plan
+              para avanzar sus acciones.
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {summary.pendingReviewsCount > 0 && (
               <Link
-                href="/planes/revisiones-pendientes"
+                href="/planes?reviews=1"
                 className="inline-flex items-center gap-2 px-3 py-2 rounded-[8px] border border-orb bg-ordim font-sora text-[12.5px] font-medium text-or transition-colors hover:-translate-y-px"
               >
                 <RefreshCw size={13} />
@@ -97,7 +101,7 @@ export default async function PlanesPage({ searchParams }: PageProps) {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"
             >
               <LayoutGrid size={14} />
-              Ir al inventario
+              Ver sistemas
             </Link>
           </div>
         </div>
@@ -127,12 +131,12 @@ export default async function PlanesPage({ searchParams }: PageProps) {
           <IntelSeparator />
           <IntelItem
             tone={summary.slippageRate !== null && summary.slippageRate > 0 ? 'or' : undefined}
-            label="Tasa slippage"
+            label="Objetivo no alcanzado"
             value={summary.slippageRate !== null ? `${summary.slippageRate}%` : '—'}
           />
           <IntelSeparator />
           <IntelItem
-            label="Mediana cierre"
+            label="Mediana de cierre"
             value={summary.medianDaysToClose !== null ? `${summary.medianDaysToClose} d` : '—'}
           />
           <IntelSeparator />
@@ -144,7 +148,7 @@ export default async function PlanesPage({ searchParams }: PageProps) {
         </div>
       </section>
 
-      {plans.length === 0 ? (
+      {plans.length === 0 && !reviewsOnly ? (
         <div className="rounded-[12px] border border-ltb bg-ltcard p-10 text-center shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
           <div className="w-14 h-14 rounded-full bg-cyan-dim border border-cyan-border flex items-center justify-center mx-auto mb-5">
             <ShieldAlert className="w-6 h-6 text-brand-cyan" />
@@ -153,12 +157,12 @@ export default async function PlanesPage({ searchParams }: PageProps) {
             Aún no hay planes de tratamiento
           </h2>
           <p className="font-sora text-[14px] text-ltt2 max-w-[520px] mx-auto">
-            Los planes se generan automáticamente al cerrar una evaluación FMEA con
-            modos en zona crítica. Ve al inventario y abre una evaluación para empezar.
+            Un plan nace al aprobar el análisis de modos de fallo de un sistema que tiene
+            riesgos por tratar. Abre un sistema y completa su paso Evaluar para empezar.
           </p>
         </div>
       ) : (
-        <PlansViewClient plans={plans} systems={systems} members={members} />
+        <PlansViewClient plans={plans} systems={systems} members={members} reviewActions={reviewActions} />
       )}
     </div>
   )

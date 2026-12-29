@@ -45,7 +45,7 @@ Indicar, para cada obligación, qué tipos de evidencia son obligatorios, recome
 
 | Columna | Descripción | Origen (`compliance.obligation_evidence_types.`) |
 |---|---|---|
-| **Framework** | Marco de la obligación | `obligations.framework` |
+| **Marco** | Marco de la obligación | `obligations.framework` |
 | **Obligación** | Código y título | `obligation_id` |
 | **Tipo de Evidencia** | Código y nombre | `evidence_type_id` |
 | **Nivel** | Obligatoria · Recomendada · Opcional | `requirement_level` |

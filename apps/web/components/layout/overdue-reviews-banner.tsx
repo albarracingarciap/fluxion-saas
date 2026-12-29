@@ -46,8 +46,8 @@ export function OverdueReviewsBanner({ overdueCount, upcomingCount }: Props) {
             <strong className={isUrgent ? 'text-re' : 'text-or'}>
               {overdueCount} {overdueCount === 1 ? 'revisión vencida' : 'revisiones vencidas'}
             </strong>
-            {upcomingCount > 0 && ` y ${upcomingCount} próximas`}
-            {' '}— acciones aceptadas o diferidas requieren re-evaluación inmediata.
+            {upcomingCount > 0 && ` y ${upcomingCount} ${upcomingCount === 1 ? 'próxima' : 'próximas'}`}
+            {' '}— acciones aceptadas o diferidas que hay que volver a valorar.
           </>
         ) : (
           <>
@@ -59,7 +59,7 @@ export function OverdueReviewsBanner({ overdueCount, upcomingCount }: Props) {
         )}
         {' '}
         <Link
-          href="/planes/revisiones-pendientes"
+          href="/planes?reviews=1"
           className={`underline underline-offset-2 hover:no-underline transition-all ${
             isUrgent ? 'text-re' : 'text-or'
           }`}

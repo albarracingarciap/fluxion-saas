@@ -1,6 +1,6 @@
 ---
 id: TEC-ARQUITECTURA
-titulo: Arquitectura de Fluxion
+titulo: Arquitectura de CompaaS IA
 tipo: tecnica
 modulo: transversal
 audiencia: tecnica
@@ -31,12 +31,12 @@ fuente:
   - docs/infra/README.md
 ---
 
-# Arquitectura de Fluxion
+# Arquitectura de CompaaS IA
 
-Visión general de las piezas que forman Fluxion, cómo se comunican, dónde se despliegan y con qué
+Visión general de las piezas que forman CompaaS IA, cómo se comunican, dónde se despliegan y con qué
 servicios externos se integran.
 
-Fluxion es una aplicación web multi-tenant construida sobre Next.js y Supabase. La lógica de negocio
+CompaaS IA es una aplicación web multi-tenant construida sobre Next.js y Supabase. La lógica de negocio
 vive casi entera en la aplicación web, en server actions y route handlers. Alrededor hay cinco
 servicios Python especializados:
 - **agents:** IA de clasificación y Asistente SGAI.
@@ -144,8 +144,8 @@ está en [api-ingesta.md](api-ingesta.md).
 | `connector-mlflow` | `services/connector-mlflow/Dockerfile` | `python:3.11-slim` | — | Worker en bucle |
 | `connector-shadow-ai` | `services/connector-shadow-ai/Dockerfile` | `python:3.11-slim-bookworm` | — | Worker en bucle |
 
-- **Base de datos:** Supabase autoalojado en un stack propio de Fluxion
-  (`infra/supabase/docker-compose.propio.yaml`), sin los servicios que Fluxion no usa: analytics,
+- **Base de datos:** Supabase autoalojado en un stack propio de CompaaS IA
+  (`infra/supabase/docker-compose.propio.yaml`), sin los servicios que CompaaS IA no usa: analytics,
   vector, realtime, imgproxy y functions.
 - **Migraciones:** `infra/db/migrate.sh` en el servidor. Hace `git pull` y aplica, cada una en su
   transacción, las migraciones de `supabase/migrations/` que no figuran en

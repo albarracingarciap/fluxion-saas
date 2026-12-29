@@ -175,7 +175,7 @@ export function IncidentesClient({ incidents, systems }: {
           <p className="font-plex text-[10px] uppercase tracking-[0.7px] text-lttm flex items-center gap-1.5">
             <ShieldAlert size={12} /> Operación · Incidentes
           </p>
-          <h1 className="font-fraunces text-[26px] text-ltt mt-1">Incidentes de IA</h1>
+          <h1 className="font-sora font-bold text-[26px] text-ltt mt-1">Incidentes de IA</h1>
           <p className="font-sora text-[13px] text-lttm mt-2 max-w-2xl">
             Registro de incidentes y control de los plazos de notificación del
             artículo 73 del AI Act. El reloj empieza cuando la organización tiene

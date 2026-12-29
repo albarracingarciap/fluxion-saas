@@ -141,9 +141,9 @@ export default async function TreatmentPlanSummaryPage({
             <thead>
               <tr className="border-b border-ltb">
                 <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Modo</th>
-                <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">S actual</th>
+                <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Severidad actual</th>
                 <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Opción</th>
-                <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Owner</th>
+                <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Responsable</th>
                 <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Fecha objetivo</th>
                 <th className="px-5 py-3 text-left font-plex text-[10px] uppercase tracking-[1px] text-lttm">Estado</th>
               </tr>

@@ -65,7 +65,7 @@ const CATALOGOS: CatalogCard[] = [
     iconBg: 'bg-ordim border border-orb',
     iconColor: 'text-or',
     title: 'Obligaciones',
-    description: 'Catálogo normativo de obligaciones por framework: AI Act, ISO 42001, RGPD, DORA y más.',
+    description: 'Catálogo normativo de obligaciones por marco: AI Act, ISO 42001, RGPD, DORA y más.',
   },
 ]
 

@@ -22,7 +22,7 @@ fuente:
 
 El [inventario de sistemas de IA](../glosario.md#inventario-de-sistemas-de-ia) es el registro
 centralizado de todos los [sistemas de IA](../glosario.md#sistema-de-ia) de la organización. Es el punto
-de partida de Fluxion: la clasificación, las obligaciones, el análisis de riesgos y las evidencias se
+de partida de CompaaS IA: la clasificación, las obligaciones, el análisis de riesgos y las evidencias se
 refieren siempre a un sistema del inventario.
 
 ## Propósito
@@ -35,7 +35,7 @@ sus riesgos. Forma parte del [Core](../glosario.md#core).
 
 Sin inventario no hay gobernanza posible: no se puede cumplir una obligación sobre un sistema que no se
 sabe que existe. En muchas organizaciones la IA está repartida entre áreas, proveedores y proyectos
-piloto, y nadie tiene la lista completa. El inventario de Fluxion:
+piloto, y nadie tiene la lista completa. El inventario de CompaaS IA:
 
 - **Una sola lista** de todos los sistemas, con su estado (desarrollo, piloto, producción, deprecado o
   retirado), su ámbito de negocio y su clasificación AI Act: el nivel de riesgo, o si el sistema está
@@ -95,7 +95,7 @@ flowchart LR
    completado: el asistente se abre con sus respuestas ya rellenas, la persona las revisa y completa, y el
    sistema queda vinculado a su cuestionario de origen. Ver
    [Evaluación de impacto](evaluacion-de-impacto.md).
-2. **Clasificación inicial.** Al guardar, Fluxion propone automáticamente el
+2. **Clasificación inicial.** Al guardar, CompaaS IA propone automáticamente el
    [nivel de riesgo AI Act](../glosario.md#nivel-de-riesgo-ai-act). Si la clasificación automática falla,
    el alta se completa igualmente y el sistema se puede clasificar después. Ver
    [Clasificación AI Act](clasificacion-ai-act.md).

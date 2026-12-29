@@ -571,7 +571,7 @@ export async function saveTreatmentActionDecision(input: SaveTreatmentActionInpu
 
   if (input.option === 'aceptar') {
     if (action.s_actual_at_creation === 9) {
-      return { error: 'Los modos con S_actual = 9 no pueden marcarse como aceptados.' };
+      return { error: 'Los modos con severidad actual 9 no pueden marcarse como aceptados.' };
     }
 
     if ((input.justification?.trim().length ?? 0) < 100) {
@@ -1348,7 +1348,7 @@ export async function recordMitigarResidualAction(input: {
         ? `S residual alcanzado = ${input.sResidualAchieved} registrado; se aplicará al FMEA cuando la evidencia de la acción esté aprobada.`
         : input.sResidualAchieved !== null
           ? `Acción completada con S residual alcanzado = ${input.sResidualAchieved}.`
-          : 'Acción completada sin medición de S residual (slippage registrado).',
+          : 'Acción completada sin medir la severidad residual (objetivo no alcanzado).',
       actor_user_id: user.id,
       payload: {
         evaluation_id: input.evaluationId,

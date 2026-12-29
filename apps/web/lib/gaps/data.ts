@@ -1,3 +1,4 @@
+import { AI_ACT_RISK_LABEL } from '@/lib/treatment-plans/labels'
 import { buildArticleToFailureModeMap, extractArticleCode } from '@/lib/causal-graph/amplifiers'
 import { createComplianceClient } from '@/lib/supabase/compliance'
 import { pickReferenceEvaluation } from '@/lib/fmea/lifecycle-rules'
@@ -502,7 +503,7 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       ? { data: [], error: null }
       // Responsables (obligaciones, evidencias, acciones, controles) guardan
       // auth.users.id; quien decide una exclusión, profiles.id. Se buscan por
-      // ambos (patrón P1): antes los responsables salían como «Sin owner».
+      // ambos (patrón P1): antes los responsables salían como «Sin responsable».
       : fluxion
           .from('profiles')
           .select('id, user_id, full_name')
@@ -634,8 +635,8 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       days_until_due: daysUntil,
       created_at: record.created_at,
       detail_url: `/inventario/${system.id}?tab=obligaciones`,
-      action_label: 'Abrir obligaciones →',
-      context_label: `Obligación AI Act · ${system.aiact_risk_level.replace('_', ' ')}`,
+      action_label: 'Abrir obligaciones',
+      context_label: `Obligación AI Act · ${AI_ACT_RISK_LABEL[system.aiact_risk_level] ?? system.aiact_risk_level}`,
       evaluation_id: null,
       plan_id: null,
       treatment_action_id: null,
@@ -688,8 +689,8 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       days_until_due: null,
       created_at: item.created_at,
       detail_url: `/inventario/${system.id}/fmea/${evaluation.id}/evaluar?item=${item.id}`,
-      action_label: 'Abrir FMEA →',
-      context_label: item.s_actual === 9 ? 'Modo S=9 sin tratamiento' : `Modo S=${item.s_actual} sin tratamiento`,
+      action_label: 'Abrir FMEA',
+      context_label: item.s_actual === 9 ? 'Severidad 9 sin tratamiento' : `Severidad ${item.s_actual} sin tratamiento`,
       evaluation_id: evaluation.id,
       plan_id: null,
       treatment_action_id: null,
@@ -737,7 +738,7 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
           : failureMode
           ? `Mitigación pendiente · ${failureMode.code}`
           : 'Control de mitigación pendiente',
-      meta: `${getSystemCode(system)} · ${failureMode?.code ?? 'Control'} · ${ownerName ?? 'Sin owner'}`,
+      meta: `${getSystemCode(system)} · ${failureMode?.code ?? 'Control'} · ${ownerName ?? 'Sin responsable'}`,
       source_ref: template?.code ?? failureMode?.code ?? action.id,
       owner_id: action.owner_id,
       owner_name: ownerName,
@@ -746,7 +747,7 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       days_until_due: daysUntil,
       created_at: action.created_at,
       detail_url: `/inventario/${system.id}/fmea/${plan.evaluation_id}/plan?action=${action.id}`,
-      action_label: 'Abrir plan →',
+      action_label: 'Abrir plan',
       context_label: action.status === 'evidence_pending' ? 'Control implementado, falta evidencia' : 'Mitigación pendiente de cierre',
       evaluation_id: plan.evaluation_id,
       plan_id: plan.id,
@@ -813,7 +814,7 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       days_until_due: null,
       created_at: control.created_at,
       detail_url: `/plantillas/soa-iso42001?control=${encodeURIComponent(candidate.code)}`,
-      action_label: 'Abrir Declaración →',
+      action_label: 'Abrir Declaración',
       context_label: soaProposals[candidate.code]
         ? `Declaración ISO 42001 · ${estado} · Propuesta: Implantado`
         : `Declaración ISO 42001 · ${estado}`,
@@ -851,7 +852,7 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       system_domain: system.domain,
       aiact_risk_level: system.aiact_risk_level,
       title: evidence.title,
-      meta: `${getSystemCode(system)} · ${evidence.evidence_type} · ${ownerName ?? 'Sin owner'}`,
+      meta: `${getSystemCode(system)} · ${evidence.evidence_type} · ${ownerName ?? 'Sin responsable'}`,
       source_ref: evidence.evidence_type,
       owner_id: evidence.owner_user_id,
       owner_name: ownerName,
@@ -860,7 +861,7 @@ export async function buildGapsData(organizationId: string): Promise<GapsDataRes
       days_until_due: daysUntil,
       created_at: evidence.created_at,
       detail_url: `/inventario/${system.id}?tab=evidencias`,
-      action_label: 'Abrir evidencias →',
+      action_label: 'Abrir evidencias',
       context_label: overdue ? 'Evidencia expirada' : 'Caducidad próxima',
       evaluation_id: null,
       plan_id: null,

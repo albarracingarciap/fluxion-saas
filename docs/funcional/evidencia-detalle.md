@@ -48,7 +48,7 @@ Si la evidencia no existe o es de otra organización, la vista devuelve «no enc
 | Bloque | Contenido | Origen (`tabla.columna`) |
 |---|---|---|
 | Cabecera | Estado, sistema u «ORG», tipo, título, descripción, etiquetas | `system_evidences` |
-| Metadatos | **Owner**, **Revisor**, **Versión**, **Emitida**, **Caducidad** (en rojo si ha vencido), **Revisada**, **Creada**, **Actualizada** | `owner_user_id`, `reviewed_by`, `version`, `issued_at`, `expires_at`, `reviewed_at`, `created_at`, `updated_at` |
+| Metadatos | **Responsable**, **Revisor**, **Versión**, **Emitida**, **Caducidad** (en rojo si ha vencido), **Revisada**, **Creada**, **Actualizada** | `owner_user_id`, `reviewed_by`, `version`, `issued_at`, `expires_at`, `reviewed_at`, `created_at`, `updated_at` |
 | **Notas de revisión** | Si existen | `validation_notes` |
 | **Obligaciones vinculadas** | Código, estado y prioridad | `system_obligation_evidences` → `system_obligations` |
 | **Modos de fallo vinculados** | Código, estado de priorización y nombre | `system_failure_mode_evidences` → `system_failure_modes` |

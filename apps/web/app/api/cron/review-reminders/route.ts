@@ -15,7 +15,7 @@ export const runtime = 'nodejs'
 export const maxDuration = 60
 
 const NOTIFICATION_TYPE = 'review_due'
-const REVIEWS_PATH = '/planes/revisiones-pendientes'
+const REVIEWS_PATH = '/planes?reviews=1'
 
 // Ventana anti-duplicados. El cron es semanal; si se relanza a mano dentro de
 // esa ventana no se repite el aviso al mismo responsable.

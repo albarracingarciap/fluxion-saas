@@ -96,7 +96,7 @@ Las del almacén anterior se copiaron con el mismo identificador.
 | **Sistema** | Todos o uno de los seis primeros |
 | **Estado** | Todos · Pendiente revisión · Borrador · Válida · Caducada |
 | **Tipo** | Todos o uno de los seis primeros |
-| **Atención** | Todas · Caducadas · Sin owner · Huérfanas · Vence pronto (30 días o menos) |
+| **Atención** | Todas · Caducadas · Sin responsable · Huérfanas · Vence pronto (30 días o menos) |
 | **Tags** | Una etiqueta, en el navegador |
 
 > TODO: confirmar los límites de la lista.
@@ -110,12 +110,12 @@ Las del almacén anterior se copiaron con el mismo identificador.
 |---|---|---|
 | Estado | Borrador · Pend. revisión · Válida · Caducada · Rechazada ([estado de la evidencia](../glosario.md#estado-de-la-evidencia)) | `system_evidences.status` |
 | Ámbito | Código del sistema u «ORG» | `scope`, `ai_system_id` |
-| Origen | Carga manual, Dossier técnico, Snapshot u otro, deducido del tipo o del enlace | `evidence_type`, `external_url` |
+| Origen | Carga manual, Dossier técnico, Instantánea u otro, deducido del tipo o del enlace | `evidence_type`, `external_url` |
 | Título | Enlace al [Detalle de evidencia](evidencia-detalle.md) | `title` |
 | Sistema · tipo · responsable | — | `evidence_type`, `owner_user_id` |
 | Etiquetas | — | `tags` |
 | Caducidad | Caducada · Sin caducidad · Caduca hoy · Caduca en N días | `expires_at` |
-| **Owner** · **Obligaciones vinculadas** · **Emitida** · **Trazabilidad** | Trazabilidad: Huérfana o número de obligaciones | `owner_user_id`, `system_obligation_evidences`, `issued_at` |
+| **Responsable** · **Obligaciones vinculadas** · **Emitida** · **Trazabilidad** | Trazabilidad: Huérfana o número de obligaciones | `owner_user_id`, `system_obligation_evidences`, `issued_at` |
 
 ### Nueva evidencia organizacional / Editar evidencia
 

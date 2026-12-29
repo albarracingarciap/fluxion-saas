@@ -40,7 +40,7 @@ prueba de quién decidió, cuándo y en nombre de quién. Forma parte del [Core]
 
 El AI Act pide que el riesgo residual se juzgue aceptable. Juzgar es un acto de alguien, y ante una
 auditoría tiene que constar quién lo hizo y con qué autoridad. Sin un circuito, las aprobaciones se
-pierden en correos o en un campo de texto con la referencia a un acta. Fluxion:
+pierden en correos o en un campo de texto con la referencia a un acta. CompaaS IA:
 
 - **Circuitos por tipo de decisión:** políticas por tipo de objeto, con pasos sucesivos y condiciones de
   aplicación (el nivel del plan, la plantilla del expediente o el tipo de brecha). Cada organización
@@ -115,7 +115,7 @@ flowchart LR
    | Exclusión de un riesgo sin tratar o de una obligación sin cubrir | — | Responsable del SGAI |
 
    Si no hay nadie a quien consultar, la consulta se omite y consta en el acta.
-2. **Solicitud.** Al enviar un objeto a aprobación, Fluxion abre una solicitud con una copia congelada
+2. **Solicitud.** Al enviar un objeto a aprobación, CompaaS IA abre una solicitud con una copia congelada
    de la política vigente, de modo que un cambio posterior de la política no altera las solicitudes en
    curso. Solo puede haber una solicitud pendiente por objeto.
 3. **Decisión.** Cada aprobador ve sus pendientes en **Aprobaciones**. Puede aprobar, rechazar (con
@@ -123,10 +123,10 @@ flowchart LR
    consulta, quien consulta emite su dictamen, favorable o desfavorable y siempre razonado, y la
    solicitud pasa al paso siguiente: quien aprueba decide con el dictamen delante. Las delegaciones
    permiten que otra persona decida en nombre del aprobador hasta la fecha indicada.
-4. **Avisos.** Fluxion avisa al aprobador de cada paso pendiente y al solicitante del resultado. Los
+4. **Avisos.** CompaaS IA avisa al aprobador de cada paso pendiente y al solicitante del resultado. Los
    eventos de aprobación se pueden enviar a sistemas externos mediante
    [integraciones salientes](../glosario.md#integración-saliente-webhook).
-5. **Cierre.** Al aprobarse o rechazarse la solicitud, Fluxion aplica el resultado al objeto. Por
+5. **Cierre.** Al aprobarse o rechazarse la solicitud, CompaaS IA aplica el resultado al objeto. Por
    ejemplo, el plan de tratamiento pasa a aprobado, y una brecha cuya exclusión se aprueba sale de la cola
    de trabajo. Si se cancela o caduca, el objeto vuelve a borrador. El histórico guarda todas las
    decisiones y dictámenes.

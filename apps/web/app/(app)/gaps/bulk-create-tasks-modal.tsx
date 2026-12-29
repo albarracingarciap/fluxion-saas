@@ -135,7 +135,7 @@ export function BulkCreateTasksModal({ selectedGaps, members, taskStatusMap, onC
                         onChange={(e) => setAssigneeId(e.target.value)}
                         className="w-full bg-ltbg border border-ltb rounded-lg px-3 py-2 text-[12px] text-ltt font-sora outline-none appearance-none pr-7 focus:border-brand-cyan cursor-pointer"
                       >
-                        <option value="">Por gap (owner)</option>
+                        <option value="">El responsable de cada gap</option>
                         {members.map((m) => (
                           <option key={m.id} value={m.id}>{m.full_name}</option>
                         ))}

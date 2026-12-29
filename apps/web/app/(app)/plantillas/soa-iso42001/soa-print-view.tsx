@@ -5,6 +5,7 @@ import type { SoAControlRecord, SoAMetadata } from '@/lib/templates/data'
 import './print.css'
 
 type Props = {
+  organizationName: string
   metadata: SoAMetadata
   controls: SoAControlRecord[]
   aiSystems: { id: string; name: string }[]
@@ -19,7 +20,7 @@ const STATUS_LABELS: Record<string, string> = {
   externalized: 'Externalizado',
 }
 
-export function SoAPrintView({ metadata, controls, aiSystems, evidences }: Props) {
+export function SoAPrintView({ organizationName, metadata, controls, aiSystems, evidences }: Props) {
   const getSystemName = (id: string) => aiSystems.find(s => s.id === id)?.name || id
   const getEvidenceTitle = (id: string) => evidences.find(e => e.id === id)?.title || 'Sin evidencia'
 
@@ -47,7 +48,7 @@ export function SoAPrintView({ metadata, controls, aiSystems, evidences }: Props
             <p className="text-2xl text-ltt2">ISO/IEC 42001:2023</p>
           </div>
           <div className="text-right">
-            <p className="font-bold text-xl">Fluxion Platform</p>
+            <p className="font-bold text-xl">CompaaS IA</p>
             <p className="text-sm text-ltt2">Gobernanza de IA</p>
           </div>
         </div>
@@ -55,8 +56,8 @@ export function SoAPrintView({ metadata, controls, aiSystems, evidences }: Props
         <div className="space-y-12">
           <div className="grid grid-cols-2 gap-10">
             <div className="space-y-2">
-              <p className="text-sm uppercase tracking-wider text-lttm">Organización / Proyecto</p>
-              <p className="text-xl font-semibold">Fluxion SaaS</p>
+              <p className="text-sm uppercase tracking-wider text-lttm">Organización</p>
+              <p className="text-xl font-semibold">{organizationName}</p>
             </div>
             <div className="space-y-2">
               <p className="text-sm uppercase tracking-wider text-lttm">Versión del Documento</p>
@@ -171,7 +172,7 @@ export function SoAPrintView({ metadata, controls, aiSystems, evidences }: Props
       </div>
 
       <div className="report-footer">
-        Generado automáticamente por Fluxion SaaS — Página 1 de 1 — Confidencial
+        Generado automáticamente por CompaaS IA — Página 1 de 1 — Confidencial
       </div>
     </div>
   )

@@ -12,7 +12,7 @@
 | 1.7 | 2026-10-27 | Revisado por Pedro Albarracín | Informes del sistema consolidados (B16, DP-06) y aplicabilidad del expediente por rol y nivel (DP-11): rutas de dossier técnico, registro UE e informe de brechas redirigidas; ficha para el registro UE como plantilla `eu_registry`. Ver §2.2, §10.2 y §13.1 |
 | 1.6 | 2026-10-27 | Revisado por Pedro Albarracín | AISIA como plantilla del expediente (B15, DP-04 y DP-05): el asistente y las tablas `aisia_*` se retiran; la ruta antigua redirige al expediente. Ver §2, §4, §10.2, §11.3 y §12 |
 | 1.5 | 2026-10-26 | Revisado por Pedro Albarracín | Catálogos `/datos/*`: solo la administración de la plataforma (`platform_admin`) los modifica; §7.2 resuelto y decisión 39 corregida. Ver §2.6, §7 y §14.1 |
-| 1.4 | 2026-10-14 | Revisado por Pedro Albarracín | Modelo del catálogo de tablas básicas: catálogo estándar de Fluxion, copia por organización y actualizaciones ofrecidas al `org_admin`. Ver §14.1 |
+| 1.4 | 2026-10-14 | Revisado por Pedro Albarracín | Modelo del catálogo de tablas básicas: catálogo estándar de CompaaS IA, copia por organización y actualizaciones ofrecidas al `org_admin`. Ver §14.1 |
 | 1.3 | 2026-10-13 | Revisado por Pedro Albarracín | Catálogo de tablas básicas mantenido por el `org_admin` de cada cliente; Flujos de aprobación pasa al Core (corrige v1.2); niveles de aprobación pendientes de definir. Ver §14 |
 | 1.2 | 2026-10-13 | Revisado por Pedro Albarracín | Respuestas a las preguntas abiertas de §11.5 y §8: 72-73, catálogo `/datos`, flujo de aprobación básico, seguridad aplazada, audiencias, servicios desplegados, modelos LLM. Ver §13 |
 | 1.1 | 2026-10-13 | Revisado por Pedro Albarracín | Aplicadas las decisiones de revisión (puntos 1-71): nombres de negocio, estructura objetivo de módulos, clasificación de elementos obsoletos e internos, huecos a implementar. Ver §9-§12 |
@@ -404,7 +404,7 @@ Diferencias con el contrato `docs/ingesta.md`:
 
   Se pueden invitar todos menos `org_admin`, que solo tiene quien crea la organización.
 - **Plataforma:** `platform_admin` y `partner`. [?] Están definidos pero ningún código los usa. Desconozco su propósito.
-  → **v1.5:** `platform_admin` es la administración de la plataforma (equipo de Fluxion): la única que modifica los catálogos `/datos/*`. `partner` sigue sin uso.
+  → **v1.5:** `platform_admin` es la administración de la plataforma (equipo de CompaaS IA): la única que modifica los catálogos `/datos/*`. `partner` sigue sin uso.
 - **Comités:** tipos `ai_committee`, `risk_committee` y `director_review`; roles dentro del comité `president`, `secretary`, `member` y `advisor`.
 - **Asignación a sistemas:** `profile_systems.is_lead`. Se usa para decidir a quién avisar de las señales.
 
@@ -535,7 +535,7 @@ Estado tras la revisión v1.1 (histórico):
 
 1. ¿Dónde está la sección «Documentación» de `CLAUDE.md`? ¿Hay que crear el fichero? ¿Qué formato, audiencia e idioma debe tener la documentación?
 2. ¿Para quién es la documentación: usuario final, administrador de organización, desarrollador u operación/infra?
-3. ¿`/datos` es un back-office interno de Fluxion o una función para clientes?
+3. ¿`/datos` es un back-office interno de CompaaS IA o una función para clientes?
 4. ¿Qué incluye cada plan (`starter`, `pro`, `enterprise`) y cómo se pasa un módulo a `enabled`?
 5. ¿Qué hacen `platform_admin` y `partner`? → **v1.5:** `platform_admin`, administración de la plataforma (catálogos `/datos/*`); `partner`, sin uso.
 6. ¿Qué significan las zonas FMEA I a IV y los niveles de aprobación 1 a 3, y qué rol debe aprobar cada uno? ¿Manda `permissions.ts` o el código actual?
@@ -685,13 +685,13 @@ Se documentan como «pendiente de implementar». No se describen como existentes
 ## 13. Respuestas de la revisión v1.2 (2026-10-13)
 
 ### 13.1 Puntos 72 y 73
-- **72, registro UE (Art. 71):** el envío es **manual**. Fluxion genera la ficha (v1.7: plantilla `eu_registry` del expediente, `/inventario/[id]/expediente/eu_registry`, con la sección del Anexo VIII que corresponde) y la organización la presenta. Se documenta así; no hay integración que implementar.
+- **72, registro UE (Art. 71):** el envío es **manual**. CompaaS IA genera la ficha (v1.7: plantilla `eu_registry` del expediente, `/inventario/[id]/expediente/eu_registry`, con la sección del Anexo VIII que corresponde) y la organización la presenta. Se documenta así; no hay integración que implementar.
 - **73, avatar:** la imagen **debe persistirse**. Hoy no se guarda (§4.4). Pasa a §12.
 
 ### 13.2 Catálogo de tablas básicas (`/datos`)
 - `/datos` es el **catálogo de tablas básicas** (Catálogo metodológico, decisión 20) y lo **mantiene el administrador**. Se documenta.
 - Hoy cualquier usuario autenticado puede modificarlo (§2.6). La restricción al administrador se añade a §12.
-- [?] **«Administrador»: ¿`org_admin` o administrador de plataforma Fluxion?** El catálogo está en el esquema `compliance` y lo **comparten todas las organizaciones**: si lo edita el `org_admin` de un cliente, el cambio afecta a todos. Los roles de plataforma (`platform_admin`) son código muerto (decisión 39). Hay que decidir esto antes de documentar quién puede editarlo. → **Resuelto en v1.3 (§14.1):** el `org_admin` de cada cliente.
+- [?] **«Administrador»: ¿`org_admin` o administrador de plataforma CompaaS IA?** El catálogo está en el esquema `compliance` y lo **comparten todas las organizaciones**: si lo edita el `org_admin` de un cliente, el cambio afecta a todos. Los roles de plataforma (`platform_admin`) son código muerto (decisión 39). Hay que decidir esto antes de documentar quién puede editarlo. → **Resuelto en v1.3 (§14.1):** el `org_admin` de cada cliente.
 
 ### 13.3 Gating por módulo
 `hasModule`/`requireModule` se implementarán (§12). Hoy son código muerto.
@@ -718,13 +718,13 @@ Los hallazgos de §7 quedan **fuera de consideración** hasta la Fase 2.
 
 ### 14.1 Catálogo de tablas básicas: lo mantiene el `org_admin`
 - Lo mantiene el **`org_admin` de cada cliente**.
-- [!] **Consecuencia de modelo de datos:** el catálogo vive hoy en el esquema `compliance`, que es **global**. No tiene `organization_id` y lo comparten todas las organizaciones. Para que cada `org_admin` lo mantenga sin afectar a otros clientes, hace falta un catálogo por organización: copia por tenant, o catálogo base de Fluxion más personalizaciones por organización. Se añade a §12.
+- [!] **Consecuencia de modelo de datos:** el catálogo vive hoy en el esquema `compliance`, que es **global**. No tiene `organization_id` y lo comparten todas las organizaciones. Para que cada `org_admin` lo mantenga sin afectar a otros clientes, hace falta un catálogo por organización: copia por tenant, o catálogo base de CompaaS IA más personalizaciones por organización. Se añade a §12.
 - → **Decisión v1.4, modelo del catálogo:**
-  1. **Catálogo estándar de Fluxion:** lo mantiene el equipo de Fluxion. Hoy es la semilla `supabase/migrations/00000000000005_seed_compliance.sql` y las migraciones que la amplían.
+  1. **Catálogo estándar de CompaaS IA:** lo mantiene el equipo de CompaaS IA. Hoy es la semilla `supabase/migrations/00000000000005_seed_compliance.sql` y las migraciones que la amplían.
   2. **Copia por organización:** cada organización nueva parte de una copia del catálogo estándar vigente, y su `org_admin` la adapta sin afectar a otros clientes.
-  3. **Actualizaciones:** cuando Fluxion actualiza el catálogo estándar (por ejemplo, nuevos modos de fallo por una guía de la AESIA), las organizaciones existentes **no las reciben automáticamente**. Se les **ofrecen** y el `org_admin` decide si las acepta, para no pisar sus cambios.
+  3. **Actualizaciones:** cuando CompaaS IA actualiza el catálogo estándar (por ejemplo, nuevos modos de fallo por una guía de la AESIA), las organizaciones existentes **no las reciben automáticamente**. Se les **ofrecen** y el `org_admin` decide si las acepta, para no pisar sus cambios.
 - Mientras no se implemente, la documentación (ADM-07) describe el estado objetivo y avisa de que hoy los cambios son globales.
-- → **v1.5 (2026-10-26):** mientras el catálogo sea único, lo mantiene la administración de la plataforma (`platform_admin`, equipo de Fluxion), que es quien mantiene el catálogo estándar (punto 1). El `org_admin` lo consulta; mantendrá su copia cuando exista (punto 2).
+- → **v1.5 (2026-10-26):** mientras el catálogo sea único, lo mantiene la administración de la plataforma (`platform_admin`, equipo de CompaaS IA), que es quien mantiene el catálogo estándar (punto 1). El `org_admin` lo consulta; mantendrá su copia cuando exista (punto 2).
 
 ### 14.2 Flujos de aprobación: Core, en todos los planes
 - **Corrige la v1.2:** no hay versión light ni completa. Flujos de aprobación es **una sola funcionalidad, siempre disponible en todos los planes**.

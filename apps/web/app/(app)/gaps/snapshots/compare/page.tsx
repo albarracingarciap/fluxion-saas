@@ -85,7 +85,7 @@ export default async function GapSnapshotsComparePage({ searchParams }: Props) {
               Análisis de gaps · Comparativa
             </p>
             <h1 className="font-fraunces text-[28px] leading-none text-ltt mb-3">
-              Comparativa de snapshots
+              Comparativa de instantáneas
             </h1>
             <div className="flex flex-wrap items-center gap-2">
               <SnapshotChip label="Antes" title={snapA.title} date={snapA.created_at} />
@@ -156,14 +156,14 @@ export default async function GapSnapshotsComparePage({ searchParams }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <DeltaSection
           title="Severidad empeorada"
-          subtitle="Gaps que aumentaron de severidad entre snapshots"
+          subtitle="Gaps que aumentaron de severidad entre instantáneas"
           items={delta.worsened}
           variant="worsened"
           emptyText="Ningún gap empeoró de severidad."
         />
         <DeltaSection
           title="Severidad mejorada"
-          subtitle="Gaps que bajaron de severidad entre snapshots"
+          subtitle="Gaps que bajaron de severidad entre instantáneas"
           items={delta.improved}
           variant="improved"
           emptyText="Ningún gap mejoró de severidad."
@@ -175,7 +175,7 @@ export default async function GapSnapshotsComparePage({ searchParams }: Props) {
         <section className="bg-ltcard border border-ltb rounded-[14px] px-5 py-4 flex items-center gap-3">
           <Equal size={15} className="text-lttm shrink-0" />
           <p className="font-sora text-[13px] text-ltt2">
-            <span className="font-semibold text-ltt">{delta.unchanged_count}</span> gaps permanecen activos sin cambios entre los dos snapshots.
+            <span className="font-semibold text-ltt">{delta.unchanged_count}</span> gaps permanecen activos sin cambios entre las dos instantáneas.
           </p>
         </section>
       )}

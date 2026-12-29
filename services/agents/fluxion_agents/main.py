@@ -54,7 +54,7 @@ sb: Client = create_client(
 
 # ─── FastAPI app ─────────────────────────────────────────────
 app = FastAPI(
-    title="Fluxion Agent Server",
+    title="CompaaS IA Agent Server",
     description="Agente 1: Clasificación AI Act",
     version="1.0.0"
 )

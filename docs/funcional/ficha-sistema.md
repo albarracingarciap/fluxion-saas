@@ -142,7 +142,7 @@ Pasar a Producción sin completarlo no se bloquea (decisión 2), pero pide confi
 **Uso del sistema** (B25a, AI Act, Art. 26.5). Si el uso conforme a las instrucciones puede dar lugar a un
 riesgo, el responsable del despliegue suspende el uso e informa sin demora al proveedor o distribuidor y a la
 autoridad de vigilancia del mercado. La suspensión es una marca aparte: el sistema conserva su estado (Producción,
-Piloto…). La gestionan el Administrador, el Responsable del SGAI y el Responsable del sistema. Fluxion no envía los
+Piloto…). La gestionan el Administrador, el Responsable del SGAI y el Responsable del sistema. CompaaS IA no envía los
 avisos: deja constancia de que se hicieron.
 
 | Acción | Campos | Resultado |
@@ -210,7 +210,7 @@ el suplente se documenta igual, pero no cuenta. La documentación va con la pers
 del anterior se conserva. Guardar la documentación de una persona o las medidas queda en la auditoría.
 
 **Registro de logs** (B25c, AI Act, Art. 26.6; decisión 5). Solo en los sistemas de alto riesgo en los que la
-organización es responsable del despliegue. Es declarativo: Fluxion no se conecta a las fuentes de los registros.
+organización es responsable del despliegue. Es declarativo: CompaaS IA no se conecta a las fuentes de los registros.
 Lo editan el Administrador, el Responsable del SGAI y el Responsable del sistema, y se guarda con **Guardar registro
 de logs**:
 
@@ -259,7 +259,8 @@ En el historial, la etiqueta **Requerimiento** y el filtro **Requerimientos** re
 | Vigilancia poscom. | Plan de vigilancia poscomercialización del [expediente](expediente-documental.md) (B26); solo aplica al proveedor de alto riesgo |
 | Gaps del sistema | [Análisis de brechas](brechas.md) filtrado por el sistema, con su instantánea (B16c) |
 
-> TODO: confirmar los botones **Exportar PDF** y **Abrir agente** de la cabecera, que no hacen nada.
+En la cabecera, **Preguntar al asistente** abre el [Asistente SGAI](asistente-sgai.md) con el sistema como contexto. Los
+documentos del sistema se descargan en PDF desde el [Expediente documental](expediente-documental.md).
 
 ### Pestaña Obligaciones AI Act
 
@@ -484,9 +485,6 @@ en Aprobaciones, con la política de aprobación de la organización.» o, si no
 solicitud de aprobación abierta. Devuélvela a borrador desde el expediente o revisa las políticas en Ajustes ›
 Aprobaciones.».
 No hay botones de aprobar ni rechazar. Ver [AISIA](aisia.md).
-
-> **Pendiente de implementar.** **Refinar mediante IA** en Modos de fallo: aparece deshabilitado como
-> «Próximamente».
 
 Los demás roles pueden proponer una reclasificación, pero no resolverla ni descartarla (C-31). Al conciliar, una
 obligación nueva que ya está activa en el sistema se reutiliza: no se duplica. Aceptar una que estaba excluida

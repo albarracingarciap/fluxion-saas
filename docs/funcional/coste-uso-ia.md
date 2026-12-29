@@ -43,6 +43,9 @@ metadatos: aquí no se guarda el contenido de ninguna conversación.».
 
 ## Campos
 
+**Pestañas:** **Consumo** (esta vista), **Presupuestos** ([Presupuestos](presupuestos.md)) y **Tarifas de modelos**
+([Tarifas de modelos](tarifas-modelos.md)). Están en las tres pantallas.
+
 **Periodo:** **7 días**, **30 días** (por defecto) o **90 días**, en el parámetro `?dias=`. El periodo
 incluye el día de hoy.
 

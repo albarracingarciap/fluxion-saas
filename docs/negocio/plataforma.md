@@ -40,7 +40,7 @@ Forman parte del [Core](../glosario.md#core).
 
 ## Propósito
 
-Dar a cada organización un espacio propio y aislado en Fluxion, con sus responsables de gobierno
+Dar a cada organización un espacio propio y aislado en CompaaS IA, con sus responsables de gobierno
 identificados, sus miembros con permisos acordes a su función, y avisos e integraciones que llevan
 la información a quien tiene que actuar.
 
@@ -133,7 +133,7 @@ flowchart LR
      sistemas de la organización las decisiones de aprobación y las tareas completadas, con firma
      verificable.
    - [Claves API](../glosario.md#clave-api): permiten que los módulos y los sistemas de la organización
-     envíen datos a Fluxion con permisos acotados.
+     envíen datos a CompaaS IA con permisos acotados.
 6. **Operación.** Las acciones administrativas quedan en el registro de auditoría: cambios de rol,
    invitaciones, claves, webhooks, conectores, módulos y políticas. Cada persona puede ver sus sesiones
    abiertas, cerrar las demás y activar la verificación en dos pasos (TOTP) en su perfil.

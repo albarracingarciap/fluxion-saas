@@ -32,7 +32,7 @@ fuente:
 
 # API de ingesta
 
-API por la que los módulos, los conectores y los sistemas de la organización envían datos a Fluxion:
+API por la que los módulos, los conectores y los sistemas de la organización envían datos a CompaaS IA:
 [señales de riesgo](../glosario.md#señal-de-riesgo), sistemas detectados, decisiones de
 [supervisión humana](../glosario.md#supervisión-humana) y hallazgos de IA no declarada.
 
@@ -350,7 +350,7 @@ Ver [Seguridad](seguridad.md).
 | Variable | Obligatoria | Valor por defecto | Descripción |
 |---|---|---|---|
 | `SUPABASE_SERVICE_ROLE_KEY` | Sí (web) | — | Escrituras de la ingesta |
-| `FLUXION_API_URL` | Sí (módulos) | — | URL base de Fluxion, por ejemplo `https://core.example.test` |
+| `FLUXION_API_URL` | Sí (módulos) | — | URL base de CompaaS IA, por ejemplo `https://core.example.test` |
 | `FLUXION_API_KEY` | Sí (módulos) | — | Clave `flx_` con los scopes necesarios |
 
 Las claves se crean en **Administración › Conectores y avisos › API y desarrolladores**. Ver [Ajustes](../funcional/ajustes.md).

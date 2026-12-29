@@ -25,7 +25,7 @@ Mantenimiento de las [relaciones causales](../glosario.md#relación-causal): las
 ## Propósito
 
 Definir cómo un nodo causal provoca, amplifica, habilita o se correlaciona con otro. De estas relaciones
-dependen las cadenas causales y los avisos de propagación de Fluxion.
+dependen las cadenas causales y los avisos de propagación de CompaaS IA.
 
 ## Acceso y permisos
 

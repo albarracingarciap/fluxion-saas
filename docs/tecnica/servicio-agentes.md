@@ -29,7 +29,7 @@ fuente:
 
 # Servicio de agentes
 
-Servicio FastAPI (`services/agents`) con las funciones de IA de Fluxion:
+Servicio FastAPI (`services/agents`) con las funciones de IA de CompaaS IA:
 - la [clasificación AI Act](../glosario.md#clasificación-ai-act): versiones de la clasificación,
   diferencias de obligaciones, conciliación y clasificación con un agente de IA;
 - el [Asistente SGAI](../glosario.md#asistente-sgai).
@@ -240,7 +240,7 @@ sí leen las retiradas, para conservar la etiqueta de las obligaciones ya regist
 **Generación:** OpenAI en streaming, con `max_completion_tokens = 2000`.
 
 **Prompt de sistema:** copiloto del Responsable del SGAI.
-- Conoce el AI Act, ISO/IEC 42001, el RGPD, DORA, la metodología de Fluxion y las guías de AESIA.
+- Conoce el AI Act, ISO/IEC 42001, el RGPD, DORA, la metodología de CompaaS IA y las guías de AESIA.
 - Cita la fuente.
 - Distingue hechos de orientación.
 - No toma decisiones.

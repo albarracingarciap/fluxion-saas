@@ -6,7 +6,7 @@ import { login } from "../actions"
 
 export const metadata: Metadata = {
   title: "Iniciar sesión | CompaaS IA",
-  description: "Accede a la plataforma de gobierno de IA Fluxion.",
+  description: "Accede a la plataforma de gobierno de IA CompaaS IA.",
 }
 
 export default function LoginPage({
@@ -60,7 +60,6 @@ export default function LoginPage({
         <div className="flex flex-col space-y-1.5 pt-1">
           <div className="flex items-center justify-between">
             <label htmlFor="password" className="font-plex text-[10.5px] uppercase text-lttm tracking-wider">Contraseña</label>
-            <Link href="#" className="font-sora text-[11px] text-brand-cyan hover:underline">¿Olvidaste la contraseña?</Link>
           </div>
           <input 
             id="password"
@@ -77,8 +76,11 @@ export default function LoginPage({
           </Button>
         </div>
         <div className="text-center pt-2">
+          <p className="font-sora text-[12px] text-lttm mb-2">
+            ¿Has olvidado la contraseña? Avisa a quien administra la plataforma en tu organización.
+          </p>
           <p className="font-sora text-[12.5px] text-lttm">
-            ¿No tienes cuenta? <Link href="/register" className="text-brand-blue font-medium hover:underline">Regístrate en Fluxion</Link>
+            ¿No tienes cuenta? <Link href="/register" className="text-brand-blue font-medium hover:underline">Regístrate en CompaaS IA</Link>
           </p>
         </div>
       </form>

@@ -20,7 +20,7 @@ fuente:
 
 # Webhooks salientes
 
-Envío automático y firmado de eventos de Fluxion a sistemas externos de la organización: las
+Envío automático y firmado de eventos de CompaaS IA a sistemas externos de la organización: las
 [integraciones salientes](../glosario.md#integración-saliente-webhook).
 
 Los eventos se guardan primero en un outbox inmutable. Una tarea programada los entrega con firma HMAC y

@@ -102,7 +102,7 @@ export default function ClassificationPage() {
              Clasificación
            </span>
            <span className="w-4 h-[1px] bg-ltb inline-block" />
-           <span className="px-3 py-1.5 rounded-full text-[12px] font-medium font-plex border border-transparent text-lttm opacity-50">Compliance</span>
+           <span className="px-3 py-1.5 rounded-full text-[12px] font-medium font-plex border border-transparent text-lttm opacity-50">Cumplimiento</span>
            <span className="w-4 h-[1px] bg-ltb inline-block opacity-50" />
            <span className="px-3 py-1.5 rounded-full text-[12px] font-medium font-plex border border-transparent text-lttm opacity-50">Filtrado FMEA</span>
            <span className="w-4 h-[1px] bg-ltb inline-block opacity-50" />

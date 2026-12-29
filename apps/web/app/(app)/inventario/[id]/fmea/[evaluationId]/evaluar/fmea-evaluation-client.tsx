@@ -141,6 +141,13 @@ const SECOND_REVIEW_STATUS_META: Record<
   },
 };
 
+const EVALUATION_STATE_LABEL: Record<string, string> = {
+  draft: 'Borrador',
+  in_review: 'En aprobación',
+  approved: 'Aprobado',
+  superseded: 'Reemplazado',
+};
+
 const TASK_STATUS_PILL: Record<string, string> = {
   todo:        'bg-ltcard border-ltb text-lttm',
   in_progress: 'bg-cyan-dim border-cyan-border text-brand-cyan',
@@ -229,7 +236,7 @@ function FmeaODHeatmap({ items }: { items: EditableItemState[] }) {
           </div>
           <div className="flex items-center gap-2 mt-1.5">
             <div className="w-5" />
-            <div className="flex-1 text-center font-plex text-[10px] uppercase tracking-[0.9px] text-lttm">D_real →</div>
+            <div className="flex-1 text-center font-plex text-[10px] uppercase tracking-[0.9px] text-lttm">Detectabilidad real (D) →</div>
             <div className="w-4" />
           </div>
         </div>
@@ -260,15 +267,15 @@ function FmeaODHeatmap({ items }: { items: EditableItemState[] }) {
         <div>
           <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Qué muestra</div>
           <p>
-            Distribución de los <span className="font-medium text-ltt">{evaluated.length} modos evaluados</span> según su Ocurrencia (O) y su Detectabilidad real (D_real).
-            El número en cada celda indica cuántos modos caen en esa combinación; el color refleja el <span className="font-medium text-ltt">S_actual máximo</span> dentro de la celda.
+            Distribución de los <span className="font-medium text-ltt">{evaluated.length} modos evaluados</span> según su Ocurrencia (O) y su Detectabilidad real (D).
+            El número en cada celda indica cuántos modos caen en esa combinación; el color refleja la <span className="font-medium text-ltt">severidad actual máxima</span> dentro de la celda.
           </p>
         </div>
         <div>
           <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Cómo se lee</div>
           <ul className="list-disc pl-5 space-y-1">
             <li><span className="font-medium text-ltt">Eje O (vertical, 1→5):</span> a mayor valor, mayor probabilidad de ocurrencia operativa del modo.</li>
-            <li><span className="font-medium text-ltt">Eje D_real (horizontal, 1→5):</span> a mayor valor, peor capacidad real de detectarlo a tiempo con los controles actuales.</li>
+            <li><span className="font-medium text-ltt">Eje D (horizontal, 1→5):</span> a mayor valor, peor capacidad real de detectarlo a tiempo con los controles actuales.</li>
             <li>La <span className="font-medium text-ltt">esquina inferior derecha</span> (O alto · D alto) concentra el peor escenario: ocurre con frecuencia y no se detecta. Cualquier celda en esa zona merece atención prioritaria.</li>
           </ul>
         </div>
@@ -625,7 +632,7 @@ function getAiActLabel(level: string | null) {
 function getDimensionGuidance(dimensionId: string) {
   switch (dimensionId) {
     case 'seguridad':
-      return 'Valora O y D_real frente a exposición operativa, superficie de ataque y controles ya implantados.';
+      return 'Valora la ocurrencia y la detectabilidad frente a exposición operativa, superficie de ataque y controles ya implantados.';
     case 'etica':
       return 'Pon el foco en impacto sobre personas, sesgos, explicabilidad y consecuencias no deseadas del sistema.';
     case 'legal_b':
@@ -637,7 +644,7 @@ function getDimensionGuidance(dimensionId: string) {
     case 'roi':
       return 'Contextualiza la ocurrencia y la detectabilidad con el valor esperado, la medición disponible y el coste de corregir.';
     default:
-      return 'Ajusta O y D_real para este sistema y documenta cualquier desviación relevante respecto al prior del catálogo.';
+      return 'Ajusta la ocurrencia y la detectabilidad para este sistema y documenta cualquier desviación relevante respecto al catálogo.';
   }
 }
 
@@ -1507,7 +1514,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                       ? `Hay un caso de escalado a alta dirección, pero aún faltan ${progress.pending} pendientes, ${progress.skipped} pospuestos y ${secondReviewCount} ítems pendientes de 2ª revisión antes del envío.`
                       : `Quedan ${progress.pending} pendientes, ${progress.skipped} pospuestos y ${secondReviewCount} ítems pendientes de 2ª revisión antes del envío.`
                     : requiresExecutiveEscalation
-                      ? 'Esta evaluación incluye modos con S_actual = 9 y requiere escalado a alta dirección.'
+                      ? 'Esta evaluación incluye modos con severidad actual 9 y requiere escalado a alta dirección.'
                     : undefined
                 }
               >
@@ -1572,7 +1579,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
               <div className="font-sora font-bold text-[15px] text-ltt">{secondReviewCount}</div>
             </div>
             <div className="px-4 py-4">
-              <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">S_actual = 9</div>
+              <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Severidad 9</div>
               <div className={`font-sora font-bold text-[15px] ${highestSeverityCount > 0 ? 'text-re' : 'text-ltt'}`}>{highestSeverityCount > 0 ? highestSeverityCount : '—'}</div>
             </div>
             <div className="px-4 py-4">
@@ -1596,7 +1603,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
         >
           <BarChart2 className="w-4 h-4 text-lttm shrink-0" />
           <span className="font-plex text-[11px] uppercase tracking-[1px] text-lttm flex-1">
-            Mapa de calor O × D_real
+            Mapa de calor: ocurrencia × detectabilidad
           </span>
           {showHeatmap ? (
             <ChevronDown className="w-4 h-4 text-lttm" />
@@ -2018,10 +2025,10 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                                       <CheckCircle2 className="w-4 h-4 text-gr shrink-0 mt-0.5" />
                                       <div>
                                         <div className="font-sora text-[12.5px] font-medium text-gr">
-                                          S_actual confirmado
+                                          Severidad actual confirmada
                                         </div>
                                         <div className="font-sora text-[12px] text-ltt2">
-                                          Este modo de fallo ya quedó confirmado con S_actual {item.s_actual}.
+                                          Este modo de fallo ya quedó confirmado con severidad actual {item.s_actual}.
                                           Puedes reabrirlo y volver a confirmarlo si necesitas corregir la evaluación.
                                         </div>
                                       </div>
@@ -2104,7 +2111,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
 
                                     <div className="rounded-[10px] border border-ltb bg-ltcard p-4">
                                       <div className="flex items-center justify-between mb-2">
-                                        <div className="font-sora text-[12px] text-ltt">D_real · Detectabilidad real</div>
+                                        <div className="font-sora text-[12px] text-ltt">D · Detectabilidad real</div>
                                         <div className="font-plex text-[12px] text-ltt">{getNormalizedDRealValue(item.d_real_value)}</div>
                                       </div>
                                       <input
@@ -2131,8 +2138,8 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                                   <div className={`rounded-[10px] border p-4 mb-4 ${effectiveSActual === 9 ? 'border-re bg-red-dim' : 'border-ltb bg-ltcard'}`}>
                                     <div className="flex items-center justify-between gap-4">
                                       <div>
-                                        <div className="font-plex text-[10px] uppercase tracking-[0.9px] text-lttm mb-1">S_actual sugerido</div>
-                                        <div className="font-plex text-[11px] text-lttm">S_default: {item.s_default_frozen} → sistema concreto</div>
+                                        <div className="font-plex text-[10px] uppercase tracking-[0.9px] text-lttm mb-1">Severidad actual sugerida</div>
+                                        <div className="font-plex text-[11px] text-lttm">Por defecto en el catálogo: {item.s_default_frozen}</div>
                                       </div>
                                       <div className={`font-sora font-bold text-[28px] leading-none ${getSeverityClasses(effectiveSActual).text}`}>
                                         {effectiveSActual ?? '—'}
@@ -2140,7 +2147,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                                     </div>
                                     {effectiveSActual === 9 && (
                                       <div className="mt-2 font-sora text-[12px] text-re">
-                                        ⚠ S_actual = 9 activa Zona I y bloquea el despliegue hasta revisión.
+                                        ⚠ La severidad 9 activa Zona I y bloquea el despliegue hasta revisión.
                                       </div>
                                     )}
                                   </div>
@@ -2164,7 +2171,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                                       }
                                       className="font-sora text-[12px] text-ltt2 hover:text-brand-cyan transition-colors disabled:opacity-60"
                                     >
-                                      {item.manualMode ? 'Usar valor sugerido' : 'Ajustar S_actual manualmente'}
+                                      {item.manualMode ? 'Usar valor sugerido' : 'Ajustar la severidad a mano'}
                                     </button>
 
                                     {item.manualMode && (
@@ -2210,7 +2217,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                                             narrative_justification: event.target.value,
                                           }))
                                         }
-                                        placeholder="Describe por qué S_actual difiere del prior para este sistema específico..."
+                                        placeholder="Explica por qué la severidad de este sistema es distinta de la del catálogo…"
                                         className="w-full rounded-[10px] border border-ltb bg-ltcard px-3 py-2 font-sora text-[13px] text-ltt outline-none focus:border-cyan-border focus:ring-2 focus:ring-cyan-200"
                                       />
                                       {justificationNeeded && (
@@ -2314,7 +2321,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                                         className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-gradient-to-br from-[#00adef] to-[#33c3f5] text-white font-sora text-[12.5px] font-medium transition-all hover:-translate-y-[1px] hover:shadow-[0_4px_18px_rgba(0,173,239,0.28)] disabled:opacity-60 disabled:translate-y-0 disabled:shadow-none"
                                       >
                                         {isSavingItem ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                                        Confirmar S_actual
+                                        Confirmar severidad
                                       </button>
                                       <button
                                         type="button"
@@ -2392,11 +2399,11 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                     <div><span className="text-ltt font-medium">Dominio:</span> {data.system.domain}</div>
                     <div><span className="text-ltt font-medium">Uso previsto:</span> {data.system.intended_use ?? '—'}</div>
                     <div><span className="text-ltt font-medium">Versión evaluación:</span> {data.evaluation.version}</div>
-                    <div><span className="text-ltt font-medium">Estado:</span> {data.evaluation.state}</div>
+                    <div><span className="text-ltt font-medium">Estado:</span> {EVALUATION_STATE_LABEL[data.evaluation.state] ?? data.evaluation.state}</div>
                     {selectedEffectiveSActual !== null && (
                       <div>
                         <span className="text-ltt font-medium">Lectura actual:</span>{' '}
-                        S_default {selectedItem.s_default_frozen} → S_actual {selectedEffectiveSActual}
+                        severidad por defecto {selectedItem.s_default_frozen} → actual {selectedEffectiveSActual}
                       </div>
                     )}
                   </div>
@@ -2446,7 +2453,7 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                     <div>{getDimensionGuidance(selectedItem.dimension_id)}</div>
                     <div>
                       Usa <span className="text-ltt font-medium">O</span> para reflejar ocurrencia operativa y{' '}
-                      <span className="text-ltt font-medium">D_real</span> para medir si los controles actuales permiten detectar el fallo a tiempo.
+                      <span className="text-ltt font-medium">D</span> para medir si los controles actuales permiten detectar el fallo a tiempo.
                     </div>
                     {selectedItem.control_refs.length > 0 ? (
                       <div>
@@ -2460,12 +2467,12 @@ export function FmeaEvaluationClient({ data, causalGraph }: { data: FmeaEvaluati
                     )}
                     {selectedItem.s_default_frozen >= 8 && (
                       <div>
-                        Este modo parte de una <span className="text-ltt font-medium">severidad estructural alta</span>; cualquier reducción fuerte de S_actual exigirá trazabilidad adicional y puede activar 2ª revisión.
+                        Este modo parte de una <span className="text-ltt font-medium">severidad estructural alta</span>; cualquier reducción fuerte de la severidad actual exigirá trazabilidad adicional y puede activar 2ª revisión.
                       </div>
                     )}
                     {selectedEffectiveSActual === 9 && (
                       <div className="text-re">
-                        La lectura actual sitúa este modo en <span className="font-medium">S_actual = 9</span>; mantendrá la evaluación en Zona I y requerirá escalado.
+                        La lectura actual sitúa este modo en <span className="font-medium">severidad actual 9</span>; mantendrá la evaluación en Zona I y requerirá escalado.
                       </div>
                     )}
                     {selectedItem.requires_second_review && (

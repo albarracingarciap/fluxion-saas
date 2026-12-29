@@ -79,7 +79,7 @@ export function PreferenciasTab({ formData, setFormData }: Props) {
             <SelectArrow />
           </div>
           <p className="font-sora text-[11.5px] text-lttm mt-1.5">
-            Más idiomas disponibles próximamente.
+            La aplicación está disponible en español.
           </p>
         </div>
 

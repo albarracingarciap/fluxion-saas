@@ -21,21 +21,21 @@ fuente:
 # Catálogo de tablas básicas
 
 El [catálogo de tablas básicas](../glosario.md#catálogo-de-tablas-básicas) es el conocimiento
-metodológico sobre el que trabaja Fluxion: los modos de fallo de la IA, los controles que los mitigan,
+metodológico sobre el que trabaja CompaaS IA: los modos de fallo de la IA, los controles que los mitigan,
 las obligaciones normativas, los tipos de evidencia y las relaciones entre ellos. Viene listo con el
-[catálogo estándar de Fluxion](../glosario.md#catálogo-estándar-de-fluxion) y el administrador de cada
+[catálogo estándar de CompaaS IA](../glosario.md#catálogo-estándar-de-compaas-ia) y el administrador de cada
 organización lo puede adaptar.
 
 ## Propósito
 
 Que la organización empiece a evaluar riesgos y cumplimiento desde el primer día con un método completo
-y anclado a la normativa, y que pueda ajustarlo a su realidad sin perder las mejoras que Fluxion vaya
+y anclado a la normativa, y que pueda ajustarlo a su realidad sin perder las mejoras que CompaaS IA vaya
 incorporando. Forma parte del [Core](../glosario.md#core).
 
 ## Problema que resuelve
 
 Construir desde cero una taxonomía de riesgos de IA, relacionarla con la normativa y con los controles
-aplicables y mantenerla al día exige un trabajo experto de meses. Fluxion lo aporta hecho:
+aplicables y mantenerla al día exige un trabajo experto de meses. CompaaS IA lo aporta hecho:
 
 | Contenido | Volumen en el catálogo estándar |
 |---|---|
@@ -61,7 +61,7 @@ Las ocho familias causales describen cadenas típicas de daño:
 | Rol | Responsabilidad |
 |---|---|
 | Administrador | Mantiene el catálogo de su organización: altas, cambios y bajas, y aceptación de las actualizaciones del catálogo estándar |
-| Equipo de Fluxion | Mantiene el catálogo estándar y publica sus actualizaciones |
+| Equipo de CompaaS IA | Mantiene el catálogo estándar y publica sus actualizaciones |
 | Resto de roles | Usan el catálogo a través del análisis de modos de fallo, las obligaciones y las evidencias |
 
 > **Pendiente de implementar.** Restringir el mantenimiento del catálogo al administrador.
@@ -70,7 +70,7 @@ Las ocho familias causales describen cadenas típicas de daño:
 
 ```mermaid
 flowchart LR
-  A[Catálogo estándar<br/>de Fluxion] -->|copia al crear<br/>la organización| B[Catálogo de la<br/>organización]
+  A[Catálogo estándar<br/>de CompaaS IA] -->|copia al crear<br/>la organización| B[Catálogo de la<br/>organización]
   B --> C[Adaptación por<br/>el administrador]
   A -->|nueva versión| D[Actualización ofrecida]
   D -->|aceptar| B
@@ -78,7 +78,7 @@ flowchart LR
   B --> F[Activación de modos de fallo ·<br/>obligaciones · evidencias]
 ```
 
-1. **Punto de partida.** Cada organización nueva parte de una copia del catálogo estándar de Fluxion
+1. **Punto de partida.** Cada organización nueva parte de una copia del catálogo estándar de CompaaS IA
    vigente en ese momento.
 2. **Adaptación.** El administrador consulta y mantiene el catálogo desde la sección **Datos**:
    - modos de fallo;
@@ -97,14 +97,14 @@ flowchart LR
    > TODO: confirmar dos de estos usos. Es probable que hoy no se sugiera ningún control en el plan de
    > tratamiento, y los tipos de evidencia esperados por obligación todavía no se usan fuera del
    > catálogo.
-4. **Actualizaciones del estándar.** Cuando Fluxion publica una nueva versión del catálogo estándar,
+4. **Actualizaciones del estándar.** Cuando CompaaS IA publica una nueva versión del catálogo estándar,
    por ejemplo nuevos modos de fallo a raíz de una guía de la AESIA, las organizaciones existentes no la
    reciben automáticamente. Se les ofrece y el administrador decide si la acepta, para no perder sus
    adaptaciones.
 
 > **Pendiente de implementar.**
 > - Catálogo por organización, copia al crear la organización y oferta de actualizaciones. Hoy existe un
->   único catálogo común, que corresponde al catálogo estándar de Fluxion.
+>   único catálogo común, que corresponde al catálogo estándar de CompaaS IA.
 
 > TODO: confirmar el nombre definitivo («Catálogo de tablas básicas» o «Catálogo metodológico») y el
 > término «Medidas» frente a «Controles».

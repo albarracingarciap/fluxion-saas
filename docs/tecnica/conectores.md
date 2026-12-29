@@ -27,7 +27,7 @@ fuente:
 
 # Conectores
 
-Servicios que leen sistemas externos de la organización y publican en Fluxion, por la
+Servicios que leen sistemas externos de la organización y publican en CompaaS IA, por la
 [API de ingesta](api-ingesta.md), lo que encuentran:
 - sistemas detectados pendientes de alta;
 - [señales de riesgo](../glosario.md#señal-de-riesgo);
@@ -49,7 +49,7 @@ Hay dos conectores:
 ```mermaid
 sequenceDiagram
   participant C as Conector
-  participant F as Fluxion (API de ingesta)
+  participant F as CompaaS IA (API de ingesta)
   participant O as Origen (MLflow, GitHub, GitLab)
   C->>F: GET connectors/config?type=…
   F-->>C: conexiones, credenciales y vínculos
@@ -83,7 +83,7 @@ sequenceDiagram
    - sincroniza cada conexión;
    - espera el intervalo de la primera conexión.
 
-Si Fluxion no devuelve conexiones, usa las variables de entorno de respaldo.
+Si CompaaS IA no devuelve conexiones, usa las variables de entorno de respaldo.
 
 **Vínculo con un sistema:** se busca en este orden:
 1. la etiqueta `fluxion.system_id` en una versión;
@@ -104,7 +104,7 @@ Una versión está en producción si tiene el alias `production`, `prod` o `cham
 **Resultado:**
 - Al final, `report_run` con el número de modelos vistos.
 - El estado es `partial` si hubo rechazos.
-- Ante un error de MLflow o de Fluxion, registra la pasada como `error` y sigue.
+- Ante un error de MLflow o de CompaaS IA, registra la pasada como `error` y sigue.
 
 ### Conector Shadow AI (detección de IA no declarada)
 
@@ -164,7 +164,7 @@ termina como `partial`.
 
    Después, `esperar`.
 4. **Reglas:**
-   - sin estado local: la idempotencia está en Fluxion (`dedupe_key` y `external_id` estables);
+   - sin estado local: la idempotencia está en CompaaS IA (`dedupe_key` y `external_id` estables);
    - nunca crear sistemas en el inventario;
    - como máximo 100 elementos por petición.
 5. **Dockerfile:** con contexto en la raíz del monorepo, copiando `packages/py-common/fluxion_common`.
@@ -219,7 +219,7 @@ Ver [API de ingesta](api-ingesta.md).
 
 | Dependencia | Uso |
 |---|---|
-| API de ingesta de Fluxion | Configuración y publicación |
+| API de ingesta de CompaaS IA | Configuración y publicación |
 | MLflow (API REST 2.0) | Origen del conector MLflow |
 | API de GitHub (`2022-11-28`) / API v4 de GitLab | Origen del conector Shadow AI |
 | `httpx` | Cliente HTTP |
@@ -236,10 +236,10 @@ Ver [Seguridad](seguridad.md).
 
 | Variable | Conector | Obligatoria | Valor por defecto | Descripción |
 |---|---|---|---|---|
-| `FLUXION_API_URL`, `FLUXION_API_KEY` | Ambos | Sí | — | URL de Fluxion y clave `flx_` |
+| `FLUXION_API_URL`, `FLUXION_API_KEY` | Ambos | Sí | — | URL de CompaaS IA y clave `flx_` |
 | `POLL_INTERVAL_SECONDS` | Ambos | No | 900 (MLflow) · 86400 (Shadow AI) | Intervalo entre pasadas |
 | `RUN_ONCE` | Ambos | No | `false` | Una sola pasada y salir |
-| `MLFLOW_TRACKING_URI`, `MLFLOW_USERNAME`, `MLFLOW_PASSWORD` | MLflow | No | — | Respaldo si no hay conexiones en Fluxion |
+| `MLFLOW_TRACKING_URI`, `MLFLOW_USERNAME`, `MLFLOW_PASSWORD` | MLflow | No | — | Respaldo si no hay conexiones en CompaaS IA |
 | `MAX_FICHEROS_CODIGO` | Shadow AI | No | 120 | Ficheros de código por repositorio |
 | `MAX_BYTES_FICHERO` | Shadow AI | No | 200000 | Tamaño máximo de fichero |
 | `RESERVA_PETICIONES` | Shadow AI | No | 500 | Cuota de GitHub que no se consume |

@@ -183,7 +183,7 @@ export async function generateRender(input: {
       ai_system_id: doc.ai_system_id,
       scope: doc.ai_system_id ? 'system' : 'organization',
       title: `${composed.document.title} · ${stamp}`,
-      description: `Expediente ${meta.label} (versión ${composed.document.version}, ${aprobado ? 'aprobado' : 'sin aprobar'}) generado desde Fluxion. Cobertura: ${Math.round(composed.completeness * 100)} % de los apartados obligatorios.`,
+      description: `Expediente ${meta.label} (versión ${composed.document.version}, ${aprobado ? 'aprobado' : 'sin aprobar'}) generado desde CompaaS IA. Cobertura: ${Math.round(composed.completeness * 100)} % de los apartados obligatorios.`,
       evidence_type: 'regulatory_document',
       status: aprobado ? 'valid' : 'pending_review',
       storage_path: key,

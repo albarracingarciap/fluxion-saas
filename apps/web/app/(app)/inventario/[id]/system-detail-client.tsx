@@ -53,6 +53,7 @@ import { ReconciliationPanel } from '@/components/classification/ReconciliationP
 import { ClassificationHistorySection } from '@/components/classification/ClassificationHistorySection';
 import type { ClassificationEventEntry } from '@/components/classification/ClassificationHistorySection';
 import type { RiskLevel } from '@/types/classification';
+import { openAssistant } from '@/components/assistant/open-assistant';
 import { DeploymentCard, type StageOrganization } from './deployment-card';
 import { SystemJourney } from './system-journey';
 import type { SystemStage } from '@/lib/evaluation-status/stages';
@@ -657,8 +658,8 @@ const FAILURE_MODE_REASON_META: Record<
     pill: 'bg-red-dim text-re border-reb',
   },
   critical_score: {
-    label: 'Score crítico',
-    tooltip: 'El score ponderado por reglas alcanza nivel crítico (≥ 75) en el contexto de este sistema.',
+    label: 'Puntuación crítica',
+    tooltip: 'La puntuación ponderada por reglas alcanza nivel crítico (≥ 75) en el contexto de este sistema.',
     pill: 'bg-red-dim text-re border-reb',
   },
   high_in_quota: {
@@ -949,7 +950,7 @@ function HistoryTab({ events }: { events: SystemHistoryEntry[] }) {
                                   </span>
                                   {event.synthetic && (
                                     <span className="inline-flex items-center px-2 py-0.5 rounded-[5px] font-plex text-[10px] border border-ltb bg-ltcard text-lttm">
-                                      Snapshot heredado
+                                      Registro anterior
                                     </span>
                                   )}
                                 </div>
@@ -1272,10 +1273,10 @@ function IsoTab({
               </div>
               <div>
                 <div className="font-plex text-[12px] font-semibold text-or mb-0.5">
-                  Score legacy disponible
+                  Puntuación anterior disponible
                 </div>
                 <div className="text-[12px] text-lttm leading-relaxed">
-                  Este sistema tiene un score ISO anterior del{' '}
+                  Este sistema tiene una puntuación ISO anterior del{' '}
                   <span className="font-medium">{system.iso_42001_score}%</span> (calculado
                   con el modelo de 10 checks). Ese dato se conserva pero ya no se actualiza.
                   Inicia una AISIA para obtener la evaluación formal por cláusulas.
@@ -2542,11 +2543,11 @@ export function SystemDetailClient({
               {/* Fila 0: acciones. Dónde está se lee en la barra superior. */}
               <div className="flex items-center justify-end mb-5">
                 <div className="flex items-center gap-2">
-                  <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] font-sora text-[12px] text-lttm hover:text-ltt border border-ltb hover:border-ltb2 bg-ltcard hover:bg-ltbg transition-all">
-                    <Download className="w-3.5 h-3.5" /> Exportar PDF
-                  </button>
-                  <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] font-sora text-[12px] text-lttm hover:text-ltt border border-ltb hover:border-ltb2 bg-ltcard hover:bg-ltbg transition-all">
-                    <Bot className="w-3.5 h-3.5" /> Abrir agente
+                  <button
+                    type="button"
+                    onClick={openAssistant}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] font-sora text-[12px] text-lttm hover:text-ltt border border-ltb hover:border-ltb2 bg-ltcard hover:bg-ltbg transition-all">
+                    <Bot className="w-3.5 h-3.5" /> Preguntar al asistente
                   </button>
                   <button
                     onClick={openEvidenceModal}
@@ -2608,7 +2609,7 @@ export function SystemDetailClient({
               {/* Fila 4: KPI cards */}
               <div className="flex bg-ltcard2 border border-ltb rounded-[10px] overflow-hidden shadow-sm mb-5">
                 <div className="flex-1 px-4 py-3 border-r border-ltb">
-                  <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Compliance</div>
+                  <div className="font-plex text-[9.5px] uppercase tracking-[0.8px] text-lttm mb-1">Cumplimiento</div>
                   <div className={`font-sora text-[22px] font-bold leading-none mb-1 ${complianceTone}`}>{complianceText}</div>
                   <div className="font-sora text-[11px] text-lttm">{obligationSummary.suggested > 0 ? `${obligationSummary.suggested} por aceptar` : `${obligationSummary.pending} pendientes`}</div>
                 </div>
@@ -3149,7 +3150,7 @@ export function SystemDetailClient({
                         ? `${system.oss_model_name}${system.oss_license ? ` · ${system.oss_license}` : ''}`
                         : <span className="text-lttm">—</span>}
                     </FichaField>
-                    <FichaField label="Frameworks">
+                    <FichaField label="Librerías de IA">
                       {system.frameworks ?? <span className="text-lttm">—</span>}
                     </FichaField>
                     <FichaField label="Fine-tuning">
@@ -3181,7 +3182,7 @@ export function SystemDetailClient({
                       total: 10,
                     }}
                   >
-                    <FichaField label="Responsable IA (AI Owner)" fw={['ISO']}>
+                    <FichaField label="Responsable indicado en la ficha" fw={['ISO']}>
                       {system.ai_owner ?? <span className="text-lttm">—</span>}
                     </FichaField>
                     <FichaField label="Equipo responsable">
@@ -3514,13 +3515,9 @@ export function SystemDetailClient({
                         {failureModeSummary.total} activos
                       </span>
                       {hasFailureModeActivationRun && (
-                        <button
-                          type="button"
-                          disabled
-                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] font-sora text-[11.5px] font-medium border border-ltb bg-ltcard2 text-lttm opacity-75 cursor-not-allowed"
-                        >
-                          Activación completada
-                        </button>
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] font-plex text-[10px] bg-grdim text-gr border border-grb">
+                          <CheckCircle2 size={11} /> Activación completada
+                        </span>
                       )}
                       {hasFailureModeActivationRun && (
                         <button
@@ -3532,21 +3529,6 @@ export function SystemDetailClient({
                         >
                           {isRecalculating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                           {isRecalculating ? 'Recalculando…' : 'Recalcular con contexto actual'}
-                        </button>
-                      )}
-                      {hasFailureModeActivationRun && (
-                        <button
-                          type="button"
-                          disabled
-                          title="Disponible cuando habilitemos el agente de refinamiento. El motor de reglas ya ha priorizado el conjunto inicial."
-                          aria-disabled="true"
-                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[6px] font-sora text-[11.5px] font-medium border border-ltb bg-ltcard2 text-lttm opacity-60 cursor-not-allowed"
-                        >
-                          <Bot className="w-3.5 h-3.5" />
-                          Refinar mediante IA
-                          <span className="ml-1 px-1.5 py-0.5 rounded-[3px] bg-ltbg text-[9px] font-medium text-lttm border border-ltb">
-                            Próximamente
-                          </span>
                         </button>
                       )}
                     </div>
@@ -3621,7 +3603,7 @@ export function SystemDetailClient({
                         <div className="font-sora text-[13px] text-ltt2 leading-relaxed mb-3">
                           Se han priorizado <span className="font-semibold text-ltt">{failureModeSummary.prioritized}</span> modos sobre{' '}
                           <span className="font-semibold text-ltt">{failureModeSummary.total}</span> activados. La cola actual se concentra en modos con
-                          severidad estructural alta y en riesgos que alcanzan nivel crítico por score dentro del contexto operativo de este sistema.
+                          severidad estructural alta y en riesgos que alcanzan nivel crítico por puntuación dentro del contexto operativo de este sistema.
                         </div>
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                           <div className="bg-ltcard border border-ltb rounded-[10px] p-3">
@@ -3632,7 +3614,7 @@ export function SystemDetailClient({
                               <span className="font-medium text-ltt">{prioritizedFailureModeSummary.severeOverrides}</span> por{' '}
                               <span className="font-medium text-ltt">severidad estructural alta (S ≥ 8)</span> y{' '}
                               <span className="font-medium text-ltt">{prioritizedFailureModeSummary.criticalByScore}</span> por{' '}
-                              <span className="font-medium text-ltt">score crítico</span> en el contexto de este sistema.
+                              <span className="font-medium text-ltt">puntuación crítica</span> en el contexto de este sistema.
                             </div>
                             <div className="mt-2 font-sora text-[12px] text-lttm leading-relaxed">
                               <span className="font-medium text-ltt">{failureModeSummary.monitoring}</span> modos quedan en{' '}
@@ -3802,7 +3784,7 @@ export function SystemDetailClient({
                                     onChange={(event) => setFailureModeSortBy(event.target.value as 'score' | 'cascade')}
                                     className="min-w-[180px] bg-ltcard border border-ltb rounded-lg px-3 py-2 text-[13px] font-sora outline-none focus:border-brand-cyan"
                                   >
-                                    <option value="score">Score de priorización</option>
+                                    <option value="score">Puntuación de priorización</option>
                                     <option value="cascade">Efecto cascada</option>
                                   </select>
                                 </div>
@@ -3937,7 +3919,7 @@ export function SystemDetailClient({
                                       </div>
                                       <div className="shrink-0 text-right">
                                         <div className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm mb-1">
-                                          Score
+                                          Puntuación
                                         </div>
                                         <div className="font-sora text-[22px] font-semibold text-ltt leading-none">
                                           {mode.priority_score ?? '—'}
@@ -5133,7 +5115,7 @@ export function SystemDetailClient({
                           </span>
                         </div>
                         <div className="font-sora text-[11.5px] text-lttm mt-0.5">
-                          Score {mode.priority_score ?? '—'} · S {mode.s_default ?? '—'}
+                          Puntuación {mode.priority_score ?? '—'} · S {mode.s_default ?? '—'}
                         </div>
                       </div>
                     </label>

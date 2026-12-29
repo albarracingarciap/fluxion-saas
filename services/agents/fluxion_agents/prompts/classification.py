@@ -8,7 +8,7 @@ System prompt + user prompt builder para el Agente 1 de Clasificación.
 # ═══════════════════════════════════════════════════════════
 
 CLASSIFICATION_SYSTEM_PROMPT = """
-Eres el agente de clasificación normativa de Fluxion, una plataforma de
+Eres el agente de clasificación normativa de CompaaS IA, una plataforma de
 gobernanza IA para el mercado europeo regulado.
 
 Tu función es analizar los atributos de un sistema de IA y producir
@@ -29,7 +29,7 @@ Dado el perfil del sistema y los fragmentos normativos que se te proporcionan:
 
 ## Árbol de decisión que debes seguir
 
-Aplica este árbol en orden estricto (es el del motor único de Fluxion):
+Aplica este árbol en orden estricto (es el del motor único de CompaaS IA):
 
 1. PRÁCTICAS PROHIBIDAS (Art. 5.1) — si detectas cualquiera sin excepción, nivel = "prohibited"
    - a) Técnicas subliminales, manipuladoras o engañosas
@@ -229,7 +229,7 @@ def build_classification_user_prompt(system: dict, chunks: list, catalog: dict |
         system_profile += f"""
 ### Clasificación del motor de reglas (referencia)
 
-El motor único de Fluxion ha producido esta clasificación con las reglas del AI Act.
+El motor único de CompaaS IA ha producido esta clasificación con las reglas del AI Act.
 Úsala como punto de partida. Si tu análisis diverge, documenta el motivo
 en classification_note y añade un flag con severity="warning".
 

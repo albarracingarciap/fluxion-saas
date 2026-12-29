@@ -15,7 +15,7 @@ function getResend(): Resend | null {
   return _resend
 }
 
-const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL ?? 'Fluxion <notificaciones@fluxion.ai>'
+const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL ?? 'CompaaS IA <notificaciones@fluxion.ai>'
 const APP_URL      = process.env.NEXT_PUBLIC_APP_URL ?? 'https://app.fluxion.ai'
 
 export interface TaskEmailParams {
@@ -36,7 +36,7 @@ function buildTaskEmailHtml(p: TaskEmailParams): string {
     status_changed:   'Una tarea que sigues cambió de estado',
     attachment_added: 'Se añadió un adjunto a una tarea que sigues',
   }
-  const subject  = eventLabels[p.type] ?? 'Actualización en Fluxion'
+  const subject  = eventLabels[p.type] ?? 'Actualización en CompaaS IA'
   const greeting = p.recipientName ? `Hola ${p.recipientName},` : 'Hola,'
   const actor    = p.actorName ? `<strong>${p.actorName}</strong>` : 'Un compañero'
 
@@ -60,7 +60,7 @@ function buildTaskEmailHtml(p: TaskEmailParams): string {
         <!-- Header -->
         <tr>
           <td style="background:linear-gradient(135deg,#00adef,#33c3f5);padding:24px 32px;">
-            <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">Fluxion</span>
+            <span style="font-size:20px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">CompaaS IA</span>
           </td>
         </tr>
         <!-- Body -->
@@ -102,18 +102,18 @@ export async function sendTaskEmail(params: TaskEmailParams & { subject?: string
   if (!resend || !params.to) return
 
   const eventLabels: Record<string, string> = {
-    task_assigned:    'Se te ha asignado una tarea en Fluxion',
-    mention:          'Te han mencionado en Fluxion',
-    comment_added:    'Nuevo comentario en una tarea — Fluxion',
-    status_changed:   'Actualización de tarea en Fluxion',
-    attachment_added: 'Nuevo adjunto en una tarea — Fluxion',
+    task_assigned:    'Se te ha asignado una tarea en CompaaS IA',
+    mention:          'Te han mencionado en CompaaS IA',
+    comment_added:    'Nuevo comentario en una tarea — CompaaS IA',
+    status_changed:   'Actualización de tarea en CompaaS IA',
+    attachment_added: 'Nuevo adjunto en una tarea — CompaaS IA',
   }
 
   try {
     await resend.emails.send({
       from:    FROM_ADDRESS,
       to:      params.to,
-      subject: params.subject ?? eventLabels[params.type] ?? 'Notificación de Fluxion',
+      subject: params.subject ?? eventLabels[params.type] ?? 'Notificación de CompaaS IA',
       html:    buildTaskEmailHtml(params),
     })
   } catch (err) {

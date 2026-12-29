@@ -463,8 +463,8 @@ export const FAILURE_MODE_ACTIVATION_FAMILIES: ActivationFamily[] = [
   },
   {
     id: 'risk_management_compliance',
-    label: 'Gestion de riesgos y compliance',
-    description: 'Activa cobertura transversal cuando faltan evaluacion de riesgos, DPIA o controles de compliance.',
+    label: 'Gestión de riesgos y cumplimiento',
+    description: 'Activa cobertura transversal cuando faltan evaluación de riesgos, DPIA o controles de cumplimiento.',
     dimensions: ['gobernanza', 'legal_b', 'roi', 'etica'],
     applies: (signals) => signals.weakRiskManagement,
     selectors: [
@@ -1035,10 +1035,10 @@ export function computeResidualPriorities(items: FmeaResidualInput[]): FmeaResid
           : 'post_fmea_confirmed';
 
     const residualNotes = shouldDowngrade
-      ? `Prioridad reducida tras FMEA: S_actual ${sActual} vs S_default ${sDefault} (−${delta}). Score residual: ${residualScore}. Pasa a observación.`
+      ? `Prioridad reducida tras FMEA: severidad actual ${sActual}, por defecto ${sDefault} (−${delta}). Puntuación residual: ${residualScore}. Pasa a observación.`
       : isHardOverride
-        ? `Modo de override obligatorio — prioridad mantenida. Score residual: ${residualScore} (S_actual ${sActual}).`
-        : `Score residual tras evaluación FMEA: ${residualScore} (S_actual ${sActual} / S_default ${sDefault}).`;
+        ? `Modo de override obligatorio — prioridad mantenida. Puntuación residual: ${residualScore} (severidad actual ${sActual}).`
+        : `Puntuación residual tras evaluación FMEA: ${residualScore} (severidad actual ${sActual}, por defecto ${sDefault}).`;
 
     return {
       systemFailureModeId: item.systemFailureModeId,

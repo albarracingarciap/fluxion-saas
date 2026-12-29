@@ -21,7 +21,7 @@ const FOCUS_CONFIG: Record<FocusKey, {
     steps: [
       { title: 'Registra el primer sistema', desc: 'Nombre, propósito, responsable y contexto de uso.' },
       { title: 'Clasifícalo según el AI Act', desc: 'Riesgo mínimo, limitado, alto o prohibido.' },
-      { title: 'Mide tu cumplimiento', desc: 'El dashboard activa métricas y seguimiento automático.' },
+      { title: 'Mide tu cumplimiento', desc: 'Inicio activa las métricas y el seguimiento automático.' },
     ],
     cta: 'Registrar primer sistema',
     href: '/inventario/nuevo',

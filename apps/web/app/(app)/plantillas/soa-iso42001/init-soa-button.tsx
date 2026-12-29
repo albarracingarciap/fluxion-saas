@@ -37,7 +37,7 @@ export function InitSoAButton() {
         <div className="p-3 rounded-lg bg-red-dim border border-reb text-re text-[13px] font-sora max-w-[500px] text-center">
           {error}
           <div className="mt-2 text-[11px] opacity-80">
-            Intenta recargar el esquema desde el Dashboard de Supabase o usando la consulta correcta.
+            Vuelve a intentarlo. Si se repite, avisa a quien administra la plataforma.
           </div>
         </div>
       )}

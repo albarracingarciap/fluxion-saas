@@ -31,7 +31,7 @@ export const NOTIFICATION_EVENTS: NotificationEventDef[] = [
     key: 'action_assigned',
     category: 'assignments',
     label: 'Acción asignada a mí',
-    description: 'Cuando un compañero te asigna como owner de una acción de un plan.',
+    description: 'Cuando alguien te asigna como responsable de una acción de un plan.',
     channels: ['email', 'in_app'],
     defaultEnabled: { email: true, in_app: true },
   },

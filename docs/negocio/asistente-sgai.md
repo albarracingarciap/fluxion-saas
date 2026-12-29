@@ -20,7 +20,7 @@ fuente:
 
 El [Asistente SGAI](../glosario.md#asistente-sgai) es un asistente conversacional integrado en toda la
 aplicación. Responde en lenguaje natural preguntas sobre la normativa, el estado de los sistemas de la
-organización y el uso de Fluxion, citando los artículos y cláusulas en que se apoya.
+organización y el uso de CompaaS IA, citando los artículos y cláusulas en que se apoya.
 
 ## Propósito
 
@@ -39,7 +39,7 @@ tiempo y obliga a consultar varias fuentes. El asistente:
   el IVDR, el ENS y las guías de la AESIA.
 - **Conoce la situación de la organización:** sistemas, nivel de riesgo, zonas, planes de tratamiento y
   sus plazos, y evidencias. Si se abre desde la ficha de un sistema, tiene en cuenta ese sistema.
-- **Explica Fluxion:** cómo funciona la metodología (zonas de riesgo, criterios R.I.D.E., análisis de
+- **Explica CompaaS IA:** cómo funciona la metodología (zonas de riesgo, criterios R.I.D.E., análisis de
   modos de fallo, Declaración de Aplicabilidad) y dónde se hace cada cosa.
 - **Separa hechos de orientación:** distingue lo que dice la norma de su recomendación y reconoce lo
   que no sabe.

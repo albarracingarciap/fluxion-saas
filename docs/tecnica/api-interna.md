@@ -24,7 +24,7 @@ fuente:
 
 # API interna
 
-Route handlers de `apps/web/app/api/**` que usa la propia interfaz de Fluxion, y los endpoints del
+Route handlers de `apps/web/app/api/**` que usa la propia interfaz de CompaaS IA, y los endpoints del
 servicio de agentes a los que reenvían. La API para sistemas externos está en
 [API de ingesta](api-ingesta.md). Las tareas programadas (`/api/cron/*`) están en [Tareas programadas](tareas-programadas.md).
 

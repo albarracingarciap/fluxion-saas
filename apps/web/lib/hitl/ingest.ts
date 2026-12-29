@@ -109,7 +109,7 @@ export async function insertHitlDecisions(
     if (sospechoso) {
       results.push({
         index: i, accepted: false, duplicate: false, id: null,
-        error: `metadata.${sospechoso} parece contenido del caso; Fluxion no lo almacena`,
+        error: `metadata.${sospechoso} parece contenido del caso; CompaaS IA no lo almacena`,
       })
       continue
     }
