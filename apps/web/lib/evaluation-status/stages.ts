@@ -22,8 +22,8 @@
  * La Declaración de Aplicabilidad es un requisito de la organización: se
  * muestra, pero no cuenta para el sistema.
  *
- * Es la única fuente del recorrido de la ficha, del siguiente paso del
- * Dashboard y del paso que muestra Evaluaciones. Módulo puro.
+ * Es la única fuente del recorrido de la ficha, de Inicio (`home.ts`), de la
+ * lista de sistemas y del paso que muestra Evaluaciones. Módulo puro.
  */
 
 export type StepKey = 'registrar' | 'clasificar' | 'obligaciones' | 'evaluar' | 'tratar' | 'documentar' | 'vigente'
@@ -216,7 +216,8 @@ export function systemStage(f: SystemStageFacts): SystemStage {
       { key: 'alta', label: 'Sistema en el inventario', action: 'Completar los datos del sistema', done: true, href: `${base}?tab=ficha` },
     ]),
     clasificar: itemsOf('clasificar', [{
-      key: 'clasificacion', label: 'Clasificación AI Act confirmada',
+      // Clave propia: resuelve una reclasificación quien puede conciliarla (C-31), no quien clasifica.
+      key: f.reviewPending ? 'reclasificacion' : 'clasificacion', label: 'Clasificación AI Act confirmada',
       action: f.reviewPending ? 'Revisar la reclasificación pendiente' : 'Confirmar la clasificación AI Act',
       done: clasificado && !f.reviewPending, href: `${base}?tab=obligaciones`,
     }]),
@@ -317,26 +318,66 @@ export function stageRank(s: SystemStage): number {
 
 const PRIORIDAD_NIVEL: Record<string, number> = { high: 0, limited: 1, minimal: 2 }
 
+type Rankable = { stage: SystemStage; name: string; level: string | null }
+
+/** El más rezagado primero: práctica prohibida, paso más bajo, mayor riesgo y nombre. */
+export function compareBacklog(a: Rankable, b: Rankable): number {
+  return stageRank(a.stage) - stageRank(b.stage)
+    || (PRIORIDAD_NIVEL[a.level ?? ''] ?? 3) - (PRIORIDAD_NIVEL[b.level ?? ''] ?? 3)
+    || a.name.localeCompare(b.name, 'es')
+}
+
 /**
  * Siguiente paso de la organización: el primero que falta en el sistema más
  * rezagado (práctica prohibida antes que nada; a igual paso, el de mayor
  * riesgo). Null si no hay nada pendiente.
  */
-export function organizationNextStep<T extends { stage: SystemStage; name: string; level: string | null }>(systems: readonly T[]): (T & { item: StageItem }) | null {
-  const pendientes = systems
-    .filter((s) => s.stage.next !== null)
-    .sort((a, b) =>
-      stageRank(a.stage) - stageRank(b.stage)
-      || (PRIORIDAD_NIVEL[a.level ?? ''] ?? 3) - (PRIORIDAD_NIVEL[b.level ?? ''] ?? 3)
-      || a.name.localeCompare(b.name, 'es'))
+export function organizationNextStep<T extends Rankable>(systems: readonly T[]): (T & { item: StageItem }) | null {
+  const pendientes = systems.filter((s) => s.stage.next !== null).sort(compareBacklog)
   const primero = pendientes[0]
   return primero ? { ...primero, item: primero.stage.next! } : null
+}
+
+export type StageProgress = {
+  label: string
+  /** Paso actual, para filtrar; null si no tiene recorrido pendiente. */
+  current: StepKey | null
+  /** Un tramo por paso; vacío si no hay recorrido. */
+  segments: Array<'hecho' | 'actual' | 'vencido' | 'pendiente'>
+  next: { action: string; href: string } | null
+  /** Lo vencido que no es ya el siguiente paso. */
+  alert: string | null
+  /** Si no falta nada, por qué. */
+  idle: string | null
+}
+
+/** Texto de lo vencido, sin repetir lo que ya se muestra como tarea. */
+export function alertText(stage: SystemStage, shownKey: string | null): string | null {
+  const otros = stage.alerts.filter((i) => i.key !== shownKey)
+  if (otros.length === 0) return null
+  return otros.length === 1 ? otros[0].action : `${otros[0].action} y ${plural(otros.length - 1, 'aviso más', 'avisos más')}`
+}
+
+/** Resumen del recorrido para una fila de tabla (Inicio y lista de sistemas). */
+export function stageProgress(stage: SystemStage): StageProgress {
+  return {
+    label: stage.label,
+    current: stage.current,
+    segments: stage.steps.map((s) => (s.done ? 'hecho'
+      : s.current ? (s.key === 'vigente' ? 'vencido' : 'actual')
+        : 'pendiente')),
+    next: stage.next ? { action: stage.next.action, href: stage.next.href } : null,
+    alert: alertText(stage, stage.next?.key ?? null),
+    idle: stage.next ? null
+      : stage.kind === 'retirado' ? 'Ya no se usa'
+        : stage.terminal ? 'No se le exige nada más' : 'Está al día',
+  }
 }
 
 export type NextStepCard = { title: string; description: string; href: string; cta: string }
 
 /**
- * Tarjeta «Siguiente paso» del Dashboard y de Evaluaciones (F-12): lo primero
+ * Tarjeta «Siguiente paso» de Evaluaciones (F-12): lo primero
  * que falta en el sistema más rezagado. No cuentan los sistemas retirados.
  */
 export function nextStepCard(

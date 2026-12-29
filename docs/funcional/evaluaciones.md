@@ -80,7 +80,7 @@ Los cinco primeros sistemas que necesitan atención:
 
 ### Siguiente paso recomendado
 
-Sale del mismo cálculo que el del [Dashboard](dashboard.md) y el recorrido de la
+Sale del mismo cálculo que [Inicio](dashboard.md) y el recorrido de la
 [Ficha del sistema](ficha-sistema.md) (`lib/evaluation-status/`): lo primero que falta en el sistema más rezagado,
 con el [paso](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado) en el que está. Va primero una práctica prohibida; a igual paso, el de mayor riesgo. No cuentan
 los sistemas retirados. Si no falta nada: **Todos los sistemas están al día**.

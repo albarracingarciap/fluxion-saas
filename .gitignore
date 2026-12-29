@@ -47,6 +47,7 @@ next-env.d.ts
 # Artefactos y copias que no van al repo
 fluxion.zip
 *.zip
+docs/compliance/input/
 
 # Volcados de datos pesados: van a MinIO, referenciados por
 # recursos/baseline/rag_corpus.manifest.json (ese SÍ se versiona)

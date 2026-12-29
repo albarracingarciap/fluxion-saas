@@ -2,7 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { ChevronRight, Search, ChevronDown, Archive, Plus } from 'lucide-react'
+import { AlertTriangle, Archive, ChevronDown, Plus, Search } from 'lucide-react'
+
+import { StepProgress } from '@/components/inventory/StepProgress'
+import { STEPS, type StageProgress } from '@/lib/evaluation-status/stages'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -17,8 +20,10 @@ export type AiSystemRow = {
   aiact_scope: string | null
   /** Categoría GPAI: proveedor de modelo de IA de uso general (no es un nivel de riesgo). */
   is_gpai: boolean | null
-  iso_42001_score: number | null
-  ai_owner: string | null
+  /** Responsable del sistema: el designado o, sin él, el texto del equipo. */
+  owner: string | null
+  /** Paso actual y lo que falta; null si no se ha podido calcular. */
+  progress: StageProgress | null
   /** Uso suspendido (B25a, Art. 26.5). */
   use_suspended?: boolean
 }
@@ -67,22 +72,6 @@ const STATUS_CONFIG: Record<string, { label: string; dot: string }> = {
   retirado:   { label: 'Retirado',   dot: 'bg-re' },
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function isoColor(score: number | null) {
-  if (score === null) return 'text-lttm'
-  if (score >= 70) return 'text-gr'
-  if (score >= 40) return 'text-or'
-  return 'text-re'
-}
-
-function isoBarColor(score: number | null) {
-  if (score === null) return 'bg-ltb'
-  if (score >= 70) return 'bg-gr'
-  if (score >= 40) return 'bg-or'
-  return 'bg-re'
-}
-
 // ─── Row ─────────────────────────────────────────────────────────────────────
 
 function SystemRow({ sys }: { sys: AiSystemRow }) {
@@ -90,29 +79,26 @@ function SystemRow({ sys }: { sys: AiSystemRow }) {
   const risk = RISK_CONFIG[clasificacion(sys)] ?? RISK_CONFIG.pending
   const status = STATUS_CONFIG[sys.status] ?? { label: sys.status, dot: 'bg-lttm' }
 
+  const { progress } = sys
+
   return (
-    <Link
-      href={`/inventario/${sys.id}`}
-      className="grid grid-cols-[2.5fr_1fr_1.1fr_1fr_80px_60px] gap-4 px-5 py-4 items-center hover:bg-ltbg transition-colors group cursor-pointer"
-    >
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="w-9 h-9 rounded-[9px] flex items-center justify-center text-[18px] shrink-0 bg-ltbg border border-ltb group-hover:border-cyan-border transition-colors">
-          {domain.emoji}
-        </div>
-        <div className="min-w-0">
-          <div className="font-sora text-[13.5px] font-semibold text-ltt group-hover:text-brand-blue transition-colors truncate">
-            {sys.name}
-          </div>
-          <div className="font-plex text-[10.5px] text-lttm mt-0.5">
-            v{sys.version}
-            {sys.ai_owner && <span className="ml-2">· {sys.ai_owner}</span>}
+    <tr className="border-t border-ltb align-top hover:bg-ltbg transition-colors">
+      <th scope="row" className="px-5 py-4 text-left font-normal">
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="w-9 h-9 rounded-[9px] flex items-center justify-center text-[18px] shrink-0 bg-ltbg border border-ltb">
+            {domain.emoji}
+          </span>
+          <div className="min-w-0">
+            <Link href={`/inventario/${sys.id}`} className="font-sora text-[13.5px] font-semibold text-ltt hover:text-brand-blue transition-colors">
+              {sys.name}
+            </Link>
+            <div className="font-sora text-[12px] text-ltt2 mt-0.5">{domain.label}{sys.owner && ` · ${sys.owner}`}</div>
+            <div className="font-plex text-[10.5px] text-lttm mt-0.5">v{sys.version}</div>
           </div>
         </div>
-      </div>
+      </th>
 
-      <div className="font-sora text-[12.5px] text-ltt2 truncate">{domain.label}</div>
-
-      <div>
+      <td className="px-3 py-4">
         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-plex text-[10.5px] font-medium ${risk.pill}`}>
           <span className={`w-[5px] h-[5px] rounded-full shrink-0 ${risk.dot}`} />
           {risk.label}
@@ -123,40 +109,45 @@ function SystemRow({ sys }: { sys: AiSystemRow }) {
             GPAI
           </span>
         )}
-      </div>
+      </td>
 
-      <div className="flex items-center gap-1.5">
-        <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${status.dot}`} />
-        <span className="font-sora text-[12.5px] text-ltt2">{status.label}</span>
+      <td className="px-3 py-4">
+        {progress ? <StepProgress progress={progress} /> : <span className="font-sora text-[12.5px] text-lttm">—</span>}
+      </td>
+
+      <td className="px-3 py-4 font-sora text-[12.5px]">
+        {progress?.next
+          ? <Link href={progress.next.href} className="text-ltt underline decoration-ltb underline-offset-2 hover:text-brand-blue">{progress.next.action}</Link>
+          : <span className="text-ltt2">{progress?.idle ?? 'No se ha podido calcular'}</span>}
+        {progress?.alert && (
+          <span className="flex items-start gap-1 mt-1 font-semibold text-re">
+            <AlertTriangle aria-hidden="true" size={13} className="shrink-0 mt-px" /> {progress.alert}
+          </span>
+        )}
+      </td>
+
+      <td className="px-3 py-4">
+        <span className="inline-flex items-center gap-1.5 font-sora text-[12.5px] text-ltt2">
+          <span className={`w-[6px] h-[6px] rounded-full shrink-0 ${status.dot}`} />
+          {status.label}
+        </span>
         {sys.use_suspended && (
-          <span title="Uso suspendido (AI Act, Art. 26.5)" className="px-1.5 py-0.5 rounded-[5px] font-plex text-[10px] bg-red-dim text-re border border-reb">
+          <span title="Uso suspendido (AI Act, Art. 26.5)" className="block w-fit mt-1 px-1.5 py-0.5 rounded-[5px] font-plex text-[10px] bg-red-dim text-re border border-reb">
             Suspendido
           </span>
         )}
-      </div>
+      </td>
 
-      <div className="flex flex-col gap-1">
-        {sys.iso_42001_score !== null ? (
-          <>
-            <span className={`font-plex text-[12px] font-medium ${isoColor(sys.iso_42001_score)}`}>
-              {sys.iso_42001_score}%
-            </span>
-            <div className="h-[5px] w-full bg-ltb rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full ${isoBarColor(sys.iso_42001_score)} transition-all`}
-                style={{ width: `${sys.iso_42001_score}%` }}
-              />
-            </div>
-          </>
-        ) : (
-          <span className="font-plex text-[11px] text-lttm italic">—</span>
-        )}
-      </div>
-
-      <div className="flex justify-end">
-        <ChevronRight size={15} className="text-lttm group-hover:text-brand-blue group-hover:translate-x-0.5 transition-all" />
-      </div>
-    </Link>
+      <td className="px-5 py-4 text-right">
+        <Link
+          href={`/inventario/${sys.id}`}
+          aria-label={`Abrir: ${sys.name}`}
+          className="inline-flex px-3.5 py-2 rounded-[8px] border border-brand-blue bg-ltcard text-brand-blue font-sora text-[12.5px] font-semibold hover:opacity-85 transition-opacity"
+        >
+          Abrir
+        </Link>
+      </td>
+    </tr>
   )
 }
 
@@ -176,6 +167,7 @@ function FilterSelect({
   return (
     <div className="relative">
       <select
+        aria-label={placeholder}
         value={value}
         onChange={e => onChange(e.target.value)}
         className="appearance-none font-plex text-[11px] pl-2.5 pr-6 py-1 rounded-[7px] border border-ltb bg-ltbg text-lttm focus:outline-none focus:border-cyan-border cursor-pointer"
@@ -211,40 +203,52 @@ const STATUS_OPTIONS = [
   { value: 'retirado',   label: 'Retirado' },
 ]
 
+const STEP_OPTIONS = STEPS.map((s, i) => ({ value: s.key as string, label: `${i + 1}. ${s.label}` }))
+
 export function SystemsTable({ list }: { list: AiSystemRow[] }) {
   const [search, setSearch] = useState('')
   const [riskFilter, setRiskFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [stepFilter, setStepFilter] = useState('')
 
   const filtered = list.filter(sys => {
-    const matchesSearch = search === '' || sys.name.toLowerCase().includes(search.toLowerCase())
+    const matchesSearch = sys.name.toLowerCase().includes(search.trim().toLowerCase())
     const matchesRisk = riskFilter === ''
       || (riskFilter === 'gpai' ? Boolean(sys.is_gpai) : clasificacion(sys) === riskFilter)
     const matchesStatus = statusFilter === '' || sys.status === statusFilter
-    return matchesSearch && matchesRisk && matchesStatus
+    const matchesStep = stepFilter === '' || sys.progress?.current === stepFilter
+    return matchesSearch && matchesRisk && matchesStatus && matchesStep
   })
 
   return (
     <div className="bg-ltcard border border-ltb rounded-[12px] shadow-[0_1px_4px_#004aad08,0_2px_12px_#004aad06] overflow-hidden">
 
       {/* Table header bar */}
-      <div className="bg-ltcard2 px-[18px] py-[11px] border-b border-ltb flex items-center gap-3">
+      <div className="bg-ltcard2 px-[18px] py-[11px] border-b border-ltb flex flex-wrap items-center gap-3">
         <h2 className="font-plex text-[11px] font-semibold text-ltt2 uppercase tracking-[0.8px] shrink-0">
           Todos los sistemas
         </h2>
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
           {/* Search */}
           <div className="relative">
             <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-lttm pointer-events-none" />
             <input
-              type="text"
+              type="search"
+              aria-label="Buscar sistema"
               placeholder="Buscar sistema..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="font-plex text-[11px] pl-7 pr-3 py-1 rounded-[7px] border border-ltb bg-ltbg text-ltt placeholder:text-lttm focus:outline-none focus:border-cyan-border w-44 transition-colors"
             />
           </div>
+
+          <FilterSelect
+            value={stepFilter}
+            onChange={setStepFilter}
+            placeholder="Paso actual"
+            options={STEP_OPTIONS}
+          />
 
           {/* AI Act filter */}
           <FilterSelect
@@ -263,24 +267,13 @@ export function SystemsTable({ list }: { list: AiSystemRow[] }) {
           />
 
           {/* Results count */}
-          {(search || riskFilter || statusFilter) && (
-            <span className="font-plex text-[10.5px] text-lttm whitespace-nowrap">
+          {(search || riskFilter || statusFilter || stepFilter) && (
+            <span role="status" className="font-plex text-[10.5px] text-lttm whitespace-nowrap">
               {filtered.length} resultado{filtered.length !== 1 ? 's' : ''}
             </span>
           )}
         </div>
       </div>
-
-      {/* Column headers */}
-      {list.length > 0 && (
-        <div className="grid grid-cols-[2.5fr_1fr_1.1fr_1fr_80px_60px] gap-4 px-5 py-2.5 border-b border-ltb bg-ltbg">
-          {['Sistema', 'Dominio', 'Clasificación AI Act', 'Estado', 'ISO 42001', ''].map((h, i) => (
-            <div key={i} className="font-plex text-[9.5px] uppercase tracking-[0.9px] text-lttm">
-              {h}
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Rows */}
       {list.length === 0 ? (
@@ -303,19 +296,33 @@ export function SystemsTable({ list }: { list: AiSystemRow[] }) {
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-14 text-center">
-          <p className="font-sora text-[13px] text-lttm">Sin resultados para los filtros aplicados</p>
+          <p className="font-sora text-[13px] text-lttm">Ningún sistema coincide con la búsqueda.</p>
           <button
-            onClick={() => { setSearch(''); setRiskFilter(''); setStatusFilter('') }}
+            onClick={() => { setSearch(''); setRiskFilter(''); setStatusFilter(''); setStepFilter('') }}
             className="mt-2 font-sora text-[12px] text-brand-cyan hover:underline"
           >
             Limpiar filtros
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-ltb">
-          {filtered.map(sys => (
-            <SystemRow key={sys.id} sys={sys} />
-          ))}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[960px] border-collapse">
+            <thead>
+              <tr className="bg-ltbg text-left font-plex text-[10px] uppercase tracking-[0.8px] text-ltt2">
+                <th scope="col" className="px-5 py-2.5 w-[27%] font-medium">Sistema</th>
+                <th scope="col" className="px-3 py-2.5 w-[14%] font-medium">Nivel de riesgo</th>
+                <th scope="col" className="px-3 py-2.5 w-[18%] font-medium">Paso actual</th>
+                <th scope="col" className="px-3 py-2.5 w-[22%] font-medium">Qué falta</th>
+                <th scope="col" className="px-3 py-2.5 w-[10%] font-medium">Estado</th>
+                <th scope="col" className="px-5 py-2.5 w-[9%] font-medium text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(sys => (
+                <SystemRow key={sys.id} sys={sys} />
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

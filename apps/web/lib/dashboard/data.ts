@@ -1,5 +1,3 @@
-import { loadSystemStages } from '@/lib/evaluation-status/load';
-import { nextStepCard } from '@/lib/evaluation-status/stages';
 import { buildGapsData } from '@/lib/gaps/data';
 import { averageCompliance, obligationStatuses, summarizeObligations } from '@/lib/obligations/summary';
 import { createComplianceClient } from '@/lib/supabase/compliance';
@@ -38,18 +36,6 @@ type DashboardFailureModeRow = {
   priority_score: number | null;
 };
 
-type DashboardFmeaRow = {
-  system_id: string;
-  state: string;
-  created_at: string;
-};
-
-type DashboardPlanRow = {
-  system_id: string;
-  status: string;
-  created_at: string;
-};
-
 type DashboardFailureModeCatalogRow = {
   id: string;
   code: string;
@@ -81,8 +67,6 @@ export async function buildDashboardData(organizationId: string) {
     obligationsResult,
     evidencesResult,
     failureModesResult,
-    fmeaResult,
-    planResult,
     soaControlsResult,
     soaMetadataResult,
     gapsData,
@@ -117,14 +101,6 @@ export async function buildDashboardData(organizationId: string) {
       .from('system_failure_modes')
       .select('ai_system_id, failure_mode_id, priority_status, priority_score')
       .eq('organization_id', organizationId),
-    fluxion
-      .from('fmea_evaluations')
-      .select('system_id, state, created_at')
-      .eq('organization_id', organizationId),
-    fluxion
-      .from('treatment_plans')
-      .select('system_id, status, created_at')
-      .eq('organization_id', organizationId),
     adminFluxion
       .from('organization_soa_controls')
       .select('is_applicable, status')
@@ -150,8 +126,6 @@ export async function buildDashboardData(organizationId: string) {
   const obligations = (obligationsResult.data ?? []) as DashboardObligationRow[];
   const evidences = (evidencesResult.data ?? []) as DashboardEvidenceRow[];
   const failureModes = (failureModesResult.data ?? []) as DashboardFailureModeRow[];
-  const fmeaRows = (fmeaResult.data ?? []) as DashboardFmeaRow[];
-  const planRows = (planResult.data ?? []) as DashboardPlanRow[];
 
   // SoA KPIs
   const soaControls = (soaControlsResult.data ?? []) as { is_applicable: boolean; status: string }[];
@@ -195,29 +169,12 @@ export async function buildDashboardData(organizationId: string) {
     const systemGaps = gapsData?.gaps.filter((gap) => gap.system_id === system.id) ?? null;
     const gapCount = systemGaps?.length ?? null;
     const criticalGapCount = systemGaps?.filter((gap) => gap.severity === 'critico').length ?? null;
-    const latestFmea = [...fmeaRows]
-      .filter((row) => row.system_id === system.id)
-      .sort((left, right) => right.created_at.localeCompare(left.created_at))[0];
-    const latestPlan = [...planRows]
-      .filter((row) => row.system_id === system.id)
-      .sort((left, right) => right.created_at.localeCompare(left.created_at))[0];
-
-    let workflowLabel = 'Sin evaluación';
-    if (latestPlan?.status === 'draft') workflowLabel = 'Plan en borrador';
-    else if (latestPlan?.status === 'in_review') workflowLabel = 'Plan en aprobación';
-    else if (latestFmea?.state === 'draft') workflowLabel = 'FMEA en borrador';
-    else if (latestFmea?.state === 'in_review') workflowLabel = 'FMEA en revisión';
-    // Evaluación aprobada (B07): plan en ejecución o evaluación vigente.
-    else if (latestPlan?.status === 'approved' || latestPlan?.status === 'in_progress') workflowLabel = 'Plan en ejecución';
-    else if (latestFmea?.state === 'approved') workflowLabel = 'Evaluación vigente';
-
     return {
       ...system,
       compliancePercent,
       gapCount,
       criticalGapCount,
       pendingEvidenceCount,
-      workflowLabel,
     };
   });
 
@@ -320,14 +277,6 @@ export async function buildDashboardData(organizationId: string) {
     .sort((left, right) => right.maxScore - left.maxScore || right.systemsAffected - left.systemsAffected)
     .slice(0, 5);
 
-  const recentSystems = [...systemsHealth]
-    .sort((left, right) => right.created_at.localeCompare(left.created_at))
-    .slice(0, 5);
-
-  // Siguiente paso a partir de las etapas de DP-02 (B18a): sustituye la
-  // cascada propia del Dashboard.
-  const nextStep = nextStepCard(await loadSystemStages(fluxion, organizationId));
-
   const kpis = {
     complianceGlobal,
     criticalGaps: gapsData?.summary.critico ?? null,
@@ -361,8 +310,6 @@ export async function buildDashboardData(organizationId: string) {
       const rightProd = right.status === 'produccion' ? 1 : 0;
       return rightProd - leftProd;
     }),
-    recentSystems,
-    nextStep,
     kpis,
     pillarSummary,
     topRiskSubcategories,

@@ -4,18 +4,20 @@ titulo: Inventario
 tipo: funcional
 modulo: inventario
 audiencia: tecnica
-version: 0.2
+version: 0.3
 fuente:
   - apps/web/app/(app)/inventario/page.tsx
   - apps/web/app/(app)/inventario/systems-table-client.tsx
+  - apps/web/components/inventory/StepProgress.tsx
+  - apps/web/lib/evaluation-status/stages.ts
   - apps/web/lib/supabase/middleware.ts
   - apps/web/lib/ai-act/server.ts
 ---
 
 # Inventario
 
-Listado de todos los [sistemas de IA](../glosario.md#sistema-de-ia) de la organización, con indicadores,
-búsqueda y filtros.
+Listado de todos los [sistemas de IA](../glosario.md#sistema-de-ia) de la organización, con el paso
+en el que está cada uno, lo que le falta, búsqueda y filtros.
 
 ## Propósito
 
@@ -37,32 +39,17 @@ Requiere sesión y onboarding completado.
 
 ## Campos
 
-### Indicadores
-
-| Indicador | Cálculo |
-|---|---|
-| **Sistemas IA** | Número de sistemas; debajo, cuántos están en producción |
-| **Alto Riesgo** | Sistemas no retirados con nivel de riesgo «Alto riesgo» o «Práctica prohibida» |
-| **Madurez ISO 42001** | Media de `ai_systems.iso_42001_score`: Alto (70 % o más), Medio (40 % o más) o Bajo |
-| **Próximas revisiones** | Sistemas no retirados ni deprecados cuya fecha de despliegue, o de alta si no la tiene, supera los 90 días |
-
-> TODO: confirmar dos indicadores.
-> - **Próximas revisiones** no mide revisiones reales, solo la antigüedad, y no coincide con el aviso de
->   revisiones del menú, que usa las [revisiones periódicas](../glosario.md#revisión-periódica) del plan
->   de tratamiento.
-> - **Madurez ISO 42001** se basa en un dato que el inventario considera legacy (decisión 46).
-
 ### Tabla «Todos los sistemas»
 
 Orden: de más reciente a más antiguo. Sin paginación.
 
 | Columna | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|
-| **Sistema** | Nombre; debajo, versión y responsable | `ai_systems.name`, `version`, `ai_owner` |
-| **Dominio** | Finanzas y Banca, Seguros, Crédito y Scoring, Salud y Medicina, RRHH y Empleo, Educación, Seguridad Pública, Justicia y Legal, Migración, Infraestructura Crítica, Marketing, Operaciones, Atención al Cliente, Cumplimiento, Otro | `ai_systems.domain` |
-| **Clasificación AI Act** | Prohibido · Alto Riesgo · Riesgo Limitado · Riesgo Mínimo · Pendiente · Fuera del ámbito · No es un sistema de IA. El [ámbito del AI Act](../glosario.md#ámbito-del-ai-act) manda sobre el nivel: si el sistema está fuera del ámbito o no es un sistema de IA, se muestra eso y no el nivel. Si la organización es proveedora de un modelo GPAI (categoría GPAI), se añade la etiqueta **GPAI** (texto de ayuda: «Proveedor de modelo de IA de uso general») | `ai_systems.aiact_scope` y `aiact_risk_level` ([nivel de riesgo AI Act](../glosario.md#nivel-de-riesgo-ai-act)); la etiqueta, `ai_systems.is_gpai` ([categoría GPAI](../glosario.md#categoría-gpai)) |
+| **Sistema** | Nombre, dominio, responsable y versión. Dominios: Finanzas y Banca, Seguros, Crédito y Scoring, Salud y Medicina, RRHH y Empleo, Educación, Seguridad Pública, Justicia y Legal, Migración, Infraestructura Crítica, Marketing, Operaciones, Atención al Cliente, Cumplimiento, Otro | `ai_systems.name`, `domain`, `version`; el responsable designado (`owner_profile_id`) o, si no hay, el texto `ai_owner` |
+| **Nivel de riesgo** | Prohibido · Alto Riesgo · Riesgo Limitado · Riesgo Mínimo · Pendiente · Fuera del ámbito · No es un sistema de IA. El [ámbito del AI Act](../glosario.md#ámbito-del-ai-act) manda sobre el nivel: si el sistema está fuera del ámbito o no es un sistema de IA, se muestra eso y no el nivel. Si la organización es proveedora de un modelo GPAI (categoría GPAI), se añade la etiqueta **GPAI** (texto de ayuda: «Proveedor de modelo de IA de uso general») | `ai_systems.aiact_scope` y `aiact_risk_level` ([nivel de riesgo AI Act](../glosario.md#nivel-de-riesgo-ai-act)); la etiqueta, `ai_systems.is_gpai` ([categoría GPAI](../glosario.md#categoría-gpai)) |
+| **Paso actual** | Paso del recorrido, con un tramo por paso; «Vigente», «No vigente», «Retirar o rediseñar», «Retirado», «Fuera del ámbito del AI Act» o «No es un sistema de IA» | Calculado: el mismo que en la [ficha](ficha-sistema.md) y en [Inicio](dashboard.md) (`lib/evaluation-status/`) |
+| **Qué falta** | Lo siguiente que hay que hacer, con enlace a donde se completa; debajo, en rojo, lo vencido. Si no falta nada: «Está al día», «No se le exige nada más» o «Ya no se usa» | Ídem |
 | **Estado** | Producción · Desarrollo · Piloto · Deprecado · Retirado. Si el uso está suspendido, se añade la etiqueta **Suspendido** (B25a, AI Act, Art. 26.5) | `ai_systems.status`; la etiqueta, una fila activa de `system_use_suspensions` |
-| **ISO 42001** | Porcentaje con barra, o «—» | `ai_systems.iso_42001_score` |
 
 GPAI no es un nivel de riesgo: es una categoría aparte, que se suma al nivel. Los sistemas que tenían
 GPAI como nivel pasaron a la categoría GPAI con el nivel «Pendiente» y la marca «Pendiente de revisar con
@@ -73,7 +60,8 @@ Filtros, que se aplican en el navegador y no se guardan en la URL:
 | Filtro | Valores |
 |---|---|
 | **Buscar sistema...** | Texto sobre el nombre |
-| **AI Act** | Prohibido · Alto Riesgo · Riesgo Limitado · Riesgo Mínimo · Pendiente · Fuera del ámbito · No es un sistema de IA (los valores de la columna Clasificación) · **Categoría GPAI**, que muestra los sistemas con la etiqueta GPAI, sea cual sea su nivel |
+| **AI Act** | Prohibido · Alto Riesgo · Riesgo Limitado · Riesgo Mínimo · Pendiente · Fuera del ámbito · No es un sistema de IA (los valores de la columna Nivel de riesgo) · **Categoría GPAI**, que muestra los sistemas con la etiqueta GPAI, sea cual sea su nivel |
+| **Paso actual** | Los siete pasos. «7. Vigente» incluye los no vigentes |
 | **Estado** | Los cinco estados |
 
 Con algún filtro activo se muestra el número de resultados.
@@ -83,7 +71,8 @@ Con algún filtro activo se muestra el número de resultados.
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **+ Nuevo sistema** / **Registrar primer sistema** | Todos | Navega a [Alta de sistema](inventario-alta.md) | — |
-| Pulsar una fila | Todos | Navega a la [Ficha del sistema](ficha-sistema.md) | — |
+| Nombre del sistema o **Abrir** | Todos | Navega a la [Ficha del sistema](ficha-sistema.md) | — |
+| Texto de **Qué falta** | Todos | Navega a la pantalla donde se completa | — |
 | **Limpiar filtros** | Todos | Reinicia la búsqueda y los filtros | — |
 | **Empezar con un cuestionario** | Todos | Navega a [Cuestionarios preliminares](cuestionario-preliminar.md) | — |
 
@@ -101,7 +90,7 @@ un estado: se gestiona en la tarjeta **Uso del sistema** de la [ficha](ficha-sis
 
 Mensajes cuando no hay nada que mostrar:
 - **Sin sistemas:** «Sin sistemas registrados», con un botón para registrar el primero.
-- **Sin resultados:** «Sin resultados para los filtros aplicados».
+- **Sin resultados:** «Ningún sistema coincide con la búsqueda.».
 
 ## Vistas relacionadas
 

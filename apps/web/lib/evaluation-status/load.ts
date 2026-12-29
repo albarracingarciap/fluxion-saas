@@ -34,6 +34,14 @@ export type SystemStageRow = {
   stage: SystemStage
   /** Plan de despliegue (B18b): solo alto riesgo con la organización como responsable del despliegue. */
   deployment: DeploymentPlan | null
+  /** Personas a las que les toca algo del recorrido (Inicio, rediseño, fase 4). */
+  assignees: {
+    ownerProfileId: string | null
+    /** Usuario que empezó la evaluación que sigue en borrador. */
+    evaluatorUserId: string | null
+    /** Usuario responsable de cada mitigación sin cerrar. */
+    actionOwnerUserIds: Array<string | null>
+  }
 }
 
 type Sistema = Record<string, unknown> & {
@@ -45,6 +53,7 @@ type Sistema = Record<string, unknown> & {
   aiact_review_pending: boolean | null
   aiact_obligations: string[] | null
   human_oversight_owner_id: string | null
+  owner_profile_id: string | null
 }
 
 /**
@@ -64,14 +73,14 @@ export async function loadSystemStages(
 
   const [sistemasR, obligacionesR, evaluacionesR, planesR, documentosR, evidenciasR, reclasificacionesR] = await Promise.all([
     filtrar(fluxion.from('ai_systems')
-      .select('id, name, status, aiact_result, aiact_risk_level, aiact_review_pending, aiact_obligations, aiact_inputs, value_chain_roles, is_gpai, manages_critical_infra, processes_personal_data, human_oversight_owner_id, provider_eu_registry_number, provider_eu_registry_url')
+      .select('id, name, status, aiact_result, aiact_risk_level, aiact_review_pending, aiact_obligations, aiact_inputs, value_chain_roles, is_gpai, manages_critical_infra, processes_personal_data, human_oversight_owner_id, owner_profile_id, provider_eu_registry_number, provider_eu_registry_url')
       .eq('organization_id', organizationId), 'id'),
     filtrar(fluxion.from('system_obligations')
       .select('ai_system_id, status, obligation_code')
       .eq('organization_id', organizationId)
       .is('archived_at', null), 'ai_system_id'),
     filtrar(fluxion.from('fmea_evaluations')
-      .select('id, system_id, state, version, next_review_at')
+      .select('id, system_id, state, version, next_review_at, evaluator_id')
       .eq('organization_id', organizationId), 'system_id'),
     filtrar(fluxion.from('treatment_plans')
       .select('id, system_id, evaluation_id, status, deadline')
@@ -93,7 +102,7 @@ export async function loadSystemStages(
 
   const sistemas = ((sistemasR.data ?? []) as Sistema[]).map((s) => ({ ...s, ...overrides?.[s.id] }))
   const obligaciones = (obligacionesR.data ?? []) as Array<{ ai_system_id: string; status: string; obligation_code: string | null }>
-  const evaluaciones = (evaluacionesR.data ?? []) as Array<{ id: string; system_id: string; state: string; version: number; next_review_at: string | null }>
+  const evaluaciones = (evaluacionesR.data ?? []) as Array<{ id: string; system_id: string; state: string; version: number; next_review_at: string | null; evaluator_id: string | null }>
   const planes = (planesR.data ?? []) as Array<{ id: string; system_id: string; evaluation_id: string; status: string; deadline: string | null }>
   const documentos = (documentosR.data ?? []) as Array<{ id: string; ai_system_id: string; template_key: string }>
   const evidencias = (evidenciasR.data ?? []) as Array<{ ai_system_id: string | null; status: string; expires_at: string | null; tags: string[] | null; evidence_type_id: string | null }>
@@ -128,7 +137,7 @@ export async function loadSystemStages(
       ? fluxion.from('fmea_items').select('id, evaluation_id, status, s_actual').in('evaluation_id', evaluationIds)
       : { data: [] },
     planIds.length
-      ? fluxion.from('treatment_actions').select('plan_id, fmea_item_id, option, status, review_due_date').in('plan_id', planIds)
+      ? fluxion.from('treatment_actions').select('plan_id, fmea_item_id, option, status, review_due_date, owner_id').in('plan_id', planIds)
       : { data: [] },
   ])
   // Plan de despliegue (B18b): notificación de la FRIA y tipos del catálogo de
@@ -154,7 +163,7 @@ export async function loadSystemStages(
   const tipoId = new Map(((tiposR.data ?? []) as Array<{ id: string; code: string }>).map((t) => [t.code, t.id]))
 
   const items = (itemsR.data ?? []) as Array<{ id: string; evaluation_id: string; status: string; s_actual: number | null }>
-  const acciones = (accionesR.data ?? []) as Array<{ plan_id: string; fmea_item_id: string; option: string | null; status: string; review_due_date: string | null }>
+  const acciones = (accionesR.data ?? []) as Array<{ plan_id: string; fmea_item_id: string; option: string | null; status: string; review_due_date: string | null; owner_id: string | null }>
 
   const hoy = new Date().toISOString().slice(0, 10)
   const ahora = Date.now()
@@ -173,7 +182,7 @@ export async function loadSystemStages(
     const conAccion = new Set(accionesPlan.filter((a) => a.status !== 'cancelled').map((a) => a.fmea_item_id))
     const aprobados = new Set((docsPorSistema.get(s.id) ?? []).map((d) => d.template_key))
     const evid = evidPorSistema.get(s.id) ?? []
-    const mitigacionesAbiertas = accionesPlan.filter((a) => a.option === 'mitigar' && MITIGACION_ABIERTA.has(a.status)).length
+    const mitigacionesAbiertas = accionesPlan.filter((a) => a.option === 'mitigar' && MITIGACION_ABIERTA.has(a.status))
 
     const facts = applicabilityFacts(s)
     const requiredDocuments: RequiredDocumentFact[] = DOCUMENTOS_ETAPA
@@ -213,7 +222,7 @@ export async function loadSystemStages(
       requiredDocuments,
       optionalDocuments,
       oversightDesignated: Boolean(s.human_oversight_owner_id),
-      openActions: mitigacionesAbiertas,
+      openActions: mitigacionesAbiertas.length,
       untreatedSevereModes: evaluacion
         ? (itemsPorEval.get(evaluacion.id) ?? []).filter((i) => i.status === 'evaluated' && (i.s_actual ?? 0) >= 9 && !conAccion.has(i.id)).length
         : 0,
@@ -260,6 +269,13 @@ export async function loadSystemStages(
       affectedInformed: obligacion('AI-ACT-ART26-11'),
     })
 
-    return { id: s.id, name: s.name, status: s.status, level, stage, deployment }
+    return {
+      id: s.id, name: s.name, status: s.status, level, stage, deployment,
+      assignees: {
+        ownerProfileId: s.owner_profile_id ?? null,
+        evaluatorUserId: evaluacion?.state === 'draft' ? evaluacion.evaluator_id ?? null : null,
+        actionOwnerUserIds: mitigacionesAbiertas.map((a) => a.owner_id ?? null),
+      },
+    }
   })
 }

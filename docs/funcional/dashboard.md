@@ -1,30 +1,35 @@
 ---
 id: FUN-DASHBOARD
-titulo: Dashboard
+titulo: Inicio (Dashboard)
 tipo: funcional
 modulo: transversal
 audiencia: tecnica
-version: 0.1
+version: 0.2
 fuente:
   - apps/web/app/(app)/dashboard/page.tsx
   - apps/web/app/(app)/dashboard/OnboardingGuide.tsx
+  - apps/web/app/(app)/dashboard/home-sections.tsx
   - apps/web/lib/dashboard/data.ts
+  - apps/web/lib/dashboard/home.ts
+  - apps/web/lib/dashboard/deadlines.ts
+  - apps/web/lib/evaluation-status/home.ts
+  - apps/web/lib/evaluation-status/stages.ts
   - apps/web/lib/obligations/summary.ts
   - apps/web/lib/gaps/data.ts
   - apps/web/lib/treatment-plans/data.ts
   - apps/web/lib/causal-graph/chains.ts
 ---
 
-# Dashboard
+# Inicio (Dashboard)
 
-Panel principal de la organización: indicadores de cumplimiento, estado documental, planes de
-tratamiento, riesgos priorizados y siguiente paso recomendado. Si la organización todavía no tiene
-sistemas, muestra en su lugar una guía de primeros pasos.
+Página de entrada: lo que depende de quien la abre, en qué paso está cada sistema, qué vence y, debajo,
+los indicadores de la organización. Si la organización todavía no tiene sistemas, muestra en su lugar una
+guía de primeros pasos.
 
 ## Propósito
 
-Dar una visión ejecutiva del estado de gobierno de la IA de la organización y orientar sobre qué hacer
-a continuación. Es de solo lectura: todas sus acciones son enlaces a otras vistas.
+Decir a cada persona qué tiene que hacer a continuación y dar una visión del estado de gobierno de la IA
+de la organización. Es de solo lectura: todas sus acciones son enlaces a otras vistas.
 
 ## Acceso y permisos
 
@@ -35,7 +40,7 @@ a continuación. Es de solo lectura: todas sus acciones son enlaces a otras vist
 
 | Rol | Ver | Acciones permitidas |
 |---|---|---|
-| Todos los roles | Sí, el mismo contenido | Navegar a las vistas enlazadas |
+| Todos los roles | Sí. Lo que depende de cada persona cambia; lo demás es igual para todos | Navegar a las vistas enlazadas |
 
 Requiere sesión y onboarding completado: sin sesión redirige a `/login`, y sin onboarding, a
 `/onboarding`.
@@ -55,9 +60,39 @@ Cuando la organización no tiene ningún sistema en `ai_systems`:
 
 ### Variante con sistemas
 
+De arriba abajo:
+
 | Bloque | Contenido | Cálculo |
 |---|---|---|
-| **Resumen operativo** | Nombre de la organización y accesos **Inventario**, **Cuestionario** y **+ Sistema** | — |
+| Cabecera | Cuántas cosas dependen de quien mira, cuántos sistemas esperan a otras personas y sus tareas asignadas abiertas, con las vencidas. Botón **Nuevo sistema** | Sistemas cuyo pendiente le toca, más las aprobaciones que puede decidir y que no son ya el pendiente de un sistema. Las tareas se cuentan aparte (`tasks.assignee_id`) |
+| **Lo siguiente para ti** | Lo primero que depende de quien mira, el motivo y un botón que lleva a completarlo | De lo suyo, el sistema más rezagado: práctica prohibida, paso más bajo, mayor riesgo. Si solo tiene otras aprobaciones, lleva a [Aprobaciones](aprobaciones.md). No aparece si no hay nada |
+| **Dónde está cada sistema** | Por sistema: nivel de riesgo, **Paso actual**, **Qué falta** (con lo vencido en rojo), **Quién actúa** y **Continuar** o **Abrir**. Arriba, «N de M vigentes» | [Paso del recorrido](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado). Lo propio va primero. Hasta diez filas y un enlace a todos. No salen los retirados; M tampoco cuenta los que quedan fuera del ámbito |
+| **Lo que vence** | Lo vencido y lo que vence en 30 días, con enlace; hasta seis líneas | Evidencias válidas o caducadas, revisión de la evaluación, plazo del plan, mitigaciones abiertas, revisión de riesgos aceptados o diferidos, notificación de incidentes graves y requerimientos de autoridades. Se agrupa lo del mismo tipo, sistema y día. Si falla una consulta, lo avisa |
+
+#### Quién actúa
+
+Orienta; no cambia permisos (`lib/evaluation-status/home.ts`).
+
+| Lo que falta | Quién |
+|---|---|
+| Una aprobación abierta del plan o de un documento | Quien decide el paso actual. «Tú» si `approval_can_decide` lo permite |
+| Cerrar mitigaciones | El responsable de cada una; las que no tienen, quien prepara el plan |
+| Terminar una evaluación en borrador | Quien la empezó |
+| Empezar la evaluación, preparar el plan, atender revisiones o reevaluaciones | Analista de riesgos o Responsable del sistema |
+| Clasificar, retirar o rediseñar, designar la supervisión humana, renovar evidencias, verificaciones de uso y demás documentos | Responsable del sistema |
+| Resolver una reclasificación | Responsable del SGAI o Analista de cumplimiento |
+| Aceptar, excluir o resolver obligaciones | Responsable del sistema o Analista de cumplimiento |
+| AISIA y FRIA | Analista de riesgos |
+
+El Responsable del sistema es la persona designada en la ficha; si no hay, cualquiera con ese rol. Si un
+rol lo tiene una sola persona, se muestra su nombre. Si nadie tiene el rol, actúa uno de respaldo
+(normalmente, Responsable del SGAI o Administrador). Preparar el plan no tiene respaldo, porque la acción
+solo admite sus dos roles: en ese caso se lee «Sin asignar».
+
+#### Indicadores
+
+| Bloque | Contenido | Cálculo |
+|---|---|---|
 | **Compliance global** | Porcentaje medio de cumplimiento AI Act y media ISO 42001 | Media de los sistemas no retirados con obligaciones exigibles. Por sistema, el mismo cálculo que su ficha: [obligaciones](../glosario.md#obligación) resueltas sobre las no excluidas (`lib/obligations/summary.ts`). «—» si no hay ninguna exigible |
 | **Gaps críticos** | Brechas activas de severidad crítica | La misma cifra que [Gaps](brechas.md) (`buildGapsData`). «—» si no se pueden cargar |
 | **Sistemas IA** | Número de sistemas, cuántos en producción y cuántos de alto riesgo | Alto riesgo incluye «Práctica prohibida» y no cuenta los retirados, como el inventario |
@@ -66,12 +101,10 @@ Cuando la organización no tiene ningún sistema en `ai_systems`:
 | **Gobierno documental** | Total, válidas, pendientes, que caducan en 30 días o menos, sin responsable y cobertura válida. Enlace **Ver biblioteca** | — |
 | **Planes de tratamiento** | Activos con su desglose (en borrador, en aprobación, aprobados o en ejecución), acciones vencidas, tasa de slippage, mediana de cierre, revisiones y progreso medio. Enlaces **Ver todos** y revisiones | Solo si hay planes no sustituidos. Slippage: mitigaciones completadas sin severidad residual alcanzada o por encima del objetivo |
 | **Estado de compliance** | Porcentaje AI Act y cuatro pilares: documentación técnica, supervisión humana, transparencia y gobernanza y riesgos. También la madurez ISO 42001 | Cada obligación se asigna a un pilar por palabras de su título |
-| **Sistemas por estado** | Seis sistemas más rezagados con estado, nivel de riesgo, fase del flujo, % de cumplimiento, brechas y evidencias pendientes | Orden: brechas críticas, alto riesgo, menor cumplimiento, producción |
+| **Cumplimiento por sistema** | Seis sistemas con más por atender: estado, nivel de riesgo, % de cumplimiento, brechas y evidencias pendientes | Orden: brechas críticas, alto riesgo, menor cumplimiento, producción |
 | **Top 5 subcategorías con mayor nivel de riesgo** | Subcategorías de [modos de fallo](../glosario.md#modo-de-fallo) con mayor puntuación agregada | Modos priorizados de todos los sistemas |
 | **Top 5 modos de fallo más críticos** | Modos con mayor puntuación y número de sistemas afectados | Ídem |
 | **Cadenas causales activas** | Cadenas de 3 a 5 eslabones del [grafo causal](../glosario.md#grafo-causal) activas en algún sistema | Solo si hay alguna |
-| **Últimos sistemas registrados** | Los cinco más recientes | — |
-| **Siguiente paso recomendado** | Una recomendación con su botón | Lo primero que falta en el sistema más rezagado, con el [paso del recorrido](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado) en el que está. Va primero una práctica prohibida; a igual paso, el de mayor riesgo; no cuentan los sistemas retirados. Sin sistemas, **Registrar primer sistema**; si no falta nada, **Todos los sistemas están al día**. Es el mismo cálculo que en [Evaluaciones](evaluaciones.md) |
 
 ## Acciones
 

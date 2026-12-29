@@ -102,7 +102,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Corrección: cifras, etapas y aceptación de obligaciones (fuera del plan) | En curso | — | 2026-12-28 | No |
 | Rediseño, fase 2 · Abrir sin crear | Integrado en `main` | — | 2026-12-28 | No |
 | Rediseño, fase 1 · Menú y ubicación | Integrado en `main` | — | 2026-12-29 | No |
-| Rediseño, fase 3 · Recorrido del sistema y C-30 | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 3 · Recorrido del sistema y C-30 | Integrado en `main` | — | 2026-12-29 | No |
+| Rediseño, fase 4 · Inicio y lista de sistemas | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3182,3 +3183,30 @@ clasificaciones marcadas para revisar por el cambio de motor.
 **Verificación.** `npm test` 269/269, `tsc --noEmit`, `next lint`, `check-server-actions.sh` y `npm run build`
 correctos. Recorrido y confirmación de Producción probados en el navegador con una base de datos simulada, como
 Administrador. No se ha probado contra la base de datos real ni con otros roles.
+
+---
+
+## Rediseño, fase 4 · Inicio y lista de sistemas
+
+**Fecha:** 2026-12-29 · **Migración:** no
+
+**Problema.** El Dashboard empezaba por indicadores y daba a todos la misma recomendación. La lista de sistemas no
+decía en qué paso estaba cada uno ni qué le faltaba.
+
+**Cambios.**
+- **Inicio** muestra primero lo que depende de quien entra, después dónde está cada sistema, con quién actúa, y lo que
+  vence. Los indicadores quedan debajo. Detalle en [Inicio](../funcional/dashboard.md).
+- **Sistemas de IA** añade **Paso actual** y **Qué falta**, con enlace a donde se completa, y el filtro **Paso actual**.
+- Los dos usan el cálculo del recorrido de la ficha (`lib/evaluation-status/stages.ts`).
+- «Quién actúa» sale del mapa de DP-01, de los responsables asignados y de las aprobaciones abiertas. No cambia
+  permisos. Reparto validado por el responsable el 2026-12-29 (TODO 324).
+
+**Se retira:**
+- De Inicio: **Siguiente paso recomendado**, **Últimos sistemas registrados** y la fase del flujo de **Sistemas por
+  estado**, que pasa a llamarse **Cumplimiento por sistema**.
+- De la lista: las cuatro cifras de cabecera y la columna **ISO 42001**. **Próximas revisiones** medía la antigüedad del
+  sistema, no revisiones reales (TODO 77); lo sustituye **Lo que vence**, en Inicio.
+
+**Verificación.** `npm test` 282/282 (trece tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
+`npm run build` correctos. Inicio probado en el navegador con una base de datos simulada como Administrador,
+Responsable del SGAI y Lector; la lista, como Administrador. No se ha probado contra la base de datos real.

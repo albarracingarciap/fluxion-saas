@@ -5,7 +5,6 @@ import {
   Archive,
   ArrowRight,
   Boxes,
-  Building2,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
@@ -15,16 +14,18 @@ import {
   FileText,
   GitFork,
   Plus,
-  ShieldAlert,
   ShieldCheck,
   Clock,
   FileEdit,
   RefreshCw,
   TrendingDown,
 } from 'lucide-react'
+import { DeadlinesSection, HomeHeader, NextUpCard, SystemsStatusSection } from './home-sections'
 import { OnboardingGuide } from './OnboardingGuide'
+import { getMyPendingApprovals } from '../aprobaciones/actions'
 import { getAppAuthState } from '@/lib/auth/app-state'
 import { buildDashboardData } from '@/lib/dashboard/data'
+import { loadHome } from '@/lib/dashboard/home'
 import { detectActiveCausalChains, type ActiveCausalChain } from '@/lib/causal-graph/chains'
 import { computeTreatmentPlansSummary } from '@/lib/treatment-plans/data'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
@@ -43,14 +44,6 @@ const RISK_LABELS: Record<string, string> = {
   limited: 'Riesgo limitado',
   minimal: 'Riesgo mínimo',
   pending: 'Pendiente',
-}
-
-const WORKFLOW_TONE: Record<string, string> = {
-  'Sin evaluación': 'text-lttm',
-  'FMEA en borrador': 'text-brand-cyan',
-  'FMEA en revisión': 'text-amber-600',
-  'Plan en borrador': 'text-amber-600',
-  'Plan en aprobación': 'text-brand-green',
 }
 
 type DashboardData = Awaited<ReturnType<typeof buildDashboardData>>
@@ -72,20 +65,22 @@ function activePlansDetail(byStatus: TreatmentPlansSummary['byStatus']) {
 }
 
 export default async function DashboardPage() {
-  const { user, membership, organization, onboardingCompleted } = await getAppAuthState()
+  const { user, profile, membership, organization, onboardingCompleted } = await getAppAuthState()
 
   if (!user) {
     redirect('/login')
   }
 
-  if (!membership || !onboardingCompleted) {
+  if (!profile || !membership || !onboardingCompleted) {
     redirect('/onboarding')
   }
 
   const fluxion = createFluxionClient()
-  const [dashboard, plansSummary] = await Promise.all([
+  const [dashboard, plansSummary, home] = await Promise.all([
     buildDashboardData(membership.organization_id),
     computeTreatmentPlansSummary(fluxion, membership.organization_id),
+    getMyPendingApprovals().then((mias) =>
+      loadHome(fluxion, membership.organization_id, profile.id, mias.map((a) => a.id))),
   ])
   const causalChains = dashboard.systems.length > 0
     ? await detectActiveCausalChains(membership.organization_id, { minLength: 3, limit: 5 })
@@ -98,11 +93,12 @@ export default async function DashboardPage() {
 
   return (
     <div className="max-w-[1280px] w-full mx-auto flex flex-col gap-6 animate-fadein">
-      <DashboardHero
-        organizationName={organization?.name ?? 'Fluxion'}
-        systemsTotal={dashboard.kpis.systemsTotal}
-      />
+      <HomeHeader organizationName={organization?.name ?? 'Tu organización'} view={home.view} tasks={home.tasks} />
+      {home.view.nextUp && <NextUpCard nextUp={home.view.nextUp} />}
+      <SystemsStatusSection view={home.view} />
+      <DeadlinesSection deadlines={home.deadlines} incomplete={home.deadlinesIncomplete} />
 
+      <h2 className="font-sora text-[17px] font-semibold text-ltt mt-2 -mb-2">Indicadores</h2>
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Compliance global"
@@ -172,60 +168,7 @@ export default async function DashboardPage() {
         </section>
       )}
 
-      <section className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-        <RecentSystemsCard systems={dashboard.recentSystems} />
-        <NextStepCard nextStep={dashboard.nextStep} />
-      </section>
     </div>
-  )
-}
-
-function DashboardHero({
-  organizationName,
-  systemsTotal,
-}: {
-  organizationName: string
-  systemsTotal: number
-}) {
-  return (
-    <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="font-plex text-[11px] uppercase tracking-[1px] text-lttm mb-2">
-            Resumen operativo
-          </p>
-          <h1 className="font-sora font-bold text-[32px] leading-none text-ltt">{organizationName}</h1>
-          <p className="font-sora text-[14px] text-ltt2 mt-3 max-w-[680px]">
-            {systemsTotal > 0
-              ? 'Vista ejecutiva del inventario, cumplimiento, riesgos priorizados y próximos pasos operativos de la organización.'
-              : 'El acceso está operativo. Da de alta el primer sistema para empezar a consolidar métricas y gobierno de IA.'}
-          </p>
-        </div>
-        <div className="flex flex-nowrap gap-3">
-          <Link
-            href="/inventario"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium hover:bg-ltbg transition-colors"
-          >
-            <Boxes size={15} />
-            Inventario
-          </Link>
-          <Link
-            href="/cuestionario-preliminar"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] border border-ltb text-ltt font-sora text-[13px] font-medium hover:bg-ltbg transition-colors"
-          >
-            <ClipboardPen size={15} />
-            Cuestionario
-          </Link>
-          <Link
-            href="/inventario/nuevo"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[9px] text-white bg-gradient-to-r from-brand-cyan to-brand-blue font-sora text-[13px] font-medium shadow-[0_2px_14px_rgba(0,173,239,0.28)] hover:-translate-y-px transition-all"
-          >
-            <Plus size={15} />
-            Sistema
-          </Link>
-        </div>
-      </div>
-    </section>
   )
 }
 
@@ -462,7 +405,7 @@ function SystemsHealthCard({ systems }: { systems: HealthSystem[] }) {
     <div className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
       <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center justify-between">
         <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-          Sistemas por estado
+          Cumplimiento por sistema
         </h2>
         <span className="font-plex text-[10px] uppercase tracking-[0.8px] px-2 py-1 rounded-full bg-cyan-dim text-brand-cyan border border-cyan-border">
           {systems.length} registrados
@@ -488,9 +431,6 @@ function SystemsHealthCard({ systems }: { systems: HealthSystem[] }) {
                     <InlineBadge tone={['high', 'prohibited'].includes(system.aiact_risk_level) ? 'red' : 'blue'}>
                       {RISK_LABELS[system.aiact_risk_level] ?? system.aiact_risk_level}
                     </InlineBadge>
-                    <span className={`font-sora text-[12px] ${WORKFLOW_TONE[system.workflowLabel] ?? 'text-lttm'}`}>
-                      {system.workflowLabel}
-                    </span>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
@@ -591,93 +531,6 @@ function TopCriticalFailureModesCard({
         />
       ))}
     </AnalyticsCard>
-  )
-}
-
-function RecentSystemsCard({ systems }: { systems: DashboardData['recentSystems'] }) {
-  return (
-    <div className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
-      <div className="px-5 py-4 border-b border-ltb bg-ltcard2 flex items-center justify-between">
-        <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-          Últimos sistemas registrados
-        </h2>
-        <Link href="/inventario" className="font-sora text-[12px] text-brand-cyan hover:underline">
-          Ver todos
-        </Link>
-      </div>
-      <div className="divide-y divide-ltb">
-        {systems.map((system) => (
-          <Link
-            key={system.id}
-            href={`/inventario/${system.id}`}
-            className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-ltbg transition-colors"
-          >
-            <div className="min-w-0">
-              <p className="font-sora text-[14px] font-semibold text-ltt truncate">{system.name}</p>
-              <p className="font-sora text-[12px] text-lttm mt-1">
-                {STATUS_LABELS[system.status] ?? system.status} ·{' '}
-                {RISK_LABELS[system.aiact_risk_level] ?? system.aiact_risk_level}
-              </p>
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              <span className="font-plex text-[11px] text-lttm">
-                {formatPct(system.compliancePercent)} compliance
-              </span>
-              <ArrowRight size={15} className="text-lttm" />
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function NextStepCard({ nextStep }: { nextStep: DashboardData['nextStep'] }) {
-  return (
-    <div className="bg-ltcard border border-ltb rounded-[14px] overflow-hidden shadow-[0_2px_12px_rgba(0,74,173,0.03)]">
-      <div className="px-5 py-4 border-b border-ltb bg-ltcard2">
-        <h2 className="font-plex text-[11px] uppercase tracking-[0.9px] text-ltt2">
-          Siguiente paso recomendado
-        </h2>
-      </div>
-      <div className="p-5 flex flex-col gap-4">
-        <div className="rounded-[12px] border border-ltb bg-ltbg p-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-cyan-dim2 border border-cyan-border flex items-center justify-center shrink-0">
-              <ShieldAlert size={18} className="text-brand-cyan" />
-            </div>
-            <div>
-              <p className="font-sora text-[13px] font-semibold text-ltt">{nextStep.title}</p>
-              <p className="font-sora text-[12px] text-ltt2 mt-1">{nextStep.description}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-[12px] border border-ltb bg-ltbg p-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-ltcard border border-ltb flex items-center justify-center shrink-0">
-              <Building2 size={18} className="text-brand-blue" />
-            </div>
-            <div>
-              <p className="font-sora text-[13px] font-semibold text-ltt">
-                Vista de coordinación
-              </p>
-              <p className="font-sora text-[12px] text-ltt2 mt-1">
-                El dashboard ya consolida inventario, riesgos, FMEA y planes para decidir dónde actuar primero.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <Link
-          href={nextStep.href}
-          className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[10px] text-white bg-ltt font-sora text-[13px] font-medium hover:bg-ltt/90 transition-colors"
-        >
-          {nextStep.cta}
-          <ArrowRight size={15} />
-        </Link>
-      </div>
-    </div>
   )
 }
 

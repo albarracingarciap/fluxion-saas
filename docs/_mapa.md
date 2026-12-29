@@ -102,7 +102,7 @@ Las pestañas y las subrutas de instantáneas se documentan dentro de su vista.
 | FUN-LOGIN | `docs/funcional/login.md` | funcional | tecnica | transversal | `(auth)/login/page.tsx`, `(auth)/actions.ts`, `lib/supabase/middleware.ts` | borrador |
 | FUN-REGISTRO | `docs/funcional/registro.md` | funcional | tecnica | transversal | `(auth)/register/page.tsx`, `(auth)/actions.ts`, `mig/20260829090000_onboarding_nombre_y_modulos.sql` | borrador |
 | FUN-ONBOARDING | `docs/funcional/onboarding.md` | funcional | tecnica | transversal | `(auth)/onboarding/*` | borrador |
-| FUN-DASHBOARD | `docs/funcional/dashboard.md` | funcional | tecnica | transversal | `(app)/dashboard/*`, `lib/dashboard/data.ts` | borrador |
+| FUN-DASHBOARD | `docs/funcional/dashboard.md` | funcional | tecnica | transversal | `(app)/dashboard/*`, `lib/dashboard/*`, `lib/evaluation-status/{home,stages}.ts` | borrador |
 | FUN-NAVEGACION | `docs/funcional/navegacion.md` | funcional | tecnica | transversal | `components/layout/*`, `(app)/layout.tsx` | borrador |
 | FUN-NOTIFICACIONES | `docs/funcional/notificaciones.md` | funcional | tecnica | transversal | `(app)/notificaciones/*`, `components/notifications/NotificationsBell.tsx` | borrador |
 | FUN-PERFIL | `docs/funcional/perfil.md` | funcional | tecnica | transversal | `(app)/perfil/**`, `components/profile/*`, `api/user/upload-avatar/route.ts` | borrador |
@@ -114,7 +114,7 @@ Las pestañas y las subrutas de instantáneas se documentan dentro de su vista.
 
 | id | Ruta del .md | Tipo | Audiencia | Módulo | Ficheros fuente | Estado |
 |---|---|---|---|---|---|---|
-| FUN-INVENTARIO | `docs/funcional/inventario.md` | funcional | tecnica | inventario | `(app)/inventario/{page.tsx,systems-table-client.tsx}` | borrador |
+| FUN-INVENTARIO | `docs/funcional/inventario.md` | funcional | tecnica | inventario | `(app)/inventario/{page.tsx,systems-table-client.tsx}`, `components/inventory/StepProgress.tsx`, `lib/evaluation-status/stages.ts` | borrador |
 | FUN-INVENTARIO-ALTA | `docs/funcional/inventario-alta.md` | funcional | tecnica | inventario | `(app)/inventario/nuevo/*`, `components/inventory/SystemWizard.jsx`, `components/questionnaire/*`, `lib/preliminary-questionnaire/to-wizard.ts` | borrador |
 | FUN-FICHA-SISTEMA | `docs/funcional/ficha-sistema.md` | funcional | tecnica | inventario | `(app)/inventario/[id]/{page.tsx,system-detail-client.tsx,causal-map-canvas.tsx}`, `(app)/inventario/[id]/{obligaciones,modos-de-fallo,evidencias}/actions.ts`, `components/classification/*` | borrador |
 | FUN-OPERACION | `docs/funcional/datos-entrada-vigilancia.md` | funcional | tecnica | inventario | `(app)/inventario/[id]/operacion/*`, `(app)/inventario/[id]/operation-card.tsx`, `lib/governance/operation*.ts` | pendiente |
