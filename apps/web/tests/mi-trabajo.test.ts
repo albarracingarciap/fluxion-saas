@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import type { HomeRow, HomeTask } from '../lib/evaluation-status/home'
-import { originDone, taskOrigin, type OriginFact, type OriginTask } from '../lib/tasks/origin'
+import { closedByOrigin, gapReopened, gapResolved, originDone, taskOrigin, type OriginFact, type OriginTask } from '../lib/tasks/origin'
 import { TASK_SOURCE_ORDER, type TaskRow } from '../lib/tasks/types'
 import { buildWorkSteps, requestedToOthers, scopeOf, withScope } from '../lib/tasks/work'
 import { resolveLocation, visibleTabs, isTabActive } from '../lib/navigation/areas'
@@ -54,6 +54,39 @@ test('una evidencia renovada cierra su gap cuando le quedan más de 30 días y e
   assert.equal(con('valid', '2027-01-29'), true)
   assert.equal(con('valid', null), true)
   assert.equal(con('pending_review', '2027-12-01'), false)
+})
+
+test('un gap vuelve solo si consta abierto: lo archivado, cancelado, excluido o desconocido no reabre', () => {
+  const vuelve = (f?: OriginFact, excluida = false) => gapReopened(f, HOY, excluida)
+  assert.equal(vuelve({ kind: 'obligacion', status: 'pending' }), true)
+  assert.equal(vuelve({ kind: 'obligacion', status: 'pending' }, true), false)
+  assert.equal(vuelve({ kind: 'obligacion', status: 'pending', archived: true }), false)
+  assert.equal(vuelve({ kind: 'accion', evaluationId: 'e1', status: 'cancelled' }), false)
+  assert.equal(vuelve({ kind: 'accion', evaluationId: 'e1', status: 'in_progress' }), true)
+  assert.equal(vuelve({ kind: 'control_soa', code: 'A.2.2', status: 'planned', applicable: true }), true)
+  assert.equal(vuelve({ kind: 'control_soa', code: 'A.2.2', status: 'planned', applicable: false }), false)
+  assert.equal(vuelve({ kind: 'evidencia', status: 'valid', expiresAt: '2027-01-28' }), true)
+  assert.equal(vuelve({ kind: 'evidencia', status: 'pending_review', expiresAt: '2027-12-01' }), false)
+  assert.equal(vuelve(undefined), false)
+})
+
+test('ningún gap está resuelto y reabierto a la vez', () => {
+  const casos: OriginFact[] = [
+    ...['pending', 'in_progress', 'resolved', 'excluded'].map((status) => ({ kind: 'obligacion' as const, status })),
+    ...['pending', 'evidence_pending', 'completed', 'accepted', 'cancelled'].flatMap((status) => [
+      { kind: 'accion' as const, evaluationId: 'e1', status },
+      ...['mitigar', 'aceptar', null].map((option) => ({ kind: 'modo' as const, evaluationId: 'e1', status: 'evaluated', updatedAt: null, action: { option, status } })),
+    ]),
+    ...['2026-12-01', '2027-01-28', '2027-01-29', null].map((expiresAt) => ({ kind: 'evidencia' as const, status: 'valid', expiresAt })),
+  ]
+  for (const f of casos) assert.ok(!(gapResolved(f, HOY) && gapReopened(f, HOY)), JSON.stringify(f))
+})
+
+test('solo cuenta como cierre automático el último: completarla después a mano lo anula', () => {
+  assert.equal(closedByOrigin('2026-12-10T08:00:00+00:00', ['2026-12-10T08:00:01+00:00']), true)
+  assert.equal(closedByOrigin('2026-12-12T08:00:00+00:00', ['2026-12-10T08:00:01+00:00']), false)
+  assert.equal(closedByOrigin('2026-12-12T08:00:00+00:00', []), false)
+  assert.equal(closedByOrigin(null, ['2026-12-10T08:00:01+00:00']), false)
 })
 
 test('un modo delegado se completa al evaluarlo después de crear la tarea', () => {

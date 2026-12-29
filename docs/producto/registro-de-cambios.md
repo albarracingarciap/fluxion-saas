@@ -3237,8 +3237,10 @@ comprueban.
 **Se retira.** Las cuatro cifras de cabecera de la lista, que siguen en **Métricas**. **Métricas**, **Tareas
 recurrentes** y **Plantillas** pasan al menú **Más**.
 
-**Pendiente.** Un gap que se reabre conserva su tarea completada y no permite crear otra (TODO 325).
+**Reapertura (TODO 325).** Decidido por el responsable el 2026-12-29: si un gap vuelve a abrirse, se reabre la misma
+tarea. Es automático cuando la tarea se completó sola; si la completó una persona, Gaps ofrece **Reabrir tarea** en
+lugar de mostrarla como creada.
 
-**Verificación.** `npm test` 293/293 (once tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
+**Verificación.** `npm test` 296/296 (catorce tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
 `npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
 SGAI y Lector. No se ha probado contra la base de datos real.

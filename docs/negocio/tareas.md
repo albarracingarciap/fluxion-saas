@@ -89,7 +89,7 @@ stateDiagram-v2
    - Todo cambio queda en su historial de actividad.
    - Cuando se completa una tarea nacida de una acción del plan de tratamiento, la acción se actualiza.
    - Y al revés: cuando el paso queda hecho, la tarea se completa sola. Ocurre, por ejemplo, al resolver una brecha,
-     cerrar una mitigación o responder a un requerimiento.
+     cerrar una mitigación o responder a un requerimiento. Si la brecha vuelve a abrirse, se reabre la misma tarea.
 
    > TODO: confirmar qué otros orígenes, además del plan de tratamiento, se actualizan al completar la
    > tarea.

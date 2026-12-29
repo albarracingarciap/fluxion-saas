@@ -172,8 +172,8 @@ export async function loadHome(
   const now = new Date()
   const [{ view, stages }, asignadas] = await Promise.all([
     loadWorkView(fluxion, organizationId, viewerProfileId, myApprovalIds),
-    // Las que ya tienen hecho su paso se completan aquí: la cuenta coincide con Mi trabajo.
-    fetchTasks(fluxion, organizationId, { assigneeId: viewerProfileId }).then((t) => withOrigins(organizationId, t.filter(isTaskOpen))),
+    // Se completan o reabren aquí según su origen: la cuenta coincide con Mi trabajo.
+    fetchTasks(fluxion, organizationId, { assigneeId: viewerProfileId }).then((t) => withOrigins(organizationId, t)),
   ])
   const activos = new Map(stages.filter((s) => s.status !== 'retirado').map((s) => [s.id, s.name]))
   const vencimientos = await loadDeadlines(fluxion, organizationId, activos, now)

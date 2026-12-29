@@ -60,6 +60,11 @@ const ACTION_META: Record<string, ActionMeta> = {
     color: 'text-gr',
     label: () => 'Completada sola: el paso del que sale ya está hecho',
   },
+  reopened_by_origin: {
+    icon:  <RotateCcw size={12} />,
+    color: 'text-or',
+    label: () => 'Reabierta sola: el gap vuelve a estar abierto',
+  },
   assignee_changed: {
     icon:  <User size={12} />,
     color: 'text-brand-cyan',

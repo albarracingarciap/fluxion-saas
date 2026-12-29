@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { ClipboardList, Loader2, CheckCircle2, Users } from 'lucide-react'
+import { ClipboardList, Loader2, CheckCircle2, RotateCcw, Users } from 'lucide-react'
 import type { TaskGapStatus } from '@/lib/tasks/queries'
-import { createGapTaskAction } from '@/app/(app)/tareas/actions'
+import { createGapTaskAction, updateTaskStatusAction } from '@/app/(app)/tareas/actions'
 import type { GapSeverity } from '@/lib/gaps/data'
 
 type Props = {
@@ -60,7 +60,17 @@ export function CreateGapTaskButton({ gap, initialTaskStatus }: Props) {
     })
   }
 
-  if (taskStatus) {
+  // Gaps solo muestra gaps abiertos: si su tarea está completada, se reabre esa.
+  function handleReopen(actual: TaskGapStatus) {
+    setError(null)
+    startTransition(async () => {
+      const res = await updateTaskStatusAction(actual.taskId, 'todo')
+      if ('error' in res) setError(res.error)
+      else setTaskStatus({ ...actual, status: 'todo' })
+    })
+  }
+
+  if (taskStatus && taskStatus.status !== 'done') {
     const label =
       taskStatus.kind === 'individual' ? 'Tarea creada' : 'Cubierto por grupo'
     return (
@@ -80,16 +90,19 @@ export function CreateGapTaskButton({ gap, initialTaskStatus }: Props) {
     <div className="flex flex-col items-end gap-1">
       <button
         type="button"
-        onClick={handleCreate}
+        onClick={() => (taskStatus ? handleReopen(taskStatus) : handleCreate())}
         disabled={isPending}
+        title={taskStatus ? 'La tarea se completó y el gap sigue abierto' : undefined}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-ltb bg-ltbg text-ltt2 font-sora text-[11px] hover:border-cyan-border hover:text-brand-cyan transition-colors disabled:opacity-50"
       >
         {isPending ? (
           <Loader2 size={12} className="animate-spin" />
+        ) : taskStatus ? (
+          <RotateCcw size={12} />
         ) : (
           <ClipboardList size={12} />
         )}
-        Crear tarea
+        {taskStatus ? 'Reabrir tarea' : 'Crear tarea'}
       </button>
       {error && (
         <p className="font-sora text-[10px] text-re">{error}</p>

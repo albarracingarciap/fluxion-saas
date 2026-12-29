@@ -7,7 +7,7 @@ import { ensureAnnualReportTasks } from '@/lib/governance/biometric-server'
 import { syncCeaseUseTasks } from '@/lib/ai-act/cease-use-server'
 import { syncManagementReviewTasks } from '@/lib/iso/management-review-server'
 import { syncOperationCheckTasks } from '@/lib/governance/operation-server'
-import { completeOriginTasks } from '@/lib/tasks/origin-server'
+import { syncOriginTasks } from '@/lib/tasks/origin-server'
 
 /**
  * GET /api/cron/reevaluation-triggers
@@ -61,8 +61,8 @@ export async function GET(request: NextRequest) {
   const ceaseUse = await syncCeaseUseTasks()
   const review = await syncManagementReviewTasks(now.toISOString())
   const operationChecks = await syncOperationCheckTasks(now.toISOString().slice(0, 10))
-  const byOrigin = await completeOriginTasks()
+  const byOrigin = await syncOriginTasks()
 
-  console.log(`[cron/reevaluation-triggers] ${registered} disparadores nuevos · ${resolved} resueltos · ${orgs.length} organizaciones · ${annualReports} informes anuales · ${ceaseUse} tareas de cese · revisión por la dirección: ${review.created} creadas, ${review.completed} completadas · ${operationChecks} verificaciones de funcionamiento · ${byOrigin} tareas completadas por su origen`)
-  return NextResponse.json({ checkedAt: now.toISOString(), triggersRegistered: registered, triggersResolved: resolved, organizations: orgs.length, annualReportTasks: annualReports, ceaseUseTasks: ceaseUse, managementReviewTasks: review, operationCheckTasks: operationChecks, tasksCompletedByOrigin: byOrigin })
+  console.log(`[cron/reevaluation-triggers] ${registered} disparadores nuevos · ${resolved} resueltos · ${orgs.length} organizaciones · ${annualReports} informes anuales · ${ceaseUse} tareas de cese · revisión por la dirección: ${review.created} creadas, ${review.completed} completadas · ${operationChecks} verificaciones de funcionamiento · ${byOrigin.completed} tareas completadas y ${byOrigin.reopened} reabiertas por su origen`)
+  return NextResponse.json({ checkedAt: now.toISOString(), triggersRegistered: registered, triggersResolved: resolved, organizations: orgs.length, annualReportTasks: annualReports, ceaseUseTasks: ceaseUse, managementReviewTasks: review, operationCheckTasks: operationChecks, tasksCompletedByOrigin: byOrigin.completed, tasksReopenedByOrigin: byOrigin.reopened })
 }

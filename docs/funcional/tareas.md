@@ -132,6 +132,10 @@ filtros.».
 
 - Se comprueba al abrir Mi trabajo o Inicio y una vez al día (`reevaluation-triggers`). Queda en la actividad como
   «Completada sola: el paso del que sale ya está hecho».
+- **Reapertura.** Si la tarea de un gap o de un grupo se completó sola y el gap vuelve (una evidencia que caduca otra
+  vez, una exclusión que vence), se reabre la misma tarea como **Pendiente**, con su responsable y su fecha. Queda en la
+  actividad como «Reabierta sola: el gap vuelve a estar abierto». Se comprueba en los mismos momentos.
+- Si la completó una persona, no se reabre sola: se hace desde [Brechas](brechas.md), con **Reabrir tarea**.
 - Si el origen no se encuentra, la tarea no cambia.
 - Reabrir una tarea cuyo paso sigue hecho la vuelve a completar.
 

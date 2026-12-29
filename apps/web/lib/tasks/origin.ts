@@ -13,7 +13,7 @@ import type { TaskOrigin, TaskRow, TaskStatus } from './types'
 
 /** Lo que consta del objeto que originó la tarea. */
 export type OriginFact =
-  | { kind: 'obligacion'; status: string }
+  | { kind: 'obligacion'; status: string; archived?: boolean }
   | { kind: 'modo'; evaluationId: string; status: string; updatedAt: string | null; action: { option: string | null; status: string } | null }
   | { kind: 'accion'; evaluationId: string | null; status: string }
   | { kind: 'control_soa'; code: string; status: string; applicable: boolean }
@@ -34,12 +34,11 @@ const DIAS_CADUCIDAD = 30
 const ACCION_CERRADA = new Set(['completed', 'accepted'])
 const ACCION_ABIERTA = new Set(['pending', 'in_progress', 'evidence_pending'])
 
-function evidenciaAlDia(f: { status: string; expiresAt: string | null }, today: string): boolean {
-  if (f.status !== 'valid') return false
-  if (!f.expiresAt) return true
+function caduca(expiresAt: string | null, today: string): boolean {
+  if (!expiresAt) return false
   const limite = new Date(`${today}T00:00:00Z`)
   limite.setUTCDate(limite.getUTCDate() + DIAS_CADUCIDAD)
-  return f.expiresAt.slice(0, 10) > limite.toISOString().slice(0, 10)
+  return expiresAt.slice(0, 10) <= limite.toISOString().slice(0, 10)
 }
 
 /** El gap está resuelto. Mismo criterio que el análisis de gaps (`lib/gaps/data.ts`). */
@@ -50,9 +49,35 @@ export function gapResolved(f: OriginFact | undefined, today: string): boolean {
       return f.action !== null && (ACCION_CERRADA.has(f.action.status) || (f.action.option === 'mitigar' && ACCION_ABIERTA.has(f.action.status)))
     case 'accion': return ACCION_CERRADA.has(f.status)
     case 'control_soa': return !f.applicable || f.status === 'implemented' || f.status === 'externalized'
-    case 'evidencia': return evidenciaAlDia(f, today)
+    case 'evidencia': return f.status === 'valid' && !caduca(f.expiresAt, today)
     default: return false
   }
+}
+
+/**
+ * El gap vuelve a estar abierto. No es lo contrario de `gapResolved`: lo que ya
+ * no se exige (obligación archivada, acción cancelada) o no consta no reabre.
+ */
+export function gapReopened(f: OriginFact | undefined, today: string, excluded = false): boolean {
+  if (excluded) return false
+  switch (f?.kind) {
+    case 'obligacion': return !f.archived && !gapResolved(f, today)
+    case 'modo': return f.action !== null && f.action.option !== null && f.action.option !== 'mitigar' && ACCION_ABIERTA.has(f.action.status)
+    case 'accion': return ACCION_ABIERTA.has(f.status)
+    case 'control_soa': return !gapResolved(f, today)
+    case 'evidencia': return caduca(f.expiresAt, today)
+    default: return false
+  }
+}
+
+/**
+ * Su último cierre fue automático. No todos los cambios de estado a mano quedan
+ * en la actividad (tablero, cambio en bloque): se compara con la fecha de cierre.
+ */
+export function closedByOrigin(completedAt: string | null, closures: readonly string[]): boolean {
+  if (!completedAt) return false
+  const cierre = Date.parse(completedAt)
+  return closures.some((c) => Math.abs(Date.parse(c) - cierre) < 60_000)
 }
 
 const base = (t: OriginTask) => (t.system_id ? `/inventario/${t.system_id}` : null)
@@ -87,9 +112,9 @@ export function taskOrigin(t: OriginTask, fact?: OriginFact): TaskOrigin | null 
     case 'evaluation':
       return { step: 'Evaluar riesgos', href: fmea(t, id, 'evaluar'), autoClose: 'Se completa sola al aprobarse la evaluación.' }
     case 'gap':
-      return { ...gapOrigin(t, fact), autoClose: 'Se completa sola al resolver el gap o excluirlo.' }
+      return { ...gapOrigin(t, fact), autoClose: 'Se completa sola al resolver el gap o excluirlo, y se reabre si el gap vuelve.' }
     case 'gap_group':
-      return { step: 'Gaps', href: '/gaps', autoClose: 'Se completa sola al resolver o excluir todos los gaps que cubre.' }
+      return { step: 'Gaps', href: '/gaps', autoClose: 'Se completa sola al resolver o excluir todos los gaps que cubre, y se reabre si alguno vuelve.' }
     case 'reevaluation':
       return { step: 'Reevaluación', href: id && `/inventario/${id}#reevaluacion`, autoClose: 'Se completa sola al aprobarse lo que hay que reevaluar.' }
     case 'cease_use':
