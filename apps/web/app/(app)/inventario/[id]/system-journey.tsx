@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Archive, ArrowRight, Check, CheckCircle2, Circle, CircleDashed } from 'lucide-react';
+import { AlertTriangle, Archive, ArrowRight, CheckCircle2, Circle, CircleDashed } from 'lucide-react';
 
+import { StepRail } from '@/components/journey/StepRail';
 import type { StageItem, StepKey, SystemStage, SystemStep } from '@/lib/evaluation-status/stages';
 
 type Navigate = (href: string) => void;
@@ -97,36 +98,12 @@ export function SystemJourney({ stage, onNavigate }: { stage: SystemStage; onNav
         <p className="px-4 py-2.5 border-b border-ltb bg-ordim font-sora text-[12.5px] text-ltt">{stage.returned}</p>
       )}
 
-      <ol className="flex overflow-x-auto px-2 py-3 gap-1">
-        {stage.steps.map((s) => {
-          const activo = s.key === visible.key;
-          const mal = s.key === 'vigente' && s.current && !stage.vigente;
-          return (
-            <li key={s.key} className="flex-1 min-w-[80px]">
-              <button
-                type="button"
-                onClick={() => setElegido(s.key)}
-                aria-pressed={activo}
-                aria-current={s.current ? 'step' : undefined}
-                className={`w-full flex flex-col items-center gap-1.5 rounded-[8px] px-1 py-2 transition-colors ${activo ? 'bg-cyan-dim' : 'hover:bg-ltbg'}`}
-              >
-                <span className={`w-7 h-7 rounded-full border-2 flex items-center justify-center font-sora text-[12px] font-bold ${
-                  s.done ? 'bg-grdim border-gr text-gr'
-                    : mal ? 'bg-red-dim border-re text-re'
-                      : s.current ? 'bg-brand-blue border-brand-blue text-white'
-                        : 'bg-ltcard border-ltb text-lttm'
-                }`}>
-                  {s.done ? <Check aria-hidden="true" className="w-3.5 h-3.5" strokeWidth={3} /> : s.number}
-                </span>
-                <span className={`font-sora text-[11.5px] text-center leading-tight ${s.current ? 'font-semibold text-ltt' : 'text-ltt2'}`}>
-                  {s.label}
-                  <span className="sr-only">{s.done ? ', hecho' : s.current ? ', paso actual' : ', pendiente'}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <StepRail
+        steps={stage.steps}
+        selected={visible.key}
+        overdue={stage.current === 'vigente' && !stage.vigente ? 'vigente' : null}
+        onSelect={setElegido}
+      />
 
       <div className="px-4 pb-4">
         <h3 className="font-sora text-[13px] font-semibold text-ltt">{visible.number}. {visible.label}</h3>

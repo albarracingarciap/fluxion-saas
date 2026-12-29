@@ -4,16 +4,19 @@ import { revalidatePath } from 'next/cache'
 
 import { logAuditEvent } from '@/lib/audit'
 import { hasAnyRole } from '@/lib/auth/roles'
-import { SGAI_CLAUSES, SGAI_STATUS_LABEL, sgaiDataProposal, type SgaiFacts, type SgaiProposal, type SgaiStatus } from '@/lib/iso/management-system'
-import { loadSgaiFacts } from '@/lib/iso/management-system-server'
+import { loadIsoJourney, type LoadedIsoJourney } from '@/lib/iso/journey-server'
+import { SGAI_CLAUSE_INFO, SGAI_CLAUSES, SGAI_STATUS_LABEL, sgaiDataProposal, type SgaiProposal, type SgaiStatus } from '@/lib/iso/management-system'
+import { SESSION_MANAGE_ROLES, SESSION_STATUS_LABEL, type SessionStatus } from '@/lib/governance/committee-sessions'
 import { obligationProposal } from '@/lib/obligations/proposals'
+import { soaEditBlock } from '@/lib/soa/permissions'
 import { createComplianceClient } from '@/lib/supabase/compliance'
-import { createFluxionClient } from '@/lib/supabase/fluxion'
+import { createAdminFluxionClient, createFluxionClient } from '@/lib/supabase/fluxion'
 import { createClient } from '@/lib/supabase/server'
 
 /**
- * Sistema de gestión ISO/IEC 42001 (B20a, DP-09): las cláusulas del catálogo
- * a nivel de organización, con estado, responsable, evidencias y propuestas.
+ * Sistema de gestión ISO/IEC 42001 (B20a, DP-09; recorrido, fase 6 del
+ * rediseño): los seis pasos, y las cláusulas a nivel de organización con
+ * estado, responsable, evidencias y propuestas.
  * Las editan el Administrador, el Responsable del SGAI y el Analista de
  * cumplimiento.
  */
@@ -54,7 +57,23 @@ export type SgaiObligationView = {
 
 export type SgaiView = {
   canEdit: boolean
-  facts: SgaiFacts
+  journey: LoadedIsoJourney['journey']
+  facts: LoadedIsoJourney['facts']
+  soa: LoadedIsoJourney['soa']
+  scope: {
+    text: string
+    tags: string[]
+    /** Sistemas no retirados: sin etiquetas de alcance entran todos. */
+    systems: Array<{ id: string; name: string; tags: string[] }>
+    /** Por qué no se puede cambiar; null si se puede. */
+    blocked: string | null
+  }
+  review: {
+    /** Está constituido y activo el comité Revisión por la Dirección. */
+    committee: boolean
+    canSchedule: boolean
+    sessions: Array<{ id: string; number: number | null; date: string; status: string }>
+  }
   obligations: SgaiObligationView[]
   members: Array<{ userId: string; name: string }>
   evidences: Array<{ id: string; title: string; status: string }>
@@ -75,7 +94,7 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
 
   // Abrir la vista no crea nada: una cláusula sin fila se muestra como
   // pendiente, y su fila se crea al guardarla por primera vez.
-  const [{ data: filas, error: filasError }, { data: vinculos }, { data: perfiles }, { data: evidencias }, { data: exigidos }, facts] = await Promise.all([
+  const [{ data: filas, error: filasError }, { data: vinculos }, { data: perfiles }, { data: evidencias }, { data: exigidos }, recorrido, { data: meta }, { data: sistemas }, { data: comites }, { data: sesiones }] = await Promise.all([
     fluxion.from('organization_obligations')
       .select('id, obligation_code, status, owner_user_id, due_date, notes, resolution_notes, resolved_at')
       .eq('organization_id', orgId),
@@ -86,11 +105,16 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
     fluxion.from('system_evidences').select('id, title, status').eq('organization_id', orgId).order('created_at', { ascending: false }),
     compliance.from('obligation_evidence_types').select('obligation_id, requirement_level, evidence_types(id, name)')
       .eq('requirement_level', 'mandatory').in('obligation_id', cat.map((o) => o.id)),
-    loadSgaiFacts(fluxion, orgId),
+    loadIsoJourney(fluxion, orgId),
+    fluxion.from('organization_soa_metadata').select('scope_system_tags').eq('organization_id', orgId).maybeSingle(),
+    fluxion.from('ai_systems').select('id, name, tags, status').eq('organization_id', orgId).order('name'),
+    fluxion.from('committees').select('id').eq('organization_id', orgId).eq('type', 'director_review').eq('is_active', true).limit(1),
+    fluxion.from('committee_sessions').select('id, session_number, scheduled_at, ended_at, status')
+      .eq('organization_id', orgId).eq('session_type', 'management_review').order('scheduled_at', { ascending: false }).limit(5),
   ])
 
   // Sin esto, un fallo de lectura se vería como «todo pendiente» y podría guardarse encima.
-  if (filasError) return { error: 'No se pudieron leer las cláusulas del sistema de gestión.' }
+  if (filasError || !recorrido) return { error: 'No se pudieron leer las cláusulas del sistema de gestión.' }
 
   const nombre = new Map(((perfiles ?? []) as Array<{ user_id: string; full_name: string | null; display_name: string | null }>)
     .map((p) => [p.user_id, p.display_name || p.full_name || 'Usuario']))
@@ -106,15 +130,15 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
     if (t) (tiposDe.get(r.obligation_id) ?? tiposDe.set(r.obligation_id, []).get(r.obligation_id)!).push(t)
   }
 
+  const { journey, facts, soa } = recorrido
   const ahora = new Date().toISOString()
   const filaDe = new Map(((filas ?? []) as Array<Record<string, unknown>>).map((f) => [String(f.obligation_code), f]))
   const obligations: SgaiObligationView[] = SGAI_CLAUSES
     .map((code) => ({ code, o: cat.find((x) => x.code === code), f: filaDe.get(code) }))
-    .filter((x) => x.o)
     .map(({ code, o, f }) => {
       const status = (f?.status as SgaiStatus | undefined) ?? 'pending'
       const evs = (f ? evDe.get(String(f.id)) : undefined) ?? []
-      const tipos = tiposDe.get(o!.id) ?? []
+      const tipos = (o ? tiposDe.get(o.id) : undefined) ?? []
       const proposal = status === 'resolved' ? null
         : sgaiDataProposal(code, facts, ahora)
           ?? obligationProposal(code, status, { approvedEvaluation: null, approvedDocuments: {}, euRegistrySection: null, mandatoryEvidenceTypes: { [code]: tipos } },
@@ -122,9 +146,9 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
       const owner = (f?.owner_user_id as string | null | undefined) ?? null
       return {
         code,
-        clause: o!.article,
-        title: o!.title,
-        description: o!.description ?? '',
+        clause: SGAI_CLAUSE_INFO[code].clause,
+        title: SGAI_CLAUSE_INFO[code].title,
+        description: o?.description ?? SGAI_CLAUSE_INFO[code].description ?? '',
         status,
         statusLabel: SGAI_STATUS_LABEL[status],
         ownerUserId: owner,
@@ -141,13 +165,70 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
 
   return {
     canEdit: hasAnyRole(profile, EDIT_ROLES),
+    journey,
     facts,
+    soa,
+    scope: {
+      text: recorrido.scopeText,
+      tags: (meta?.scope_system_tags as string[] | null) ?? [],
+      systems: ((sistemas ?? []) as Array<{ id: string; name: string; tags: string[] | null; status: string | null }>)
+        .filter((s) => s.status !== 'retirado')
+        .map((s) => ({ id: s.id, name: s.name, tags: s.tags ?? [] })),
+      blocked: soaEditBlock(profile, soa.status),
+    },
+    review: {
+      committee: (comites ?? []).length > 0,
+      canSchedule: hasAnyRole(profile, SESSION_MANAGE_ROLES),
+      sessions: ((sesiones ?? []) as Array<{ id: string; session_number: number | null; scheduled_at: string; ended_at: string | null; status: SessionStatus }>)
+        .map((s) => ({ id: s.id, number: s.session_number, date: s.ended_at ?? s.scheduled_at, status: SESSION_STATUS_LABEL[s.status] ?? s.status })),
+    },
     obligations,
     members: ((perfiles ?? []) as Array<{ user_id: string; full_name: string | null; display_name: string | null; is_active: boolean | null }>)
       .filter((p) => p.is_active !== false && p.user_id)
       .map((p) => ({ userId: p.user_id, name: p.display_name || p.full_name || 'Usuario' })),
     evidences: (evidencias ?? []) as Array<{ id: string; title: string; status: string }>,
   }
+}
+
+/**
+ * Guarda el alcance desde el recorrido. Es el mismo dato que la cabecera de la
+ * Declaración de Aplicabilidad y sigue sus reglas: sus roles y solo en borrador.
+ */
+export async function saveSgaiScope(input: { text: string; tags: string[] }): Promise<{ ok: true } | { error: string }> {
+  const c = await ctx()
+  if (!c) return { error: 'No autenticado.' }
+  const { profile } = c
+  const admin = createAdminFluxionClient()
+  const { data: meta, error: metaError } = await admin
+    .from('organization_soa_metadata').select('lifecycle_status, scope, scope_system_tags').eq('organization_id', profile.organization_id).maybeSingle()
+  // Sin saber el estado no se escribe: una Declaración aprobada parecería borrador.
+  if (metaError) return { error: 'No se pudo comprobar el estado de la Declaración. Inténtalo de nuevo.' }
+  const bloqueo = soaEditBlock(profile, meta?.lifecycle_status as string | null | undefined)
+  if (bloqueo) return { error: bloqueo }
+
+  const text = input.text.trim()
+  const tags = Array.from(new Set(input.tags.map((t) => t.trim()).filter(Boolean)))
+  // Solo el alcance: la versión, el propietario y las fechas de la cabecera no cambian.
+  const { error } = await admin.from('organization_soa_metadata').upsert({
+    organization_id: profile.organization_id, scope: text, scope_system_tags: tags, updated_at: new Date().toISOString(),
+  })
+  if (error) return { error: 'No se pudo guardar el alcance: ' + error.message }
+
+  void logAuditEvent({
+    organization_id: profile.organization_id,
+    actor_id: profile.id,
+    actor_name: profile.full_name ?? undefined,
+    actor_email: profile.email ?? undefined,
+    action: 'org.sgai_scope_updated',
+    target_type: 'organization',
+    target_id: profile.organization_id,
+    target_label: 'Alcance del sistema de gestión',
+    metadata: { previous_scope: meta?.scope ?? null, scope: text, previous_tags: meta?.scope_system_tags ?? [], tags },
+  })
+
+  revalidatePath('/plantillas/sgai-iso42001')
+  revalidatePath('/plantillas/soa-iso42001')
+  return { ok: true }
 }
 
 export async function saveSgaiObligation(input: {

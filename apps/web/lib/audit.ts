@@ -40,6 +40,7 @@ export type AuditAction =
   | 'system.post_biometric_updated'
   | 'system.provider_classification_updated'
   | 'org.sgai_obligation_updated'
+  | 'org.sgai_scope_updated'
   | 'org.committee_session_scheduled'
   | 'org.committee_session_updated'
   | 'org.committee_session_closed'

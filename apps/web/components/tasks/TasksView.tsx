@@ -723,7 +723,7 @@ export function TasksView({ tasks: initialTasks, members, systems, currentProfil
         <WorkHeader scope={scope} onScope={(v) => { setScope(v); setSelectedIds(new Set()) }} onCreate={() => setShowCreate(true)} />
 
         {steps.mine.length > 0 && (
-          <WorkSection title="Pasos de tus sistemas" count={steps.mine.length} help="Lo que puedes hacer ya en el recorrido de cada sistema.">
+          <WorkSection title="Pasos pendientes" count={steps.mine.length} help="Lo que puedes hacer ya en el recorrido de cada sistema y en el de ISO 42001.">
             <WorkList>{steps.mine.map(p => <StepRow key={p.id} step={p} />)}</WorkList>
           </WorkSection>
         )}
@@ -984,7 +984,7 @@ export function TasksView({ tasks: initialTasks, members, systems, currentProfil
             )}
           </WorkSection>
         ) : (
-          <WorkSection title="De otras personas" count={steps.others.length} help="Pasos de los sistemas que dependen de otras personas.">
+          <WorkSection title="De otras personas" count={steps.others.length} help="Pasos de los sistemas y de ISO 42001 que dependen de otras personas.">
             {steps.others.length === 0 ? <WorkEmpty>Nadie más tiene pasos pendientes.</WorkEmpty> : (
               <WorkList>{steps.others.map(p => <StepRow key={p.id} step={p} others />)}</WorkList>
             )}

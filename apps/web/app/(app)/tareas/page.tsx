@@ -30,7 +30,7 @@ export default async function TareasPage() {
       members={members}
       systems={systems}
       currentProfileId={currentProfileId}
-      steps={buildWorkSteps(view.rows, tasks, viewerId)}
+      steps={buildWorkSteps(view.rows, tasks, viewerId, view.iso)}
       approvals={pendientes.map(aprobacion)}
       requests={solicitudes.filter(s => !pendientes.some(p => p.id === s.id)).map(aprobacion)}
     />

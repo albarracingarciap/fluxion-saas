@@ -104,7 +104,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 1 · Menú y ubicación | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 3 · Recorrido del sistema y C-30 | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 4 · Inicio y lista de sistemas | Integrado en `main` | — | 2026-12-29 | No |
-| Rediseño, fase 5 · Mi trabajo | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 5 · Mi trabajo | Integrado en `main` | — | 2026-12-29 | No |
+| Rediseño, fase 6 · ISO 42001 | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3242,5 +3243,38 @@ tarea. Es automático cuando la tarea se completó sola; si la completó una per
 lugar de mostrarla como creada.
 
 **Verificación.** `npm test` 296/296 (catorce tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
+`npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
+SGAI y Lector. No se ha probado contra la base de datos real.
+
+---
+
+## Rediseño, fase 6 · ISO 42001
+
+**Fecha:** 2026-12-29 · **Migración:** no
+
+**Problema.** Sistema de gestión era una lista de diez cláusulas sin orden ni indicación de por dónde seguir. El alcance
+estaba dentro de la cabecera de la Declaración, y las revisiones por la dirección, en Organización. Inicio no decía nada
+de ISO 42001.
+
+**Cambios.**
+- **Sistema de gestión** es un recorrido de seis pasos: Alcance, Política y roles, Declaración de Aplicabilidad,
+  Cláusulas 6 a 10, Auditoría interna y Revisión por la dirección. Dice qué falta y **Continuar** lleva a ello. Detalle
+  en [Sistema de gestión](../funcional/sistema-gestion.md).
+- El alcance se describe en el paso 1. Es el mismo dato que la cabecera de la Declaración y sigue sus reglas.
+- Dos cláusulas nuevas, §5.2 (Política de IA) y §5.3 (Roles, responsabilidades y autoridades), con su propuesta.
+- El paso 6 muestra las últimas sesiones de revisión por la dirección y enlaza a su convocatoria.
+- La Declaración de Aplicabilidad indica que es el paso 3 y enlaza al recorrido.
+- **Inicio** y **Mi trabajo** muestran el paso actual y a quién le toca, si la organización sigue ISO/IEC 42001. En Mi
+  trabajo, **Pasos de tus sistemas** pasa a llamarse **Pasos pendientes**.
+
+**Efecto en los clientes.** El total de cláusulas pasa de 10 a 12, también en los datos de la revisión por la
+dirección. Los datos guardados y los enlaces no cambian.
+
+**Se retira.** Las cifras **Cláusulas resueltas** y **Sistemas en el alcance**, que sustituye el propio recorrido.
+
+**Validación.** El responsable validó el 2026-12-29 las reglas de los pasos, el reparto y las propuestas (TODO 326), y el
+nombre «Cláusulas 6 a 10». Queda decidir si se añaden las cláusulas que no se siguen (TODO 327).
+
+**Verificación.** `npm test` 308/308 (doce tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
 `npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
 SGAI y Lector. No se ha probado contra la base de datos real.

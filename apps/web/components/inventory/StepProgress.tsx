@@ -7,8 +7,8 @@ const TRAMO: Record<StageProgress['segments'][number], string> = {
   pendiente: 'bg-ltcard border-ltb',
 }
 
-/** Paso actual de un sistema en una fila de tabla: un tramo por paso y su nombre. */
-export function StepProgress({ progress }: { progress: StageProgress }) {
+/** Paso actual de un recorrido, en una línea: un tramo por paso y su nombre. */
+export function StepProgress({ progress }: { progress: Pick<StageProgress, 'label' | 'segments'> }) {
   return (
     <div className="flex flex-col gap-1.5">
       {progress.segments.length > 0 && (

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getAppAuthState } from '@/lib/auth/app-state'
 import { buildSoAData } from '@/lib/templates/data'
@@ -7,6 +8,7 @@ import { HeaderActions } from './header-actions'
 import { SoAPrintView } from './soa-print-view'
 import { SoAMetadataBar } from './metadata-bar'
 import { ShieldCheck, Clock, CheckCircle2, FileEdit } from 'lucide-react'
+import { ISO_HREF, ISO_STEPS } from '@/lib/iso/journey'
 import { rolesOf } from '@/lib/auth/roles'
 import { soaEditBlock } from '@/lib/soa/permissions'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
@@ -75,6 +77,10 @@ export default async function SoAPage({
 
   return (
     <div className="max-w-[1280px] w-full mx-auto flex flex-col gap-6 animate-fadein">
+      <p className="font-sora text-[12.5px] text-ltt2 -mb-2 print:hidden">
+        Paso {ISO_STEPS.findIndex((s) => s.key === 'declaracion') + 1} de {ISO_STEPS.length} del recorrido de ISO 42001 ·{' '}
+        <Link href={`${ISO_HREF}?paso=declaracion`} className="text-brand-blue hover:underline">Ver el recorrido</Link>
+      </p>
       <section className="bg-ltcard border border-ltb rounded-[14px] p-7 shadow-[0_4px_24px_rgba(0,74,173,0.04)]">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>

@@ -28,7 +28,9 @@ hecho en los sistemas y propone la aplicabilidad y la justificación de cada con
 ## Propósito
 
 Disponer de una Declaración de Aplicabilidad completa, justificada y aprobada, coherente con los
-sistemas de IA de la organización y lista para una auditoría de certificación. Es el único documento del
+sistemas de IA de la organización y lista para una auditoría de certificación. Es el tercero de los seis pasos con
+que se construye el sistema de gestión: alcance, política y roles, Declaración, cláusulas 6 a 10, auditoría interna y
+revisión por la dirección. Es el único documento del
 recorrido que pertenece a la organización y no a un sistema concreto. Forma parte del
 [Core](../glosario.md#core).
 
@@ -129,5 +131,6 @@ flowchart TD
 - **[Biblioteca de evidencias](biblioteca-evidencias.md):** evidencias que validan cada control.
 - **[Inventario de sistemas de IA](inventario.md):** sistemas en alcance.
 - **[Análisis de brechas](brechas.md):** vista de lo que falta en el conjunto de la organización.
-- **Vistas:** [Declaración de Aplicabilidad ISO 42001](../funcional/declaracion-aplicabilidad.md). **Técnico:**
+- **Vistas:** [Declaración de Aplicabilidad ISO 42001](../funcional/declaracion-aplicabilidad.md) y
+  [Sistema de gestión](../funcional/sistema-gestion.md). **Técnico:**
   [modelo-datos.md](../tecnica/modelo-datos.md#evidencias-brechas-y-cumplimiento-iso).

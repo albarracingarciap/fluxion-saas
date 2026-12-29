@@ -20,7 +20,7 @@ import {
   RefreshCw,
   TrendingDown,
 } from 'lucide-react'
-import { DeadlinesSection, HomeHeader, NextUpCard, SystemsStatusSection } from './home-sections'
+import { DeadlinesSection, HomeHeader, IsoSection, NextUpCard, SystemsStatusSection } from './home-sections'
 import { OnboardingGuide } from './OnboardingGuide'
 import { getMyPendingApprovals } from '../aprobaciones/actions'
 import { getAppAuthState } from '@/lib/auth/app-state'
@@ -96,6 +96,7 @@ export default async function DashboardPage() {
       <HomeHeader organizationName={organization?.name ?? 'Tu organización'} view={home.view} tasks={home.tasks} />
       {home.view.nextUp && <NextUpCard nextUp={home.view.nextUp} />}
       <SystemsStatusSection view={home.view} />
+      {home.view.iso && <IsoSection iso={home.view.iso} />}
       <DeadlinesSection deadlines={home.deadlines} incomplete={home.deadlinesIncomplete} />
 
       <h2 className="font-sora text-[17px] font-semibold text-ltt mt-2 -mb-2">Indicadores</h2>

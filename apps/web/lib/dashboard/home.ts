@@ -4,6 +4,7 @@ import { getRoleLabel } from '@/lib/auth/role-labels'
 import { buildHomeView, type HomeApproval, type HomeMember, type HomeView } from '@/lib/evaluation-status/home'
 import { loadSystemStages } from '@/lib/evaluation-status/load'
 import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
+import { loadIsoJourney } from '@/lib/iso/journey-server'
 import { fetchTasks } from '@/lib/tasks/data'
 import { isTaskOpen } from '@/lib/tasks/origin'
 import { withOrigins } from '@/lib/tasks/origin-server'
@@ -136,9 +137,10 @@ export async function loadWorkView(
   viewerProfileId: string,
   myApprovalIds: readonly string[],
 ) {
-  const [stages, miembrosR] = await Promise.all([
+  const [stages, miembrosR, iso] = await Promise.all([
     loadSystemStages(fluxion, organizationId),
     fluxion.from('profiles').select('id, user_id, full_name, role, roles, is_active').eq('organization_id', organizationId),
+    loadIsoJourney(fluxion, organizationId),
   ])
   if (miembrosR.error) console.error('[inicio] no se pudo cargar el equipo:', miembrosR.error)
 
@@ -154,7 +156,7 @@ export async function loadWorkView(
   const approvals = await loadApprovals(organizationId, members, myApprovalIds)
   const view = buildHomeView({
     systems: stages.map((s) => ({ id: s.id, name: s.name, status: s.status, level: s.level, stage: s.stage, ...s.assignees })),
-    members, viewerId: viewerProfileId, approvals,
+    members, viewerId: viewerProfileId, approvals, iso: iso?.active ? iso.journey : null,
   })
   return { view, stages }
 }

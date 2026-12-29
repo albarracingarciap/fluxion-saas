@@ -68,11 +68,11 @@ y la vista no avisa.
 
 | Grupo | Cuándo | Contenido |
 |---|---|---|
-| **Pasos de tus sistemas** | Si hay alguno | Lo que quien mira puede hacer ya en el recorrido de cada sistema, con el mismo reparto que [Inicio](dashboard.md#quién-actúa). No son tareas guardadas. Un paso que ya tiene su tarea no se repite |
+| **Pasos pendientes** | Si hay alguno | Lo que quien mira puede hacer ya en el recorrido de cada sistema y en el de [ISO 42001](sistema-gestion.md), con el mismo reparto que [Inicio](dashboard.md#quién-actúa). No son tareas guardadas. Un paso que ya tiene su tarea no se repite |
 | **Aprobaciones** | Siempre | Las que puede decidir. **Revisar** lleva a [Aprobaciones](aprobaciones.md) |
 | **Tareas** | Siempre | La tabla de tareas, con sus filtros. La cuenta es de las abiertas |
 | **Has pedido a otras personas** | Con **Mías** | Tareas abiertas que ha creado y tiene otra persona, y aprobaciones que ha solicitado y debe decidir otra persona |
-| **De otras personas** | Con **Del equipo** | Pasos de los sistemas que dependen de otras personas, con quién actúa |
+| **De otras personas** | Con **Del equipo** | Pasos de los sistemas y de ISO 42001 que dependen de otras personas, con quién actúa |
 
 **Filtros de la tabla:**
 - **Buscar tarea...**, en el título, y **Estado**. De partida, solo las abiertas;

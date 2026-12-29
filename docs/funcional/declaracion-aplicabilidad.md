@@ -44,6 +44,7 @@ de la organización y dejarla aprobada.
 - **Ruta:** `/plantillas/soa-iso42001`
 - **Navegación:**
   - **ISO 42001 › Declaración de Aplicabilidad**;
+  - paso 3 del [recorrido del sistema de gestión](sistema-gestion.md), al que vuelve **Ver el recorrido**;
   - **Ver SoA** en el [Dashboard](dashboard.md) y en la pestaña ISO 42001 de la [Ficha del sistema](ficha-sistema.md).
 - **Disponibilidad:** Core.
 
@@ -202,6 +203,7 @@ y oculta **Setup rápido**, **Analizar AISIA** y **Configurar Cabecera**.
 
 ## Vistas relacionadas
 
+- [Sistema de gestión](sistema-gestion.md): la Declaración es su paso 3. El alcance se puede editar en los dos sitios.
 - [Aprobaciones](aprobaciones.md): decisión de la Declaración.
 - [AISIA](aisia.md): fuente de las propuestas. Al aprobarse una AISIA, los controles A.5.2 a A.5.5 pasan a
   «Implantado» si todos sus sistemas tienen AISIA aprobada.

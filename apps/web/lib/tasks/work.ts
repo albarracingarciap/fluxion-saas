@@ -5,7 +5,7 @@
  * que Inicio (`evaluation-status/home.ts`); no son tareas guardadas. Si un paso
  * ya tiene su tarea, solo se muestra la tarea. Módulo puro.
  */
-import type { HomeRow, HomeTask } from '../evaluation-status/home'
+import type { HomeIso, HomeRow, HomeTask } from '../evaluation-status/home'
 import { STEPS } from '../evaluation-status/stages'
 import { isTaskOpen } from './origin'
 import type { TaskRow, TaskSourceType } from './types'
@@ -46,9 +46,9 @@ function cubierto(systemId: string, task: HomeTask, open: readonly TaskRow[], vi
   return !task.mine || suyas.some((t) => t.assignee_id === viewerId)
 }
 
-const esAprobacionPropia = (t: HomeTask) => t.mine && t.href === '/aprobaciones'
+const esAprobacionPropia = (t: Pick<HomeTask, 'mine' | 'href'>) => t.mine && t.href === '/aprobaciones'
 
-export function buildWorkSteps(rows: readonly HomeRow[], tasks: readonly TaskRow[], viewerId: string): WorkSteps {
+export function buildWorkSteps(rows: readonly HomeRow[], tasks: readonly TaskRow[], viewerId: string, iso: HomeIso | null = null): WorkSteps {
   const open = tasks.filter(isTaskOpen)
   const out: WorkSteps = { mine: [], others: [] }
   for (const row of rows) {
@@ -64,6 +64,16 @@ export function buildWorkSteps(rows: readonly HomeRow[], tasks: readonly TaskRow
         unassigned: t.unassigned,
       })
     }
+  }
+  // ISO 42001 es de la organización. Su revisión por la dirección puede tener ya su tarea.
+  const revision = open.filter((t) => t.source_type === 'management_review')
+  for (const t of iso?.tasks ?? []) {
+    const cubierta = (t.key === 'ISO42001-9.3' || t.key === 'revision_vencida') && revision.length > 0 && revision.every((r) => r.assignee_id)
+      && (!t.mine || revision.some((r) => r.assignee_id === viewerId))
+    if (esAprobacionPropia(t) || cubierta) continue
+    out[t.mine ? 'mine' : 'others'].push({
+      id: `iso:${t.key}`, systemName: 'ISO 42001', step: t.step, action: t.action, href: t.href, who: t.who, unassigned: t.unassigned,
+    })
   }
   return out
 }

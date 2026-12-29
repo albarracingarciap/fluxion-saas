@@ -3,7 +3,7 @@ import { SgaiClient } from './sgai-client'
 
 export const dynamic = 'force-dynamic'
 
-/** ISO 42001 › Sistema de gestión (B20a, DP-09). */
+/** ISO 42001 › Sistema de gestión (B20a, DP-09): el recorrido en seis pasos. */
 export default async function SgaiPage() {
   const view = await getSgaiView()
   if ('error' in view) {

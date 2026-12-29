@@ -103,6 +103,7 @@ de cada uno está en [`_mapa.md`](_mapa.md).
 
 - [Biblioteca de evidencias](funcional/evidencias.md)
 - [Detalle de evidencia](funcional/evidencia-detalle.md)
+- [Sistema de gestión (ISO 42001)](funcional/sistema-gestion.md)
 - [Declaración de Aplicabilidad ISO 42001](funcional/declaracion-aplicabilidad.md)
 - [Dossier técnico](funcional/dossier-tecnico.md)
 - [Ficha para el registro UE](funcional/registro-ue.md)

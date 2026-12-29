@@ -4,7 +4,8 @@ import { AlertTriangle, ArrowRight, CalendarClock, ListTodo, Plus } from 'lucide
 import { StepProgress } from '@/components/inventory/StepProgress'
 import { DEADLINE_WINDOW_DAYS, formatDeadline } from '@/lib/dashboard/deadlines'
 import type { HomeData } from '@/lib/dashboard/home'
-import { homeHeadline, type HomeRow, type HomeView } from '@/lib/evaluation-status/home'
+import { ISO_HREF } from '@/lib/iso/journey'
+import { homeHeadline, type HomeIso, type HomeRow, type HomeView } from '@/lib/evaluation-status/home'
 
 const RIESGO: Record<string, { label: string; tone: string }> = {
   prohibited: { label: 'Práctica prohibida', tone: 'text-re' },
@@ -131,6 +132,37 @@ export function SystemsStatusSection({ view }: { view: HomeView }) {
           Ver los {view.rows.length} sistemas
         </Link>
       )}
+    </section>
+  )
+}
+
+/** El sistema de gestión es de la organización: va aparte de los sistemas. */
+export function IsoSection({ iso }: { iso: HomeIso }) {
+  const { task } = iso
+  return (
+    <section aria-labelledby="inicio-iso" className="flex flex-col gap-3">
+      <h2 id="inicio-iso" className="font-sora text-[17px] font-semibold text-ltt">ISO 42001, en la organización</h2>
+      <div className="bg-ltcard border border-ltb rounded-[14px] p-5 shadow-[0_2px_12px_rgba(0,74,173,0.03)] flex flex-wrap items-center gap-x-8 gap-y-4">
+        <div className="w-[230px]"><StepProgress progress={iso.progress} /></div>
+        <div className="flex-1 min-w-[240px] font-sora text-[12.5px]">
+          <p className={task ? 'text-ltt' : 'text-ltt2'}>{task?.action ?? 'No queda ningún paso pendiente.'}</p>
+          {iso.alert && (
+            <p className="flex items-start gap-1 mt-1 font-semibold text-re">
+              <AlertTriangle aria-hidden="true" size={13} className="shrink-0 mt-px" /> {iso.alert}
+            </p>
+          )}
+          {task && <p className={`mt-1 ${task.mine ? 'font-semibold text-ltt' : task.unassigned ? 'text-re' : 'text-ltt2'}`}>Quién actúa: {task.who}</p>}
+        </div>
+        <Link
+          href={task?.mine ? task.href : ISO_HREF}
+          aria-label={`${task?.mine ? 'Continuar' : 'Abrir'}: ISO 42001`}
+          className={`inline-flex px-3.5 py-2 rounded-[8px] border border-brand-blue font-sora text-[12.5px] font-semibold transition-opacity hover:opacity-85 ${
+            task?.mine ? 'bg-brand-blue text-white' : 'bg-ltcard text-brand-blue'
+          }`}
+        >
+          {task?.mine ? 'Continuar' : 'Abrir'}
+        </Link>
+      </div>
     </section>
   )
 }

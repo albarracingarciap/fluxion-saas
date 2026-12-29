@@ -18,8 +18,9 @@
 
 import { PLAN_PREPARER_ROLES } from '../auth/roles-flujo'
 import { getRoleLabel } from '../auth/role-labels'
-import { hasRole } from '../auth/roles'
+import { hasAnyRole, hasRole } from '../auth/roles'
 import { RECONCILE_ROLES } from '../ai-act/reconciliation'
+import { isoDoable, isoProgress, SOA_HREF, type IsoItem, type IsoJourney } from '../iso/journey'
 import { alertText, compareBacklog, stageProgress, type StageItem, type StageProgress, type StepKey, type SystemStage } from './stages'
 
 export type HomeMember = {
@@ -79,8 +80,20 @@ export type HomeRow = {
   alert: string | null
 }
 
+/** El recorrido de ISO/IEC 42001, que es de la organización (fase 6). */
+export type HomeIso = {
+  progress: Pick<StageProgress, 'label' | 'segments'>
+  task: IsoTask | null
+  tasks: IsoTask[]
+  /** Lo vencido que no es ya la tarea que se muestra. */
+  alert: string | null
+}
+export type IsoTask = Omit<HomeTask, 'step'> & { step: string }
+
 export type HomeView = {
   rows: HomeRow[]
+  /** Null si la organización no sigue la norma o no se ha podido calcular. */
+  iso: HomeIso | null
   /** Lo primero que depende de quien mira. */
   nextUp: { system: string; action: string; reason: string; href: string; cta: string } | null
   mineCount: number
@@ -134,12 +147,12 @@ const ESPERAN = 'Otras personas esperan tu decisión para continuar.'
 const esSuya = (m: HomeMember, userId: string | null) => userId !== null && (m.userId === userId || m.id === userId)
 
 /** Miembros a los que les toca según sus roles, y cómo nombrarlos. */
-function porRoles(roles: readonly string[], system: HomeSystem, members: readonly HomeMember[]) {
+function porRoles(roles: readonly string[], ownerProfileId: string | null, members: readonly HomeMember[]) {
   const personas: HomeMember[] = []
   const nombres: string[] = []
   for (const rol of roles) {
     const conRol = members.filter((m) => hasRole(m, rol))
-    const designado = rol === 'system_owner' ? conRol.find((m) => m.id === system.ownerProfileId) : undefined
+    const designado = rol === 'system_owner' ? conRol.find((m) => m.id === ownerProfileId) : undefined
     const elegidos = designado ? [designado] : conRol
     if (elegidos.length === 0) continue
     personas.push(...elegidos)
@@ -198,11 +211,11 @@ function taskFor(
   }
   // Sin persona concreta, o con alguna mitigación sin responsable: por roles.
   if (personas.length === 0 || personas.length < nominales.length) {
-    const r = porRoles(reparto.roles, system, members)
+    const r = porRoles(reparto.roles, system.ownerProfileId, members)
     personas = [...personas, ...r.personas]
     nombres = [...nombres, ...r.nombres]
   }
-  if (personas.length === 0) ({ personas, nombres } = porRoles(reparto.respaldo, system, members))
+  if (personas.length === 0) ({ personas, nombres } = porRoles(reparto.respaldo, system.ownerProfileId, members))
 
   const mine = personas.some((m) => m.id === viewerId)
   // Sin miembros no se ha podido leer el equipo: se nombra el rol, no «Sin asignar».
@@ -221,11 +234,47 @@ function doable(stage: SystemStage): StageItem[] {
   return [stage.next, ...actual, ...stage.alerts].filter((i) => !vistos.has(i.key) && vistos.add(i.key))
 }
 
+/**
+ * Quién actúa en el recorrido de la organización: el responsable de la cláusula
+ * o, si no tiene o su rol no le deja completarla, el Responsable del SGAI. El respaldo son roles que también
+ * pueden hacerlo.
+ */
+const ISO_ROLES: Reparto = { roles: ['sgai_manager'], respaldo: ['compliance_analyst', 'org_admin'] }
+/** Convocar la revisión no está al alcance del Analista de cumplimiento. */
+const ISO_REVISION: Reparto = { roles: ['sgai_manager'], respaldo: ['org_admin'] }
+
+function isoTaskFor(item: IsoItem, stepLabel: string, members: readonly HomeMember[], viewerId: string, approvals: readonly HomeApproval[]): { task: IsoTask; approvalId: string | null } {
+  const base = { key: item.key, step: stepLabel, action: item.action, href: item.href }
+  if (item.key === 'soa_aprobada' && item.action.startsWith('Pendiente de aprobación')) {
+    const a = approvals.find((x) => x.href === SOA_HREF)
+    const action = !a?.mine ? item.action
+      : a.consultation ? 'Emitir tu dictamen sobre la Declaración de Aplicabilidad' : 'Decidir si se aprueba la Declaración de Aplicabilidad'
+    return {
+      approvalId: a?.id ?? null,
+      task: { ...base, action, href: a?.mine ? '/aprobaciones' : item.href, who: a?.mine ? 'Tú' : a?.approver ?? 'Quien aprueba la Declaración', mine: !!a?.mine, unassigned: false },
+    }
+  }
+  const reparto = item.step === 'revision' ? ISO_REVISION : ISO_ROLES
+  const responsable = members.find((m) => esSuya(m, item.ownerUserId) && hasAnyRole(m, [...ISO_ROLES.roles, ...ISO_ROLES.respaldo]))
+  let { personas, nombres } = responsable ? { personas: [responsable], nombres: [responsable.name] } : porRoles(reparto.roles, null, members)
+  if (personas.length === 0) ({ personas, nombres } = porRoles(reparto.respaldo, null, members))
+  const mine = personas.some((m) => m.id === viewerId)
+  const falta = nombrar(reparto.roles.map(getRoleLabel))
+  return {
+    approvalId: null,
+    task: {
+      ...base, mine, unassigned: personas.length === 0 && members.length > 0,
+      who: mine ? 'Tú' : nombres.length > 0 ? nombrar(nombres) : members.length === 0 ? falta : `Sin asignar: falta un ${falta}`,
+    },
+  }
+}
+
 export function buildHomeView(input: {
   systems: readonly HomeSystem[]
   members: readonly HomeMember[]
   viewerId: string
   approvals: readonly HomeApproval[]
+  iso?: IsoJourney | null
 }): HomeView {
   const activos = input.systems.filter((s) => s.stage.kind !== 'retirado')
   const usadas = new Set<string>()
@@ -251,6 +300,20 @@ export function buildHomeView(input: {
   const grupo = (f: (typeof filas)[number]) => (f.row.task ? (f.row.task.mine ? 0 : 1) : 2)
   filas.sort((a, b) => grupo(a) - grupo(b) || compareBacklog(a.system, b.system))
 
+  let iso: HomeIso | null = null
+  if (input.iso) {
+    const journey = input.iso
+    const tareas = isoDoable(journey).map((i) =>
+      isoTaskFor(i, journey.steps.find((s) => s.key === i.step)!.label, input.members, input.viewerId, input.approvals))
+    const elegida = tareas.find((t) => t.task.mine) ?? tareas[0] ?? null
+    if (elegida?.task.mine && elegida.approvalId) usadas.add(elegida.approvalId)
+    iso = {
+      progress: isoProgress(journey), task: elegida?.task ?? null, tasks: tareas.map((t) => t.task),
+      alert: journey.alerts.find((a) => a.key !== elegida?.task.key)?.action ?? null,
+    }
+  }
+  const isoMio = iso?.task?.mine ? iso.task : null
+
   const mias = filas.filter((f) => f.row.task?.mine)
   const primera = mias[0]
   const otherApprovals = input.approvals.filter((a) => a.mine && !usadas.has(a.id)).length
@@ -266,6 +329,14 @@ export function buildHomeView(input: {
         href: primera.row.task!.href,
         cta: primera.row.task!.href === '/aprobaciones' ? 'Ir a la aprobación' : 'Continuar',
       }
+    : isoMio
+      ? {
+          system: 'ISO 42001',
+          action: isoMio.action,
+          reason: isoMio.href === '/aprobaciones' ? ESPERAN : 'Es lo siguiente para completar el sistema de gestión de la organización.',
+          href: isoMio.href,
+          cta: isoMio.href === '/aprobaciones' ? 'Ir a la aprobación' : 'Continuar',
+        }
     : otherApprovals > 0
       ? {
           system: 'Aprobaciones',
@@ -278,8 +349,9 @@ export function buildHomeView(input: {
 
   return {
     rows: filas.map((f) => f.row),
+    iso,
     nextUp,
-    mineCount: mias.length + otherApprovals,
+    mineCount: mias.length + (isoMio ? 1 : 0) + otherApprovals,
     othersCount: filas.filter((f) => f.row.task && !f.row.task.mine).length,
     vigentes: exigibles.filter((s) => s.stage.current === 'vigente' && s.stage.vigente).length,
     exigibles: exigibles.length,

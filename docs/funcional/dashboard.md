@@ -14,6 +14,7 @@ fuente:
   - apps/web/lib/dashboard/deadlines.ts
   - apps/web/lib/evaluation-status/home.ts
   - apps/web/lib/evaluation-status/stages.ts
+  - apps/web/lib/iso/journey.ts
   - apps/web/lib/obligations/summary.ts
   - apps/web/lib/gaps/data.ts
   - apps/web/lib/treatment-plans/data.ts
@@ -64,9 +65,10 @@ De arriba abajo:
 
 | Bloque | Contenido | Cálculo |
 |---|---|---|
-| Cabecera | Cuántas cosas dependen de quien mira, cuántos sistemas esperan a otras personas y sus tareas asignadas abiertas, con las vencidas. Botón **Nuevo sistema** | Sistemas cuyo pendiente le toca, más las aprobaciones que puede decidir y que no son ya el pendiente de un sistema. Las tareas se cuentan aparte (`tasks.assignee_id`); antes se completan las que ya tienen [hecho su paso](tareas.md#campos) |
-| **Lo siguiente para ti** | Lo primero que depende de quien mira, el motivo y un botón que lleva a completarlo | De lo suyo, el sistema más rezagado: práctica prohibida, paso más bajo, mayor riesgo. Si solo tiene otras aprobaciones, lleva a [Aprobaciones](aprobaciones.md). No aparece si no hay nada |
+| Cabecera | Cuántas cosas dependen de quien mira, cuántos sistemas esperan a otras personas y sus tareas asignadas abiertas, con las vencidas. Botón **Nuevo sistema** | Sistemas cuyo pendiente le toca, el paso de ISO 42001 si le toca, más las aprobaciones que puede decidir y que no son ya el pendiente de un sistema. Las tareas se cuentan aparte (`tasks.assignee_id`); antes se completan las que ya tienen [hecho su paso](tareas.md#campos) |
+| **Lo siguiente para ti** | Lo primero que depende de quien mira, el motivo y un botón que lleva a completarlo | De lo suyo, el sistema más rezagado: práctica prohibida, paso más bajo, mayor riesgo. Después, el paso de ISO 42001. Si solo tiene otras aprobaciones, lleva a [Aprobaciones](aprobaciones.md). No aparece si no hay nada |
 | **Dónde está cada sistema** | Por sistema: nivel de riesgo, **Paso actual**, **Qué falta** (con lo vencido en rojo), **Quién actúa** y **Continuar** o **Abrir**. Arriba, «N de M vigentes» | [Paso del recorrido](flujo-completo-evaluacion.md#qué-significa-sistema-totalmente-evaluado). Lo propio va primero. Hasta diez filas y un enlace a todos. No salen los retirados; M tampoco cuenta los que quedan fuera del ámbito |
+| **ISO 42001, en la organización** | Paso actual del recorrido, qué falta, lo vencido, quién actúa y **Continuar** o **Abrir** | [Recorrido del sistema de gestión](sistema-gestion.md#recorrido). Solo si la organización [sigue ISO/IEC 42001](sistema-gestion.md#quién-actúa). Si le toca a quien mira, cuenta entre lo que depende de esa persona |
 | **Lo que vence** | Lo vencido y lo que vence en 30 días, con enlace; hasta seis líneas | Evidencias válidas o caducadas, revisión de la evaluación, plazo del plan, mitigaciones abiertas, revisión de riesgos aceptados o diferidos, notificación de incidentes graves y requerimientos de autoridades. Se agrupa lo del mismo tipo, sistema y día. Si falla una consulta, lo avisa |
 
 #### Quién actúa
@@ -88,6 +90,8 @@ El Responsable del sistema es la persona designada en la ficha; si no hay, cualq
 rol lo tiene una sola persona, se muestra su nombre. Si nadie tiene el rol, actúa uno de respaldo
 (normalmente, Responsable del SGAI o Administrador). Preparar el plan no tiene respaldo, porque la acción
 solo admite sus dos roles: en ese caso se lee «Sin asignar».
+
+El reparto de ISO 42001 está en [Sistema de gestión](sistema-gestion.md#quién-actúa).
 
 #### Indicadores
 

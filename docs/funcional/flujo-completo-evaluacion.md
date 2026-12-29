@@ -558,7 +558,8 @@ flowchart TD
 > no retirados; §6.1.4, AISIA aprobada en todos; §7.2, alfabetización en IA válida de todos los miembros activos;
 > §9.3, revisión por la dirección celebrada en los últimos 12 meses) o por evidencias válidas de los tipos
 > obligatorios del catálogo. Las editan el Administrador, el Responsable del SGAI y el Analista de cumplimiento.
-> Abrir la vista no crea registros: una cláusula sin guardar se muestra como Pendiente.
+> Abrir la vista no crea registros: una cláusula sin guardar se muestra como Pendiente. Desde el rediseño, fase 6, la
+> vista es un recorrido de seis pasos y añade §5.2 y §5.3; ver [Sistema de gestión](sistema-gestion.md).
 
 ---
 

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { SGAI_CLAUSES, sgaiClauseSummary, sgaiDataProposal, type SgaiFacts } from '../lib/iso/management-system'
 
 const AHORA = '2026-10-28T10:00:00Z'
-const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null }
+const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, sgaiManagers: [] }
 
 test('§8.2 y §6.1.4 con todos los sistemas del alcance aprobados', () => {
   assert.match(sgaiDataProposal('ISO42001-8.2', base, AHORA)!.reason, /3 sistemas del alcance/)
@@ -22,6 +22,13 @@ test('§9.3 con una revisión por la dirección en los últimos 12 meses', () =>
   assert.equal(sgaiDataProposal('ISO42001-9.3', base, AHORA), null)
   assert.notEqual(sgaiDataProposal('ISO42001-9.3', { ...base, lastManagementReviewAt: '2026-01-15T10:00:00Z' }, AHORA), null)
   assert.equal(sgaiDataProposal('ISO42001-9.3', { ...base, lastManagementReviewAt: '2025-09-01T10:00:00Z' }, AHORA), null)
+})
+
+test('§5.2 con el control A.2.2 implantado y §5.3 con un Responsable del SGAI', () => {
+  assert.equal(sgaiDataProposal('ISO42001-5.2', base, AHORA), null)
+  assert.equal(sgaiDataProposal('ISO42001-5.3', base, AHORA), null)
+  assert.match(sgaiDataProposal('ISO42001-5.2', { ...base, policyControlImplemented: true }, AHORA)!.reason, /A\.2\.2/)
+  assert.match(sgaiDataProposal('ISO42001-5.3', { ...base, sgaiManagers: ['Persona A'] }, AHORA)!.reason, /Persona A/)
 })
 
 test('las demás cláusulas no tienen propuesta por datos', () => {
