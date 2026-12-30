@@ -7,7 +7,7 @@ import { loadEvidenceCatalogTypes } from '@/lib/evidences/catalog-type-server'
 import { milestoneFooterHtml, type MilestoneCover } from '@/lib/milestones/milestone-html'
 import { BUCKET_DOCUMENTS, objectKey, putObject, s3Configured } from '@/lib/storage/objects'
 import { commitmentPoints } from '@/lib/iso/management-review'
-import { linkReviewMinutesToClause } from '@/lib/iso/management-review-server'
+import { linkEvidenceToClause } from '@/lib/iso/clause-evidence'
 import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
 
 import { sessionMinutesHtml } from './committee-session-html'
@@ -149,7 +149,7 @@ export async function generateSessionMinutesEvidence(params: {
     // trataron sus puntos, §5.1 y §7.1 (C-08).
     if (revision) {
       for (const code of ['ISO42001-9.3', ...commitmentPoints(agenda, decisions).treated.map((p) => p.clause)] as const) {
-        await linkReviewMinutesToClause(admin, s.organization_id, evidencia.id, code)
+        await linkEvidenceToClause(admin, s.organization_id, evidencia.id, code)
       }
     }
     return { evidenceId: evidencia.id }

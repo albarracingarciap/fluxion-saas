@@ -9,8 +9,8 @@ import { ISO_42001_CONTROLS } from '@/lib/templates/iso42001-catalog'
 import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history'
 import { hasAnyRole, type RoleHolder } from '@/lib/auth/roles'
 import { syncAisiaSoaControls } from '@/lib/aisia/soa-sync'
-import { loadSoaProposalFacts } from '@/lib/soa/proposal-facts'
-import { soaControlProposal } from '@/lib/soa/proposals'
+import { loadSoaProposals } from '@/lib/soa/proposal-facts'
+import { syncPolicySoaEvidence } from '@/lib/documents/org-policy'
 import { SOA_EDIT_ROLES, SOA_REOPEN_ROLES, soaEditBlock } from '@/lib/soa/permissions'
 import { composeDocument } from '@/lib/documents/compose'
 import { cancelLiveApprovalRequest, hasApprovalPolicy, openApprovalRequest } from '@/lib/approvals/open'
@@ -223,29 +223,37 @@ export async function acceptSoAProposal(input: { id: string }) {
 
   const sinPropuesta = { error: 'La propuesta ya no está vigente: revisa el control y cámbialo a mano si procede.' }
   const linkedSystemIds = ((control.organization_soa_system_links ?? []) as Array<{ ai_system_id: string }>).map((l) => l.ai_system_id)
-  if (linkedSystemIds.length === 0) return sinPropuesta
 
-  const [{ data: systems }, { templatesByCode, facts }] = await Promise.all([
-    adminClient.from('ai_systems').select('id, name').eq('organization_id', organizationId).in('id', linkedSystemIds),
-    loadSoaProposalFacts(adminClient, organizationId),
-  ])
-  const proposal = soaControlProposal(
-    { code: control.control_code, isApplicable: control.is_applicable, status: control.status, linkedSystemIds },
-    templatesByCode,
-    facts,
+  const { data: systems } = linkedSystemIds.length
+    ? await adminClient.from('ai_systems').select('id, name').eq('organization_id', organizationId).in('id', linkedSystemIds)
+    : { data: [] }
+  const proposal = (await loadSoaProposals(
+    adminClient,
+    organizationId,
+    [{ code: control.control_code, isApplicable: control.is_applicable, status: control.status, linkedSystemIds }],
     Object.fromEntries(((systems ?? []) as Array<{ id: string; name: string }>).map((s) => [s.id, s.name])),
-  )
+  ))[control.control_code]
   if (!proposal) return sinPropuesta
 
   const notes = [control.notes?.trim(), `Propuesta aceptada: ${proposal.reason}`].filter(Boolean).join('\n')
+
+  // La evidencia de la propuesta se anota si el control no tiene ya otra válida (C-05).
+  let evidenceId = control.validation_evidence_id as string | null
+  if (proposal.evidenceId) {
+    const { data: previa } = evidenceId
+      ? await adminClient.from('system_evidences').select('status').eq('id', evidenceId).eq('organization_id', organizationId).maybeSingle()
+      : { data: null }
+    if (previa?.status !== 'valid') evidenceId = proposal.evidenceId
+  }
+
   const { error } = await adminClient
     .from('organization_soa_controls')
-    .update({ status: 'implemented', notes })
+    .update({ status: 'implemented', notes, validation_evidence_id: evidenceId })
     .eq('id', control.id)
     .eq('organization_id', organizationId)
   if (error) return { error: error.message }
 
-  await insertAiSystemHistoryEvents(fluxion, linkedSystemIds.map((systemId) => ({
+  if (linkedSystemIds.length > 0) await insertAiSystemHistoryEvents(fluxion, linkedSystemIds.map((systemId) => ({
     ai_system_id: systemId,
     organization_id: organizationId,
     event_type: 'soa_control_updated',
@@ -264,7 +272,7 @@ export async function acceptSoAProposal(input: { id: string }) {
     justification: control.justification,
     status: 'implemented',
     notes,
-    validation_evidence_id: control.validation_evidence_id,
+    validation_evidence_id: evidenceId,
     linked_system_ids: linkedSystemIds,
   })
   if (logError) console.error('Error recording SoA control log:', logError)
@@ -452,6 +460,7 @@ export async function transitionSoAStatus(
   if (newStatus === 'draft') {
     await cancelLiveApprovalRequest('soa', membership.organization_id, 'Devuelta a borrador.')
     await syncAisiaSoaControls(adminClient, membership.organization_id)
+    await syncPolicySoaEvidence(adminClient, membership.organization_id)
   }
 
   revalidatePath('/plantillas/soa-iso42001')

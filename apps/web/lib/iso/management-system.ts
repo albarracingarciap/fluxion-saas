@@ -11,6 +11,8 @@
  * Módulo puro.
  */
 
+import { isPolicyCurrent, type PolicyFact } from '../soa/proposals'
+
 /** Cláusulas en el orden de la norma. */
 export const SGAI_CLAUSES = [
   'ISO42001-4.1', 'ISO42001-4.2', 'ISO42001-4.3', 'ISO42001-4.4',
@@ -151,6 +153,8 @@ export type SgaiFacts = {
   lastManagementReviewAt: string | null
   /** El control A.2.2 (Política de IA) está implantado en la Declaración. */
   policyControlImplemented: boolean
+  /** Política de IA vigente con su PDF como evidencia (C-05); null si no la hay. */
+  policy: PolicyFact | null
   /** Miembros activos con el rol Responsable del SGAI. */
   sgaiManagers: string[]
   /** El alcance está descrito en la Declaración. */
@@ -189,6 +193,10 @@ export function sgaiDataProposal(code: string, f: SgaiFacts, nowIso: string): Sg
     case 'ISO42001-8.4':
       return propone(enTodos(f.aisiaCurrent), `AISIA aprobada hace menos de ${AISIA_VALID_MONTHS} meses en ${alcance}.`)
     case 'ISO42001-5.2':
+      // La propuesta recuerda lo que la política aprobada no acredita (C-05).
+      if (isPolicyCurrent(f.policy, nowIso.slice(0, 10))) {
+        return { status: 'resolved', reason: `Política de IA, versión ${f.policy.version}, aprobada el ${new Date(f.policy.approvedAt).toLocaleDateString('es-ES')}. Falta acreditar su comunicación dentro de la organización y a las partes interesadas.` }
+      }
       return f.policyControlImplemented
         ? { status: 'resolved', reason: 'El control A.2.2 (Política de IA) está implantado en la Declaración de Aplicabilidad.' }
         : null

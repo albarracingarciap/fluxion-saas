@@ -114,6 +114,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
+| C-05 · Política de IA: evidencia y propuestas al aprobar (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | **Sí** · `20261230120000_evidencias_sustituidas.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -147,6 +148,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | Aplicada el 2026-12-30 |
+| `supabase/migrations/20261230120000_evidencias_sustituidas.sql` | C-05 | Estado `superseded` de las evidencias y de su historial. Un usuario no lo pone ni lo modifica. No cambia datos | **Antes** de desplegar la web |
 
 ---
 
@@ -3536,3 +3538,32 @@ retirar la evidencia de la versión sustituida.
 local con las 107 anteriores: reglas de acceso, versiones, política por defecto y expediente de sistema sin cambios. Recorrido en
 navegador con datos simulados, como Administrador y como Lector. El responsable comprobó en producción el
 2026-12-30 la lista, la aprobación completa por un Directivo y el PDF en Evidencias.
+
+## C-05 · Política de IA: evidencia y propuestas al aprobar
+
+**Fecha:** 2026-12-30 · **Migración:** sí, `20261230120000_evidencias_sustituidas.sql` (antes de desplegar) · **Origen:** plan ISO 42001 y RIA (§5.2 y A.2.2 a A.2.4).
+
+**Problema.** Aprobar la política no acreditaba nada: había que generar el PDF, vincularlo a §5.2 y marcar los controles a mano.
+El PDF de una versión anterior seguía contando como evidencia válida.
+
+**Cambios.**
+- **PDF automático:** al aprobar, se genera como evidencia válida de la organización y se vincula a §5.2. Caduca en la próxima
+  revisión de la política y avisa a quien la envió. Si falla, la aprobación vale igual y se muestra un aviso.
+- **§5.2:** propone «Resuelta» con la versión y la fecha, y recuerda que falta acreditar la comunicación (C-10).
+- **Declaración:** A.2.2 y A.2.3 proponen «Implantado»; A.2.4, desde la segunda versión aprobada. Al aceptar, el PDF queda como
+  evidencia del control.
+- **Evidencias sustituidas:** estado nuevo para el PDF de una versión anterior. Se conserva, no se modifica y no cuenta como
+  vigente ni como caducado.
+- **Evidencia de un control:** el selector ofrece también las evidencias de la organización.
+
+**Error corregido.** En Aprobaciones, los avisos posteriores a la decisión no se veían: la tarjeta desaparecía con ellos. Ahora
+se muestran encima de la lista.
+
+**Efecto en los clientes.** Nada cambia solo en las políticas ya aprobadas: **Generar PDF** en la versión vigente aplica los
+mismos pasos. Los expedientes de los sistemas no cambian.
+
+**Fuera de alcance.** El borrador asistido por IA, y la difusión con acuse de lectura (C-10).
+
+**Verificación.** 350 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
+local con las anteriores. Recorrido en navegador con datos simulados: aprobación, propuestas y su aceptación, segunda y tercera
+versión, fallo del PDF, Declaración aprobada y expediente de sistema.

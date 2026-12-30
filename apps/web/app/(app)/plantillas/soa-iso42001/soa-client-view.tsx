@@ -16,7 +16,7 @@ type Props = {
   controls: SoAControlRecord[]
   aiSystems: { id: string; name: string; internal_id: string; tags: string[] | null }[]
   inScopeSystems: { id: string; name: string }[]
-  evidences: { id: string; title: string; ai_system_id: string }[]
+  evidences: { id: string; title: string; status: string | null; ai_system_id: string | null }[]
   members: OrgMember[]
   aisiaStatusMap: Record<string, string>
   /** Por qué no se puede editar (rol o estado); null si se puede. */
@@ -696,7 +696,7 @@ function SoAEditSlideOver({
 }: {
   control: SoAControlRecord
   inScopeSystems: { id: string; name: string }[]
-  evidences: { id: string; title: string; ai_system_id: string }[]
+  evidences: { id: string; title: string; status: string | null; ai_system_id: string | null }[]
   members: OrgMember[]
   aisiaStatusMap: Record<string, string>
   readOnlyReason: string | null
@@ -808,7 +808,7 @@ function SoAEditSlideOver({
             </div>
           )}
 
-          {/* ── Propuesta desde los planes de tratamiento (B17e2) ── */}
+          {/* ── Propuesta desde los planes de tratamiento (B17e2) o la Política de IA (C-05) ── */}
           {control.isApplicable && control.proposal && (
             <div className="p-4 rounded-[10px] bg-grdim border border-grb flex flex-col gap-3">
               <div>
@@ -938,9 +938,11 @@ function SoAEditSlideOver({
               >
                 <option value="">Selecciona una evidencia (opcional)</option>
                 {evidences
-                  .filter((ev) => inScopeSystemIds.includes(ev.ai_system_id))
+                  // Las de la organización valen para cualquier control; las sustituidas solo se ven si son la elegida.
+                  .filter((ev) => ev.id === validationEvidenceId
+                    || (ev.status !== 'superseded' && (!ev.ai_system_id || inScopeSystemIds.includes(ev.ai_system_id))))
                   .map((ev) => (
-                    <option key={ev.id} value={ev.id}>{ev.title}</option>
+                    <option key={ev.id} value={ev.id}>{ev.title}{ev.status === 'superseded' ? ' (sustituida)' : ''}</option>
                   ))}
               </select>
             </div>

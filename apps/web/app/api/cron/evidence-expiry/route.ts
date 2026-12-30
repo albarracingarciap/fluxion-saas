@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     .select('id, organization_id, title, expires_at, status, owner_user_id')
     .not('expires_at', 'is', null)
     .lte('expires_at', in30Str)    // caduca en ≤ 30 días
-    .neq('status', 'expired')      // no marcar las ya marcadas como caducadas
+    .not('status', 'in', '(expired,superseded)')  // ni las ya caducadas ni las sustituidas (C-05)
 
   if (error) {
     console.error('[cron/evidence-expiry] fetch error:', error)

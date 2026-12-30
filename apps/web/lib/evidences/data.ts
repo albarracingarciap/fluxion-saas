@@ -17,7 +17,7 @@ type EvidenceRow = {
   description: string | null
   evidence_type: string
   evidence_type_id: string | null
-  status: 'draft' | 'valid' | 'expired' | 'pending_review' | 'rejected'
+  status: 'draft' | 'valid' | 'expired' | 'pending_review' | 'rejected' | 'superseded'
   storage_path: string | null
   external_url: string | null
   version: string | null
@@ -338,7 +338,9 @@ export async function buildEvidencesData(organizationId: string): Promise<Eviden
 
   const records: OrganizationEvidenceRecord[] = evidences
     .map((evidence): OrganizationEvidenceRecord | null => {
-      const daysUntilExpiry = getDaysUntil(evidence.expires_at, now)
+      // Una sustituida no caduca ni hay que vincularla: solo se conserva (C-05).
+      const sustituida = evidence.status === 'superseded'
+      const daysUntilExpiry = sustituida ? null : getDaysUntil(evidence.expires_at, now)
       const linkedObligationsCount = obligationCounts.get(evidence.id) ?? 0
       const isOrgScope = evidence.scope === 'organization' || !evidence.ai_system_id
 
@@ -374,7 +376,7 @@ export async function buildEvidencesData(organizationId: string): Promise<Eviden
           tags: evidence.tags ?? [],
           days_until_expiry: daysUntilExpiry,
           linked_obligations_count: linkedObligationsCount,
-          is_orphan: linkedObligationsCount === 0,
+          is_orphan: !sustituida && linkedObligationsCount === 0,
           origin,
           origin_label: getOriginLabel(origin),
           snapshot_id: null,
@@ -432,7 +434,7 @@ export async function buildEvidencesData(organizationId: string): Promise<Eviden
         tags: evidence.tags ?? [],
         days_until_expiry: daysUntilExpiry,
         linked_obligations_count: linkedObligationsCount,
-        is_orphan: linkedObligationsCount === 0,
+        is_orphan: !sustituida && linkedObligationsCount === 0,
         origin,
         origin_label: getOriginLabel(origin),
         snapshot_id: snapshot?.id ?? null,
@@ -462,8 +464,10 @@ export async function buildEvidencesData(organizationId: string): Promise<Eviden
     expired: 0,
     pending_review: 0,
     rejected: 0,
+    superseded: 0,
   }
 
+  const vigentes = records.filter((record) => record.status !== 'superseded')
   const typeCounts = new Map<string, number>()
 
   for (const record of records) {
@@ -507,16 +511,16 @@ export async function buildEvidencesData(organizationId: string): Promise<Eviden
       ).length,
       rejected: records.filter((record) => record.status === 'rejected').length,
       unassigned: records.filter((record) => !record.owner_id).length,
-      without_expiry: records.filter((record) => !record.expires_at).length,
+      without_expiry: records.filter((record) => record.status !== 'superseded' && !record.expires_at).length,
       orphan: records.filter((record) => record.is_orphan).length,
       systems_affected: new Set(records.map((record) => record.system_id)).size,
       coverage_score:
-        records.length === 0
+        vigentes.length === 0
           ? 0
           : Math.round(
-              ((records.filter((record) => record.status === 'valid').length +
-                records.filter((record) => record.status === 'pending_review').length * 0.5) /
-                records.length) *
+              ((vigentes.filter((record) => record.status === 'valid').length +
+                vigentes.filter((record) => record.status === 'pending_review').length * 0.5) /
+                vigentes.length) *
                 100
             ),
       traceability_score:

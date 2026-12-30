@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { createFluxionClient, createAdminFluxionClient } from '@/lib/supabase/fluxion'
-import { MAX_EVIDENCE_FILE_BYTES, MAX_EVIDENCE_FILE_LABEL, statusAfterEdit } from '@/lib/evidences/review-rules'
+import { MAX_EVIDENCE_FILE_BYTES, MAX_EVIDENCE_FILE_LABEL, SUPERSEDED_EVIDENCE, statusAfterEdit } from '@/lib/evidences/review-rules'
 import { cancelLiveApprovalRequest } from '@/lib/approvals/open'
 import {
   BUCKET_EVIDENCES,
@@ -110,6 +110,7 @@ export async function confirmEvidenceUpload(input: {
 }): Promise<{ path: string; error?: never } | { path?: never; error: string }> {
   const { error, evidence } = await authorizeEvidence(input.evidenceId)
   if (error || !evidence) return { error: error ?? 'Evidencia no encontrada' }
+  if (evidence.status === 'superseded') return { error: SUPERSEDED_EVIDENCE }
 
   // Que la clave confirmada sea la que corresponde a esta evidencia, y no otra
   // que el cliente haya podido inventar entre el paso 1 y el paso 2.

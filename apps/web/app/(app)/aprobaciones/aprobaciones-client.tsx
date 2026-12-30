@@ -78,7 +78,13 @@ function Historico({ requestId }: { requestId: string }) {
 
 // ── Tarjeta ─────────────────────────────────────────────────────────────────
 
-function Tarjeta({ row, decidible, cancelable }: { row: ApprovalRequestRow; decidible: boolean; cancelable: boolean }) {
+function Tarjeta({ row, decidible, cancelable, onAviso }: {
+  row: ApprovalRequestRow
+  decidible: boolean
+  cancelable: boolean
+  /** Lo muestra la pantalla: al decidir, la tarjeta sale de la lista (C-05). */
+  onAviso: (aviso: string | null) => void
+}) {
   const router = useRouter()
   const [abierto, setAbierto] = useState(false)
   const [motivo, setMotivo] = useState('')
@@ -100,12 +106,13 @@ function Tarjeta({ row, decidible, cancelable }: { row: ApprovalRequestRow; deci
       return
     }
     setError(null)
+    onAviso(null)
     startTransition(async () => {
       const r = await decideApproval({ requestId: row.id, decision, reason: motivo || undefined })
       if ('error' in r) { setError(r.error); return }
       // El voto ya esta registrado aunque algo posterior falle —el acta, el
       // cambio de estado del objeto—. Se enseña el aviso sin deshacer nada.
-      if (r.aviso) setError(r.aviso)
+      if (r.aviso) onAviso(r.aviso)
       setPidiendoMotivo(false)
       setDictando(false)
       setMotivo('')
@@ -119,7 +126,7 @@ function Tarjeta({ row, decidible, cancelable }: { row: ApprovalRequestRow; deci
     startTransition(async () => {
       const r = await cancelApproval(row.id, razon)
       if (r.error) { setError(r.error); return }
-      if (r.aviso) setError(r.aviso)
+      if (r.aviso) onAviso(r.aviso)
       router.refresh()
     })
   }
@@ -370,6 +377,7 @@ export function AprobacionesClient({ pendientes, historico, mias, puedeCancelarT
   puedeCancelarTodas: boolean
 }) {
   const [pestana, setPestana] = useState<Pestana>('decidir')
+  const [aviso, setAviso] = useState<string | null>(null)
 
   const filas = pestana === 'decidir' ? pendientes : pestana === 'mias' ? mias : historico
 
@@ -395,6 +403,15 @@ export function AprobacionesClient({ pendientes, historico, mias, puedeCancelarT
           </button>
         ))}
       </div>
+
+      {aviso && (
+        <div role="alert" className="flex items-start gap-3 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3">
+          <p className="flex-1 font-sora text-[12.5px] text-amber-800">{aviso}</p>
+          <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar el aviso" className="shrink-0 text-amber-800">
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {pestana === 'delegaciones' ? (
         <DelegacionesPestana />
@@ -424,6 +441,7 @@ export function AprobacionesClient({ pendientes, historico, mias, puedeCancelarT
           <Tarjeta
             key={row.id}
             row={row}
+            onAviso={setAviso}
             decidible={pestana === 'decidir'}
             cancelable={row.status === 'pending' && (pestana === 'mias' || puedeCancelarTodas)}
           />

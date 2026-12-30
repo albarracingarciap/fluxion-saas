@@ -2,7 +2,7 @@ import 'server-only'
 
 import { hasAnyRole } from '@/lib/auth/roles'
 import { hasValidLiteracy } from '@/lib/governance/oversight'
-import { sgaiClauseSummary, type SgaiClause } from '@/lib/iso/management-system'
+import { sgaiClauseSummary } from '@/lib/iso/management-system'
 import { loadTrainings } from '@/lib/governance/oversight-server'
 import { normalizeDecisions } from '@/lib/governance/committee-sessions'
 import { createAdminFluxionClient } from '@/lib/supabase/fluxion'
@@ -188,25 +188,4 @@ export async function syncManagementReviewTasks(nowIso = new Date().toISOString(
     else created++
   }
   return { created, completed }
-}
-
-/**
- * Vincula el acta de una revisión por la dirección a una cláusula del sistema
- * de gestión, creando su fila si aún no existe. No cambia su estado.
- */
-export async function linkReviewMinutesToClause(admin: FluxionClient, organizationId: string, evidenceId: string, code: SgaiClause): Promise<void> {
-  const { data: fila } = await admin
-    .from('organization_obligations')
-    .upsert({ organization_id: organizationId, obligation_code: code }, { onConflict: 'organization_id,obligation_code', ignoreDuplicates: true })
-    .select('id')
-    .maybeSingle()
-  let id = fila?.id as string | undefined
-  if (!id) {
-    const { data } = await admin.from('organization_obligations').select('id')
-      .eq('organization_id', organizationId).eq('obligation_code', code).maybeSingle()
-    id = data?.id
-  }
-  if (!id) return
-  await admin.from('organization_obligation_evidences')
-    .upsert({ obligation_id: id, evidence_id: evidenceId, organization_id: organizationId }, { onConflict: 'obligation_id,evidence_id', ignoreDuplicates: true })
 }

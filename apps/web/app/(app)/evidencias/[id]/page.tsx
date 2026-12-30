@@ -27,6 +27,7 @@ const STATUS_META: Record<string, { label: string; pill: string }> = {
   valid:          { label: 'Válida',         pill: 'bg-grdim text-gr border-grb' },
   expired:        { label: 'Caducada',       pill: 'bg-red-dim text-re border-reb' },
   rejected:       { label: 'Rechazada',      pill: 'bg-red-dim text-re border-reb' },
+  superseded:     { label: 'Sustituida',     pill: 'bg-ltbg text-lttm border-ltb' },
 }
 
 const OBLIGATION_STATUS: Record<string, { label: string; color: string }> = {
@@ -186,7 +187,7 @@ export default async function EvidenceDetailPage({
               evidence={ev}
               inApprovalCircuit={enCircuito}
             />
-            <DeleteAction evidence={ev} />
+            {ev.status !== 'superseded' && <DeleteAction evidence={ev} />}
           </div>
         </div>
 
@@ -199,7 +200,7 @@ export default async function EvidenceDetailPage({
           <MetaCell
             label="Caducidad"
             value={formatDate(ev.expires_at)}
-            accent={ev.expires_at && new Date(ev.expires_at) < new Date() ? 'red' : undefined}
+            accent={ev.status !== 'superseded' && ev.expires_at && new Date(ev.expires_at) < new Date() ? 'red' : undefined}
           />
           <MetaCell label="Revisada" value={formatDate(ev.reviewed_at)} />
           <MetaCell label="Creada" value={formatDate(ev.created_at)} />

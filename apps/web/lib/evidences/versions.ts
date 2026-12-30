@@ -9,7 +9,7 @@ export type EvidenceVersionRecord = {
   changed_by: string | null;
   changed_by_name: string | null;
   changed_at: string;
-  change_type: 'edit' | 'review_requested' | 'approved' | 'rejected' | 'reopened' | 'created' | 'expired';
+  change_type: 'edit' | 'review_requested' | 'approved' | 'rejected' | 'reopened' | 'created' | 'expired' | 'superseded';
   title: string;
   description: string | null;
   evidence_type: string;
@@ -38,6 +38,7 @@ const CHANGE_TYPE_LABELS: Record<EvidenceVersionRecord['change_type'], string> =
   rejected: 'Rechazada',
   reopened: 'Reabierta',
   expired: 'Caducada',
+  superseded: 'Sustituida',
 };
 
 export function getChangeTypeLabel(type: EvidenceVersionRecord['change_type']): string {

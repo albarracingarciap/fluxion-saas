@@ -24,6 +24,7 @@ fuente:
   - apps/web/app/api/cron/evidence-expiry/route.ts
   - supabase/migrations/00000000000001_schema.sql
   - supabase/migrations/20261021120000_evidencias_biblioteca_unica.sql
+  - supabase/migrations/20261230120000_evidencias_sustituidas.sql
 ---
 
 # Biblioteca de evidencias
@@ -81,7 +82,7 @@ Las del almacén anterior se copiaron con el mismo identificador.
 | Bloque | Contenido |
 |---|---|
 | Alertas de caducidad | «N evidencia(s) con alerta de caducidad · N urgente(s)», con las cinco primeras alertas |
-| Indicadores | **Evidencias totales** (sistemas afectados) · **Pendientes revisión** (borradores y en revisión) · **Caducadas** (y dentro de 30 días) · **Cobertura documental** (válidas + mitad de las pendientes, sobre el total; y % de trazabilidad) |
+| Indicadores | **Evidencias totales** (sistemas afectados) · **Pendientes revisión** (borradores y en revisión) · **Caducadas** (y dentro de 30 días) · **Cobertura documental** (válidas + mitad de las pendientes, sobre el total sin las sustituidas; y % de trazabilidad) |
 | **Requieren atención** | Cola de revisión, caducidades, trazabilidad débil, gobierno operativo |
 | **Origen y trazabilidad** | Distribución por origen; evidencias reutilizadas (2 obligaciones o más), con instantánea y huérfanas (sin obligación) |
 | **Biblioteca global** | La lista con sus filtros |
@@ -94,7 +95,7 @@ Las del almacén anterior se copiaron con el mismo identificador.
 | Filtro | Valores |
 |---|---|
 | **Sistema** | Todos o uno de los seis primeros |
-| **Estado** | Todos · Pendiente revisión · Borrador · Válida · Caducada |
+| **Estado** | Todos · Pendiente revisión · Borrador · Válida · Caducada · Sustituida |
 | **Tipo** | Todos o uno de los seis primeros |
 | **Atención** | Todas · Caducadas · Sin responsable · Huérfanas · Vence pronto (30 días o menos) |
 | **Tags** | Una etiqueta, en el navegador |
@@ -108,13 +109,13 @@ Las del almacén anterior se copiaron con el mismo identificador.
 
 | Campo | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|
-| Estado | Borrador · Pend. revisión · Válida · Caducada · Rechazada ([estado de la evidencia](../glosario.md#estado-de-la-evidencia)) | `system_evidences.status` |
+| Estado | Borrador · Pend. revisión · Válida · Caducada · Rechazada · Sustituida ([estado de la evidencia](../glosario.md#estado-de-la-evidencia)) | `system_evidences.status` |
 | Ámbito | Código del sistema u «ORG» | `scope`, `ai_system_id` |
 | Origen | Carga manual, Dossier técnico, Instantánea u otro, deducido del tipo o del enlace | `evidence_type`, `external_url` |
 | Título | Enlace al [Detalle de evidencia](evidencia-detalle.md) | `title` |
 | Sistema · tipo · responsable | — | `evidence_type`, `owner_user_id` |
 | Etiquetas | — | `tags` |
-| Caducidad | Caducada · Sin caducidad · Caduca hoy · Caduca en N días | `expires_at` |
+| Caducidad | Caducada · Sin caducidad · Caduca hoy · Caduca en N días · Ya no está vigente (sustituida) | `expires_at` |
 | **Responsable** · **Obligaciones vinculadas** · **Emitida** · **Trazabilidad** | Trazabilidad: Huérfana o número de obligaciones | `owner_user_id`, `system_obligation_evidences`, `issued_at` |
 
 ### Nueva evidencia organizacional / Editar evidencia
@@ -168,7 +169,7 @@ borrador y el formulario lo indica, para adjuntarlo al editarla.
 **Versiones.** Las guarda la base de datos en cada cambio de contenido o de estado, venga de donde venga
 (también el envío en bloque, la decisión en Aprobaciones y la caducidad diaria): `trg_evidence_versions` escribe en
 `system_evidence_versions` el estado anterior al cambio, con el tipo de cambio (Creada, Editada, Enviada a
-revisión, Aprobada, Rechazada, Reabierta o Caducada) y el perfil de quien lo hizo. Las evidencias anteriores
+revisión, Aprobada, Rechazada, Reabierta, Caducada o Sustituida) y el perfil de quien lo hizo. Las evidencias anteriores
 a esta versión no tienen historial previo.
 
 **Errores.** Si la base de datos rechaza o no aplica un cambio (permisos, transición no permitida), la fila
@@ -180,6 +181,8 @@ Cada día a las 07:00 una tarea programada:
 - crea alertas para las evidencias que caducan en 30 días, en 7 días o ya han caducado;
 - pasa a «Caducada» las válidas vencidas;
 - retira las alertas de las evidencias cuya caducidad se ha ampliado.
+
+Las sustituidas no caducan ni generan alertas.
 
 Una alerta descartada no vuelve a aparecer.
 
@@ -194,6 +197,7 @@ Una alerta descartada no vuelve a aparecer.
 | Transición no permitida | «Esta acción no se puede aplicar a una evidencia en estado «…».» |
 | Enviar a revisión sin política de aprobación activa | «No hay ninguna política de aprobación activa para las evidencias. Configúrala en Administración › Flujos de aprobación.» |
 | Aprobar o rechazar fuera de Aprobaciones (base de datos) | «La evidencia se aprueba o rechaza en Aprobaciones.» |
+| Editar, eliminar o cambiar el fichero de una sustituida | «La evidencia está sustituida por una versión más reciente: se conserva para consulta y no se modifica.» |
 | Cambio sin permiso | «No tienes permisos para modificar esta evidencia.» / «No tienes permisos para eliminar esta evidencia.» |
 | Fichero de más de 20 MB | «El fichero supera el máximo de 20 MB.» |
 | Almacenamiento no configurado | «El almacenamiento de ficheros no está configurado en este entorno.» |
@@ -213,7 +217,13 @@ stateDiagram-v2
   Válida --> Borrador: cambiar el contenido
   Caducada --> Borrador: cambiar el contenido
   Pendiente_de_revisión --> Borrador: cambiar el contenido
+  Válida --> Sustituida: PDF más reciente del documento
+  Caducada --> Sustituida: PDF más reciente del documento
 ```
+
+**Sustituida** (C-05) es el PDF de un [documento de la organización](sistema-gestion.md#documentos-de-la-organización) que ya no
+es el vigente. La pone la aplicación, no una persona; se conserva para consulta y no se edita, no se elimina ni cambia de
+estado. No cuenta como caducada, pendiente ni huérfana.
 
 Fuera de estas transiciones, la base de datos rechaza el cambio de estado. Las evidencias «Válidas» que nadie
 revisó antes de esta regla llevan la etiqueta `sin-revision`; las del expediente generado (etiqueta

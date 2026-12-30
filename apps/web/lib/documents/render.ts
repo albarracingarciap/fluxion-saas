@@ -8,7 +8,9 @@ import { createFluxionClient, createAdminFluxionClient } from '@/lib/supabase/fl
 import { BUCKET_DOCUMENTS, objectKey, putObject, s3Configured } from '@/lib/storage/objects'
 import { composeDocument } from './compose'
 import { buildDocumentHtml, buildFooterHtml } from './render-html'
-import { templateMeta } from './templates'
+import { reviewDueOn } from './org-documents'
+import { registerOrgDocumentEvidence } from './org-policy'
+import { isOrgTemplateKey, templateMeta } from './templates'
 
 /**
  * Generación del entregable.
@@ -24,8 +26,8 @@ import { templateMeta } from './templates'
 const RENDER_TIMEOUT_MS = 60_000
 
 export type RenderResult =
-  | { renderId: string; gaps: number; error?: never }
-  | { renderId?: never; gaps?: never; error: string }
+  | { renderId: string; gaps: number; evidenceId: string | null; error?: never }
+  | { renderId?: never; gaps?: never; evidenceId?: never; error: string }
 
 /** HTML autocontenido → PDF con el renderizador. También lo usan los hitos (B19). */
 export async function renderPdf(html: string, footerHtml: string): Promise<Buffer> {
@@ -65,6 +67,8 @@ export async function generateRender(input: {
   /** auth.users.id de quien genera: responsable de la evidencia que se crea. */
   userId: string | null
   profileName: string
+  /** Responsable de la evidencia si no es quien genera (C-05: quien envió la política a aprobación). */
+  ownerUserId?: string | null
 }): Promise<RenderResult> {
   if (!s3Configured()) {
     return { error: 'El almacenamiento de documentos no está configurado.' }
@@ -177,8 +181,13 @@ export async function generateRender(input: {
   // borrador no prueba nada hasta que alguien lo revise (B09, E16). Quien la
   // genera queda como responsable, así que no puede aprobarla él (B10).
   const aprobado = composed.document.status === 'approved'
+  // En los documentos de la organización la revisión se cuenta desde la aprobación, no desde el PDF (C-05).
+  const deOrganizacion = !doc.ai_system_id && isOrgTemplateKey(doc.template_key)
+  const caduca = deOrganizacion && aprobado && composed.document.approved_at
+    ? reviewDueOn(composed.document.approved_at, validity)
+    : expires.toISOString().slice(0, 10)
 
-  const { data: evidence } = await admin
+  const { data: evidence, error: evidenceErr } = await admin
     .from('system_evidences')
     .insert({
       organization_id: doc.organization_id,
@@ -194,15 +203,17 @@ export async function generateRender(input: {
       checksum_sha256: stored.checksum,
       mime_type: 'application/pdf',
       file_size_bytes: stored.size,
-      owner_user_id: input.userId,
+      owner_user_id: input.ownerUserId ?? input.userId,
       issued_at: stamp,
-      expires_at: expires.toISOString().slice(0, 10),
+      expires_at: caduca,
       tags: [meta.slug, 'generado'],
       // Tipo del catálogo según la plantilla (B17e1).
       evidence_type_id: await resolveEvidenceCatalogTypeId({ chosenId: undefined, freeType: 'regulatory_document', tags: [meta.slug] }),
     })
     .select('id')
     .single()
+
+  if (evidenceErr) console.error('generateRender · evidencia:', evidenceErr)
 
   // Sin aprobar, la evidencia se revisa en Flujos de aprobación (B11g).
   if (evidence && !aprobado && input.userId) {
@@ -238,5 +249,10 @@ export async function generateRender(input: {
     return { error: 'El PDF se guardó pero no se pudo registrar el render.' }
   }
 
-  return { renderId: render.id, gaps: composed.gaps.length }
+  // C-05: el PDF de la versión vigente acredita su cláusula y sustituye a los anteriores.
+  if (deOrganizacion && aprobado && evidence) {
+    await registerOrgDocumentEvidence(admin, { id: doc.id, organization_id: doc.organization_id, template_key: doc.template_key, version: composed.document.version }, evidence.id)
+  }
+
+  return { renderId: render.id, gaps: composed.gaps.length, evidenceId: evidence?.id ?? null }
 }

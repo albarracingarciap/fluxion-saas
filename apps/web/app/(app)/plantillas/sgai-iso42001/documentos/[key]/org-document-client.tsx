@@ -196,7 +196,7 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
         renders={renders}
         onGenerate={canEdit && status !== 'superseded' ? () => run(() => generateOrgDocumentPdf(id), startRender) : undefined}
         rendering={rendering}
-        note="Cada generación produce un PDF inmutable con su huella y se registra como evidencia de la organización."
+        note="Al aprobarse una versión se genera su PDF, que queda como evidencia de su cláusula. También puedes generarlo aquí: cada PDF es inmutable, con su huella, y el último sustituye al anterior."
       />
 
       <section className="border border-ltb rounded-[12px] bg-ltcard p-5" aria-labelledby="versiones">

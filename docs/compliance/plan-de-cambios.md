@@ -415,7 +415,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-05 · Política de IA · M
 
-> **Adelantado en C-04:** plantilla, aprobación, pantalla y tipo `EVT-DOC-01` del PDF. Queda el efecto al aprobar (PDF, vínculo a §5.2 y propuesta de A.2.2 a A.2.4), el borrador asistido y retirar la evidencia de la versión sustituida.
+> **En curso desde el 2026-12-30**, con la migración `20261230120000` por aplicar. C-04 adelantó la plantilla, la aprobación, la pantalla y el tipo `EVT-DOC-01` del PDF. C-05 añade el PDF al aprobar, su vínculo a §5.2, las propuestas de A.2.2 a A.2.4 y el estado «Sustituida». El borrador asistido por IA queda fuera por decisión del responsable. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 - **Datos.** Plantilla `ai_policy` con vigencia de 12 meses: propósito, principios, compromisos, marco para los objetivos, relación con otras políticas (A.2.3) y revisión (A.2.4).
 - **Aprobación.** Política por defecto según DP-01: consulta al Comité de IA y aprobación del rol Directivo. Hay que actualizar `seed_default_approval_policies` partiendo de su última versión (`20261028160000`) y sembrar las organizaciones existentes como hizo esa migración.

@@ -3,7 +3,9 @@ import 'server-only'
 import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history'
 import { syncAisiaSoaControls } from '@/lib/aisia/soa-sync'
 import { excludeObligations } from '@/lib/gaps/obligation-exclusion'
-import { templateMeta } from '@/lib/documents/templates'
+import { supersedeOrgDocumentEvidence, syncPolicySoaEvidence } from '@/lib/documents/org-policy'
+import { generateRender } from '@/lib/documents/render'
+import { isOrgTemplateKey, templateMeta } from '@/lib/documents/templates'
 import { applyRiskEvaluationApproval } from '@/lib/fmea/lifecycle'
 import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
 import { getRoleLabel } from '@/lib/auth/role-labels'
@@ -101,6 +103,8 @@ async function aplicarADocumento(params: EfectoParams): Promise<{ aviso?: string
     }])
   }
 
+  if (aprobado && !d.ai_system_id && isOrgTemplateKey(d.template_key)) return evidenciaDeOrganizacion(admin, d, params)
+
   // La AISIA aprobada satisface A.5.2-A.5.5 de la Declaración (B15), como la del asistente.
   if (aprobado && d.template_key === 'aisia') {
     const sync = await syncAisiaSoaControls(admin, d.organization_id)
@@ -109,6 +113,45 @@ async function aplicarADocumento(params: EfectoParams): Promise<{ aviso?: string
     }
   }
   return {}
+}
+
+/**
+ * Documento de la organización aprobado (C-05): los PDF de las versiones
+ * anteriores dejan de estar vigentes y se genera el de esta, a nombre de quien
+ * la envió. Si el PDF falla, la aprobación vale igual y se genera a mano.
+ */
+async function evidenciaDeOrganizacion(
+  admin: ReturnType<typeof createNoCacheAdminClient>,
+  d: { id: string; organization_id: string; template_key: string; version: number | null },
+  params: EfectoParams,
+): Promise<{ aviso?: string }> {
+  const { label } = templateMeta(d.template_key)
+  const sinPdf = (motivo: string) => {
+    console.error('[approvals/effects] PDF de la organización:', motivo)
+    return { aviso: `${label} quedó aprobada, pero no se pudo completar su evidencia. Pulsa «Generar PDF» en ISO 42001 › Documentos.` }
+  }
+  try {
+    const { error } = await supersedeOrgDocumentEvidence(admin, d)
+    const [{ data: solicitud }, { data: actor }] = await Promise.all([
+      admin.from('approval_requests').select('requested_by').eq('id', params.requestId).maybeSingle(),
+      admin.from('profiles').select('full_name, display_name').eq('id', params.actorProfileId ?? '').maybeSingle(),
+    ])
+    const { data: autor } = solicitud?.requested_by
+      ? await admin.from('profiles').select('user_id').eq('id', solicitud.requested_by).maybeSingle()
+      : { data: null }
+    if (!params.actorProfileId) return sinPdf('sin perfil de quien aprueba')
+    const res = await generateRender({
+      documentId: d.id,
+      profileId: params.actorProfileId,
+      userId: params.actorUserId ?? null,
+      profileName: actor?.display_name || actor?.full_name || 'CompaaS IA',
+      ownerUserId: autor?.user_id ?? null,
+    })
+    if (res.error || error || !res.evidenceId) return sinPdf(res.error ?? error ?? 'el PDF no quedó como evidencia')
+    return {}
+  } catch (e) {
+    return sinPdf(e instanceof Error ? e.message : String(e))
+  }
 }
 
 // ── Declaración de Aplicabilidad (B11a) ──────────────────────────────────────
@@ -157,7 +200,10 @@ async function aplicarADeclaracion(params: EfectoParams): Promise<{ aviso?: stri
   if (logError) console.error('[approvals/effects] historial de la Declaración:', logError)
 
   // Al volver a borrador se aplican las AISIA aprobadas mientras estaba en revisión (B08).
-  if (!aprobada) await syncAisiaSoaControls(admin, orgId)
+  if (!aprobada) {
+    await syncAisiaSoaControls(admin, orgId)
+    await syncPolicySoaEvidence(admin, orgId)
+  }
   return {}
 }
 
@@ -340,6 +386,7 @@ export async function applyApprovalCancellation(params: {
         organization_id: params.objectId, actor_user_id: null, from_status: 'under_review', to_status: 'draft',
       })
       await syncAisiaSoaControls(admin, params.objectId)
+      await syncPolicySoaEvidence(admin, params.objectId)
       return {}
     }
     case 'evidence': {

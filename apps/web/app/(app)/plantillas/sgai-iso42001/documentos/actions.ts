@@ -293,6 +293,7 @@ export async function generateOrgDocumentPdf(documentId: string): Promise<Result
   })
   if (res.error || !res.renderId) return { error: res.error ?? 'No se pudo generar el PDF.' }
   refrescar(p.doc.key)
+  if (!res.evidenceId) return { error: 'El PDF se generó, pero no quedó registrado como evidencia. Vuelve a generarlo.' }
   return { ok: true }
 }
 

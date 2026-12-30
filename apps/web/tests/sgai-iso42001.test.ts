@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { byChapter, SGAI_CLAUSES, SGAI_CLAUSE_INFO, sgaiClauseSummary, sgaiTotalChanged, sgaiDataProposal, type SgaiFacts } from '../lib/iso/management-system'
 
 const AHORA = '2026-10-28T10:00:00Z'
-const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, sgaiManagers: [], scopeDescribed: false, soaApproved: false, planApproved: 0, planApplied: 0, aisiaCurrent: 0 }
+const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, policy: null, sgaiManagers: [], scopeDescribed: false, soaApproved: false, planApproved: 0, planApplied: 0, aisiaCurrent: 0 }
 
 test('§8.2 y §6.1.4 con todos los sistemas del alcance aprobados', () => {
   assert.match(sgaiDataProposal('ISO42001-8.2', base, AHORA)!.reason, /3 sistemas del alcance/)
@@ -29,6 +29,14 @@ test('§5.2 con el control A.2.2 implantado y §5.3 con un Responsable del SGAI'
   assert.equal(sgaiDataProposal('ISO42001-5.3', base, AHORA), null)
   assert.match(sgaiDataProposal('ISO42001-5.2', { ...base, policyControlImplemented: true }, AHORA)!.reason, /A\.2\.2/)
   assert.match(sgaiDataProposal('ISO42001-5.3', { ...base, sgaiManagers: ['Persona A'] }, AHORA)!.reason, /Persona A/)
+})
+
+test('§5.2 con la Política de IA vigente: cita versión y fecha, y recuerda la comunicación (C-05)', () => {
+  const policy = { version: 2, approvedAt: '2026-10-01T10:00:00Z', reviewDue: '2027-10-01', evidenceId: 'e1' }
+  const p = sgaiDataProposal('ISO42001-5.2', { ...base, policy }, AHORA)!
+  assert.match(p.reason, /versión 2, aprobada el 1\/10\/2026/)
+  assert.match(p.reason, /comunicación/)
+  assert.equal(sgaiDataProposal('ISO42001-5.2', { ...base, policy: { ...policy, reviewDue: '2026-10-27' } }, AHORA), null)
 })
 
 test('se siguen las 27 cláusulas de los capítulos 4 a 10, en orden y con enlaces internos', () => {

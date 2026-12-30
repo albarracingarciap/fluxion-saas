@@ -11,7 +11,7 @@ import {
 } from '@/lib/approvals/open';
 import {
   EVIDENCE_REVIEW_TRANSITIONS,
-  statusAfterEdit,
+  SUPERSEDED_EVIDENCE, statusAfterEdit,
   type EvidenceReviewAction,
 } from '@/lib/evidences/review-rules';
 import { createFluxionClient } from '@/lib/supabase/fluxion';
@@ -101,6 +101,7 @@ export async function updateSystemEvidence(input: UpdateSystemEvidenceInput) {
     .maybeSingle();
 
   if (!current) return { error: 'Evidencia no encontrada.' };
+  if (current.status === 'superseded') return { error: SUPERSEDED_EVIDENCE };
 
   const next = {
     title: input.title.trim(),
@@ -197,12 +198,13 @@ export async function deleteSystemEvidence(evidenceId: string, aiSystemId: strin
 
   const { data: evidence } = await fluxion
     .from('system_evidences')
-    .select('title')
+    .select('title, status')
     .eq('id', evidenceId)
     .eq('organization_id', profile.organization_id)
     .maybeSingle();
 
   if (!evidence) return { error: 'Evidencia no encontrada.' };
+  if (evidence.status === 'superseded') return { error: SUPERSEDED_EVIDENCE };
 
   const { data: deleted, error } = await fluxion
     .from('system_evidences')
@@ -308,6 +310,7 @@ const STATUS_LABELS: Record<string, string> = {
   valid: 'Válida',
   rejected: 'Rechazada',
   expired: 'Caducada',
+  superseded: 'Sustituida',
 };
 
 const REVIEW_EVENT_LABELS: Record<ReviewAction, { type: string; title: string }> = {

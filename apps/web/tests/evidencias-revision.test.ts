@@ -37,3 +37,8 @@ test('el historial muestra el cambio de fichero por su nombre', () => {
   )
   assert.deepEqual(diffs, [{ field: 'storage_path', label: 'Fichero', from: 'v1.pdf', to: 'v2.pdf' }])
 })
+
+test('una evidencia sustituida no vuelve a borrador ni entra en el ciclo de revisión (C-05)', () => {
+  assert.equal(statusAfterEdit('superseded', true), 'superseded')
+  for (const t of Object.values(EVIDENCE_REVIEW_TRANSITIONS)) assert.ok(!t.from.includes('superseded'))
+})

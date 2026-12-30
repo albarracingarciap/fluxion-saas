@@ -287,7 +287,7 @@ export async function buildDashboardData(organizationId: string) {
     evidencesPending: evidences.filter((row) => ['draft', 'pending_review'].includes(row.status)).length,
     evidencesExpired: evidences.filter((row) => row.status === 'expired').length,
     evidencesExpiringSoon: evidences.filter((row) => {
-      if (!row.expires_at || row.status === 'expired') return false;
+      if (!row.expires_at || row.status === 'expired' || row.status === 'superseded') return false;
       const diff = Math.ceil((new Date(row.expires_at).getTime() - Date.now()) / 86400000);
       return diff >= 0 && diff <= 30;
     }).length,

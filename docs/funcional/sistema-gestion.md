@@ -24,6 +24,9 @@ fuente:
   - apps/web/lib/documents/org-documents.ts
   - apps/web/lib/documents/lifecycle-server.ts
   - supabase/migrations/20261230110000_documentos_organizacion.sql
+  - apps/web/lib/documents/org-policy.ts
+  - apps/web/lib/iso/clause-evidence.ts
+  - apps/web/lib/approvals/effects.ts
 ---
 
 # Sistema de gestión (ISO 42001)
@@ -113,7 +116,7 @@ de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 | Cláusula | Se propone cuando |
 |---|---|
 | §4.3 | El alcance está descrito y hay algún sistema dentro |
-| §5.2 | El control A.2.2 (Política de IA) está implantado en la Declaración, o hay vinculada una evidencia válida de tipo «Política de IA» |
+| §5.2 | Hay una Política de IA aprobada, con su PDF como evidencia válida y sin pasar su revisión. El motivo recuerda que falta acreditar su comunicación. También si el control A.2.2 (Política de IA) está implantado en la Declaración, o hay vinculada una evidencia válida de tipo «Política de IA» |
 | §5.3 | Hay al menos un miembro activo con el rol Responsable del SGAI |
 | §6.1.2 | Todos los sistemas del alcance tienen aprobada la evaluación de riesgos |
 | §6.1.3 | Todos los sistemas del alcance tienen el plan de tratamiento aprobado y la Declaración está aprobada |
@@ -180,10 +183,19 @@ La base de datos aplica la misma restricción de redacción (`can_edit_org_docum
   [Flujos de aprobación](ajustes.md).
 - **Versión nueva:** copia el contenido en un borrador. La aprobada sigue vigente hasta que se aprueba la nueva; entonces
   queda **Sustituido**. Solo puede haber una versión en preparación.
-- **PDF:** se genera a mano y se registra como evidencia de la organización, de tipo `EVT-DOC-01`.
+- **PDF:** evidencia de la organización, de tipo `EVT-DOC-01`. Si la versión está aprobada nace válida y caduca en la
+  próxima revisión del documento; si no, queda pendiente de revisión.
 
-> **Pendiente de implementar.** Al aprobar la política: generar el PDF, vincularlo a §5.2 y proponer los controles A.2.2 a
-> A.2.4 en la Declaración (C-05).
+**Al aprobarse una versión (C-05):**
+
+1. Se genera su PDF. El responsable de la evidencia es quien envió la política: recibe los avisos de caducidad de 30 y 7 días.
+2. El PDF se vincula a §5.2, que propone «Resuelta».
+3. Los PDF aprobados anteriores pasan a **Sustituida** y dejan de estar vinculados a la cláusula.
+4. La [Declaración](declaracion-aplicabilidad.md#propuesta-desde-la-política-de-ia) propone los controles A.2.2 a A.2.4. Los que ya
+   citaban un PDF anterior pasan a citar el nuevo si la Declaración está en borrador; si no, al volver a borrador.
+
+Si el PDF falla, la aprobación vale igual y [Aprobaciones](aprobaciones.md) muestra un aviso: se genera con **Generar PDF**, que
+aplica los mismos pasos. Es también lo que hay que hacer con una política aprobada antes de C-05.
 
 ## Acciones
 
@@ -196,7 +208,7 @@ La base de datos aplica la misma restricción de redacción (`can_edit_org_docum
 | **Aceptar propuesta** | Ídem | Resuelve la cláusula con el motivo propuesto | Ídem |
 | **Empezar documento**, **Preparar versión nueva** | Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Crea el borrador | Auditoría (`org.document_changed`) |
 | **Enviar a aprobación** / **Volver a borrador** | Ídem | Abre o cancela la solicitud | Auditoría (`org.document_changed`) y aviso a quien decide |
-| **Generar PDF** | Ídem | PDF de la versión que se muestra | Evidencia de la organización |
+| **Generar PDF** | Ídem | PDF de la versión que se muestra | Evidencia de la organización. Si la versión está aprobada, los mismos efectos que al aprobarse |
 | **Convocar una sesión** / **Constituir el comité** | Administrador, Responsable del SGAI, CAIO | Abre los comités de [Organización](organizacion.md) | Al cerrar la sesión, su acta se vincula a §9.3 y, si se trataron sus puntos, a §5.1 y §7.1 |
 
 ### Quién actúa

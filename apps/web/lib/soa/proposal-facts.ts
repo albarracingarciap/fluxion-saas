@@ -1,7 +1,10 @@
 import 'server-only'
 
+import { loadPolicyFact } from '@/lib/documents/org-policy'
 import { createComplianceClient } from '@/lib/supabase/compliance'
 import {
+  POLICY_CONTROLS,
+  policyControlProposal,
   soaControlProposal,
   templatesBySoaCode,
   type PlanControlFact,
@@ -87,10 +90,18 @@ export async function loadSoaProposals(
   controls: readonly SoaProposalControl[],
   systemNames: Readonly<Record<string, string>>,
 ): Promise<Record<string, SoaProposal>> {
-  const candidatos = controls.filter((c) => c.isApplicable && c.linkedSystemIds.length > 0)
-  if (candidatos.length === 0) return {}
-  const { templatesByCode, facts } = await loadSoaProposalFacts(fluxion, organizationId)
+  const dePolitica = controls.filter((c) => (POLICY_CONTROLS as readonly string[]).includes(c.code))
+  const politica = dePolitica.length > 0 ? await loadPolicyFact(fluxion, organizationId) : null
+  const hoy = new Date().toISOString().slice(0, 10)
   const out: Record<string, SoaProposal> = {}
+  for (const c of dePolitica) {
+    const p = policyControlProposal(c, politica, hoy)
+    if (p) out[c.code] = p
+  }
+
+  const candidatos = controls.filter((c) => c.isApplicable && c.linkedSystemIds.length > 0 && !out[c.code])
+  if (candidatos.length === 0) return out
+  const { templatesByCode, facts } = await loadSoaProposalFacts(fluxion, organizationId)
   for (const c of candidatos) {
     const p = soaControlProposal(c, templatesByCode, facts, systemNames)
     if (p) out[c.code] = p

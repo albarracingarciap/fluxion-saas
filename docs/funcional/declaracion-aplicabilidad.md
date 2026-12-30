@@ -21,6 +21,7 @@ fuente:
   - apps/web/lib/soa/permissions.ts
   - apps/web/lib/soa/proposals.ts
   - apps/web/lib/soa/proposal-facts.ts
+  - apps/web/lib/documents/org-policy.ts
   - apps/web/lib/approvals/open.ts
   - apps/web/lib/approvals/effects.ts
   - supabase/migrations/00000000000001_schema.sql
@@ -109,13 +110,13 @@ Edición de un control (panel lateral):
 
 | Campo | Tipo | Obligatorio | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|---|---|
-| **Propuesta: Implantado** | solo lectura | — | Solo si hay propuesta: el motivo y, en borrador, **Aceptar propuesta**. Ver [Propuesta desde el plan de tratamiento](#propuesta-desde-el-plan-de-tratamiento) | Calculada (`lib/soa/proposals.ts`) |
+| **Propuesta: Implantado** | solo lectura | — | Solo si hay propuesta: el motivo y, en borrador, **Aceptar propuesta**. Ver [Propuesta desde el plan de tratamiento](#propuesta-desde-el-plan-de-tratamiento) y [desde la Política de IA](#propuesta-desde-la-política-de-ia) | Calculada (`lib/soa/proposals.ts`) |
 | Texto normativo | solo lectura | — | Descripción del control | `iso42001-catalog.ts` |
 | **Aplicabilidad** | interruptor | — | ¿Aplica este control a tu SGIA? | `organization_soa_controls.is_applicable` |
 | **Justificación de aplicabilidad/exclusión** | texto largo | Para aprobar, en los aplicables | Con **Sugerir con IA** | `justification` |
 | **Estado de implantación** | selector | — | No iniciado · Planificado · En progreso · Implantado · Externalizado | `status` |
 | **Propietario** | selector | No | Miembros de la organización | `owner_user_id` |
-| **Evidencia asociada** | selector | No | Evidencias de los sistemas en alcance | `validation_evidence_id` |
+| **Evidencia asociada** | selector | No | Evidencias de los sistemas en alcance y de la organización. Las sustituidas solo se ven si son la elegida | `validation_evidence_id` |
 | **Observaciones / Acciones pendientes** | texto largo | No | — | `notes` |
 | **Sistemas en alcance** | solo lectura | — | Se vinculan automáticamente al guardar si el control aplica | `organization_soa_system_links` |
 
@@ -136,6 +137,21 @@ propuesta.
 La lista muestra la etiqueta **Propuesta: Implantado** junto al estado, con el motivo al pasar el ratón, y el
 panel lateral, el motivo completo: los controles implantados en cada sistema. La propuesta no cambia nada sola.
 
+#### Propuesta desde la Política de IA
+
+Los controles sobre la política son de la organización: se proponen aunque no tengan sistemas vinculados (C-05). Hace falta
+una [Política de IA](sistema-gestion.md#documentos-de-la-organización) aprobada, con su PDF como evidencia válida y sin pasar
+su revisión.
+
+| Control | Se propone «Implantado» |
+|---|---|
+| A.2.2 | Con la política aprobada |
+| A.2.3 | Con la política aprobada, cuyo apartado «Relación con otras políticas» es obligatorio |
+| A.2.4 | Desde la segunda versión aprobada: la primera solo prevé la revisión |
+
+El motivo cita la versión y la fecha de aprobación. Al aceptar, el PDF queda como **Evidencia asociada**, salvo que el control
+ya tenga otra válida.
+
 > TODO: confirmar un comportamiento de la edición de controles.
 > - **Vista Por sistema:** muestra todos los controles aplicables en todos los sistemas en alcance, no los
 >   vínculos reales.
@@ -145,7 +161,7 @@ panel lateral, el motivo completo: los controles implantados en cada sistema. La
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **Guardar control** (solo en borrador) | Roles de edición | `updateSoAControl` | Actualiza el control y sus sistemas vinculados. Historial «Actualización de control aplicable» en cada sistema |
-| **Aceptar propuesta** (solo en borrador) | Roles de edición | `acceptSoAProposal`: vuelve a calcular la propuesta y, si sigue vigente, pone el control en «Implantado» | Añade «Propuesta aceptada: …» a las observaciones. Historial en cada sistema vinculado y registro en **Cambios en controles** |
+| **Aceptar propuesta** (solo en borrador) | Roles de edición | `acceptSoAProposal`: vuelve a calcular la propuesta y, si sigue vigente, pone el control en «Implantado» | Añade «Propuesta aceptada: …» a las observaciones y, si viene de la Política de IA, su PDF como evidencia. Historial en cada sistema vinculado y registro en **Cambios en controles** |
 | **Setup rápido** › **Marcar aplicables** / **Marcar excluidos** (solo en borrador) | Roles de edición | Aplicabilidad en bloque | Pone los controles en «No iniciado» |
 | **Sugerir con IA** (solo en borrador) | Roles de edición | Propone una justificación para el control, con el contexto de los sistemas y el alcance | Rellena el campo; no guarda |
 | **Analizar AISIA** (solo en borrador) | Roles de edición | Lee las AISIA aprobadas de los sistemas en alcance y propone con IA la aplicabilidad y la razón de los 38 controles | Muestra las propuestas, marca las que cambian algo y permite invertir cada una |
@@ -204,6 +220,7 @@ y oculta **Setup rápido**, **Analizar AISIA** y **Configurar Cabecera**.
 ## Vistas relacionadas
 
 - [Sistema de gestión](sistema-gestion.md): la Declaración es su paso 3. El alcance se puede editar en los dos sitios.
+- [Documentos de la organización](sistema-gestion.md#documentos-de-la-organización): la Política de IA propone A.2.2 a A.2.4.
 - [Aprobaciones](aprobaciones.md): decisión de la Declaración.
 - [AISIA](aisia.md): fuente de las propuestas. Al aprobarse una AISIA, los controles A.5.2 a A.5.5 pasan a
   «Implantado» si todos sus sistemas tienen AISIA aprobada.

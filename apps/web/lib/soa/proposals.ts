@@ -40,6 +40,45 @@ export type SoaProposal = {
   status: 'implemented'
   /** Por qué, en una frase; queda en las observaciones del control al aceptarla. */
   reason: string
+  /** Evidencia que lo acredita, si la propuesta la conoce (C-05). */
+  evidenceId?: string
+}
+
+/** Política de IA vigente de la organización (C-05). */
+export type PolicyFact = {
+  version: number
+  approvedAt: string
+  /** AAAA-MM-DD; null si la plantilla no tiene vigencia. */
+  reviewDue: string | null
+  /** Evidencia válida con el PDF de la versión vigente. */
+  evidenceId: string
+}
+
+/** La política vale como hecho mientras no se haya pasado su revisión. */
+export function isPolicyCurrent(policy: PolicyFact | null | undefined, today: string): policy is PolicyFact {
+  return Boolean(policy) && (policy!.reviewDue === null || policy!.reviewDue >= today)
+}
+
+/** Controles que acredita la Política de IA (C-05). */
+export const POLICY_CONTROLS = ['A.2.2', 'A.2.3', 'A.2.4'] as const
+
+/**
+ * Propuesta de los controles A.2.2 a A.2.4 desde la Política de IA aprobada. Son
+ * de la organización: no dependen de los sistemas vinculados. A.2.4 (revisión)
+ * solo desde la segunda versión: en la primera hay fecha prevista, no revisión.
+ */
+export function policyControlProposal(
+  control: Pick<SoaProposalControl, 'code' | 'isApplicable' | 'status'>,
+  policy: PolicyFact | null,
+  today: string,
+): SoaProposal | null {
+  if (!control.isApplicable || CERRADOS.has(control.status) || !isPolicyCurrent(policy, today)) return null
+  const cuando = new Date(policy.approvedAt).toLocaleDateString('es-ES')
+  const reason = control.code === 'A.2.2' ? `Política de IA, versión ${policy.version}, aprobada el ${cuando}.`
+    : control.code === 'A.2.3' ? `La Política de IA, versión ${policy.version}, aprobada el ${cuando}, describe su relación con las demás políticas.`
+      : control.code === 'A.2.4' && policy.version > 1 ? `Política de IA revisada: versión ${policy.version} aprobada el ${cuando}.`
+        : null
+  return reason ? { status: 'implemented', reason, evidenceId: policy.evidenceId } : null
 }
 
 const CERRADOS = new Set(['implemented', 'externalized'])

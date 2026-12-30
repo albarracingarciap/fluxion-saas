@@ -57,6 +57,7 @@ const STATUS_META: Record<string, { label: string; pill: string }> = {
   valid:          { label: 'Válida',            pill: 'bg-grdim text-gr border-grb' },
   expired:        { label: 'Caducada',          pill: 'bg-red-dim text-re border-reb' },
   rejected:       { label: 'Rechazada',         pill: 'bg-red-dim text-re border-reb' },
+  superseded:     { label: 'Sustituida',        pill: 'bg-ltbg text-lttm border-ltb' },
 };
 
 const EVIDENCE_TYPE_OPTIONS = [
@@ -83,6 +84,7 @@ function formatDate(value: string | null | undefined): string {
 }
 
 function getExpiryLabel(evidence: OrganizationEvidenceRecord): string {
+  if (evidence.status === 'superseded') return 'Ya no está vigente';
   if (evidence.status === 'expired') return 'Caducada';
   if (typeof evidence.days_until_expiry !== 'number') return 'Sin caducidad';
   if (evidence.days_until_expiry < 0) return 'Caducada';
@@ -708,14 +710,16 @@ export function EvidencesLibraryClient({ evidences, organizationId, inApprovalCi
                     >
                       <Clock className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      onClick={() => openEdit(evidence)}
-                      className="p-1.5 rounded-[6px] text-lttm hover:bg-ltcard2 hover:text-ltt border border-transparent hover:border-ltb transition-colors"
-                      title="Editar evidencia"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                    {isConfirmingDelete ? (
+                    {evidence.status !== 'superseded' && (
+                      <button
+                        onClick={() => openEdit(evidence)}
+                        className="p-1.5 rounded-[6px] text-lttm hover:bg-ltcard2 hover:text-ltt border border-transparent hover:border-ltb transition-colors"
+                        title="Editar evidencia"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {evidence.status === 'superseded' ? null : isConfirmingDelete ? (
                       <div className="flex items-center gap-1.5">
                         <span className="font-sora text-[11px] text-re">¿Eliminar?</span>
                         <button

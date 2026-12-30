@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { soaControlProposal, templatesBySoaCode, type PlanControlFact } from '../lib/soa/proposals'
+import { isPolicyCurrent, policyControlProposal, soaControlProposal, templatesBySoaCode, type PlanControlFact } from '../lib/soa/proposals'
 
 const correspondencia = templatesBySoaCode([
   { template_id: 'tpl-014', soa_control_code: 'A.6.2.7' },
@@ -66,4 +66,37 @@ test('un control propio con equivalente en el Anexo A propone con las mismas reg
   assert.equal(soaControlProposal(c, correspondencia, [propio('s1')]), null)
   assert.equal(soaControlProposal(c, correspondencia, [propio('s1'), propio('s2', { evidenceStatus: 'draft' })]), null)
   assert.equal(soaControlProposal(control('A.10.3', ['s1']), correspondencia, [propio('s1')]), null)
+})
+
+// Controles A.2.2 a A.2.4 desde la Política de IA aprobada (C-05).
+const politica = { version: 1, approvedAt: '2026-03-10T10:00:00Z', reviewDue: '2027-03-10' as string | null, evidenceId: 'e1' }
+const deOrg = (code: string, cambios = {}) => ({ code, isApplicable: true, status: 'in_progress', ...cambios })
+const HOY = '2026-12-30'
+
+test('la política aprobada propone A.2.2 y A.2.3 sin sistemas vinculados, con su PDF como evidencia', () => {
+  for (const code of ['A.2.2', 'A.2.3']) {
+    const p = policyControlProposal(deOrg(code), politica, HOY)!
+    assert.equal(p.status, 'implemented')
+    assert.equal(p.evidenceId, 'e1')
+    assert.match(p.reason, /versión 1, aprobada el 10\/3\/2026/)
+  }
+  assert.equal(policyControlProposal(deOrg('A.3.2'), politica, HOY), null)
+})
+
+test('A.2.4 solo se propone desde la segunda versión aprobada', () => {
+  assert.equal(policyControlProposal(deOrg('A.2.4'), politica, HOY), null)
+  assert.match(policyControlProposal(deOrg('A.2.4'), { ...politica, version: 2 }, HOY)!.reason, /versión 2/)
+})
+
+test('sin política vigente, o con el control cerrado o no aplicable, no se propone', () => {
+  assert.equal(policyControlProposal(deOrg('A.2.2'), null, HOY), null)
+  assert.equal(policyControlProposal(deOrg('A.2.2'), { ...politica, reviewDue: '2026-12-29' }, HOY), null)
+  assert.equal(policyControlProposal(deOrg('A.2.2', { status: 'implemented' }), politica, HOY), null)
+  assert.equal(policyControlProposal(deOrg('A.2.2', { status: 'externalized' }), politica, HOY), null)
+  assert.equal(policyControlProposal(deOrg('A.2.2', { isApplicable: false }), politica, HOY), null)
+})
+
+test('la política sigue vigente el mismo día de su revisión y sin plazo de revisión', () => {
+  assert.equal(isPolicyCurrent({ ...politica, reviewDue: HOY }, HOY), true)
+  assert.equal(isPolicyCurrent({ ...politica, reviewDue: null }, HOY), true)
 })

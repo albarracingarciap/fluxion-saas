@@ -41,7 +41,7 @@ export function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView
   const [evidenceIds, setEvidenceIds] = useState<string[]>(o.evidences.map((e) => e.id))
   const [filtro, setFiltro] = useState('')
   const enlaces = SGAI_CLAUSE_INFO[o.code as SgaiClause].links ?? []
-  const visibles = view.evidences.filter((e) => evidenceIds.includes(e.id) || (filtro.trim() && e.title.toLowerCase().includes(filtro.trim().toLowerCase())))
+  const visibles = view.evidences.filter((e) => evidenceIds.includes(e.id) || (filtro.trim() && e.status !== 'superseded' && e.title.toLowerCase().includes(filtro.trim().toLowerCase())))
 
   // Al llegar desde un enlace a la cláusula, se lleva a la vista.
   useEffect(() => {
@@ -140,7 +140,7 @@ export function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView
                     onChange={() => setEvidenceIds((p) => p.includes(e.id) ? p.filter((x) => x !== e.id) : [...p, e.id])}
                     className="accent-[var(--brand-cyan,#00a3c4)]" />
                   <span className="font-sora text-[13px] text-ltt">{e.title}</span>
-                  {e.status === 'valid' ? <CheckCircle2 size={12} className="text-gr" /> : <span className="font-plex text-[10px] text-lttm">no validada</span>}
+                  {e.status === 'valid' ? <CheckCircle2 size={12} className="text-gr" /> : <span className="font-plex text-[10px] text-lttm">{e.status === 'superseded' ? 'sustituida' : 'no validada'}</span>}
                 </label>
               ))}
             </div>

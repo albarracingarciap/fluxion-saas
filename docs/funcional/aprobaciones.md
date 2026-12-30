@@ -119,8 +119,7 @@ si el plan tiene controles de seguridad, en los planes de nivel 1 y 2; exclusió
 tratar» y «Obligación sin cubrir», el Responsable del SGAI. A las políticas por defecto ya existentes se les
 añadió la consulta solo si seguían sin editar (un único paso).
 
-> **Pendiente de implementar.** La clasificación AI Act y la política de IA como objetos aprobables (B13 y
-> B20).
+> **Pendiente de implementar.** La clasificación AI Act como objeto aprobable (B13).
 
 ## Campos
 
@@ -172,6 +171,7 @@ Zona I.
    |---|---|---|
    | Plan de tratamiento | Aprobado; la evaluación de riesgos queda aprobada (B07) | Vuelve a borrador con la nota «[DEVUELTO] {motivo}» |
    | Expediente documental | Aprobado, con quien decidió; si es la AISIA, actualiza los controles A.5.2-A.5.5 si la Declaración está en borrador | Vuelve a borrador |
+   | Documento de la organización (Política de IA) | Aprobado; se genera su PDF como evidencia válida, que sustituye al anterior (C-05). Ver [Sistema de gestión](sistema-gestion.md#documentos-de-la-organización) | Vuelve a borrador |
    | Declaración de Aplicabilidad | Aprobada, con quien decidió | Vuelve a borrador |
    | Evidencia | Válida, con quien decidió | Rechazada, con el motivo |
    | Exclusión de gap | La exclusión pasa a activa: la brecha sale de la cola | La exclusión se borra: la brecha sigue en la cola |
@@ -203,8 +203,8 @@ decisión** y **Decisión sobre mis solicitudes**).
 
 Cada decisión queda en el registro de auditoría. Las decisiones no se pueden modificar ni borrar.
 
-> TODO: confirmar un comportamiento de la bandeja: los avisos y mensajes que no son errores también se
-> pintan en rojo.
+Si la decisión se registra pero falla algo posterior (un PDF, el acta), el aviso se muestra encima de la lista hasta que se
+cierra.
 
 **Configuración:** en **Administración › Flujos de aprobación**, para el Administrador, el Responsable del SGAI y el CAIO
 (B11c):

@@ -54,6 +54,7 @@ fuente:
   - supabase/migrations/20261022110000_cuestionario_vinculo.sql
   - supabase/migrations/20261026090000_ai_act_gpai_catalogo.sql
   - apps/web/lib/ai-act/obligations.ts
+  - supabase/migrations/20261230120000_evidencias_sustituidas.sql
 ---
 
 # Modelo de datos
@@ -313,8 +314,8 @@ erDiagram
 
 | Tabla | Término | Campos clave | Migración |
 |---|---|---|---|
-| `fluxion.system_evidences` | [Evidencia](../glosario.md#evidencia) | `evidence_type_id` (tipo de `compliance.evidence_types`, B17e1: decide qué obligaciones cubre), `scope` (sistema u organización), `status` ([estado de la evidencia](../glosario.md#estado-de-la-evidencia)), `expires_at`, `storage_backend` ∈ `supabase`, `s3`, `checksum_sha256` | `00000000000001`, `20260819090000` |
-| `fluxion.system_evidence_versions` | — | Historial de cambios y revisiones: estado anterior a cada cambio, `change_type` (también `expired`), `storage_path` y `changed_by` (perfil). Solo escribe el trigger `trg_evidence_versions` (sin política de inserción) | `00000000000001`, `20261020110000` |
+| `fluxion.system_evidences` | [Evidencia](../glosario.md#evidencia) | `evidence_type_id` (tipo de `compliance.evidence_types`, B17e1: decide qué obligaciones cubre), `scope` (sistema u organización), `status` ([estado de la evidencia](../glosario.md#estado-de-la-evidencia)), `superseded` es el PDF no vigente de un documento de la organización (C-05); `expires_at`, `storage_backend` ∈ `supabase`, `s3`, `checksum_sha256` | `00000000000001`, `20260819090000`, `20261230120000` |
+| `fluxion.system_evidence_versions` | — | Historial de cambios y revisiones: estado anterior a cada cambio, `change_type` (también `expired` y `superseded`), `storage_path` y `changed_by` (perfil). Solo escribe el trigger `trg_evidence_versions` (sin política de inserción) | `00000000000001`, `20261020110000`, `20261230120000` |
 | `fluxion.evidences` | Histórico (B12): adjuntos de acciones anteriores a la biblioteca única, copiados a `system_evidences` con el mismo id. Sin escrituras desde la aplicación (`INSERT`/`UPDATE` revocados a `authenticated`) | `type`, `verification_status`, `storage_backend` | `00000000000001`, `20260819170000`, `20261021120000` |
 | `compliance.evidence_types`, `obligation_evidence_types` | [Tipo de evidencia](../glosario.md#tipo-de-evidencia) | EVT-*; `requirement_level` por obligación | `00000000000005` |
 | `fluxion.evidence_expiry_alerts` | — | `alert_type` ∈ `expiry_30d`, `expiry_7d`, `expired` | `00000000000001` |
@@ -395,7 +396,7 @@ Funciones SQL que usa la aplicación como RPC o mediante triggers:
 | `fluxion.recalculate_plan_zone_target(uuid)` | Zona objetivo de un plan a partir de las severidades residuales |
 | `fluxion.fmea_aplicar_aprobacion_plan(plan, aprobador)` | Aprobación de la evaluación de riesgos (B07): aceptaciones aprobadas, evaluación `approved` con `next_review_at`, versiones anteriores y sus planes abiertos `superseded` (acciones abiertas canceladas) y plan `in_progress` o `closed`. Solo `service_role` |
 | `fluxion.plan_estado_por_acciones(uuid)` | `in_progress` o `closed` de un plan aprobado según sus acciones. La llaman el trigger `trg_treatment_action_plan_status` y la función anterior |
-| `fluxion.trg_evidence_review_rules()` | Trigger BEFORE en `system_evidences` (B10, revisado en B11g): con usuario autenticado, alta en `draft` o `pending_review` y solo las transiciones del ciclo; pasar a `valid` o `rejected` solo sin usuario (efecto de Flujos de aprobación). Las escrituras sin usuario (cron, expediente) no pasan por él |
+| `fluxion.trg_evidence_review_rules()` | Trigger BEFORE en `system_evidences` (B10, revisado en B11g): con usuario autenticado, alta en `draft` o `pending_review` y solo las transiciones del ciclo; pasar a `valid` o `rejected` solo sin usuario (efecto de Flujos de aprobación). Un usuario no pone el estado `superseded` ni modifica una evidencia que lo tenga (C-05). Las escrituras sin usuario (cron, expediente) no pasan por él |
 | `fluxion.trg_evidence_versions()` | Trigger AFTER en `system_evidences`: registra la versión en `system_evidence_versions` |
 | `fluxion.trg_soa_lifecycle_rules()` | B11g: con usuario autenticado, la Declaración (`organization_soa_metadata.lifecycle_status`) no pasa a `approved`; lo hace el efecto de Flujos de aprobación. (`trg_aisia_lifecycle_rules()` se retiró con las tablas de la AISIA en B15c) |
 | `fluxion.trigger_evidence_closes_action()` (revisada en B12), `trg_evidence_valid_completes_actions()` | Al completar una mitigación con severidad residual medida, solo la traslada a `fmea_items.s_actual` si su evidencia está `valid`; si no, la acción queda `evidence_pending`. Al validarse la evidencia, el trigger AFTER de `system_evidences` completa esas acciones y la severidad se traslada |

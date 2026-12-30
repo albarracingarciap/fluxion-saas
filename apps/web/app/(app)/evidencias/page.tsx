@@ -48,6 +48,10 @@ const STATUS_META: Record<
     label: 'Rechazada',
     pill: 'bg-[#f4f0fb] text-[#6b3bbf] border-[#c2a8e8]',
   },
+  superseded: {
+    label: 'Sustituida',
+    pill: 'bg-ltbg text-lttm border-ltb',
+  },
 }
 
 function formatDate(value: string | null) {
@@ -321,7 +325,7 @@ export default async function EvidencesPage({
     expired: data.evidences.filter((evidence) => getCaducityBucket(evidence) === 'expired'),
     due_7: data.evidences.filter((evidence) => getCaducityBucket(evidence) === 'due_7'),
     due_30: data.evidences.filter((evidence) => getCaducityBucket(evidence) === 'due_30'),
-    without_expiry: data.evidences.filter((evidence) => getCaducityBucket(evidence) === 'without_expiry'),
+    without_expiry: data.evidences.filter((evidence) => evidence.status !== 'superseded' && getCaducityBucket(evidence) === 'without_expiry'),
   }
   const evidenceTypes = Array.from(new Set(data.evidences.map((evidence) => evidence.evidence_type))).sort()
   const originBreakdown = Object.entries(data.summary.by_origin)
@@ -683,7 +687,7 @@ export default async function EvidencesPage({
                       : STATUS_META[activeStatus as OrganizationEvidenceRecord['status']]?.label ?? activeStatus}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {(['all', 'pending_review', 'draft', 'valid', 'expired'] as const).map((status) => (
+                    {(['all', 'pending_review', 'draft', 'valid', 'expired', 'superseded'] as const).map((status) => (
                       <Link
                         key={status}
                         href={buildHref({

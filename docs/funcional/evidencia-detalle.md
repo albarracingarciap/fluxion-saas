@@ -48,7 +48,7 @@ Si la evidencia no existe o es de otra organización, la vista devuelve «no enc
 | Bloque | Contenido | Origen (`tabla.columna`) |
 |---|---|---|
 | Cabecera | Estado, sistema u «ORG», tipo, título, descripción, etiquetas | `system_evidences` |
-| Metadatos | **Responsable**, **Revisor**, **Versión**, **Emitida**, **Caducidad** (en rojo si ha vencido), **Revisada**, **Creada**, **Actualizada** | `owner_user_id`, `reviewed_by`, `version`, `issued_at`, `expires_at`, `reviewed_at`, `created_at`, `updated_at` |
+| Metadatos | **Responsable**, **Revisor**, **Versión**, **Emitida**, **Caducidad** (en rojo si ha vencido, salvo en las sustituidas), **Revisada**, **Creada**, **Actualizada** | `owner_user_id`, `reviewed_by`, `version`, `issued_at`, `expires_at`, `reviewed_at`, `created_at`, `updated_at` |
 | **Notas de revisión** | Si existen | `validation_notes` |
 | **Obligaciones vinculadas** | Código, estado y prioridad | `system_obligation_evidences` → `system_obligations` |
 | **Modos de fallo vinculados** | Código, estado de priorización y nombre | `system_failure_mode_evidences` → `system_failure_modes` |
@@ -61,6 +61,8 @@ Si la evidencia no existe o es de otra organización, la vista devuelve «no enc
 > - **Estado de los modos de fallo:** aparece en inglés.
 > - **Enlaces:** los de obligaciones y modos de fallo llevan a pestañas que no existen, y acaban en la
 >   pestaña Obligaciones de la ficha.
+> - **Cláusulas del sistema de gestión:** la vista y la biblioteca no cuentan las cláusulas de ISO 42001 a las que está
+>   vinculada la evidencia, y la dan por huérfana.
 > - **Controles de la Declaración de Aplicabilidad:** la vista no muestra los controles que esta evidencia
 >   valida.
 
@@ -73,7 +75,7 @@ Si la evidencia no existe o es de otra organización, la vista devuelve «no enc
 | **Ver sistema** | Todos | Navega a la pestaña Evidencias de la [Ficha del sistema](ficha-sistema.md) | — |
 | **Enviar a revisión** · **Reabrir borrador** | Roles con permiso | Ciclo de revisión, como en la [Biblioteca de evidencias](evidencias.md#acciones) | — |
 | **La revisión se decide en Aprobaciones** (pendiente de revisión) | Todos | Enlace a [Aprobaciones](aprobaciones.md). Si no hay solicitud pendiente, se muestra en su lugar «Sin solicitud de aprobación abierta: modifícala o vuelve a enviarla a revisión.» | — |
-| **Eliminar** | Roles con permiso | Pide confirmación («¿Eliminar permanentemente?») y elimina | Vuelve a la biblioteca; si falla, se queda y muestra el error |
+| **Eliminar** (no en las sustituidas) | Roles con permiso | Pide confirmación («¿Eliminar permanentemente?») y elimina | Vuelve a la biblioteca; si falla, se queda y muestra el error |
 
 La vista no permite editar la evidencia, cambiar el fichero ni gestionar sus vínculos: eso se hace desde
 la biblioteca o desde la ficha del sistema.
