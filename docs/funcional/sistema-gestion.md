@@ -15,6 +15,7 @@ fuente:
   - apps/web/lib/iso/management-system.ts
   - apps/web/lib/iso/management-system-server.ts
   - apps/web/lib/iso/management-review.ts
+  - apps/web/lib/iso/management-review-server.ts
   - apps/web/lib/soa/permissions.ts
 ---
 
@@ -130,6 +131,20 @@ AISIA y alfabetización en IA.
 Fecha de la última y de la próxima, y las cinco sesiones más recientes con enlace a cada una
 (`committee_sessions`, `session_type = 'management_review'`).
 
+El orden del día de cada revisión incluye dos puntos sobre el compromiso de la dirección, antes de los resultados
+(`MANAGEMENT_COMMITMENT_POINTS`):
+
+| Punto | Datos que muestra | Cláusula |
+|---|---|---|
+| **Recursos del sistema de gestión (§7.1)** | Si hay Responsable del SGAI y el estado de §7.1 | §7.1 |
+| **Comunicación de la importancia del sistema de gestión (§5.1)** | El estado de §5.2 y de §7.3 | §5.1 |
+
+- **Tratado:** un punto cuenta como tratado si tiene notas o un acuerdo vinculado.
+- **Al cerrar:** el acta se vincula a la cláusula de cada punto tratado. Si alguno queda sin tratar, la sesión avisa, pero
+  se puede cerrar. El estado de la cláusula no cambia ni se propone.
+- **Sesiones ya convocadas:** reciben los puntos con **Actualizar los datos**. Un punto quitado vuelve a aparecer al
+  pulsarlo.
+
 ## Acciones
 
 | Acción | Quién | Qué hace | Efectos |
@@ -139,7 +154,7 @@ Fecha de la última y de la próxima, y las cinco sesiones más recientes con en
 | **Abrir la Declaración** / **Empezar la Declaración** | Todos | Abre la [Declaración de Aplicabilidad](declaracion-aplicabilidad.md) | — |
 | **Guardar** (cláusula) | Administrador, Responsable del SGAI, Analista de cumplimiento | Guarda la cláusula y sus evidencias | Auditoría (`org.sgai_obligation_updated`) |
 | **Aceptar propuesta** | Ídem | Resuelve la cláusula con el motivo propuesto | Ídem |
-| **Convocar una sesión** / **Constituir el comité** | Administrador, Responsable del SGAI, CAIO | Abre los comités de [Organización](organizacion.md) | Al cerrar la sesión, su acta se vincula a §9.3 |
+| **Convocar una sesión** / **Constituir el comité** | Administrador, Responsable del SGAI, CAIO | Abre los comités de [Organización](organizacion.md) | Al cerrar la sesión, su acta se vincula a §9.3 y, si se trataron sus puntos, a §5.1 y §7.1 |
 
 ### Quién actúa
 

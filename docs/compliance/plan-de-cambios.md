@@ -437,6 +437,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **Backend.** Dos puntos nuevos en `MANAGEMENT_REVIEW_INPUTS`: recursos del sistema de gestión, y comunicación de su importancia. No son entradas de §9.3.2, así que no se rotulan como tales. `refreshManagementReviewAgenda` debe añadirlos a las sesiones ya convocadas. Generalizar `linkReviewMinutesToClause` para vincular el acta también a §5.1. Ampliar `tests/revision-direccion.test.ts`.
 - **Datos y UI.** Sin tablas ni pantallas nuevas: los puntos aparecen en la sesión.
 - **También cubre** parte de 7.1 (recursos).
+- **Hecho (2026-12-30), sin migración.** El acta se vincula a §5.1 y §7.1 solo si su punto tiene notas o un acuerdo; si no, avisa al cerrar. No propone «Resuelta» en ninguna de las dos. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-09 · Descripción del sistema de gestión · S
 

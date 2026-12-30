@@ -2,7 +2,7 @@
 
 | Versión | Fecha | Estado | Cambios |
 |---|---|---|---|
-| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
+| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), compromiso de la dirección en la revisión anual (C-08), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
 | 1.14 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
 | 1.13 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30a, DP-13): columna `ai_systems.oversight_review_mode`, `hitl_overview(p_days, p_system_id)` con filtro por sistema, `/supervision?sistema=` y `/ajustes?tab=`. Ver §2, §3.2 y §3.4 |
 | 1.12 | 2026-10-28 | Revisado por Pedro Albarracín | Datos de entrada y vigilancia del funcionamiento (B28, DP-12): ruta `/inventario/[id]/operacion`, cuatro tablas nuevas, tipo de evidencia `EVT-TEC-06`, origen de tarea `operation_check` y tareas de verificación en el cron `reevaluation-triggers`. Ver §2.2, §3.2, §4.5 y §12 |
@@ -182,7 +182,7 @@ Columna Control:
 | Ruta | Pestañas | Quién edita |
 |---|---|---|
 | `/organizacion` | Identidad, Datos legales, Perfil regulatorio, Gobernanza, Operaciones, Comités, Plan (solo lectura), Módulos | `org_admin` (comités: también `sgai_manager` y `caio`) |
-| `/organizacion/sesiones/[id]` | Sesión de comité: convocatoria, orden del día, asistentes, acta y acuerdos (v1.10, B20b) | `org_admin`, `sgai_manager`, `caio` y presidente o secretario del comité |
+| `/organizacion/sesiones/[id]` | Sesión de comité: convocatoria, orden del día, asistentes, acta y acuerdos (v1.10, B20b). v1.15: la revisión por la dirección incluye los puntos de recursos (§7.1) y comunicación (§5.1), y su acta se vincula a esas cláusulas si se trataron (C-08) | `org_admin`, `sgai_manager`, `caio` y presidente o secretario del comité |
 | `/usuarios` | Miembros (con drawer de detalle), Invitaciones, Roles y permisos (descriptiva), Auditoría | `org_admin` |
 | `/ajustes` | v1.15: tres pantallas de Administración según `?tab=`: **Flujos de aprobación**; **Conectores y avisos** (Conectores, Canales de aviso, API y desarrolladores, Webhooks); **Seguridad y auditoría** (Auditoría, Seguridad). Lo personal está en `/perfil` | Flujos de aprobación: `org_admin`, `sgai_manager` y `caio`. El resto: `org_admin` |
 | `/perfil` | Información personal, Cuenta, Seguridad (contraseña y TOTP), Preferencias, Notificaciones, Apariencia | El propio usuario |

@@ -351,11 +351,12 @@ flowchart LR
 > La **revisión por la dirección** (ISO/IEC 42001, §9.3) es una sesión de tipo «Revisión por la dirección» del
 > comité Revisión por la Dirección (B20c). Al convocarla, el orden del día se rellena con las entradas de §9.3.2
 > (acciones de revisiones anteriores, cambios en las cuestiones internas y externas y en las partes interesadas,
-> desempeño del SGAI, auditoría y mejora) y un último punto para los resultados de §9.3.3; cada punto muestra los
+> desempeño del SGAI, auditoría y mejora), dos puntos sobre el compromiso de la dirección (recursos, §7.1, y
+> comunicación, §5.1; C-08) y un último punto para los resultados de §9.3.3; cada punto muestra los
 > datos de la aplicación desde la revisión anterior, que se pueden **Actualizar los datos** sin tocar lo
 > redactado. Al cerrarla, su acta (tipo «Acta de revisión por dirección») se vincula a la cláusula §9.3 de **ISO
-> 42001 › Sistema de gestión**, que propone resolverla, y completa la tarea **Celebrar la revisión por la
-> dirección**. El cron diario crea esa tarea 30 días antes de cumplirse 12 meses desde la última revisión (o ya,
+> 42001 › Sistema de gestión**, que propone resolverla, y a §5.1 y §7.1 si se trataron sus puntos (sin proponer
+> nada en ellas). También completa la tarea **Celebrar la revisión por la dirección**. El cron diario crea esa tarea 30 días antes de cumplirse 12 meses desde la última revisión (o ya,
 > si no hubo ninguna) en las organizaciones con ISO 42001 entre sus marcos aplicables o con el comité constituido;
 > la recibe el Responsable del SGAI o, si no lo hay, un Administrador.
 

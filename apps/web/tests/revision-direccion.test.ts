@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  MANAGEMENT_REVIEW_INPUTS, followsIso42001, managementReviewAgenda, managementReviewDue,
+  MANAGEMENT_COMMITMENT_POINTS, MANAGEMENT_REVIEW_INPUTS, commitmentPoints, followsIso42001, managementReviewAgenda, managementReviewDue,
   refreshManagementReviewAgenda, type ManagementReviewData,
 } from '../lib/iso/management-review'
 
@@ -20,12 +20,16 @@ const datos: ManagementReviewData = {
   sgai: { resolved: 6, total: 10 },
   soa: { lifecycle: 'approved', implemented: 20, applicable: 30 },
   internalAuditStatus: 'in_progress',
+  sgaiManagers: 1,
+  commitment: { resources: 'pending', policy: 'resolved', awareness: null },
   literacy: { members: 8, withLiteracy: 7 },
 }
 
+const TOTAL = MANAGEMENT_REVIEW_INPUTS.length + MANAGEMENT_COMMITMENT_POINTS.length
+
 test('orden del día con las entradas de §9.3.2 y los resultados de §9.3.3', () => {
   const a = managementReviewAgenda(datos)
-  assert.equal(a.length, MANAGEMENT_REVIEW_INPUTS.length)
+  assert.equal(a.length, TOTAL)
   assert.match(a[0]!.title, /§9\.3\.2 a/)
   assert.match(a[a.length - 1]!.title, /§9\.3\.3/)
   assert.match(a[0]!.data_summary!, /completados 3, abiertos 1 \(1 vencidos\)/)
@@ -48,8 +52,38 @@ test('actualizar los datos no toca lo redactado y añade los puntos si faltan', 
   assert.match(b[3]!.data_summary!, /9 \(2 graves\)/)
   const libre = [{ id: 'p1', title: 'Otro', notes: '', approval_request_id: null }]
   const c = refreshManagementReviewAgenda(libre, datos)
-  assert.equal(c.length, MANAGEMENT_REVIEW_INPUTS.length + 1)
+  assert.equal(c.length, TOTAL + 1)
   assert.equal(c[c.length - 1]!.title, 'Otro')
+})
+
+test('compromiso de la dirección: antes de los resultados y sin rotularse como §9.3.2 (C-08)', () => {
+  const a = managementReviewAgenda(datos)
+  assert.deepEqual(a.slice(-3).map((p) => p.input_key), ['recursos', 'comunicacion', 'resultados'])
+  assert.match(a.at(-3)!.data_summary!, /1 persona\. .*§7\.1\): Pendiente/)
+  assert.match(a.at(-2)!.data_summary!, /§5\.2\): Resuelta\. .*§7\.3\): sin registrar/)
+  assert.ok(MANAGEMENT_COMMITMENT_POINTS.every((p) => !p.title.includes('9.3.2')))
+  assert.equal(new Set(a.map((p) => p.id)).size, a.length)
+})
+
+test('una sesión ya convocada recibe los dos puntos sin duplicarlos (C-08)', () => {
+  const antigua = managementReviewAgenda(datos).filter((p) => !['recursos', 'comunicacion'].includes(p.input_key!)).map((p) => ({ ...p, notes: 'Hecho' }))
+  const b = refreshManagementReviewAgenda(antigua, datos)
+  assert.equal(b.length, TOTAL)
+  assert.deepEqual(b.slice(-3).map((p) => [p.input_key, p.notes]), [['recursos', ''], ['comunicacion', ''], ['resultados', 'Hecho']])
+  assert.equal(refreshManagementReviewAgenda(b, datos).length, TOTAL)
+  const sinResultados = refreshManagementReviewAgenda(antigua.filter((p) => p.input_key !== 'resultados'), datos)
+  assert.equal(sinResultados.at(-1)!.input_key, 'comunicacion')
+})
+
+test('un punto cuenta como tratado solo con notas o con un acuerdo (C-08)', () => {
+  const acuerdo = (agenda_item_id: string, text: string) => ({ id: 'a1', text, agenda_item_id, owner_profile_id: null, due_date: null, task_id: null })
+  const claves = (r: ReturnType<typeof commitmentPoints>) => r.treated.map((p) => p.clause)
+  const a = managementReviewAgenda(datos)
+  assert.deepEqual(claves(commitmentPoints(a, [])), [])
+  assert.deepEqual(claves(commitmentPoints(a.map((p) => ({ ...p, notes: p.input_key === 'recursos' ? 'Se amplía el equipo' : ' ' })), [])), ['ISO42001-7.1'])
+  assert.deepEqual(claves(commitmentPoints(a, [acuerdo('rd-comunicacion', 'Comunicado de la dirección')])), ['ISO42001-5.1'])
+  assert.deepEqual(claves(commitmentPoints(a, [acuerdo('rd-comunicacion', ' '), acuerdo('rd1', 'Otro')])), [])
+  assert.equal(commitmentPoints([], []).untreated.length, 2)
 })
 
 test('la tarea se crea 30 días antes de cumplirse los 12 meses', () => {

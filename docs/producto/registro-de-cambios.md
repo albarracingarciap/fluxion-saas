@@ -110,7 +110,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 8 · Cierre | Integrado en `main` | — | 2026-12-29 | No |
 | C-03 · Todas las cláusulas de ISO/IEC 42001 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-02 · Evidencias de §6.2 y §9.2 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230090000_iso42001_evidencias_objetivos_auditoria.sql` |
-| C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
+| C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
+| C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -142,7 +143,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261228090000_obligaciones_codigo_conciliacion.sql` | C-31 (1/2) | Rellena `obligation_code` en las obligaciones nacidas de una reconciliación y lista los duplicados activos, sin tocarlos | Antes o después de desplegar. Revisa los avisos «Obligación duplicada» |
 | `supabase/migrations/20261228090100_obligaciones_unicas_activas.sql` | C-31 (2/2) | Índice único: una obligación AI Act activa por sistema y código | **Después** de desplegar la web y el servicio de agentes. Si quedan duplicados se detiene sin cambiar nada: archívalos antes |
 | `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
-| `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | **Antes** de desplegar la web: el plan y la Declaración leen las columnas |
+| `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | Aplicada el 2026-12-30 |
 
 ---
 
@@ -3452,4 +3453,25 @@ cambian. Los envíos anteriores no tienen comparación guardada.
 
 **Verificación.** 331 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración probada en un Postgres local:
 se puede repetir y rechaza códigos que no existen. Recorrido en navegador con datos simulados y el rol Analista de riesgos:
-etiquetas, equivalentes, pestaña, conclusión, envío e historial. Falta probarlo con la base de datos real.
+etiquetas, equivalentes, pestaña, conclusión, envío e historial. Migración aplicada y web desplegada por el
+responsable el 2026-12-30: las dos columnas están en la base de datos. El responsable comprobó en producción que la conclusión se conserva.
+
+## C-08 · Compromiso de la dirección en la revisión anual
+
+**Fecha:** 2026-12-30 · **Migración:** no · **Origen:** plan ISO 42001 y RIA (§5.1 y §7.1).
+
+**Problema.** La norma pide que la dirección aporte recursos y comunique la importancia del sistema de gestión. La revisión
+por la dirección no trataba ninguno de los dos temas y su acta solo se vinculaba a §9.3.
+
+**Cambios.**
+- **Orden del día:** dos puntos nuevos antes de los resultados, «Recursos del sistema de gestión (§7.1)» y «Comunicación de
+  la importancia del sistema de gestión (§5.1)», con datos de la aplicación.
+- **Sesiones ya convocadas:** los reciben con **Actualizar los datos**, sin tocar lo redactado.
+- **Acta:** se vincula a §7.1 y §5.1 si su punto tiene notas o un acuerdo. No cambia el estado de la cláusula ni lo propone.
+- **Aviso:** la sesión indica qué puntos quedan sin tratar. No impide cerrarla.
+
+**Efecto en los clientes.** Las actas cerradas no cambian. Queda para C-14 el registro de los recursos del sistema de gestión.
+
+**Verificación.** 334 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos
+simulados y el rol Responsable del SGAI: sesión convocada antes del cambio, actualización de los datos, aviso y cierre. Con un
+solo punto tratado, el acta se vinculó a §9.3 y a §7.1, no a §5.1. Falta comprobarlo en producción.

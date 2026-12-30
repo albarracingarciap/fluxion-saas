@@ -4,14 +4,15 @@
  * Es una sesión del comité Revisión por la Dirección (`session_type =
  * 'management_review'`). Al convocarla, el orden del día se rellena con las
  * entradas de §9.3.2 y los datos de la aplicación que sirven para tratarlas;
- * el último punto recoge los resultados de §9.3.3. Se celebra al menos una vez
+ * dos puntos más dejan constancia del compromiso de la dirección (§5.1 y §7.1,
+ * C-08) y el último recoge los resultados de §9.3.3. Se celebra al menos una vez
  * cada `MANAGEMENT_REVIEW_MONTHS` meses: si no, el cron crea la tarea
  * «Celebrar la revisión por la dirección».
  *
  * Módulo puro.
  */
 
-import type { AgendaItem } from '@/lib/governance/committee-sessions'
+import type { AgendaItem, Decision } from '@/lib/governance/committee-sessions'
 
 import { MANAGEMENT_REVIEW_MONTHS } from './management-system'
 
@@ -29,6 +30,16 @@ export const MANAGEMENT_REVIEW_INPUTS = [
 
 export type ManagementReviewInputKey = typeof MANAGEMENT_REVIEW_INPUTS[number]['key']
 
+/**
+ * Compromiso de la dirección (C-08). No son entradas de §9.3.2, así que se
+ * rotulan con su propia cláusula. `clause`: a la que se vincula el acta si el
+ * punto se trató.
+ */
+export const MANAGEMENT_COMMITMENT_POINTS = [
+  { key: 'recursos', clause: 'ISO42001-7.1', title: 'Recursos del sistema de gestión (§7.1)' },
+  { key: 'comunicacion', clause: 'ISO42001-5.1', title: 'Comunicación de la importancia del sistema de gestión (§5.1)' },
+] as const
+
 /** Datos de la aplicación desde la revisión anterior (o desde siempre, si no hubo). */
 export type ManagementReviewData = {
   /** Fecha de la revisión anterior; null si es la primera. */
@@ -45,11 +56,17 @@ export type ManagementReviewData = {
   soa: { lifecycle: string | null; implemented: number; applicable: number }
   /** Estado de la cláusula §9.2 (auditoría interna) en el sistema de gestión. */
   internalAuditStatus: string | null
+  /** Miembros activos con el rol de Responsable del SGAI. */
+  sgaiManagers: number
+  /** Estado de las cláusulas de los puntos de compromiso de la dirección (C-08). */
+  commitment: { resources: string | null; policy: string | null; awareness: string | null }
   literacy: { members: number; withLiteracy: number }
 }
 
 const SOA_LIFECYCLE: Record<string, string> = { draft: 'en borrador', under_review: 'en revisión', approved: 'aprobada' }
 const STATUS: Record<string, string> = { pending: 'Pendiente', in_progress: 'En curso', resolved: 'Resuelta' }
+
+const estado = (s: string | null) => (s ? STATUS[s] ?? s : 'sin registrar')
 
 const desde = (d: ManagementReviewData) =>
   d.previousReviewAt ? `desde la revisión del ${new Date(d.previousReviewAt).toLocaleDateString('es-ES')}` : 'sin revisión anterior'
@@ -75,7 +92,11 @@ export function managementReviewSummary(key: string, d: ManagementReviewData): s
         `Alfabetización en IA: ${d.literacy.withLiteracy} de ${d.literacy.members} miembros activos.`,
       ].join('\n')
     case 'auditorias':
-      return `Auditoría interna (§9.2) en el sistema de gestión: ${d.internalAuditStatus ? STATUS[d.internalAuditStatus] ?? d.internalAuditStatus : 'sin registrar'}.`
+      return `Auditoría interna (§9.2) en el sistema de gestión: ${estado(d.internalAuditStatus)}.`
+    case 'recursos':
+      return `Responsable del SGAI: ${d.sgaiManagers === 0 ? 'sin asignar' : d.sgaiManagers === 1 ? '1 persona' : `${d.sgaiManagers} personas`}. Cláusula de recursos (§7.1): ${estado(d.commitment.resources)}.`
+    case 'comunicacion':
+      return `Política de IA (§5.2): ${estado(d.commitment.policy)}. Toma de conciencia (§7.3): ${estado(d.commitment.awareness)}.`
     default:
       return null
   }
@@ -83,21 +104,48 @@ export function managementReviewSummary(key: string, d: ManagementReviewData): s
 
 /** Orden del día de una revisión por la dirección, con los datos de la aplicación. */
 export function managementReviewAgenda(d: ManagementReviewData): AgendaItem[] {
-  return MANAGEMENT_REVIEW_INPUTS.map((p, i) => ({
-    id: `rd${i + 1}`,
-    title: p.title,
-    notes: '',
-    approval_request_id: null,
-    input_key: p.key,
-    data_summary: managementReviewSummary(p.key, d),
-  }))
+  return conCompromiso(MANAGEMENT_REVIEW_INPUTS.map((p, i) => punto(`rd${i + 1}`, p, d)), d)
 }
 
-/** Recalcula los datos de los puntos de §9.3.2 sin tocar lo redactado. */
+const punto = (id: string, p: { key: string; title: string }, d: ManagementReviewData): AgendaItem => ({
+  id,
+  title: p.title,
+  notes: '',
+  approval_request_id: null,
+  input_key: p.key,
+  data_summary: managementReviewSummary(p.key, d),
+})
+
+/** Añade los puntos de compromiso que falten, justo antes de los resultados. */
+function conCompromiso(agenda: AgendaItem[], d: ManagementReviewData): AgendaItem[] {
+  const faltan = MANAGEMENT_COMMITMENT_POINTS.filter((c) => !agenda.some((p) => p.input_key === c.key))
+    .map((c) => punto(`rd-${c.key}`, c, d))
+  const i = agenda.findIndex((p) => p.input_key === 'resultados')
+  const corte = i < 0 ? agenda.length : i
+  return [...agenda.slice(0, corte), ...faltan, ...agenda.slice(corte)]
+}
+
+/**
+ * Puntos de compromiso tratados y sin tratar. Un punto se trató si tiene notas
+ * o un acuerdo: sin eso, el acta no acredita su cláusula.
+ */
+export function commitmentPoints(agenda: readonly AgendaItem[], decisions: readonly Decision[]) {
+  const tratado = (key: string) => agenda.some((p) => p.input_key === key
+    && (p.notes.trim() !== '' || decisions.some((a) => a.agenda_item_id === p.id && a.text.trim() !== '')))
+  return {
+    treated: MANAGEMENT_COMMITMENT_POINTS.filter((c) => tratado(c.key)),
+    untreated: MANAGEMENT_COMMITMENT_POINTS.filter((c) => !tratado(c.key)),
+  }
+}
+
+/**
+ * Recalcula los datos de los puntos sin tocar lo redactado. Repone los de
+ * compromiso que falten: las sesiones convocadas antes de C-08 no los tienen.
+ */
 export function refreshManagementReviewAgenda(agenda: readonly AgendaItem[], d: ManagementReviewData): AgendaItem[] {
   // Una sesión que se convocó con otro tipo no tiene los puntos: se añaden delante.
   if (!agenda.some((p) => p.input_key)) return [...managementReviewAgenda(d), ...agenda]
-  return agenda.map((p) => (p.input_key ? { ...p, data_summary: managementReviewSummary(p.input_key, d) } : p))
+  return conCompromiso(agenda.map((p) => (p.input_key ? { ...p, data_summary: managementReviewSummary(p.input_key, d) } : p)), d)
 }
 
 function sumarMeses(iso: string, meses: number): string {

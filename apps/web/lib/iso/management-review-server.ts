@@ -1,7 +1,8 @@
 import 'server-only'
 
+import { hasAnyRole } from '@/lib/auth/roles'
 import { hasValidLiteracy } from '@/lib/governance/oversight'
-import { sgaiClauseSummary } from '@/lib/iso/management-system'
+import { sgaiClauseSummary, type SgaiClause } from '@/lib/iso/management-system'
 import { loadTrainings } from '@/lib/governance/oversight-server'
 import { normalizeDecisions } from '@/lib/governance/committee-sessions'
 import { createAdminFluxionClient } from '@/lib/supabase/fluxion'
@@ -18,7 +19,7 @@ type FluxionClient = any
 
 /**
  * Revisión por la dirección (B20c): datos de la aplicación para el orden del
- * día, tarea anual y enlace del acta con la cláusula §9.3.
+ * día, tarea anual y enlace del acta con las cláusulas que acredita.
  */
 
 const ACCIONES_CERRADAS = ['completed', 'accepted', 'cancelled']
@@ -61,7 +62,7 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
     client.from('organization_obligations').select('obligation_code, status').eq('organization_id', organizationId),
     client.from('organization_soa_metadata').select('lifecycle_status').eq('organization_id', organizationId).maybeSingle(),
     client.from('organization_soa_controls').select('is_applicable, status').eq('organization_id', organizationId),
-    client.from('profiles').select('id, is_active').eq('organization_id', organizationId),
+    client.from('profiles').select('id, is_active, role, roles').eq('organization_id', organizationId),
     loadTrainings(client, organizationId),
   ])
 
@@ -79,7 +80,9 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
   const delPeriodo = filasIncidente.filter((i) => i.created_at >= desde)
   const filasClausula = (clausulas ?? []) as Array<{ obligation_code: string; status: string }>
   const aplicables = ((soaControles ?? []) as Array<{ is_applicable: boolean; status: string }>).filter((c) => c.is_applicable)
-  const activosMiembros = ((miembros ?? []) as Array<{ id: string; is_active: boolean | null }>).filter((m) => m.is_active !== false)
+  const activosMiembros = ((miembros ?? []) as Array<{ id: string; is_active: boolean | null; role: string | null; roles: string[] | null }>).filter((m) => m.is_active !== false)
+
+  const estadoDe = (code: string) => filasClausula.find((c) => c.obligation_code === code)?.status ?? 'pending'
 
   return {
     previousReviewAt: previa?.at ?? null,
@@ -111,7 +114,9 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
       implemented: aplicables.filter((c) => c.status === 'implemented' || c.status === 'externalized').length,
       applicable: aplicables.length,
     },
-    internalAuditStatus: filasClausula.find((c) => c.obligation_code === 'ISO42001-9.2')?.status ?? 'pending',
+    internalAuditStatus: estadoDe('ISO42001-9.2'),
+    sgaiManagers: activosMiembros.filter((m) => hasAnyRole(m, ['sgai_manager'])).length,
+    commitment: { resources: estadoDe('ISO42001-7.1'), policy: estadoDe('ISO42001-5.2'), awareness: estadoDe('ISO42001-7.3') },
     literacy: {
       members: activosMiembros.length,
       withLiteracy: activosMiembros.filter((m) => hasValidLiteracy(trainings.get(m.id) ?? [], hoy)).length,
@@ -186,19 +191,19 @@ export async function syncManagementReviewTasks(nowIso = new Date().toISOString(
 }
 
 /**
- * Vincula el acta de una revisión por la dirección a la cláusula §9.3 del
- * sistema de gestión, creando su fila si aún no existe.
+ * Vincula el acta de una revisión por la dirección a una cláusula del sistema
+ * de gestión, creando su fila si aún no existe. No cambia su estado.
  */
-export async function linkReviewMinutesToClause(admin: FluxionClient, organizationId: string, evidenceId: string): Promise<void> {
+export async function linkReviewMinutesToClause(admin: FluxionClient, organizationId: string, evidenceId: string, code: SgaiClause): Promise<void> {
   const { data: fila } = await admin
     .from('organization_obligations')
-    .upsert({ organization_id: organizationId, obligation_code: 'ISO42001-9.3' }, { onConflict: 'organization_id,obligation_code', ignoreDuplicates: true })
+    .upsert({ organization_id: organizationId, obligation_code: code }, { onConflict: 'organization_id,obligation_code', ignoreDuplicates: true })
     .select('id')
     .maybeSingle()
   let id = fila?.id as string | undefined
   if (!id) {
     const { data } = await admin.from('organization_obligations').select('id')
-      .eq('organization_id', organizationId).eq('obligation_code', 'ISO42001-9.3').maybeSingle()
+      .eq('organization_id', organizationId).eq('obligation_code', code).maybeSingle()
     id = data?.id
   }
   if (!id) return

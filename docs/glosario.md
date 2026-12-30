@@ -560,10 +560,10 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** `committee_sessions.decisions`; tareas con `source_type = 'committee_session'`.
 
 ### Revisión por la dirección
-- **Definición:** [sesión](#sesión-de-comité) del comité Revisión por la Dirección en la que la alta dirección revisa el [SGAI](#sgai-sistema-de-gestión-de-la-ia). Se celebra al menos cada 12 meses. Al convocarla, el orden del día recoge las entradas de la norma (acciones de revisiones anteriores, cambios en las cuestiones internas y externas y en las partes interesadas, desempeño del SGAI, auditoría y oportunidades de mejora) con los datos de la aplicación desde la revisión anterior, y un último punto para sus resultados. Al cerrarla, su [acta](#acta-de-la-sesión) acredita la [cláusula](#cláusula-del-sistema-de-gestión) §9.3. Treinta días antes de cumplirse los 12 meses, o ya si nunca se ha celebrado, se crea la tarea **Celebrar la revisión por la dirección** para el Responsable del SGAI, en las organizaciones con ISO 42001 entre sus marcos aplicables o con el comité constituido.
+- **Definición:** [sesión](#sesión-de-comité) del comité Revisión por la Dirección en la que la alta dirección revisa el [SGAI](#sgai-sistema-de-gestión-de-la-ia). Se celebra al menos cada 12 meses. Al convocarla, el orden del día recoge las entradas de la norma (acciones de revisiones anteriores, cambios en las cuestiones internas y externas y en las partes interesadas, desempeño del SGAI, auditoría y oportunidades de mejora) con los datos de la aplicación desde la revisión anterior, dos puntos sobre el compromiso de la dirección (recursos del SGAI y comunicación de su importancia) y un último punto para sus resultados. Al cerrarla, su [acta](#acta-de-la-sesión) acredita la [cláusula](#cláusula-del-sistema-de-gestión) §9.3 y se vincula también a §7.1 y §5.1 si se trataron esos dos puntos. Treinta días antes de cumplirse los 12 meses, o ya si nunca se ha celebrado, se crea la tarea **Celebrar la revisión por la dirección** para el Responsable del SGAI, en las organizaciones con ISO 42001 entre sus marcos aplicables o con el comité constituido.
 - **No usar:** «revisión de la dirección», «comité de dirección» para la sesión.
 - **En el código:** `committee_sessions.session_type = 'management_review'` (solo en comités `director_review`); `lib/iso/management-review.ts`; tareas con `source_type = 'management_review'`.
-- **Normativa:** ISO/IEC 42001, §9.3.
+- **Normativa:** ISO/IEC 42001, §9.3, §5.1 y §7.1.
 
 ---
 

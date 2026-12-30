@@ -18,6 +18,7 @@ import {
   type Decision,
   type SessionType,
 } from '@/lib/governance/committee-sessions';
+import { commitmentPoints } from '@/lib/iso/management-review';
 
 import {
   cancelCommitteeSession,
@@ -90,6 +91,9 @@ export function SesionClient({ session }: { session: CommitteeSessionDetail }) {
   const nombreMiembro = new Map(session.members.map((m) => [m.id, m.label]));
   const faltas = closeBlockers({ status: session.status, agenda, attendees, decisions, minutesText });
 
+  // Compromiso de la dirección (C-08): se avisa, pero no impide cerrar.
+  const sinTratar = sessionType === 'management_review' ? commitmentPoints(agenda, decisions).untreated : [];
+
   const input = (): CommitteeSessionInput => ({
     sessionType,
     scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : '',
@@ -110,7 +114,10 @@ export function SesionClient({ session }: { session: CommitteeSessionDetail }) {
     run(() => saveCommitteeSession(session.id, input(), { start: empezar }), empezar ? 'Sesión iniciada.' : 'Sesión guardada.');
 
   function cerrar() {
-    if (!window.confirm('Al cerrar la sesión el acta queda bloqueada y se guarda como PDF y como evidencia. Los acuerdos con responsable crean una tarea. ¿Cerrar la sesión?')) return;
+    const aviso = sinTratar.length > 0
+      ? `Sin tratar: ${sinTratar.map((p) => p.title).join('; ')}. El acta no se vinculará a ${sinTratar.length === 1 ? 'esa cláusula' : 'esas cláusulas'}.\n\n`
+      : '';
+    if (!window.confirm(aviso + 'Al cerrar la sesión el acta queda bloqueada y se guarda como PDF y como evidencia. Los acuerdos con responsable crean una tarea. ¿Cerrar la sesión?')) return;
     run(() => closeCommitteeSession(session.id, input()), 'Sesión cerrada. El acta se ha registrado como evidencia.');
   }
 
@@ -383,6 +390,14 @@ export function SesionClient({ session }: { session: CommitteeSessionDetail }) {
           </ol>
         )}
       </Section>
+
+      {editable && sinTratar.length > 0 && (
+        <p className="font-sora text-[12.5px] text-or">
+          Sin tratar: {sinTratar.map((p) => p.title).join('; ')}. Para dejar constancia, escribe notas o vincula un acuerdo a cada punto.
+          {sinTratar.some((p) => !agenda.some((a) => a.input_key === p.key)) && ' Si el punto no está en el orden del día, pulsa «Actualizar los datos».'}
+          {' '}No impide cerrar la sesión.
+        </p>
+      )}
 
       {editable && (
         <div className="flex items-center justify-between gap-3 flex-wrap border-t border-ltb pt-4">

@@ -6,6 +6,7 @@ import { renderPdf } from '@/lib/documents/render'
 import { loadEvidenceCatalogTypes } from '@/lib/evidences/catalog-type-server'
 import { milestoneFooterHtml, type MilestoneCover } from '@/lib/milestones/milestone-html'
 import { BUCKET_DOCUMENTS, objectKey, putObject, s3Configured } from '@/lib/storage/objects'
+import { commitmentPoints } from '@/lib/iso/management-review'
 import { linkReviewMinutesToClause } from '@/lib/iso/management-review-server'
 import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
 
@@ -144,8 +145,13 @@ export async function generateSessionMinutesEvidence(params: {
     if (error || !evidencia) return { aviso: 'El PDF del acta se guardó, pero no se pudo registrar como evidencia.' }
 
     await admin.from('committee_sessions').update({ minutes_evidence_id: evidencia.id }).eq('id', s.id)
-    // El acta de la revisión por la dirección acredita la cláusula §9.3 (B20c).
-    if (revision) await linkReviewMinutesToClause(admin, s.organization_id, evidencia.id)
+    // El acta de la revisión por la dirección acredita §9.3 (B20c) y, si se
+    // trataron sus puntos, §5.1 y §7.1 (C-08).
+    if (revision) {
+      for (const code of ['ISO42001-9.3', ...commitmentPoints(agenda, decisions).treated.map((p) => p.clause)] as const) {
+        await linkReviewMinutesToClause(admin, s.organization_id, evidencia.id, code)
+      }
+    }
     return { evidenceId: evidencia.id }
   } catch (e) {
     console.error('[committee-sessions] PDF del acta:', e)
