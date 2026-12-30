@@ -113,7 +113,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
 | C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
-| C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
+| C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -146,7 +146,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261228090100_obligaciones_unicas_activas.sql` | C-31 (2/2) | Índice único: una obligación AI Act activa por sistema y código | **Después** de desplegar la web y el servicio de agentes. Si quedan duplicados se detiene sin cambiar nada: archívalos antes |
 | `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | Aplicada el 2026-12-30 |
-| `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | **Antes** de desplegar C-04 |
+| `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | Aplicada el 2026-12-30 |
 
 ---
 
@@ -3534,5 +3534,5 @@ retirar la evidencia de la versión sustituida.
 
 **Verificación.** 344 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
 local con las 107 anteriores: reglas de acceso, versiones, política por defecto y expediente de sistema sin cambios. Recorrido en
-navegador con datos simulados, como Administrador y como Lector. Sin comprobar en producción: la generación del PDF y la
-aprobación completa.
+navegador con datos simulados, como Administrador y como Lector. El responsable comprobó en producción el
+2026-12-30 la lista, la aprobación completa por un Directivo y el PDF en Evidencias.

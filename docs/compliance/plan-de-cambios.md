@@ -404,7 +404,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-04 · Documentos de organización · M · habilitador
 
-> **Hecho el 2026-12-30**, con la migración `20261230110000`, pendiente de aplicar y desplegar. Incluye ya la plantilla `ai_policy` y su política de aprobación, que estaban en C-05. `aims_scope` y `aims_description` llegan con C-07 y C-09. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+> **Hecho el 2026-12-30**, con la migración `20261230110000` aplicada. Incluye ya la plantilla `ai_policy` y su política de aprobación, que estaban en C-05. `aims_scope` y `aims_description` llegan con C-07 y C-09. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 - **Ya sirve.** `documents.ai_system_id` admite nulos; `composeDocument`, `generateRender` y los efectos de aprobación contemplan documentos sin sistema.
 - **Lo impide.** `getOrCreateDocument` y `saveDocumentSection` piden un sistema; el índice `uq_documents_system_template` no evita dos documentos vivos de organización; la bandeja de aprobaciones no tiene enlace para ellos (`v_approval_requests.object_href`).
