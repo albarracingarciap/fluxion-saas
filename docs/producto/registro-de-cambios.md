@@ -108,7 +108,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 6 · ISO 42001 | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 7 · Riesgos, Operación y textos | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 8 · Cierre | Integrado en `main` | — | 2026-12-29 | No |
-| C-03 · Todas las cláusulas de ISO/IEC 42001 (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | No |
+| C-03 · Todas las cláusulas de ISO/IEC 42001 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
+| C-02 · Evidencias de §6.2 y §9.2 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230090000_iso42001_evidencias_objetivos_auditoria.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -139,6 +140,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261026100000_inventario_tipos_output.sql` | Tipos de output | Columna `ai_systems.output_types` (copia el tipo actual de cada sistema) y trigger `trg_ai_systems_output_types`, que mantiene `output_type` como tipo principal | **Antes** de desplegar, web y servicio de agentes a la vez |
 | `supabase/migrations/20261228090000_obligaciones_codigo_conciliacion.sql` | C-31 (1/2) | Rellena `obligation_code` en las obligaciones nacidas de una reconciliación y lista los duplicados activos, sin tocarlos | Antes o después de desplegar. Revisa los avisos «Obligación duplicada» |
 | `supabase/migrations/20261228090100_obligaciones_unicas_activas.sql` | C-31 (2/2) | Índice único: una obligación AI Act activa por sistema y código | **Después** de desplegar la web y el servicio de agentes. Si quedan duplicados se detiene sin cambiar nada: archívalos antes |
+| `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
 
 ---
 
@@ -3385,7 +3387,7 @@ completo sin haber tratado el contexto, las partes interesadas, los cambios, la 
 - **Todas las cláusulas:** lista única por capítulo, con el estado de cada una y cuántas están resueltas.
 - **Se trabaja en:** cada cláusula enlaza las pantallas donde se hace su trabajo.
 - **Recorrido:** siguen siendo seis pasos. El 1 pasa a «Contexto y alcance» y el 2, a «Liderazgo y política».
-- **Propuestas nuevas por datos:** §4.3, §6.1.2, §6.1.3, §8.3 y §8.4. Siempre las acepta una persona (TODO 338).
+- **Propuestas nuevas por datos:** §4.3, §6.1.2, §6.1.3, §8.3 y §8.4. Siempre las acepta una persona. Validadas por el responsable el 2026-12-30.
 - **Mi trabajo:** más de cuatro cláusulas del mismo paso y persona se resumen en una línea.
 
 **Efecto en los clientes.** El avance baja, porque el total pasa de 12 a 27: pasos completos vuelven a estar pendientes. La
@@ -3395,4 +3397,30 @@ vista lo explica. Lo ya resuelto se conserva.
 código, como el de §5.2 y §5.3, y no piden tipos de evidencia. Siguen pendientes los registros propios de contexto, partes
 interesadas, comunicación y demás (C-06 a C-18), y corregir las evidencias que piden §6.2 y §9.2 (C-02).
 
-**Verificación.** 323 pruebas correctas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos simulados y el rol Responsable del SGAI: lista de cláusulas, apertura desde la lista, guardado de una cláusula ya registrada y tareas agrupadas. No se ha probado contra la base de datos real; en particular, falta comprobar allí el primer guardado de una cláusula nueva, que crea su fila.
+**Verificación.** 323 pruebas correctas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos simulados y el rol Responsable del SGAI: lista de cláusulas, apertura desde la lista, guardado de una cláusula ya registrada y tareas agrupadas. El primer guardado de una cláusula nueva, que crea su fila, lo comprobó el responsable en producción el 2026-12-30.
+
+## C-02 · Evidencias de §6.2 y §9.2
+
+**Fecha:** 2026-12-30 · **Migración:** sí · **Origen:** error detectado en el plan ISO 42001 y RIA.
+
+**Problema.** El catálogo pedía la «Política de IA» para los objetivos (§6.2) y el «Acta de revisión por dirección» para la
+auditoría interna (§9.2). Con una evidencia válida de ese tipo, la aplicación proponía dar por resuelta la cláusula sin que
+el documento la acreditase.
+
+**Cambios.**
+
+| Cláusula | Pedía | Pide |
+|---|---|---|
+| §5.2 Política de IA | Nada: no estaba en el catálogo | Política de IA |
+| §6.2 Objetivos | Política de IA | Objetivos de IA (`EVT-DOC-06`, nuevo) |
+| §9.2 Auditoría interna | Acta de revisión por dirección | Programa de auditoría interna (`EVT-PRO-06`) e Informe de auditoría interna (`EVT-PRO-07`), nuevos |
+
+La revisión por la dirección (§9.3) sigue pidiendo su acta. En el código solo cambian dos comentarios.
+
+**Efecto en los clientes.** Ninguna cláusula cambia de estado y ninguna evidencia pierde su vínculo. Deja de proponerse
+«Resuelta» en §6.2 y §9.2 con los documentos anteriores. Las que ya estaban resueltas las revisa una persona: la migración
+las lista en sus avisos.
+
+**Verificación.** Migración probada en un Postgres local con el catálogo inicial: quita dos correspondencias y añade cuatro,
+se puede repetir, no cambia estados y se detiene sin cambiar nada si un código nuevo ya se usa para otro tipo. 323 pruebas, tipos y lint correctos. Aplicada por el
+responsable el 2026-12-30: las cuatro correspondencias están en la base de datos.

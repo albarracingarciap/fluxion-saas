@@ -97,7 +97,7 @@ Es el mismo dato que la cabecera de la Declaración de Aplicabilidad.
 | **Se trabaja en** | enlaces | — | Pantallas en las que se hace el trabajo de la cláusula, si las hay | `lib/iso/management-system.ts` |
 | **Evidencias** | selección múltiple | No | De la [Biblioteca de evidencias](evidencias.md). Indica los tipos que pide el catálogo | `organization_obligation_evidences` |
 
-Una cláusula sin guardar se muestra como Pendiente; su fila se crea al guardarla. De las 27, 10 están en el catálogo
+Una cláusula sin guardar se muestra como Pendiente; su fila se crea al guardarla. De las 27, 11 están en el catálogo
 de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 
 **Propuestas de «Resuelta».** No completan nada por sí solas: las acepta una persona.
@@ -105,7 +105,7 @@ de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 | Cláusula | Se propone cuando |
 |---|---|
 | §4.3 | El alcance está descrito y hay algún sistema dentro |
-| §5.2 | El control A.2.2 (Política de IA) está implantado en la Declaración |
+| §5.2 | El control A.2.2 (Política de IA) está implantado en la Declaración, o hay vinculada una evidencia válida de tipo «Política de IA» |
 | §5.3 | Hay al menos un miembro activo con el rol Responsable del SGAI |
 | §6.1.2 | Todos los sistemas del alcance tienen aprobada la evaluación de riesgos |
 | §6.1.3 | Todos los sistemas del alcance tienen el plan de tratamiento aprobado y la Declaración está aprobada |
@@ -114,6 +114,8 @@ de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 | §8.2 | Todos los sistemas del alcance tienen aprobada la evaluación de riesgos |
 | §8.3 | Todos los sistemas del alcance tienen el plan aprobado y sin mitigaciones abiertas |
 | §8.4 | Todos los sistemas del alcance tienen la AISIA aprobada hace menos de 12 meses |
+| §6.2 | Hay vinculada una evidencia válida de tipo «Objetivos de IA» |
+| §9.2 | Hay vinculadas evidencias válidas de los tipos «Programa de auditoría interna» e «Informe de auditoría interna» |
 | §9.3 | Hay una revisión por la dirección celebrada en los últimos 12 meses |
 | Las demás del catálogo | Tienen evidencias válidas de todos los tipos obligatorios |
 

@@ -2,7 +2,7 @@
 
 | Versión | Fecha | Estado | Cambios |
 |---|---|---|---|
-| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), y pantallas retiradas que solo redirigen. Ver §2, §9, §10.4, §11.1 y §12 |
+| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), y pantallas retiradas que solo redirigen. Ver §2, §9, §10.4, §11.1 y §12 |
 | 1.14 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
 | 1.13 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30a, DP-13): columna `ai_systems.oversight_review_mode`, `hitl_overview(p_days, p_system_id)` con filtro por sistema, `/supervision?sistema=` y `/ajustes?tab=`. Ver §2, §3.2 y §3.4 |
 | 1.12 | 2026-10-28 | Revisado por Pedro Albarracín | Datos de entrada y vigilancia del funcionamiento (B28, DP-12): ruta `/inventario/[id]/operacion`, cuatro tablas nuevas, tipo de evidencia `EVT-TEC-06`, origen de tarea `operation_check` y tareas de verificación en el cron `reevaluation-triggers`. Ver §2.2, §3.2, §4.5 y §12 |
@@ -167,7 +167,7 @@ Columna Control:
 | Ruta | Propósito | Control |
 |---|---|---|
 | `/plantillas/soa-iso42001` | Declaración de Aplicabilidad (38 controles del Anexo A, ciclo draft → under_review → approved, sugerencias IA) | AUTH |
-| `/plantillas/sgai-iso42001` | Sistema de gestión: las cláusulas de ISO/IEC 42001 a nivel de organización, con estado, responsable, evidencias y propuestas de estado (v1.9, B20a). v1.15: recorrido de seis pasos y las 27 cláusulas de los capítulos 4 a 10 (C-03), en una lista por capítulos; las 17 que no están en el catálogo se definen en `lib/iso/management-system.ts`. Cambiar el alcance registra la acción de auditoría `org.sgai_scope_updated` | AUTH |
+| `/plantillas/sgai-iso42001` | Sistema de gestión: las cláusulas de ISO/IEC 42001 a nivel de organización, con estado, responsable, evidencias y propuestas de estado (v1.9, B20a). v1.15: recorrido de seis pasos y las 27 cláusulas de los capítulos 4 a 10 (C-03), en una lista por capítulos; las 16 que no están en el catálogo se definen en `lib/iso/management-system.ts`. Cambiar el alcance registra la acción de auditoría `org.sgai_scope_updated` | AUTH |
 
 ### 2.6 Datos: catálogos maestros globales (esquema `compliance`)
 `/datos` (portada), `/datos/modos-de-fallo`, `/datos/medidas`, `/datos/tipos-de-evidencia`, `/datos/obligaciones`,
@@ -232,7 +232,7 @@ El inventario de abril (`recursos/docs/db_inventory_2026-04-28.md`) está parcia
 | Comités | `committees`, `committee_members` (internos o externos), `committee_sessions` |
 | Inventario | `ai_systems` (más de 100 columnas; v1.13: `oversight_review_mode`, modalidad de supervisión, B30a), `ai_system_history`, `discovered_assets` |
 | Clasificación AI Act | `classification_events`, `classification_diffs`, `ai_system_classification_reviews`, `agent_sessions`, `agent_messages`, `preliminary_questionnaires` |
-| Obligaciones | `compliance.obligations`, `compliance.evidence_types`, `compliance.obligation_evidence_types`, `compliance.control_templates`, `fluxion.system_obligations`, `fluxion.organization_obligations` y `organization_obligation_evidences` (cláusulas del sistema de gestión ISO/IEC 42001, códigos `ISO42001-4.1`…`ISO42001-10.2`; diez en el catálogo y 17 en `lib/iso/management-system.ts`; v1.9, B20a; v1.15, C-03), `compliance.frameworks`, `compliance.requirements` y `compliance.requirement_control_mappings` (las tres últimas vacías) |
+| Obligaciones | `compliance.obligations`, `compliance.evidence_types`, `compliance.obligation_evidence_types`, `compliance.control_templates`, `fluxion.system_obligations`, `fluxion.organization_obligations` y `organization_obligation_evidences` (cláusulas del sistema de gestión ISO/IEC 42001, códigos `ISO42001-4.1`…`ISO42001-10.2`; once en el catálogo y 16 en `lib/iso/management-system.ts`; v1.9, B20a; v1.15, C-03 y C-02, que añade los tipos de evidencia `EVT-DOC-06`, `EVT-PRO-06` y `EVT-PRO-07`), `compliance.frameworks`, `compliance.requirements` y `compliance.requirement_control_mappings` (las tres últimas vacías) |
 | Modos de fallo (catálogo) | `compliance.risk_dimensions` (6), `failure_modes` (436), `failure_mode_norm_refs`, `failure_mode_control_refs`, `causal_families` (A a H), `causal_nodes`, `causal_relationships`, `causal_node_failure_mode_links`, `failure_mode_causal_relations` (vacía) |
 | FMEA | `system_failure_modes`, `fmea_evaluations`, `fmea_items`, `fmea_item_history`, `fmea_family_estimates`, `causal_graph_instances`, `reevaluation_triggers` |
 | Plan de tratamiento | `treatment_plans`, `treatment_actions`, `treatment_action_events`, `treatment_action_reviews`, `treatment_plan_snapshots`, `controls`, `evidence_controls` y dos tablas `*_legacy_20260417` |

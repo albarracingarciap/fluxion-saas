@@ -22,7 +22,7 @@ import {
  * bucket de documentos (retención de 10 años, no se puede borrar) y se
  * registra como evidencia válida de la organización. El acta de una revisión
  * por la dirección lleva el tipo del catálogo «Acta de revisión por
- * dirección» (EVT-PRO-01), que es el que piden las cláusulas §9.3 y §9.2.
+ * dirección» (EVT-PRO-01), que es el que pide la cláusula §9.3.
  *
  * No lanza: la sesión ya está cerrada. Si falla, devuelve el aviso y la
  * sesión ofrece regenerarla. Idempotente: si la sesión ya tiene evidencia, no

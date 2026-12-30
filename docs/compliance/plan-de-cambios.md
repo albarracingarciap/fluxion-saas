@@ -385,12 +385,16 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-02 · Corregir las evidencias de §9.2 y §6.2 · S · error
 
+> **Hecho el 2026-12-30**, con la migración `20261230090000` aplicada. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+
 - **Problema.** El catálogo exige «Acta de revisión por dirección» (`EVT-PRO-01`) para la auditoría interna (§9.2) y «Política de IA» (`EVT-DOC-01`) para los objetivos (§6.2). No es solo un texto: al vincular una evidencia válida de ese tipo, la aplicación **propone dar la cláusula por resuelta** (`lib/obligations/proposals.ts`).
 - **Catálogo.** Migración con tipos nuevos «Programa de auditoría interna», «Informe de auditoría interna» y «Objetivos de IA», y sustitución de las dos correspondencias en `compliance.obligation_evidence_types`. `EVT-DOC-01` pasa a §5.2 con C-03.
 - **Datos.** No cambiar el estado de las cláusulas ya resueltas: listarlas para que las revise una persona.
 
 
 ### C-03 · Completar el catálogo de cláusulas · S
+
+> **Hecho el 2026-12-30**, sin migración: el texto de las cláusulas nuevas está en el código. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 - **Catálogo.** Migración que inserta en `compliance.obligations` las 17 que faltan: 4.1 a 4.4, 5.1 a 5.3, 6.1.1 a 6.1.3, 6.3, 7.3 a 7.5, 8.3, 8.4 y 10.1. Textos propios, sin reproducir la norma, y con sus tipos de evidencia.
 - **Datos.** Sin tablas nuevas: `organization_obligations` crea las filas al abrir la pantalla.

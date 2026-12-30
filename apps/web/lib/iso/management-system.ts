@@ -2,8 +2,8 @@
  * Sistema de gestión ISO/IEC 42001 de la organización (B20a, DP-09).
  *
  * Se siguen a nivel de organización las 27 cláusulas de los capítulos 4 a 10
- * (C-03, D-1; decisión del responsable, 2026-12-30). Diez están en el catálogo,
- * con sus tipos de evidencia; el texto de las demás está aquí. Las que se
+ * (C-03, D-1; decisión del responsable, 2026-12-30). Once están en el catálogo
+ * (la §5.2, desde C-02), con sus tipos de evidencia; el texto de las demás está aquí. Las que se
  * trabajan en otra pantalla llevan su enlace. Se propone «Resuelta» cuando la
  * aplicación tiene datos que lo acreditan; si no, por las evidencias de los
  * tipos obligatorios del catálogo (como las obligaciones del sistema, B17e1).
