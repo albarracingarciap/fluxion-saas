@@ -112,7 +112,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-02 · Evidencias de §6.2 y §9.2 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230090000_iso42001_evidencias_objetivos_auditoria.sql` |
 | C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
 | C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
-| C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | No |
+| C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
+| C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -145,6 +146,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261228090100_obligaciones_unicas_activas.sql` | C-31 (2/2) | Índice único: una obligación AI Act activa por sistema y código | **Después** de desplegar la web y el servicio de agentes. Si quedan duplicados se detiene sin cambiar nada: archívalos antes |
 | `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | Aplicada el 2026-12-30 |
+| `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | **Antes** de desplegar C-04 |
 
 ---
 
@@ -3500,4 +3502,37 @@ El plazo de las evidencias recomendaba 7 años y citaba el Art. 72.
 
 **Verificación.** 337 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos simulados
 y el rol Administrador: ficha con cinco orígenes, los siete pasos de la edición, los dos plazos con y sin sistemas de proveedor
-de alto riesgo, y el texto del MFA. Los nombres del anexo A se comprobaron con pruebas, no en pantalla. Falta comprobarlo en producción.
+de alto riesgo, y el texto del MFA. Los nombres del anexo A se comprobaron con pruebas. El responsable comprobó en
+producción el 2026-12-30 los nombres del anexo A, la ficha sin nombre de proveedor y el texto del plazo de conservación.
+
+## C-04 · Documentos de la organización y Política de IA
+
+**Fecha:** 2026-12-30 · **Migración:** sí, `20261230110000_documentos_organizacion.sql` (antes de desplegar) · **Origen:** plan ISO 42001 y RIA (§7.5 y §5.2).
+
+**Problema.** Los documentos con plantilla solo existían dentro de un sistema de IA. La política de IA, que la norma pide a la
+organización, no se podía redactar ni aprobar en la aplicación.
+
+**Cambios.**
+- **ISO 42001 › Documentos:** lista con el estado, la versión vigente y la próxima revisión. Primer documento: Política de IA.
+- **Redacción:** apartados con guía, envío a aprobación, versiones y PDF como evidencia de la organización.
+- **Permisos:** redactan el Administrador, el Responsable del SGAI, el CAIO y el Analista de cumplimiento. Los demás consultan.
+- **Versiones:** la aprobada sigue vigente hasta que se aprueba la siguiente.
+- **Aprobación:** consulta al Comité de IA y aprobación de un Directivo. Si nadie puede decidir, la aplicación lo dice antes de
+  enviar. Sin Comité de IA, la consulta se omite y consta en la solicitud.
+- **Expedientes:** comparten componentes y operaciones con estos documentos (`components/documents/`,
+  `lib/documents/lifecycle-server.ts`).
+
+**Error corregido.** La copia del contenido que acompaña a cada PDF (`system_report_snapshots`) no se guardaba nunca: se enviaba
+`profiles.id` donde la columna pide `auth.users.id`, y el fallo no se registraba. Los PDF y sus huellas son correctos. Los
+generados antes no tienen esa copia.
+
+**Efecto en los clientes.** Cada organización recibe una política de aprobación nueva para la Política de IA. Los expedientes de
+los sistemas, sus versiones y sus políticas no cambian.
+
+**Queda para C-05.** Al aprobar: generar el PDF, vincularlo a §5.2 y proponer A.2.2 a A.2.4. También el borrador asistido y
+retirar la evidencia de la versión sustituida.
+
+**Verificación.** 344 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
+local con las 107 anteriores: reglas de acceso, versiones, política por defecto y expediente de sistema sin cambios. Recorrido en
+navegador con datos simulados, como Administrador y como Lector. Sin comprobar en producción: la generación del PDF y la
+aprobación completa.

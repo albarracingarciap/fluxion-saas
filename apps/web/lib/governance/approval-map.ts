@@ -110,7 +110,7 @@ export const APPROVAL_MAP: readonly ApprovalMapRow[] = [
     prepares: [role('caio'), role('sgai_manager')],
     reviews: [committee('ai_committee')],
     approves: [role('executive')],
-    today: 'No existe todavía en la aplicación',
+    today: 'Política por defecto: consulta al Comité de IA, si está constituido, y aprobación de un Directivo',
   },
 ]
 

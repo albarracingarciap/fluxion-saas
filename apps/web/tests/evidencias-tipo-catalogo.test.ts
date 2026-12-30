@@ -17,6 +17,7 @@ test('documentos generados y documentación del proveedor según su origen', () 
   assert.equal(inferCatalogTypeCode('regulatory_document', ['anexo-iv', 'generado']), 'EVT-DOC-02')
   assert.equal(inferCatalogTypeCode('regulatory_document', ['registro-ue', 'generado']), 'EVT-REG-01')
   assert.equal(inferCatalogTypeCode('regulatory_document', ['aisia', 'generado']), null)
+  assert.equal(inferCatalogTypeCode('regulatory_document', ['politica-ia', 'generado']), 'EVT-DOC-01')
   // La documentación del proveedor manda sobre la etiqueta libre.
   assert.equal(inferCatalogTypeCode('technical_doc', ['documentacion-proveedor', 'doc-proveedor-tipo-instrucciones']), 'EVT-DOC-04')
   assert.equal(inferCatalogTypeCode('certification', ['doc-proveedor-tipo-declaracion']), 'EVT-DOC-03')

@@ -48,7 +48,7 @@ export const SGAI_CLAUSE_INFO: Record<SgaiClause, ClauseInfo> = {
     links: [{ label: 'Comités', href: '/organizacion?tab=comites' }] },
   'ISO42001-5.2': { clause: '§5.2', title: 'Política de IA',
     description: 'La dirección establece una política de IA adecuada a la organización, la documenta y la comunica.',
-    links: [{ label: 'Declaración de Aplicabilidad', href: '/plantillas/soa-iso42001' }] },
+    links: [{ label: 'Política de IA', href: '/plantillas/sgai-iso42001/documentos/ai_policy' }, { label: 'Declaración de Aplicabilidad', href: '/plantillas/soa-iso42001' }] },
   'ISO42001-5.3': { clause: '§5.3', title: 'Roles, responsabilidades y autoridades',
     description: 'La dirección asigna y comunica quién responde del sistema de gestión y quién informa de su desempeño.',
     links: [{ label: 'Usuarios y roles', href: '/usuarios' }, { label: 'Gobernanza', href: '/organizacion?tab=gobernanza' }] },

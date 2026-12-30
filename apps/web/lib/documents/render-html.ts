@@ -1,7 +1,7 @@
 import 'server-only'
 
 import type { ComposedDocument } from './compose'
-import { DOCUMENT_STATUS_LABELS, templateMeta } from './templates'
+import { DOCUMENT_STATUS_LABELS, isOrgTemplateKey, templateMeta } from './templates'
 
 /**
  * HTML autocontenido del expediente, para el renderizador.
@@ -84,11 +84,13 @@ export function buildDocumentHtml(doc: ComposedDocument, ctx: RenderContext): st
   const fecha = ctx.generatedAt.toLocaleString('es-ES')
   // Rótulo y referencia legal de la plantilla (B09, E15).
   const meta = templateMeta(doc.document.template_key)
+  // Los de la organización (C-04) no hablan de sistema ni de expediente.
+  const deOrganizacion = isOrgTemplateKey(doc.document.template_key)
 
   const aviso =
     doc.gaps.length > 0
       ? `<div class="warn">
-           <strong>Expediente incompleto.</strong> Faltan ${doc.gaps.length} apartados
+           <strong>${deOrganizacion ? 'Documento' : 'Expediente'} incompleto.</strong> Faltan ${doc.gaps.length} apartados
            obligatorios (${esc(meta.label)}) en el momento de generar este documento:
            <ul>${doc.gaps.map((g) => `<li><span class="ref">${esc(g.ref)}</span> · ${esc(g.title)}</li>`).join('')}</ul>
          </div>`
@@ -113,7 +115,7 @@ export function buildDocumentHtml(doc: ComposedDocument, ctx: RenderContext): st
         partes.push(
           s.required
             ? `<div class="missing">Apartado obligatorio sin cubrir.</div>`
-            : `<div class="optional">No aplica a este sistema (el Reglamento lo condiciona a que proceda).</div>`,
+            : `<div class="optional">${deOrganizacion ? 'Sin contenido. Apartado opcional.' : 'No aplica a este sistema (el Reglamento lo condiciona a que proceda).'}</div>`,
         )
       }
 
@@ -134,7 +136,7 @@ export function buildDocumentHtml(doc: ComposedDocument, ctx: RenderContext): st
     <h1>${esc(doc.document.title)}</h1>
     <dl>
       <dt>Organización</dt><dd>${esc(ctx.organizationName)}</dd>
-      <dt>Sistema de IA</dt><dd>${esc(doc.system?.name ?? '—')}</dd>
+      ${deOrganizacion ? '' : `<dt>Sistema de IA</dt><dd>${esc(doc.system?.name ?? '—')}</dd>`}
       <dt>Estado</dt><dd>${esc(DOCUMENT_STATUS_LABELS[doc.document.status] ?? doc.document.status)}${
         doc.document.approved_at ? ` el ${esc(new Date(doc.document.approved_at).toLocaleDateString('es-ES'))}` : ''
       }</dd>
@@ -148,7 +150,7 @@ export function buildDocumentHtml(doc: ComposedDocument, ctx: RenderContext): st
     <p class="verify">
       La huella corresponde a los datos con los que se compuso este documento, no
       al fichero: el hash del PDF no puede figurar dentro del propio PDF. CompaaS IA
-      conserva ambos, junto al estado congelado del sistema en el momento de
+      conserva ambos, junto al estado congelado ${deOrganizacion ? 'del documento' : 'del sistema'} en el momento de
       generarlo, bajo la referencia indicada.
     </p>
   </div>

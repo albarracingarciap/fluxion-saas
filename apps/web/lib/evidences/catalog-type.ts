@@ -28,6 +28,7 @@ const TEMPLATE_SLUG_TO_CATALOG: Record<string, string> = {
   fria: 'EVT-DOC-05',
   dpia: 'EVT-DOC-05',
   'registro-ue': 'EVT-REG-01',
+  'politica-ia': 'EVT-DOC-01',
 }
 
 /** Documentación del proveedor (B16a) → código. */

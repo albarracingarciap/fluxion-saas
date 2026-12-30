@@ -7,10 +7,10 @@ import { createFluxionClient } from '@/lib/supabase/fluxion'
 import { composeDocument, type ComposedDocument } from '@/lib/documents/compose'
 import type { TemplateOption } from '@/lib/documents/templates'
 import { generateRender } from '@/lib/documents/render'
-import { DOCUMENT_NOTIFICATION, DOCUMENT_STATUS_LABELS, isTemplateKey, templateMeta } from '@/lib/documents/templates'
+import { changeStatus, dbError, saveSection } from '@/lib/documents/lifecycle-server'
+import { DOCUMENT_NOTIFICATION, isTemplateKey, templateMeta } from '@/lib/documents/templates'
 import {
   DOCUMENT_TRANSITIONS,
-  documentAuthors,
   type DocumentAction,
 } from '@/lib/documents/lifecycle-rules'
 import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history'
@@ -22,11 +22,6 @@ import {
   providerDocTags,
   type Applicability,
 } from '@/lib/documents/applicability'
-import {
-  cancelLiveApprovalRequest,
-  hasApprovalPolicy,
-  openApprovalRequest,
-} from '@/lib/approvals/open'
 
 /**
  * Expedientes regulatorios por sistema: Anexo IV, FRIA, DPIA y ficha de modelo.
@@ -54,15 +49,6 @@ async function ctx() {
 
   if (!profile) return { error: 'No autenticado' as const, profile: null, fluxion }
   return { error: null, profile, fluxion }
-}
-
-/**
- * Mensaje de un error de la base de datos. Las reglas del ciclo
- * (`trg_document_lifecycle_rules`) ya devuelven el texto para el usuario.
- */
-function dbError(error: { message: string; code?: string }, fallback: string): string {
-  if (error.code === '23514' || error.code === '42501' || error.code === 'P0001') return error.message
-  return fallback
 }
 
 /** Columnas de `ai_systems` que decide la aplicabilidad (DP-11). */
@@ -268,59 +254,8 @@ export async function saveDocumentSection(input: {
   const { error, profile, fluxion } = await ctx()
   if (error || !profile) return { error: error ?? 'No autenticado' }
 
-  const { data: doc } = await fluxion
-    .from('documents')
-    .select('id, content, status, template_key, template_version')
-    .eq('id', input.documentId)
-    .maybeSingle()
-
-  if (!doc) return { error: 'Expediente no encontrado.' }
-  // Solo se edita en borrador (B09): en revisión o aprobado, lo que se revisa
-  // tiene que ser lo que hay.
-  if (doc.status === 'approved') {
-    return { error: 'El expediente está aprobado. Reábrelo para crear una versión nueva y editarla.' }
-  }
-  if (doc.status === 'in_review') {
-    return { error: 'El expediente está en revisión. Vuelve a borrador para editarlo.' }
-  }
-
-  // Que la referencia exista en la plantilla. Sin esto, `content` acabaría
-  // acumulando claves de versiones antiguas que ya no se muestran en ningún
-  // sitio y que nadie volvería a mirar.
-  const { data: template } = await fluxion
-    .from('document_templates')
-    .select('sections')
-    .eq('key', doc.template_key)
-    .eq('version', doc.template_version)
-    .maybeSingle()
-
-  const refs = ((template?.sections ?? []) as Array<{ ref: string }>).map((s) => s.ref)
-  if (!refs.includes(input.ref)) {
-    return { error: `El apartado ${input.ref} no existe en esta versión de la plantilla.` }
-  }
-
-  const content = { ...((doc.content ?? {}) as Record<string, unknown>) }
-  const text = input.text.trim()
-
-  if (text) {
-    content[input.ref] = {
-      text,
-      author_id: profile.id,
-      updated_at: new Date().toISOString(),
-    }
-  } else {
-    delete content[input.ref]
-  }
-
-  const { error: updErr } = await fluxion
-    .from('documents')
-    .update({ content, updated_at: new Date().toISOString() })
-    .eq('id', input.documentId)
-
-  if (updErr) {
-    console.error('saveDocumentSection:', updErr)
-    return { error: dbError(updErr, 'No se pudo guardar el apartado.') }
-  }
+  const res = await saveSection(fluxion, profile.id, input)
+  if ('error' in res) return res
 
   revalidatePath(`/inventario/${input.aiSystemId}/expediente/${input.templateKey}`)
   return { ok: true }
@@ -347,69 +282,9 @@ export async function changeDocumentStatus(input: {
   const { error, profile, fluxion } = await ctx()
   if (error || !profile) return { error: error ?? 'No autenticado' }
 
-  const { data: doc } = await fluxion
-    .from('documents')
-    .select('id, status, title, template_key, content, ai_system_id, organization_id, version')
-    .eq('id', input.documentId)
-    .maybeSingle()
-
-  if (!doc) return { error: 'Expediente no encontrado.' }
-
-  const transition = DOCUMENT_TRANSITIONS[input.action]
-  if (doc.status !== transition.from) {
-    return {
-      error: `Esta acción no se puede aplicar a un expediente en estado «${DOCUMENT_STATUS_LABELS[doc.status] ?? doc.status}».`,
-    }
-  }
-
-  // Solo en el circuito (B11f): sin política para la plantilla no se envía, y
-  // quien aprueba solo puede decir sí o no, así que los huecos se comprueban
-  // antes de enviarlo, no al votar.
-  if (input.action === 'submit') {
-    if (!(await hasApprovalPolicy(doc.organization_id, 'document', { template_key: doc.template_key }))) {
-      return {
-        error: `No hay ninguna política de aprobación activa para ${templateMeta(doc.template_key).label}. `
-          + 'Configúrala en Administración › Flujos de aprobación antes de enviar el expediente.',
-      }
-    }
-    const composed = await composeDocument(input.documentId)
-    if (!composed) return { error: 'No se pudo componer el expediente.' }
-    if (composed.gaps.length > 0) {
-      const refs = composed.gaps.map((g) => g.ref).join(', ')
-      return { error: `No se puede enviar a aprobación con apartados obligatorios sin cubrir: ${refs}.` }
-    }
-  }
-
-  const { data: updated, error: updErr } = await fluxion
-    .from('documents')
-    .update({ status: transition.to, updated_at: new Date().toISOString() })
-    .eq('id', input.documentId)
-    .select('id')
-
-  if (updErr) {
-    console.error('changeDocumentStatus:', updErr)
-    return { error: dbError(updErr, 'No se pudo cambiar el estado del expediente.') }
-  }
-  if (!updated || updated.length === 0) return { error: 'No tienes permisos para cambiar este expediente.' }
-
-  if (input.action === 'submit') {
-    const apertura = await openApprovalRequest({
-      organizationId: doc.organization_id,
-      objectType: 'document',
-      objectId: doc.id,
-      requestedByProfileId: profile.id,
-      // Quien redactó algún apartado no decide (DP-01): el motor lo excluye.
-      context: { template_key: doc.template_key, prepared_by: documentAuthors(doc.content) },
-    })
-    if ('error' in apertura || apertura.requestId === null) {
-      // Sin solicitud, el expediente no puede quedarse «en revisión» esperando a nadie.
-      await fluxion.from('documents').update({ status: 'draft' }).eq('id', doc.id)
-      return { error: 'error' in apertura ? apertura.error : 'No se pudo abrir la solicitud de aprobación: no hay política aplicable.' }
-    }
-  }
-  if (input.action === 'return') {
-    await cancelLiveApprovalRequest('document', doc.id, 'Devuelto a borrador por quien lo preparó.')
-  }
+  const res = await changeStatus(fluxion, profile.id, input)
+  if ('error' in res) return res
+  const { doc } = res
 
   if (doc.ai_system_id) {
     const { type, title } = ACTION_EVENTS[input.action]
@@ -426,7 +301,7 @@ export async function changeDocumentStatus(input: {
           template_key: doc.template_key,
           version: doc.version ?? 1,
           from_status: doc.status,
-          to_status: transition.to,
+          to_status: DOCUMENT_TRANSITIONS[input.action].to,
         },
       },
     ])
@@ -502,7 +377,7 @@ export async function listDocumentRenders(documentId: string): Promise<RenderRow
 
   const { data: doc } = await fluxion
     .from('documents')
-    .select('ai_system_id, template_key')
+    .select('ai_system_id, organization_id, template_key')
     .eq('id', documentId)
     .maybeSingle()
   if (!doc) return []
@@ -514,7 +389,7 @@ export async function listDocumentRenders(documentId: string): Promise<RenderRow
     .is('approval_request_id', null)
   versionsQuery = doc.ai_system_id
     ? versionsQuery.eq('ai_system_id', doc.ai_system_id)
-    : versionsQuery.eq('id', documentId)
+    : versionsQuery.is('ai_system_id', null).eq('organization_id', doc.organization_id)
   const { data: versions } = await versionsQuery
 
   const versionById = new Map(

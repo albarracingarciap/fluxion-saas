@@ -112,7 +112,7 @@ export async function generateRender(input: {
 
   // 1 · Congelar el estado. Es lo que da sentido a la huella del PDF: sin esto,
   // dentro de un año nadie podría decir con qué datos se generó.
-  const { data: snapshot } = await admin
+  const { data: snapshot, error: snapshotError } = await admin
     .from('system_report_snapshots')
     .insert({
       ai_system_id: doc.ai_system_id,
@@ -120,10 +120,12 @@ export async function generateRender(input: {
       report_type: doc.template_key,
       title: composed.document.title,
       payload: composed as unknown as Record<string, unknown>,
-      generated_by: input.profileId,
+      // La columna apunta a auth.users, no a profiles.
+      generated_by: input.userId,
     })
     .select('id')
     .single()
+  if (snapshotError) console.error('generateRender · estado congelado:', snapshotError)
 
   // 2 · PDF
   let pdf: Buffer
@@ -183,7 +185,7 @@ export async function generateRender(input: {
       ai_system_id: doc.ai_system_id,
       scope: doc.ai_system_id ? 'system' : 'organization',
       title: `${composed.document.title} · ${stamp}`,
-      description: `Expediente ${meta.label} (versión ${composed.document.version}, ${aprobado ? 'aprobado' : 'sin aprobar'}) generado desde CompaaS IA. Cobertura: ${Math.round(composed.completeness * 100)} % de los apartados obligatorios.`,
+      description: `${doc.ai_system_id ? 'Expediente ' : ''}${meta.label} (versión ${composed.document.version}, ${aprobado ? 'aprobado' : 'sin aprobar'}) generado desde CompaaS IA. Cobertura: ${Math.round(composed.completeness * 100)} % de los apartados obligatorios.`,
       evidence_type: 'regulatory_document',
       status: aprobado ? 'valid' : 'pending_review',
       storage_path: key,

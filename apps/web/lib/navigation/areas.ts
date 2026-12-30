@@ -10,7 +10,7 @@
  * `tests/navegacion.test.ts`. Módulo puro.
  */
 import { hasAnyRole, type RoleHolder } from '@/lib/auth/roles'
-import { TEMPLATE_META, isTemplateKey } from '@/lib/documents/templates'
+import { ORG_TEMPLATE_META, TEMPLATE_META, isOrgTemplateKey, isTemplateKey } from '@/lib/documents/templates'
 
 export type AreaKey =
   | 'inicio' | 'sistemas' | 'riesgos' | 'iso' | 'evidencias' | 'trabajo' | 'operacion' | 'administracion'
@@ -95,6 +95,7 @@ export const AREAS: readonly Area[] = [
     tabs: [
       { label: 'Sistema de gestión', href: '/plantillas/sgai-iso42001' },
       { label: 'Declaración de Aplicabilidad', href: '/plantillas/soa-iso42001' },
+      { label: 'Documentos', href: '/plantillas/sgai-iso42001/documentos' },
     ],
   },
   { key: 'evidencias', label: 'Evidencias', sub: 'Lo que lo demuestra', href: '/evidencias', tabs: [] },
@@ -183,6 +184,8 @@ export const ROUTES: Readonly<Record<string, RouteDef>> = {
 
   '/plantillas/sgai-iso42001': { area: 'iso', label: 'Sistema de gestión' },
   '/plantillas/soa-iso42001': { area: 'iso', label: 'Declaración de Aplicabilidad' },
+  '/plantillas/sgai-iso42001/documentos': { area: 'iso', label: 'Documentos' },
+  '/plantillas/sgai-iso42001/documentos/[key]': { area: 'iso', label: 'Documento', parent: '/plantillas/sgai-iso42001/documentos' },
 
   '/evidencias': { area: 'evidencias', label: 'Evidencias' },
   '/evidencias/[id]': { area: 'evidencias', label: 'Detalle' },
@@ -260,6 +263,7 @@ export function resolveLocation(pathname: string | null, tab?: string | null, sy
     if (pattern === SISTEMA && systemName) return systemName
     if (pattern === '/ajustes') return settingsGroupOf(tab)?.label ?? ROUTES[pattern].label
     if (pattern.endsWith('/expediente/[key]') && isTemplateKey(params.key)) return TEMPLATE_META[params.key].label
+    if (pattern.endsWith('/documentos/[key]') && isOrgTemplateKey(params.key)) return ORG_TEMPLATE_META[params.key].label
     return ROUTES[pattern].label
   }
 

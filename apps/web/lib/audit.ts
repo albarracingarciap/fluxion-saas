@@ -41,6 +41,7 @@ export type AuditAction =
   | 'system.provider_classification_updated'
   | 'org.sgai_obligation_updated'
   | 'org.sgai_scope_updated'
+  | 'org.document_changed'
   | 'org.committee_session_scheduled'
   | 'org.committee_session_updated'
   | 'org.committee_session_closed'
@@ -86,7 +87,7 @@ export interface AuditEvent {
   actor_name?:     string
   actor_email?:    string
   action:          AuditAction
-  target_type?:    'member' | 'invitation' | 'organization' | 'committee' | 'session' | 'module'
+  target_type?:    'member' | 'invitation' | 'organization' | 'committee' | 'session' | 'module' | 'document'
   target_id?:      string
   target_label?:   string                       // nombre legible: email, nombre, etc.
   metadata?:       Record<string, unknown>      // contexto extra: prev_role, new_role, count…

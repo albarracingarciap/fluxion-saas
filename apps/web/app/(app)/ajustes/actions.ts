@@ -1211,7 +1211,7 @@ async function huecosDeCobertura(
   return objectType === 'treatment_plan'
     ? `Los planes de ${sinCubrir.map(getApprovalLevelLabel).join(', ')} se quedarían sin política de aprobación `
       + 'y no se podrían enviar. Crea o activa antes otra política que cubra ese nivel.'
-    : `Los expedientes ${sinCubrir.map((k) => templateMeta(k).label).join(', ')} se quedarían sin política de `
+    : `Los documentos ${sinCubrir.map((k) => templateMeta(k).label).join(', ')} se quedarían sin política de `
       + 'aprobación y no se podrían enviar. Crea o activa antes otra política que cubra esa plantilla.'
 }
 

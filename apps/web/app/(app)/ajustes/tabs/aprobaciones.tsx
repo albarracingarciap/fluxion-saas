@@ -20,7 +20,7 @@ import {
   type ApprovalApproverOptions,
 } from '@/lib/approvals/catalog'
 import { GOVERNANCE_FUNCTIONS, getGovernanceFunctionLabel } from '@/lib/governance/functions'
-import { TEMPLATE_KEYS, templateMeta } from '@/lib/documents/templates'
+import { ORG_TEMPLATE_KEYS, TEMPLATE_KEYS, templateMeta } from '@/lib/documents/templates'
 import { FieldLabel, inputCls, selectCls, SelectArrow } from './shared'
 import { ROLE_LABELS } from '@/lib/auth/role-labels'
 
@@ -237,7 +237,7 @@ function Editor({ inicial, opciones, onClose, onSaved }: {
             <div>
               <FieldLabel>Se aplica a las plantillas</FieldLabel>
               <div className="flex gap-1.5 flex-wrap">
-                {TEMPLATE_KEYS.map((k) => {
+                {[...TEMPLATE_KEYS, ...ORG_TEMPLATE_KEYS].map((k) => {
                   const activo = form.plantillas.includes(k)
                   return (
                     <button
@@ -259,7 +259,7 @@ function Editor({ inicial, opciones, onClose, onSaved }: {
                 })}
               </div>
               <p className="font-sora text-[11.5px] text-lttm mt-1.5">
-                Sin ninguna marcada, la política se aplica a todos los expedientes. Si varias políticas
+                Sin ninguna marcada, la política se aplica a todos los documentos. Si varias políticas
                 encajan, se aplica la más específica.
               </p>
             </div>

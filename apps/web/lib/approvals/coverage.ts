@@ -1,4 +1,4 @@
-import { TEMPLATE_KEYS, type TemplateKey } from '../documents/templates'
+import { ORG_TEMPLATE_KEYS, TEMPLATE_KEYS, type OrgTemplateKey, type TemplateKey } from '../documents/templates'
 
 /**
  * Cobertura de las políticas de aprobación (B11e, B11f).
@@ -26,7 +26,7 @@ export type CoveragePolicy = {
 /** Qué clave del contexto y qué valores tiene que cubrir cada tipo de objeto. */
 export const COVERAGE_RULES = {
   treatment_plan: { key: 'approval_level', values: PLAN_LEVELS as readonly string[] },
-  document:       { key: 'template_key',   values: TEMPLATE_KEYS as readonly string[] },
+  document:       { key: 'template_key',   values: [...TEMPLATE_KEYS, ...ORG_TEMPLATE_KEYS] as readonly string[] },
 } as const
 
 export type CoveredObjectType = keyof typeof COVERAGE_RULES
@@ -54,6 +54,6 @@ export function planLevelsWithoutPolicy(policies: CoveragePolicy[]): PlanLevel[]
   return uncoveredValues(policies, 'treatment_plan') as PlanLevel[]
 }
 
-export function documentTemplatesWithoutPolicy(policies: CoveragePolicy[]): TemplateKey[] {
-  return uncoveredValues(policies, 'document') as TemplateKey[]
+export function documentTemplatesWithoutPolicy(policies: CoveragePolicy[]): Array<TemplateKey | OrgTemplateKey> {
+  return uncoveredValues(policies, 'document') as Array<TemplateKey | OrgTemplateKey>
 }

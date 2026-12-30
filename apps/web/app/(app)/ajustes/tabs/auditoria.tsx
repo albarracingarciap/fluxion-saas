@@ -43,6 +43,7 @@ const ACTION_CONFIG: Record<string, {
   'system.post_biometric_updated':      { label: 'Biometría remota en diferido cambiada', icon: <Shield size={12} />, color: 'text-lttm', group: 'Organización' },
   'system.provider_classification_updated': { label: 'Clasificación del proveedor registrada', icon: <Shield size={12} />, color: 'text-lttm', group: 'Organización' },
   'org.sgai_obligation_updated':        { label: 'Obligación del sistema de gestión actualizada', icon: <Shield size={12} />, color: 'text-lttm', group: 'Organización' },
+  'org.document_changed':               { label: 'Documento de la organización', icon: <Shield size={12} />, color: 'text-lttm', group: 'Organización' },
   'org.sgai_scope_updated':             { label: 'Alcance del sistema de gestión actualizado', icon: <Shield size={12} />, color: 'text-lttm', group: 'Organización' },
   'org.committee_session_scheduled':    { label: 'Sesión de comité convocada', icon: <Shield size={12} />, color: 'text-gr', group: 'Organización' },
   'org.committee_session_updated':      { label: 'Sesión de comité actualizada', icon: <Shield size={12} />, color: 'text-lttm', group: 'Organización' },

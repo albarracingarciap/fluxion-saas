@@ -404,6 +404,8 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-04 · Documentos de organización · M · habilitador
 
+> **Hecho el 2026-12-30**, con la migración `20261230110000`, pendiente de aplicar y desplegar. Incluye ya la plantilla `ai_policy` y su política de aprobación, que estaban en C-05. `aims_scope` y `aims_description` llegan con C-07 y C-09. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+
 - **Ya sirve.** `documents.ai_system_id` admite nulos; `composeDocument`, `generateRender` y los efectos de aprobación contemplan documentos sin sistema.
 - **Lo impide.** `getOrCreateDocument` y `saveDocumentSection` piden un sistema; el índice `uq_documents_system_template` no evita dos documentos vivos de organización; la bandeja de aprobaciones no tiene enlace para ellos (`v_approval_requests.object_href`).
 - **Datos.** Migración: claves `ai_policy`, `aims_scope` y `aims_description` en `document_templates_key_check`; restricción para que no lleven sistema; índice único por organización y plantilla; vista con el enlace nuevo.
@@ -412,6 +414,8 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **UI.** Ruta nueva `plantillas/sgai-iso42001/documentos/[key]`, enlazada desde su cláusula.
 
 ### C-05 · Política de IA · M
+
+> **Adelantado en C-04:** plantilla, aprobación, pantalla y tipo `EVT-DOC-01` del PDF. Queda el efecto al aprobar (PDF, vínculo a §5.2 y propuesta de A.2.2 a A.2.4), el borrador asistido y retirar la evidencia de la versión sustituida.
 
 - **Datos.** Plantilla `ai_policy` con vigencia de 12 meses: propósito, principios, compromisos, marco para los objetivos, relación con otras políticas (A.2.3) y revisión (A.2.4).
 - **Aprobación.** Política por defecto según DP-01: consulta al Comité de IA y aprobación del rol Directivo. Hay que actualizar `seed_default_approval_policies` partiendo de su última versión (`20261028160000`) y sembrar las organizaciones existentes como hizo esa migración.

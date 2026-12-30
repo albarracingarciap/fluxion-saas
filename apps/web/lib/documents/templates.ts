@@ -59,8 +59,25 @@ export const DOCUMENT_NOTIFICATION: Partial<Record<TemplateKey, {
   },
 }
 
+/**
+ * Documentos de la organización (C-04): no pertenecen a ningún sistema y no
+ * salen en los expedientes.
+ */
+export const ORG_TEMPLATE_KEYS = ['ai_policy'] as const
+
+export type OrgTemplateKey = (typeof ORG_TEMPLATE_KEYS)[number]
+
+export function isOrgTemplateKey(v: string): v is OrgTemplateKey {
+  return (ORG_TEMPLATE_KEYS as readonly string[]).includes(v)
+}
+
+export const ORG_TEMPLATE_META: Record<OrgTemplateKey, { label: string; legalRef: string; slug: string; clause: string }> = {
+  ai_policy: { label: 'Política de IA', legalRef: 'ISO/IEC 42001 · §5.2 · Anexo A.2', slug: 'politica-ia', clause: 'ISO42001-5.2' },
+}
+
 export function templateMeta(key: string) {
   if (isTemplateKey(key)) return TEMPLATE_META[key]
+  if (isOrgTemplateKey(key)) return ORG_TEMPLATE_META[key]
   // Las actas se generan con la misma maquinaria, pero no son expedientes.
   if (key === 'approval_minutes') return { label: 'Acta de aprobación', legalRef: '', slug: 'acta-aprobacion' }
   return { label: 'Expediente', legalRef: '', slug: 'expediente' }

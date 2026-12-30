@@ -17,6 +17,13 @@ fuente:
   - apps/web/lib/iso/management-review.ts
   - apps/web/lib/iso/management-review-server.ts
   - apps/web/lib/soa/permissions.ts
+  - apps/web/app/(app)/plantillas/sgai-iso42001/documentos/actions.ts
+  - apps/web/app/(app)/plantillas/sgai-iso42001/documentos/page.tsx
+  - apps/web/app/(app)/plantillas/sgai-iso42001/documentos/[key]/org-document-client.tsx
+  - apps/web/components/documents/document-parts.tsx
+  - apps/web/lib/documents/org-documents.ts
+  - apps/web/lib/documents/lifecycle-server.ts
+  - supabase/migrations/20261230110000_documentos_organizacion.sql
 ---
 
 # Sistema de gestión (ISO 42001)
@@ -145,6 +152,39 @@ El orden del día de cada revisión incluye dos puntos sobre el compromiso de la
 - **Sesiones ya convocadas:** reciben los puntos con **Actualizar los datos**. Un punto quitado vuelve a aparecer al
   pulsarlo.
 
+### Documentos de la organización
+
+Los que pide la norma y no pertenecen a un sistema de IA (C-04). Hoy hay uno: la **Política de IA** (§5.2).
+
+- **Ruta:** `/plantillas/sgai-iso42001/documentos` (lista) y `/documentos/ai_policy` (documento). `?version=` abre una versión.
+- **Navegación:** **ISO 42001 › Documentos**, la cláusula 5.2 y la solicitud en [Aprobaciones](aprobaciones.md).
+
+| Rol | Ver | Acciones permitidas |
+|---|---|---|
+| Todos los roles | Sí | Consultar todas las versiones y descargar los PDF |
+| Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Ídem | Empezar, redactar, enviar, volver a borrador, preparar versión nueva y generar PDF |
+
+La base de datos aplica la misma restricción de redacción (`can_edit_org_documents`).
+
+| Campo | Descripción | Origen |
+|---|---|---|
+| Estado | **Sin empezar**, **Borrador**, **En revisión** o **Vigente**, con la versión en preparación si la hay | `documents.status` |
+| **Versión vigente** | Número y fecha de aprobación | `documents.version`, `approved_at` |
+| **Próxima revisión** | Aprobación más la vigencia de la plantilla: 12 meses en la Política de IA. En rojo si ha vencido | `document_templates.validity_months` |
+| Apartados | Texto con una guía en cada uno. Once obligatorios y uno opcional, «Usos no permitidos» | `documents.content` |
+| **Entregables** | PDF de todas las versiones | `document_renders` |
+| **Versiones** | Estado y fecha de cada versión, con enlace para verla | `documents` |
+
+- **Aprobación por defecto** («Política de IA (DP-01)»): consulta al Comité de IA y aprobación del rol Directivo. Quien
+  redacta o envía no decide. Sin Comité de IA, la consulta se omite y consta en la solicitud. Se cambia en
+  [Flujos de aprobación](ajustes.md).
+- **Versión nueva:** copia el contenido en un borrador. La aprobada sigue vigente hasta que se aprueba la nueva; entonces
+  queda **Sustituido**. Solo puede haber una versión en preparación.
+- **PDF:** se genera a mano y se registra como evidencia de la organización, de tipo `EVT-DOC-01`.
+
+> **Pendiente de implementar.** Al aprobar la política: generar el PDF, vincularlo a §5.2 y proponer los controles A.2.2 a
+> A.2.4 en la Declaración (C-05).
+
 ## Acciones
 
 | Acción | Quién | Qué hace | Efectos |
@@ -154,6 +194,9 @@ El orden del día de cada revisión incluye dos puntos sobre el compromiso de la
 | **Abrir la Declaración** / **Empezar la Declaración** | Todos | Abre la [Declaración de Aplicabilidad](declaracion-aplicabilidad.md) | — |
 | **Guardar** (cláusula) | Administrador, Responsable del SGAI, Analista de cumplimiento | Guarda la cláusula y sus evidencias | Auditoría (`org.sgai_obligation_updated`) |
 | **Aceptar propuesta** | Ídem | Resuelve la cláusula con el motivo propuesto | Ídem |
+| **Empezar documento**, **Preparar versión nueva** | Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Crea el borrador | Auditoría (`org.document_changed`) |
+| **Enviar a aprobación** / **Volver a borrador** | Ídem | Abre o cancela la solicitud | Auditoría (`org.document_changed`) y aviso a quien decide |
+| **Generar PDF** | Ídem | PDF de la versión que se muestra | Evidencia de la organización |
 | **Convocar una sesión** / **Constituir el comité** | Administrador, Responsable del SGAI, CAIO | Abre los comités de [Organización](organizacion.md) | Al cerrar la sesión, su acta se vincula a §9.3 y, si se trataron sus puntos, a §5.1 y §7.1 |
 
 ### Quién actúa
@@ -178,6 +221,11 @@ empezado la Declaración o alguna cláusula.
 - **Cambiar el alcance con la Declaración en revisión o aprobada:** «La Declaración no está en borrador: inicia una
   nueva revisión para modificarla.»
 - **Cambiar el alcance sin un rol autorizado:** «No tienes permisos para modificar la Declaración de Aplicabilidad.»
+
+- **Enviar un documento con apartados obligatorios vacíos:** «No se puede enviar a aprobación con apartados obligatorios sin
+  cubrir: {apartados}.» El botón se desactiva mientras hay un apartado en edición.
+- **Enviar un documento que nadie puede aprobar:** «No se puede enviar: nadie más puede decidir por el rol Directivo. […]».
+- **Preparar una segunda versión:** «Ya hay una versión en preparación.»
 
 ## Estados
 
