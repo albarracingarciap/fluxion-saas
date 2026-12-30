@@ -11,6 +11,7 @@ import {
 } from '@/lib/modules/registry';
 
 import type { RiskAppetite } from '@/lib/organization/options';
+import { highRiskProviderSystems } from '@/lib/organization/retention';
 import { hasRole, hasAnyRole } from '@/lib/auth/roles'
 import { rolesOf } from '@/lib/auth/roles'
 
@@ -490,4 +491,21 @@ export async function setOrganizationModule(input: {
   // El sidebar decide con esto qué entradas muestra, y vive en el layout.
   revalidatePath('/', 'layout')
   return { success: true }
+}
+
+/**
+ * Sistemas de alto riesgo de los que la organización es proveedora: a su
+ * documentación le aplican los diez años del Art. 18 (C-48). 0 si no se puede leer.
+ */
+export async function countHighRiskProviderSystems(): Promise<number> {
+  const { data: { user } } = await createClient().auth.getUser();
+  if (!user) return 0;
+  const fluxion = createFluxionClient();
+  const { data: profile } = await fluxion.from('profiles').select('organization_id').eq('user_id', user.id).maybeSingle();
+  if (!profile?.organization_id) return 0;
+  const { data } = await fluxion
+    .from('ai_systems')
+    .select('value_chain_roles, aiact_result, aiact_risk_level')
+    .eq('organization_id', profile.organization_id);
+  return highRiskProviderSystems((data ?? []) as Array<Record<string, unknown>>);
 }

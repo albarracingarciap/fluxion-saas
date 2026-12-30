@@ -112,6 +112,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-02 · Evidencias de §6.2 y §9.2 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230090000_iso42001_evidencias_objetivos_auditoria.sql` |
 | C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
 | C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
+| C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3475,3 +3476,28 @@ por la dirección no trataba ninguno de los dos temas y su acta solo se vinculab
 **Verificación.** 334 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos
 simulados y el rol Responsable del SGAI: sesión convocada antes del cambio, actualización de los datos, aviso y cierre. Con un
 solo punto tratado, el acta se vinculó a §9.3 y a §7.1, no a §5.1. El responsable comprobó en producción el 2026-12-30 que aparecen los dos puntos. Falta comprobar allí el vínculo del acta con las cláusulas (prueba 15.5 del cliente).
+
+## C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos
+
+**Fecha:** 2026-12-30 · **Migración:** no · **Origen:** plan ISO 42001 y RIA (hallazgos).
+
+**Problema.** Cinco controles del anexo A no se llamaban como en la norma. Varios avisos citaban un artículo equivocado o daban
+por obligatorio lo que no lo es. La ficha presentaba como interno un sistema de un tercero si faltaba el nombre del proveedor.
+El plazo de las evidencias recomendaba 7 años y citaba el Art. 72.
+
+**Cambios.**
+- **Anexo A (C-26):** nuevos nombres de A.2.3, A.3.3, A.6.2.5, A.6.2.8 y A.8.3.
+- **Citas (C-27):** el MFA cita §7.5.3. En el alta y la edición, el Art. 12 se limita a alto riesgo. La revisión del DPO, las
+  reclamaciones y la explicabilidad pasan a recomendación sin artículo.
+- **Gaps en el alta:** se retira «Gap crítico detectado» y el cierre del paso 7 cuenta «puntos por revisar». El formulario no
+  crea gaps.
+- **Dependencias externas (C-28):** «Proveedor sin indicar» u «Origen sin indicar», con enlace a la edición. Interno y Open Source
+  siguen en «Sin proveedor externo».
+- **Conservación (C-48):** diez años para la documentación del proveedor de alto riesgo (Art. 18), en Organización y en Ajustes.
+  Avisa si la organización lo es y el plazo es menor. Cuenta también los sistemas retirados.
+
+**Efecto en los clientes.** Los datos guardados y los PDF emitidos no cambian. El plazo por defecto sigue en 84 meses.
+
+**Verificación.** 337 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos simulados
+y el rol Administrador: ficha con cinco orígenes, los siete pasos de la edición, los dos plazos con y sin sistemas de proveedor
+de alto riesgo, y el texto del MFA. Los nombres del anexo A se comprobaron con pruebas, no en pantalla. Falta comprobarlo en producción.

@@ -591,6 +591,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 - **Cambio.** En `lib/templates/iso42001-catalog.ts`: A.2.3 «Alineamiento», A.3.3 «Notificación de inquietudes», A.6.2.5 «Despliegue», A.6.2.8 «Grabación de los registros de eventos» y A.8.3 «Notificación externa». Son los términos que da el informe; el título completo y los demás controles se contrastan con la UNE **[VERIFICAR]**.
 - **Alcance.** Sin migración: los datos se guardan por código. `docs/producto/correspondencia-controles-anexo-a.md` también usa los nombres antiguos. Los PDF ya emitidos no cambian.
+- **Hecho (2026-12-30), sin migración.** Sigue pendiente contrastar los títulos completos con la UNE. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-27 · Citas normativas erróneas · S
 
@@ -599,11 +600,13 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **DPO** (`SystemWizard.jsx:1049` y `1052`). Quitar el art. 26 del RIA como fundamento de una revisión obligatoria del DPO.
 - **Registros** (`SystemWizard.jsx:1006`). El art. 12 se refiere a sistemas de alto riesgo, no a todo sistema que afecta a personas.
 - **Explicabilidad** (`SystemWizard.jsx:1020` y `1023`). Cita el art. 13 con un sentido parecido. No está en el informe: normativa debe confirmarlo **[VERIFICAR]**.
+- **Hecho (2026-12-30), sin migración.** Reclamaciones y explicabilidad quedan como recomendación sin cita hasta que normativa indique el artículo. Se retira «Gap crítico detectado»: el formulario no crea gaps. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-28 · Tarjeta de dependencias externas · S
 
 - **Problema.** `inventario/[id]/system-detail-client.tsx:4216` muestra «Sin proveedor externo» e «Interno» si falta `external_provider`, sin mirar `provider_origin`.
 - **Cambio.** Con origen distinto de interno y sin nombre, mostrar «Proveedor sin indicar» y enlazar a la edición. C-20 sustituirá el dato.
+- **Hecho (2026-12-30), sin migración.** Los sistemas Open Source mantienen «Sin proveedor externo», porque la edición no les pide proveedor. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-29 · Marca CompaaS IA · S
 
@@ -768,6 +771,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **Texto.** `organizacion/tabs/operaciones.tsx:127` recomienda 7 años y cita el art. 72. Debe indicar diez años para la documentación del proveedor (art. 18) y dejar de citar el 72.
 - **Datos.** Si la organización es proveedora de alto riesgo, avisar cuando el plazo elegido sea menor. No cambiar el valor guardado sin confirmación.
 - **Límite.** El plazo de la organización sigue siendo declarativo. Los PDF de expedientes ya tienen una retención de diez años en el almacenamiento, según el código.
+- **Hecho (2026-12-30), sin migración.** El plazo por defecto sigue en 84 meses. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-49 · Tamaño de la organización y pymes · S
 

@@ -16,7 +16,7 @@ export const ISO_42001_CONTROLS: Iso42001Control[] = [
   {
     id: 'A.2.3',
     group: 'A.2 Políticas relacionadas con la IA',
-    title: 'Alineación con otras políticas organizacionales',
+    title: 'Alineamiento con otras políticas organizacionales',
     description: 'La política de IA debe estar alineada y ser coherente con otras políticas organizacionales relevantes, como las de ética, privacidad, seguridad de la información y gestión de riesgos.',
   },
   {
@@ -36,7 +36,7 @@ export const ISO_42001_CONTROLS: Iso42001Control[] = [
   {
     id: 'A.3.3',
     group: 'A.3 Organización interna',
-    title: 'Reporte de preocupaciones',
+    title: 'Notificación de inquietudes',
     description: 'La organización debe establecer canales seguros y accesibles para que el personal pueda reportar preocupaciones sobre el comportamiento o impacto de los sistemas de IA sin temor a represalias.',
   },
 
@@ -132,7 +132,7 @@ export const ISO_42001_CONTROLS: Iso42001Control[] = [
   {
     id: 'A.6.2.5',
     group: 'A.6 Ciclo de vida del sistema de IA',
-    title: 'Implementación del sistema de IA',
+    title: 'Despliegue del sistema de IA',
     description: 'La organización debe gestionar el proceso de despliegue de los sistemas de IA de forma controlada, documentada y reversible, incluyendo pruebas previas en entornos de preproducción.',
   },
   {
@@ -150,7 +150,7 @@ export const ISO_42001_CONTROLS: Iso42001Control[] = [
   {
     id: 'A.6.2.8',
     group: 'A.6 Ciclo de vida del sistema de IA',
-    title: 'Registro de eventos del sistema de IA',
+    title: 'Grabación de los registros de eventos del sistema de IA',
     description: 'La organización debe implementar mecanismos de registro y trazabilidad de los eventos significativos de los sistemas de IA, que permitan la auditoría, investigación de incidentes y rendición de cuentas.',
   },
 
@@ -196,7 +196,7 @@ export const ISO_42001_CONTROLS: Iso42001Control[] = [
   {
     id: 'A.8.3',
     group: 'A.8 Información para las partes interesadas de los sistemas de IA',
-    title: 'Informe externo',
+    title: 'Notificación externa',
     description: 'La organización debe elaborar y publicar informes externos sobre sus sistemas de IA y prácticas de gobernanza en la medida requerida por la normativa aplicable o las expectativas de sus partes interesadas.',
   },
   {

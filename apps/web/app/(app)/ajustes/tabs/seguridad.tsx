@@ -89,7 +89,7 @@ export function SeguridadTab() {
             description="Los miembros sin MFA configurado verán un aviso al iniciar sesión. No bloquea el acceso aún."
           />
           <p className="font-sora text-[11.5px] text-lttm mt-2">
-            Recomendado para cumplir ISO 42001 A.6.2.2 (control de acceso a sistemas de IA críticos).
+            Recomendado: ayuda a controlar el acceso a la información documentada (ISO/IEC 42001, §7.5.3).
           </p>
         </div>
 

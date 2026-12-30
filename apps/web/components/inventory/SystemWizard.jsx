@@ -619,7 +619,7 @@ function LivePreview({f,step,analysing,mode,preliminaryLabel}){
 
         {/* COMPLETION */}
         {step===7&&f.name&&f.domain&&cls&&(()=>{
-          const gaps=[
+          const porRevisar=[
             f.hasTechDoc==="no",f.hasLogging==="no",
             !f.hasAdversarialTest&&f.affectsPersons,
             !f.hasComplaintMechanism&&f.affectsPersons,
@@ -629,16 +629,16 @@ function LivePreview({f,step,analysing,mode,preliminaryLabel}){
           const isEdit = mode === 'edit';
           return(
             <div className="comp-banner fi">
-              <div className="comp-ico">{gaps>0?"⚠️":"✓"}</div>
+              <div className="comp-ico">{porRevisar>0?"⚠️":"✓"}</div>
               <div className="comp-ttl">
-                {gaps>0
-                  ? `${isEdit?"Guardar":"Registrar"} con ${gaps} gap${gaps>1?"s":""} crítico${gaps>1?"s":""}`
+                {porRevisar>0
+                  ? `${isEdit?"Guardar":"Registrar"} con ${porRevisar} ${porRevisar>1?"puntos":"punto"} por revisar`
                   : (isEdit ? "✓ Listo para guardar cambios" : "✓ Listo para registrar")
                 }
               </div>
               <div className="comp-sub">
-                {gaps>0
-                  ? `El sistema quedará ${isEdit?"actualizado":"en el inventario"}. El agente marcará los gaps críticos para resolución prioritaria.`
+                {porRevisar>0
+                  ? `El sistema quedará ${isEdit?"actualizado":"en el inventario"}. Los avisos del formulario indican qué conviene completar.`
                   : (isEdit
                       ? "Los cambios actualizarán el sistema en inventario y recalcularán AI Act e ISO 42001."
                       : "El sistema quedará en el inventario y el agente iniciará la evaluación de conformidad formal.")
@@ -1004,7 +1004,7 @@ function Step5({f,set,cbToggle}){return(<>
       <div className="helper">Facilita el cumplimiento del Art. 12 (logging) y el gobierno del ciclo de vida.</div>
       {(f.mlopsIntegration===""||f.mlopsIntegration==="ninguno")&&f.affectsPersons&&(
         <div className="warn or" style={{marginTop:6}}><span className="warn-ico">⚠️</span>
-          <span>Para sistemas que afectan a personas, el Art. 12 exige logging automático. Sin MLOps este requisito es difícil de cumplir.</span>
+          <span>En los sistemas de alto riesgo, el Art. 12 exige registro automático de eventos. Sin MLOps ese requisito es más difícil de cumplir.</span>
         </div>
       )}
     </div>
@@ -1018,10 +1018,10 @@ function Step5({f,set,cbToggle}){return(<>
     ]} value={f.hasExplainability} onChange={v=>set("hasExplainability",v)} grid="c3"/>
     {f.hasExplainability==="no"&&f.affectsPersons&&(
       <div className="warn or" style={{marginTop:8}}><span className="warn-ico">⚠️</span>
-        <span>El Art. 13 AI Act exige información comprensible sobre la lógica del sistema cuando afecta a personas. Un modelo sin explicabilidad dificulta el cumplimiento.</span>
+        <span>Este sistema afecta a personas. Conviene poder explicarles sus decisiones, y sin mecanismos de explicabilidad es más difícil.</span>
       </div>
     )}
-    <div className="helper">Obligatorio para sistemas de alto riesgo — Art. 13 AI Act (transparencia) y RGPD Art. 22 (decisiones automatizadas).</div>
+    <div className="helper">Recomendado cuando las decisiones del sistema afectan a personas.</div>
   </div>
 </>);}
 
@@ -1047,10 +1047,10 @@ function Step6({f,set}){return(<>
     </div>
   </div>
   <Toggle on={f.dpoInvolved} onToggle={()=>set("dpoInvolved",!f.dpoInvolved)}
-    label="El DPO ha revisado este sistema" sub="Obligatorio si trata datos personales o categorías especiales (RGPD + Art. 26 AI Act)"/>
+    label="El DPO ha revisado este sistema" sub="Recomendado si trata datos personales o categorías especiales"/>
   {!f.dpoInvolved&&f.processesPersonalData&&(
-    <div className="warn re" style={{marginTop:-4,marginBottom:8}}><span className="warn-ico">🚨</span>
-      <span><strong>Revisión del DPO obligatoria.</strong> Este sistema trata datos personales{f.specialCategories?.length>0?" y categorías especiales Art. 9":""}. El RGPD y el Art. 26 AI Act exigen que el DPO haya revisado el sistema antes del despliegue.</span>
+    <div className="warn or" style={{marginTop:-4,marginBottom:8}}><span className="warn-ico">⚠️</span>
+      <span><strong>Revisión del DPO recomendada.</strong> Este sistema trata datos personales{f.specialCategories?.length>0?" y categorías especiales":""}. Conviene que el DPO lo revise antes del despliegue.</span>
     </div>
   )}
   <Toggle on={f.hasSLA} onToggle={()=>set("hasSLA",!f.hasSLA)}
@@ -1103,7 +1103,7 @@ function Step7({f,set}){return(<>
       {v:"parcial",l:"Parcialmente",i:"🟡",d:"Existe pero no cubre todos los requisitos"},
       {v:"no",l:"No existe",i:"❌",d:"Sin documentación técnica formal"},
     ]} value={f.hasTechDoc} onChange={v=>set("hasTechDoc",v)} grid="c3"/>
-    {f.hasTechDoc==="no"&&<div className="warn re" style={{marginTop:10}}><span className="warn-ico">⚠️</span><span>La documentación técnica es <strong>obligatoria</strong> para sistemas de alto riesgo. Gap crítico detectado.</span></div>}
+    {f.hasTechDoc==="no"&&<div className="warn re" style={{marginTop:10}}><span className="warn-ico">⚠️</span><span>La documentación técnica es <strong>obligatoria</strong> para sistemas de alto riesgo.</span></div>}
   </div>
   <div className="field">
     <Lbl req tags={["aiact"]}>Logging / registro de actividad (Art. 12)</Lbl>
@@ -1158,15 +1158,15 @@ function Step7({f,set}){return(<>
     sub="Art. 15 AI Act — precisión, robustez y resiliencia frente a ataques o manipulaciones"/>
   {!f.hasAdversarialTest&&f.affectsPersons&&(
     <div className="warn or" style={{marginTop:-4,marginBottom:8}}><span className="warn-ico">⚠️</span>
-      <span>Las pruebas de robustez son <strong>obligatorias</strong> para sistemas de alto riesgo (Art. 15). Gap crítico detectado.</span>
+      <span>Las pruebas de robustez son <strong>obligatorias</strong> para sistemas de alto riesgo (Art. 15).</span>
     </div>
   )}
   <Toggle on={f.hasComplaintMechanism} onToggle={()=>set("hasComplaintMechanism",!f.hasComplaintMechanism)}
     label="Existe mecanismo de reclamación para personas afectadas"
-    sub="Art. 13 — las personas afectadas deben poder cuestionar las decisiones del sistema"/>
+    sub="Permite que las personas afectadas cuestionen las decisiones del sistema"/>
   {!f.hasComplaintMechanism&&f.affectsPersons&&(
     <div className="warn or" style={{marginTop:-4,marginBottom:8}}><span className="warn-ico">⚠️</span>
-      <span>El mecanismo de reclamación es <strong>obligatorio</strong> para sistemas que afectan a personas (Art. 13). Gap crítico detectado.</span>
+      <span>Este sistema afecta a personas. Es <strong>recomendable</strong> que puedan cuestionar sus decisiones.</span>
     </div>
   )}
   <div className="field" style={{marginTop:8}}>

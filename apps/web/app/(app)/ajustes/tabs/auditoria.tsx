@@ -1,5 +1,6 @@
 'use client';
 
+import { EvidenceRetentionHint } from '@/components/organization/EvidenceRetentionHint'
 import { useEffect, useState, useCallback } from 'react';
 import {
   ClipboardList, Loader2, AlertCircle, ChevronLeft, ChevronRight,
@@ -185,12 +186,14 @@ function RetentionEditor({ orgRetentionMonths }: {
           onChange={(v) => setForm({ ...form, audit_log: v })}
           hint="mínimo recomendado: 36"
         />
-        <MonthsInput
-          label="Evidencias"
-          value={form.evidence}
-          onChange={(v) => setForm({ ...form, evidence: v })}
-          hint="mínimo recomendado: 84"
-        />
+        <div>
+          <MonthsInput
+            label="Evidencias"
+            value={form.evidence}
+            onChange={(v) => setForm({ ...form, evidence: v })}
+          />
+          <EvidenceRetentionHint months={form.evidence} />
+        </div>
         <MonthsInput
           label="Datos personales"
           value={form.personal_data}

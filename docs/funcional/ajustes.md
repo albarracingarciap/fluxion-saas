@@ -66,7 +66,7 @@ cualquier miembro puede delegar la suya (B11c).
 |---|---|
 | Registro de actividad | Eventos de `fluxion.audit_log`, de 25 en 25. Columnas: fecha, actor, acción, objetivo y detalle |
 | Filtros | Periodo (Hoy, 7 días, 30 días por defecto, 90 días) y tipo de evento (Miembros, Organización, Seguridad) |
-| **Políticas de retención** | Registro de auditoría (por defecto 36 meses), Evidencias (84) y Datos personales (60). Entre 1 y 240 meses. Columnas `organizations.*_retention_months` |
+| **Políticas de retención** | Registro de auditoría (por defecto 36 meses), Evidencias (84) y Datos personales (60). Entre 1 y 240 meses. En Evidencias indica los diez años del AI Act, Art. 18 y avisa si la organización es proveedora de algún sistema de alto riesgo y el plazo es menor (`lib/organization/retention.ts`); no impide guardar. Columnas `organizations.*_retention_months` |
 
 La vista advierte: «La eliminación automática no está activa aún».
 

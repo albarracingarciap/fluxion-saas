@@ -2,6 +2,7 @@
 
 import { Settings2, ShieldAlert, Palette } from 'lucide-react';
 import { FISCAL_MONTHS, REPORT_LANGUAGES } from '@/lib/organization/options';
+import { EvidenceRetentionHint } from '@/components/organization/EvidenceRetentionHint';
 import { SectionHeader, FieldLabel, inputCls, selectCls, SelectArrow, type OrgFormData } from './shared';
 
 interface Props {
@@ -123,9 +124,7 @@ export function OperacionesTab({ formData, setFormData, isAdmin }: Props) {
               onChange={(v) => set('evidence_retention_months', v)}
               disabled={!isAdmin}
             />
-            <p className="font-sora text-[11.5px] text-lttm mt-1.5">
-              Recomendado: 7 años (AI Act, art. 72).
-            </p>
+            <EvidenceRetentionHint months={formData.evidence_retention_months} />
           </div>
 
           <div>

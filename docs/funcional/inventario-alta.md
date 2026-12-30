@@ -178,7 +178,7 @@ el botón **Marcar como Retirado**, que pone el estado en Retirado. No bloquea e
 | **Equipo responsable** | texto | Marcado | — | `responsible_team` |
 | **Responsable técnico** | texto | No | — | `tech_lead` |
 | **Sponsor ejecutivo** | texto | No | — | `executive_sponsor` |
-| **El DPO ha revisado este sistema** | interruptor | No | Aviso si trata datos personales y no está activado | `dpo_involved` |
+| **El DPO ha revisado este sistema** | interruptor | No | Aviso si trata datos personales y no está activado: recomienda la revisión | `dpo_involved` |
 | **Existe un SLA o acuerdo de nivel de servicio definido** | interruptor | No | — | `has_sla` |
 | **Periodicidad de revisión del sistema** | selector | Marcado | Mensual · Trimestral · Semestral · Anual · Ad-hoc | `review_frequency` |
 | **Contacto de incidentes / alertas IA** | texto | No | — | `incident_contact` |
@@ -198,7 +198,7 @@ el botón **Marcar como Retirado**, que pone el estado en Retirado. No bloquea e
 | **Nivel de riesgo residual** | selector | No | Solo si hay evaluación: Bajo, Medio, Alto, Muy alto, No determinado | `residual_risk` |
 | **Medidas de mitigación principales** | texto largo | No | — | `mitigation_notes` |
 | **Se han realizado pruebas de robustez / adversarial testing** | interruptor | No | AI Act, Art. 15 | `has_adversarial_test` |
-| **Existe mecanismo de reclamación para personas afectadas** | interruptor | No | — | `has_complaint_mechanism` |
+| **Existe mecanismo de reclamación para personas afectadas** | interruptor | No | Si afecta a personas y no está activado, lo recomienda | `has_complaint_mechanism` |
 | **Estado de certificación / conformidad** | selector | No | Declaración de conformidad emitida, En proceso de evaluación, Certificación CE obtenida, Pendiente de iniciar, No aplica | `cert_status` |
 
 ### Vista previa en tiempo real
@@ -208,7 +208,7 @@ el botón **Marcar como Retirado**, que pone el estado en Retirado. No bloquea e
 | **Ficha del sistema** | Nombre, dominio, estado, versión, output, tipo de IA, si afecta a personas, supervisión, responsable y revisión |
 | **Clasificación AI Act · Preliminar** | [Nivel de riesgo](../glosario.md#nivel-de-riesgo-ai-act), base legal, motivo, hasta tres avisos del motor y principales obligaciones. Se calcula en el navegador con el motor único de clasificación (`lib/ai-act`), el mismo que al guardar, con el bloque **Supuestos AI Act** si lo hay. Si el sistema no es IA o faltan datos para clasificar, muestra «—» y «Completa al menos dominio, tipo de output y si afecta a personas.». Fuera del ámbito o «No es IA»: «Se registra para dejar constancia: sin nivel de riesgo ni obligaciones del AI Act.». En el alta desde un cuestionario, si la clasificación difiere de la preliminar: «Preliminar (cuestionario): X · Actual: Y». Las obligaciones de la vista previa son orientativas: las que se guardan salen del catálogo de obligaciones |
 | **Madurez ISO 42001** | Desde el paso 5. Puntuación de gobierno sobre 10 comprobaciones |
-| Cierre (paso 7) | «Listo para registrar», o «Registrar con N gap(s) crítico(s)» si falta documentación técnica, logging, pruebas de robustez, mecanismo de reclamación, DPIA o revisión del DPO |
+| Cierre (paso 7) | «Listo para registrar», o «Registrar con N punto(s) por revisar» si falta documentación técnica, logging, pruebas de robustez, mecanismo de reclamación, DPIA o revisión del DPO. Es solo un aviso: no crea brechas |
 
 > TODO: confirmar la **Madurez ISO 42001**. La vista previa la calcula, pero no se guarda: los sistemas
 > nuevos quedan sin puntuación en el [Inventario](inventario.md).

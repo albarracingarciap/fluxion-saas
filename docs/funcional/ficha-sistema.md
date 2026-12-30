@@ -107,7 +107,7 @@ Si el sistema no existe o es de otra organización, la vista devuelve «no encon
 | **Obligaciones** | Total y desglose: por aceptar (sugeridas), resueltas, en curso, pendientes |
 | **Próx. hito** | Próxima auditoría y estado de certificación |
 | **Responsable** | Responsable y equipo |
-| Panel derecho | Anillo de cumplimiento AI Act, cobertura de evidencias, **Uso del sistema**, **Reevaluación necesaria** (si hay disparadores abiertos), **Plan de despliegue** y Declaración de Aplicabilidad, **Responsables**, **Registro de logs** (si aplica), **Biometría remota en diferido** (si aplica), **Requerimientos de la autoridad** (si los hay), **Acciones rápidas** y dependencias externas |
+| Panel derecho | Anillo de cumplimiento AI Act, cobertura de evidencias, **Uso del sistema**, **Reevaluación necesaria** (si hay disparadores abiertos), **Plan de despliegue** y Declaración de Aplicabilidad, **Responsables**, **Registro de logs** (si aplica), **Biometría remota en diferido** (si aplica), **Requerimientos de la autoridad** (si los hay), **Acciones rápidas** y **Dependencias externas**. Sin nombre de proveedor, esta última muestra «Sin proveedor externo» si el origen es interno u Open Source; «Proveedor sin indicar» u «Origen sin indicar», con enlace a la edición, en los demás casos (`lib/ai-systems/external-dependency.ts`) |
 
 **Etiqueta de categoría GPAI** (B13d). Va junto al nivel de riesgo, porque GPAI no es un nivel sino una
 categoría aparte:

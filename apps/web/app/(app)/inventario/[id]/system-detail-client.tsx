@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { externalDependency } from '@/lib/ai-systems/external-dependency';
 import { formatOutputTypes, withPrincipalOutputType } from '@/lib/ai-systems/output-types';
 import dynamic from 'next/dynamic';
 import type { SystemCausalGraph } from '@/lib/causal-graph/system-graph';
@@ -4236,9 +4237,9 @@ export function SystemDetailClient({
               <div className="font-plex text-[10.5px] uppercase tracking-[1px] text-lttm mb-3 mt-1">Dependencias externas</div>
               <div className="bg-ltcard border border-ltb rounded-[10px] overflow-hidden">
                 {[
-                  { icon: domainMeta.emoji, name: system.external_provider ?? 'Sin proveedor externo', meta: system.external_model ?? 'Modelo externo no definido', badge: 'bg-ltcard2 text-lttm border-ltb', label: system.external_provider ? 'Activo' : 'Interno' },
-                  { icon: '🧠', name: system.base_model ?? 'Modelo base no definido', meta: system.frameworks ?? 'Framework no indicado', badge: 'bg-cyan-dim text-brand-cyan border-cyan-border', label: 'Modelo' },
-                  { icon: '☁️', name: system.mlops_integration ?? 'Sin integración MLOps', meta: formatJoined(system.active_environments), badge: 'bg-ordim text-or border-orb', label: 'Stack' },
+                  { icon: domainMeta.emoji, ...externalDependency(system.provider_origin, system.external_provider), meta: system.external_model ?? 'Modelo externo no definido', badge: 'bg-ltcard2 text-lttm border-ltb' },
+                  { icon: '🧠', incomplete: false, name: system.base_model ?? 'Modelo base no definido', meta: system.frameworks ?? 'Framework no indicado', badge: 'bg-cyan-dim text-brand-cyan border-cyan-border', label: 'Modelo' },
+                  { icon: '☁️', incomplete: false, name: system.mlops_integration ?? 'Sin integración MLOps', meta: formatJoined(system.active_environments), badge: 'bg-ordim text-or border-orb', label: 'Stack' },
                 ].map((provider, index) => (
                   <div key={index} className="flex items-center gap-3 p-3.5 border-b border-ltb last:border-0 hover:bg-ltbg transition-colors cursor-pointer">
                     <div className="w-8 h-8 rounded-[8px] bg-ltbg border border-ltb flex items-center justify-center shrink-0 text-[14px]">
@@ -4247,6 +4248,9 @@ export function SystemDetailClient({
                     <div className="flex-1 min-w-0">
                       <div className="font-sora text-[13px] font-semibold text-ltt mb-[2px] truncate">{provider.name}</div>
                       <div className="font-plex text-[10.5px] text-lttm truncate">{provider.meta}</div>
+                      {provider.incomplete && (
+                        <Link href={`/inventario/${system.id}/editar`} className="font-plex text-[10.5px] text-brand-cyan hover:underline">Completar en la edición</Link>
+                      )}
                     </div>
                     <span className={`inline-flex items-center px-1.5 py-0.5 rounded-[4px] font-plex text-[9.5px] uppercase border ${provider.badge}`}>{provider.label}</span>
                   </div>

@@ -129,7 +129,9 @@ conservan en la base de datos, pero ya no se muestran.
 | **Color principal** | color | No | Por defecto #00ADEF | `organizations.settings.brand_primary_color` |
 | **Texto del pie de página** | texto largo | No | — | `organizations.settings.doc_footer_text` |
 
-La vista advierte de que las retenciones son una política declarada y no borran datos.
+La vista advierte de que las retenciones son una política declarada y no borran datos. En las evidencias indica los diez
+años del AI Act, Art. 18 y avisa si la organización es proveedora de algún sistema de alto riesgo y el plazo es menor. El
+aviso no cambia el valor ni impide guardar.
 
 > TODO: confirmar el efecto de los campos de Operaciones.
 > - El ejercicio fiscal, el idioma, el color y el pie de página se guardan, pero ninguna otra parte de la

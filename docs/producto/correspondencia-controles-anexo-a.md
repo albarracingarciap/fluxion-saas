@@ -36,11 +36,11 @@ depende de cómo se implante. Una plantilla puede apuntar a varios controles.
 | CTL-003 | Control de calidad y sesgo en datos de entrenamiento | A.7.4 Calidad de los datos | Alta |
 | CTL-004 | Detección y alertas de data drift | A.6.2.6 Operación y monitoreo | Alta |
 | CTL-005 | Filtrado y validación de outputs del modelo | A.6.2.4 Verificación y validación | Media |
-| CTL-006 | Gestión de versiones y trazabilidad de modelos | A.6.2.3 Documentación del diseño y desarrollo · A.6.2.8 Registro de eventos | Media |
+| CTL-006 | Gestión de versiones y trazabilidad de modelos | A.6.2.3 Documentación del diseño y desarrollo · A.6.2.8 Grabación de los registros de eventos | Media |
 | CTL-007 | Pruebas de robustez y casos extremos | A.6.2.4 Verificación y validación | Alta |
 | CTL-008 | Explicabilidad y justificación de decisiones | A.8.2 Documentación e información para los usuarios | Media |
 | CTL-009 | Gestión de dependencias y servicios externos | A.10.3 Proveedores | Alta |
-| CTL-010 | Proceso formal de despliegue y rollback | A.6.2.5 Implementación | Alta |
+| CTL-010 | Proceso formal de despliegue y rollback | A.6.2.5 Despliegue | Alta |
 | CTL-011 | Gestión de latencia y rendimiento bajo carga | A.6.2.6 Operación y monitoreo | Media |
 | CTL-012 | Control de contexto y límites en sistemas RAG | A.6.2.2 Requisitos y especificaciones | Media |
 | CTL-013 | Evaluación y gobierno de sistemas multi-agente | A.6.1.3 Procesos de diseño y desarrollo responsable | Media |
@@ -65,10 +65,10 @@ depende de cómo se implante. Una plantilla puede apuntar a varios controles.
 | CTL-032 | Estructura formal de gobernanza del SGAI | A.3.2 Roles y responsabilidades | Alta |
 | CTL-033 | Políticas y estándares de IA actualizados | A.2.2 Política de IA · A.2.4 Revisión de la política | Alta |
 | CTL-034 | Proceso de gestión del ciclo de vida del sistema IA | A.6.1.3 Procesos de diseño y desarrollo responsable | Alta |
-| CTL-035 | Trazabilidad de decisiones y cadena de responsabilidad | A.6.2.8 Registro de eventos | Alta |
+| CTL-035 | Trazabilidad de decisiones y cadena de responsabilidad | A.6.2.8 Grabación de los registros de eventos | Alta |
 | CTL-036 | Gestión de proveedores y terceros de IA | A.10.3 Proveedores | Alta |
 | CTL-037 | Formación y competencia del equipo en gobernanza IA | A.4.6 Recursos humanos | Alta |
-| CTL-038 | Comunicación regulatoria y reporte a supervisores | A.8.3 Informe externo · A.8.4 Comunicación de incidentes | Media |
+| CTL-038 | Comunicación regulatoria y reporte a supervisores | A.8.3 Notificación externa · A.8.4 Comunicación de incidentes | Media |
 | CTL-039 | Interfaces técnicas de supervisión humana | A.9.2 Procesos para el uso responsable | Media |
 | CTL-040 | Business case y proyecciones económicas documentadas | — (costes) | — |
 | CTL-041 | Monitorización de costes operativos del sistema IA | — (costes) | — |
