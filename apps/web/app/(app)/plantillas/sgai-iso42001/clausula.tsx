@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, CheckCircle2, ChevronDown, ChevronRight, Loader2, Sparkles } from 'lucide-react'
+import Link from 'next/link'
+import { AlertCircle, ArrowUpRight, CheckCircle2, ChevronDown, ChevronRight, Loader2, Sparkles } from 'lucide-react'
 
-import { SGAI_STATUS_LABEL, type SgaiStatus } from '@/lib/iso/management-system'
+import { SGAI_CLAUSE_INFO, SGAI_STATUS_LABEL, type SgaiClause, type SgaiStatus } from '@/lib/iso/management-system'
 
 import { acceptSgaiProposal, saveSgaiObligation, type SgaiObligationView, type SgaiView } from './actions'
 
@@ -16,6 +17,15 @@ const STATUS_CLS: Record<SgaiStatus, string> = {
   pending: 'bg-ltbg border-ltb text-lttm',
   in_progress: 'bg-ordim border-orb text-or',
   resolved: 'bg-grdim border-grb text-gr',
+}
+
+export function EstadoClausula({ status, propuesta = false }: { status: SgaiStatus; propuesta?: boolean }) {
+  return (
+    <span className="flex items-center gap-1.5 shrink-0">
+      {propuesta && <span className="font-sora text-[11px] text-brand-blue">Con propuesta</span>}
+      <span className={`px-2 py-0.5 rounded-[5px] border font-sora text-[11px] font-semibold ${STATUS_CLS[status]}`}>{SGAI_STATUS_LABEL[status]}</span>
+    </span>
+  )
 }
 
 /** Una cláusula del sistema de gestión: estado, responsable, evidencias y cómo se cumple. */
@@ -30,6 +40,7 @@ export function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView
   const [resolution, setResolution] = useState(o.resolutionNotes)
   const [evidenceIds, setEvidenceIds] = useState<string[]>(o.evidences.map((e) => e.id))
   const [filtro, setFiltro] = useState('')
+  const enlaces = SGAI_CLAUSE_INFO[o.code as SgaiClause].links ?? []
   const visibles = view.evidences.filter((e) => evidenceIds.includes(e.id) || (filtro.trim() && e.title.toLowerCase().includes(filtro.trim().toLowerCase())))
 
   // Al llegar desde un enlace a la cláusula, se lleva a la vista.
@@ -53,7 +64,7 @@ export function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-plex text-[11px] text-lttm">{o.clause}</span>
             <span className="font-sora text-[14px] text-ltt font-semibold">{o.title}</span>
-            <span className={`px-2 py-0.5 rounded-[5px] border font-sora text-[11px] font-semibold ${STATUS_CLS[o.status]}`}>{o.statusLabel}</span>
+            <EstadoClausula status={o.status} />
           </div>
           <p className="font-sora text-[12px] text-lttm">{o.description}</p>
           <p className="font-sora text-[11.5px] text-lttm">
@@ -69,6 +80,14 @@ export function Clausula({ o, view, abierta, onToggle }: { o: SgaiObligationView
 
       {abierta && (
         <div className="px-5 pb-5 pt-1 border-t border-ltb flex flex-col gap-4">
+          {enlaces.length > 0 && (
+            <p className="pt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-sora text-[12.5px] text-ltt2">
+              Se trabaja en:
+              {enlaces.map((e) => (
+                <Link key={e.href} href={e.href} className="inline-flex items-center gap-1 text-brand-blue hover:underline">{e.label} <ArrowUpRight aria-hidden="true" size={12} /></Link>
+              ))}
+            </p>
+          )}
           {o.proposal && view.canEdit && (
             <div>
               <button type="button" onClick={() => run(() => acceptSgaiProposal(o.code))} disabled={pending}

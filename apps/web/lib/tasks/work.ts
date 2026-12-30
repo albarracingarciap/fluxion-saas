@@ -7,6 +7,7 @@
  */
 import type { HomeIso, HomeRow, HomeTask } from '../evaluation-status/home'
 import { STEPS } from '../evaluation-status/stages'
+import { clauseStepHref } from '../iso/journey'
 import { isTaskOpen } from './origin'
 import type { TaskRow, TaskSourceType } from './types'
 
@@ -27,6 +28,9 @@ export type WorkStep = {
   who: string
   unassigned: boolean
 }
+
+/** A partir de aquí, las cláusulas de un mismo paso y persona van en una sola línea. */
+const MAX_CLAUSULAS = 4
 
 export type WorkSteps = { mine: WorkStep[]; others: WorkStep[] }
 
@@ -67,7 +71,20 @@ export function buildWorkSteps(rows: readonly HomeRow[], tasks: readonly TaskRow
   }
   // ISO 42001 es de la organización. Su revisión por la dirección puede tener ya su tarea.
   const revision = open.filter((t) => t.source_type === 'management_review')
+  const agrupadas = new Set<string>()
+  const grupoDe = (t: HomeIso['tasks'][number]) => (t.key.startsWith('ISO42001-') ? `${t.step}|${t.who}` : null)
   for (const t of iso?.tasks ?? []) {
+    const grupo = grupoDe(t)
+    const total = grupo ? iso!.tasks.filter((x) => grupoDe(x) === grupo).length : 0
+    if (grupo && total > MAX_CLAUSULAS) {
+      if (agrupadas.has(grupo)) continue
+      agrupadas.add(grupo)
+      out[t.mine ? 'mine' : 'others'].push({
+        id: `iso:${grupo}`, systemName: 'ISO 42001', step: t.step, action: `Completar ${total} cláusulas`,
+        href: clauseStepHref(t.href), who: t.who, unassigned: t.unassigned,
+      })
+      continue
+    }
     const cubierta = (t.key === 'ISO42001-9.3' || t.key === 'revision_vencida') && revision.length > 0 && revision.every((r) => r.assignee_id)
       && (!t.mine || revision.some((r) => r.assignee_id === viewerId))
     if (esAprobacionPropia(t) || cubierta) continue

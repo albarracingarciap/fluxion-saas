@@ -2,7 +2,8 @@
 
 | Versión | Fecha | Estado | Cambios |
 |---|---|---|---|
-| **1.14** | **2026-10-28** | **Revisado** por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
+| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), y pantallas retiradas que solo redirigen. Ver §2, §9, §10.4, §11.1 y §12 |
+| 1.14 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
 | 1.13 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30a, DP-13): columna `ai_systems.oversight_review_mode`, `hitl_overview(p_days, p_system_id)` con filtro por sistema, `/supervision?sistema=` y `/ajustes?tab=`. Ver §2, §3.2 y §3.4 |
 | 1.12 | 2026-10-28 | Revisado por Pedro Albarracín | Datos de entrada y vigilancia del funcionamiento (B28, DP-12): ruta `/inventario/[id]/operacion`, cuatro tablas nuevas, tipo de evidencia `EVT-TEC-06`, origen de tarea `operation_check` y tareas de verificación en el cron `reevaluation-triggers`. Ver §2.2, §3.2, §4.5 y §12 |
 | 1.11 | 2026-10-28 | Revisado por Pedro Albarracín | Revisión por la dirección (B20c): el cron `reevaluation-triggers` crea y completa la tarea anual; origen de tarea `management_review`. Ver §4.5 y §12 |
@@ -110,18 +111,19 @@ Columna Control:
 
 [!] «¿Olvidaste la contraseña?» es `href="#"`: no hay flujo de recuperación.
 → **Decisión (54):** documentar la recuperación de contraseña como funcionalidad a implementar.
+→ **v1.15:** el enlace se ha sustituido por un texto. La recuperación queda aplazada hasta decidir la integración con la suite.
 
 ### 2.2 Principal / Sistemas
 | Ruta | Propósito | Control |
 |---|---|---|
-| `/dashboard` | KPIs, top de subcategorías y modos de fallo, planes, cadenas causales, guía de onboarding | AUTH, MW |
+| `/dashboard` | v1.15: **Inicio**. En qué paso está cada sistema y el SGAI, qué falta, quién actúa y qué es lo siguiente para quien mira; indicadores de planes y guía de primeros pasos si no hay sistemas | AUTH, MW |
 | `/inventario` | Registro de sistemas de IA | AUTH, MW |
 | `/inventario/nuevo` | Asistente de alta (`SystemWizard`). Al guardar lanza la clasificación IA | MW |
 | `/inventario/descubrimientos` | Cola de descubrimientos (conectores y Shadow AI): vincular, ignorar o crear sistema | MW |
 | `/inventario/[id]` | Ficha del sistema. Pestañas: Obligaciones AI Act, Ficha técnica, ISO 42001, Historial, Evidencias, Modos de fallo, Plan de tratamiento | AUTH, MW |
 | `/inventario/[id]/editar` | Edición del sistema | AUTH, MW |
 | `/inventario/[id]/operacion` | Datos de entrada y vigilancia del funcionamiento: fichas declarativas y registro de verificaciones y revisiones (v1.12, B28) | AUTH, MW |
-| `/inventario/[id]/clasificacion` | Clasificación AI Act con el motor de reglas (ruta «heredada») | MW · [!] huérfana |
+| `/inventario/[id]/clasificacion` | v1.15: redirige a la ficha del sistema (pantalla retirada) | MW |
 | `/inventario/[id]/riesgos-negocio` | Registro de riesgos de negocio | MW |
 | `/inventario/[id]/aisia/[assessmentId]` | v1.6: redirección a `expediente/aisia` (el asistente de la AISIA se retiró en B15) | AUTH |
 | `/inventario/[id]/expediente/[key]` | Documento regulatorio: `annex_iv`, `fria`, `dpia`, `model_card` y, desde v1.6, `aisia`; desde v1.7, `eu_registry`. v1.7: cada sistema ve solo los que le aplican según su rol y su clasificación (DP-11), y en modo «documentación del proveedor» se adjuntan los documentos del proveedor | MW |
@@ -129,11 +131,11 @@ Columna Control:
 | `/inventario/[id]/technical-dossier` (+ `snapshots/[id]`) | v1.7: redirige a la ficha (dossier técnico retirado, B16c); `snapshots/[id]` muestra las instantáneas anteriores | AUTH, MW |
 | `/inventario/[id]/eu-registry` (+ `snapshots/[id]`) | v1.7: redirige a `expediente/eu_registry` (B16b); `snapshots/[id]` muestra las instantáneas anteriores | AUTH, MW |
 | `/inventario/[id]/gap-report` (+ `snapshots/[id]`) | v1.7: redirige a `/gaps?system_id=…`, el análisis de brechas filtrado por sistema con su instantánea (B16c); `snapshots/[id]` muestra las instantáneas anteriores | AUTH, MW |
-| `/inventario/[id]/fmea` | Crea o abre la evaluación FMEA y redirige | MW |
+| `/inventario/[id]/fmea` | Abre la evaluación FMEA en curso y redirige. v1.15: si no hay ninguna, ofrece iniciarla; abrir la página ya no la crea | MW |
 | `…/fmea/[evaluationId]/evaluar` | Evaluación FMEA (O/D, estimación por familia causal, grafo) | FMEA |
 | `…/fmea/[evaluationId]/comparar` | Comparativa entre versiones de la FMEA | FMEA |
 | `…/fmea/[evaluationId]/plan` | Plan de tratamiento (mitigar, aceptar, transferir, evitar, diferir), evidencias, aprobación, riesgo residual | FMEA |
-| `…/fmea/[evaluationId]/plan/summary` | Resumen del plan (niveles de aprobación 1 a 3) | FMEA · [!] huérfana |
+| `…/fmea/[evaluationId]/plan/summary` | v1.15: redirige al plan de tratamiento (pantalla retirada). No era huérfana: se abría al enviar el plan a aprobación | — |
 | `…/fmea/[evaluationId]/exportar` | HTML imprimible de la FMEA (route handler) | AUTH |
 | `/gaps` | Análisis consolidado de brechas (capas: normativo, fmea, control, caducidad) | AUTH, MW |
 | `/gaps/excluded` | Brechas aceptadas o no aplicables | AUTH, MW |
@@ -145,7 +147,7 @@ Columna Control:
 |---|---|---|
 | `/evaluaciones` | Cola priorizada, FMEA activas, segundas revisiones | AUTH, MW |
 | `/planes` | Todos los planes de tratamiento | AUTH · [!] fuera de MW |
-| `/planes/revisiones-pendientes` | Acciones aceptadas o diferidas con revisión periódica | AUTH |
+| `/planes/revisiones-pendientes` | v1.15: redirige a `/planes?reviews=1`, el filtro **Pendientes de revisar** de Planes | — |
 | `/incidentes`, `/incidentes/[id]` | Incidentes de IA y plazos del Art. 73 | — · gobierno por rol en la UI |
 | `/supervision` | Supervisión humana (Art. 14): KPIs HITL. v1.13: filtro `?sistema=` y aviso de sistemas por caso sin decisiones (B30a) | — |
 | `/aprobaciones` | Mis aprobaciones pendientes y el histórico | — |
@@ -154,18 +156,18 @@ Columna Control:
 ### 2.4 Seguimiento
 | Ruta | Propósito | Control |
 |---|---|---|
-| `/observabilidad` | Coste y latencia de llamadas LLM (solo metadatos) | — |
+| `/observabilidad` | v1.15: **Uso y coste**, con las pestañas Consumo, Presupuestos y Tarifas de modelos. Coste y latencia de llamadas LLM (solo metadatos) | — |
 | `/observabilidad/tarifas` | Tarifas de modelos por organización | — |
 | `/observabilidad/presupuestos` | Presupuestos de coste y umbrales | — |
-| `/tareas` (+ `calendario`, `metricas`, `plantillas`, `recurrentes`) | Gestión de tareas | AUTH |
-| `/kanban` | Tablero de tareas con límites WIP | AUTH |
+| `/tareas` (+ `calendario`, `metricas`, `plantillas`, `recurrentes`) | Gestión de tareas. v1.15: la portada del área **Mi trabajo**, con tareas, aprobaciones y pasos de cada persona | AUTH |
+| `/kanban` | v1.15: **Tablero**, una vista de Tareas. Tablero de tareas con límites WIP | AUTH |
 | `/notificaciones` | Centro de notificaciones in-app | — |
 
 ### 2.5 Cumplimiento
 | Ruta | Propósito | Control |
 |---|---|---|
 | `/plantillas/soa-iso42001` | Declaración de Aplicabilidad (38 controles del Anexo A, ciclo draft → under_review → approved, sugerencias IA) | AUTH |
-| `/plantillas/sgai-iso42001` | Sistema de gestión: las 10 cláusulas de ISO/IEC 42001 a nivel de organización, con estado, responsable, evidencias y propuestas de estado (v1.9, B20a) | AUTH |
+| `/plantillas/sgai-iso42001` | Sistema de gestión: las cláusulas de ISO/IEC 42001 a nivel de organización, con estado, responsable, evidencias y propuestas de estado (v1.9, B20a). v1.15: recorrido de seis pasos y las 27 cláusulas de los capítulos 4 a 10 (C-03), en una lista por capítulos; las 17 que no están en el catálogo se definen en `lib/iso/management-system.ts`. Cambiar el alcance registra la acción de auditoría `org.sgai_scope_updated` | AUTH |
 
 ### 2.6 Datos: catálogos maestros globales (esquema `compliance`)
 `/datos` (portada), `/datos/modos-de-fallo`, `/datos/medidas`, `/datos/tipos-de-evidencia`, `/datos/obligaciones`,
@@ -182,10 +184,13 @@ Columna Control:
 | `/organizacion` | Identidad, Datos legales, Perfil regulatorio, Gobernanza, Operaciones, Comités, Plan (solo lectura), Módulos | `org_admin` (comités: también `sgai_manager` y `caio`) |
 | `/organizacion/sesiones/[id]` | Sesión de comité: convocatoria, orden del día, asistentes, acta y acuerdos (v1.10, B20b) | `org_admin`, `sgai_manager`, `caio` y presidente o secretario del comité |
 | `/usuarios` | Miembros (con drawer de detalle), Invitaciones, Roles y permisos (descriptiva), Auditoría | `org_admin` |
-| `/ajustes` | Personal: Mi cuenta, Notificaciones, Sesiones. Workspace: Auditoría, Seguridad, API, Webhooks, Conectores, Canales de aviso, Aprobaciones. v1.13: `?tab=` abre una pestaña | Personal: todos. Workspace: `org_admin` |
+| `/ajustes` | v1.15: tres pantallas de Administración según `?tab=`: **Flujos de aprobación**; **Conectores y avisos** (Conectores, Canales de aviso, API y desarrolladores, Webhooks); **Seguridad y auditoría** (Auditoría, Seguridad). Lo personal está en `/perfil` | Flujos de aprobación: `org_admin`, `sgai_manager` y `caio`. El resto: `org_admin` |
 | `/perfil` | Información personal, Cuenta, Seguridad (contraseña y TOTP), Preferencias, Notificaciones, Apariencia | El propio usuario |
 
 ### 2.8 Navegación
+**v1.15 (rediseño):** el menú tiene ocho áreas, definidas en `lib/navigation/areas.ts` (§10.4), única fuente del menú, de las pestañas de área y de la ruta de la barra superior (`area-tabs.tsx`, `location-path.tsx`). Toda pantalla de `app/(app)` figura en `ROUTES`; lo comprueba `tests/navegacion.test.ts`. Las direcciones no cambian. **Descubrimientos** solo aparece con un módulo de descubrimiento activo, y las pantallas de Configuración, según el rol. Desaparecen las rutas huérfanas, «Modos de fallo · Próximamente» y el título «Dashboard» en otras pantallas.
+
+Navegación anterior (histórico, hasta v1.14):
 - **Sidebar** (`components/layout/sidebar.tsx`):
   - Principal: Dashboard; Sistemas (Inventario, Gaps, Evidencias, Descubrimientos\*).
   - Evaluación: Evaluaciones, Planes, Incidentes\*, Supervisión humana, Aprobaciones\*.
@@ -227,7 +232,7 @@ El inventario de abril (`recursos/docs/db_inventory_2026-04-28.md`) está parcia
 | Comités | `committees`, `committee_members` (internos o externos), `committee_sessions` |
 | Inventario | `ai_systems` (más de 100 columnas; v1.13: `oversight_review_mode`, modalidad de supervisión, B30a), `ai_system_history`, `discovered_assets` |
 | Clasificación AI Act | `classification_events`, `classification_diffs`, `ai_system_classification_reviews`, `agent_sessions`, `agent_messages`, `preliminary_questionnaires` |
-| Obligaciones | `compliance.obligations`, `compliance.evidence_types`, `compliance.obligation_evidence_types`, `compliance.control_templates`, `fluxion.system_obligations`, `fluxion.organization_obligations` y `organization_obligation_evidences` (cláusulas del sistema de gestión ISO/IEC 42001, códigos `ISO42001-6.2`…`ISO42001-10.2`; v1.9, B20a), `compliance.frameworks`, `compliance.requirements` y `compliance.requirement_control_mappings` (las tres últimas vacías) |
+| Obligaciones | `compliance.obligations`, `compliance.evidence_types`, `compliance.obligation_evidence_types`, `compliance.control_templates`, `fluxion.system_obligations`, `fluxion.organization_obligations` y `organization_obligation_evidences` (cláusulas del sistema de gestión ISO/IEC 42001, códigos `ISO42001-4.1`…`ISO42001-10.2`; diez en el catálogo y 17 en `lib/iso/management-system.ts`; v1.9, B20a; v1.15, C-03), `compliance.frameworks`, `compliance.requirements` y `compliance.requirement_control_mappings` (las tres últimas vacías) |
 | Modos de fallo (catálogo) | `compliance.risk_dimensions` (6), `failure_modes` (436), `failure_mode_norm_refs`, `failure_mode_control_refs`, `causal_families` (A a H), `causal_nodes`, `causal_relationships`, `causal_node_failure_mode_links`, `failure_mode_causal_relations` (vacía) |
 | FMEA | `system_failure_modes`, `fmea_evaluations`, `fmea_items`, `fmea_item_history`, `fmea_family_estimates`, `causal_graph_instances`, `reevaluation_triggers` |
 | Plan de tratamiento | `treatment_plans`, `treatment_actions`, `treatment_action_events`, `treatment_action_reviews`, `treatment_plan_snapshots`, `controls`, `evidence_controls` y dos tablas `*_legacy_20260417` |
@@ -560,7 +565,7 @@ Regla para la Fase 2: la documentación de usuario usa el **nombre de negocio**.
 | 2 | `discovered_assets` / Descubrimientos | Sistemas detectados pendientes de alta |
 | 3 | `shadow-ai` | Detección de IA no declarada |
 | 4 | `hitl` / Supervisión humana / Auditoría de discordancias | Supervisión humana (Art. 14) |
-| 5 | `telemetry` / Observabilidad | Coste y uso de IA (FinOps) |
+| 5 | `telemetry` / Observabilidad | Coste y uso de IA (FinOps). v1.15: la pantalla se llama «Uso y coste» |
 | 6 | `doc-engine` / Expediente | Documentación regulatoria |
 | 7 | `connector-mlflow` / Conector MLOps | Conector MLflow |
 | 8 | SoA | Declaración de Aplicabilidad ISO 42001 |
@@ -575,7 +580,7 @@ Regla para la Fase 2: la documentación de usuario usa el **nombre de negocio**.
 | 17 | `value_chain_role` | Rol en la cadena de valor (AI Act): Proveedor · Responsable del despliegue · Importador · Distribuidor · Representante autorizado |
 | 18 | Outbox / webhooks | Integraciones salientes (webhooks) |
 | 19 | Notificaciones / Canales de aviso / Webhooks | Avisos en la app · Avisos a Slack/Teams · Integraciones (webhooks) |
-| 20 | `/datos` / «Base de datos» | Catálogo metodológico |
+| 20 | `/datos` / «Base de datos» | Catálogo metodológico. v1.15: en el menú, «Catálogos» |
 | 21 | Agente 1 / Agente 3 / Agente 4 | Asistente de clasificación AI Act · Generador de documentos · Asistente SGAI |
 | 22 | `ai_systems.internal_id` / `code` | Código del sistema |
 
@@ -605,10 +610,32 @@ Salen del Core: AISIA, Riesgos de negocio y Cuestionario preliminar (pasan a «E
 - **Biblioteca de evidencias única (30):** `fluxion.evidences` y `fluxion.system_evidences` se unifican.
 - **Fuente única de módulos (31):** `fluxion.organization_modules`. `organizations.active_modules` desaparece y `normative_modules` pasa a significar «Marcos aplicables» (AI Act, ISO 42001, RGPD, DORA…).
 
+### 10.4 Áreas del menú (v1.15)
+Validadas por el cliente el 2026-12-29. Organizan las pantallas y no cambian los módulos de §10.2.
+
+| Área | Pestañas | Rutas de la portada |
+|---|---|---|
+| **Inicio** | — | `/dashboard` |
+| **Sistemas de IA** | Sistemas · Descubrimientos | `/inventario`, `/inventario/descubrimientos` |
+| **Riesgos y tratamiento** | Evaluaciones · Planes · Gaps | `/evaluaciones`, `/planes`, `/gaps` |
+| **ISO 42001** | Sistema de gestión · Declaración de Aplicabilidad | `/plantillas/sgai-iso42001`, `/plantillas/soa-iso42001` |
+| **Evidencias** | — | `/evidencias` |
+| **Mi trabajo** | Tareas · Aprobaciones | `/tareas`, `/aprobaciones` |
+| **Operación** | Incidentes · Supervisión humana · Uso y coste | `/incidentes`, `/supervision`, `/observabilidad` |
+| **Administración** | Organización · Usuarios y roles · Flujos de aprobación · Conectores y avisos · Seguridad y auditoría · Catálogos | `/organizacion`, `/usuarios`, `/ajustes?tab=…`, `/datos` |
+
+Notificaciones y Mi perfil se abren desde la barra superior, fuera de las áreas.
+
+**Pantallas que cambian de nombre:** Dashboard → Inicio; Kanban → Tablero; Observabilidad → Uso y coste; Usuarios → Usuarios y roles; Datos → Catálogos; Ajustes (Workspace) → Flujos de aprobación, Conectores y avisos, y Seguridad y auditoría.
+
+**Recorridos:** el del sistema (`lib/evaluation-status/stages.ts`) sustituye a las cuatro etapas de DP-02 por siete pasos; el de ISO 42001 (`lib/iso/journey.ts`) tiene seis. Las reglas las validó el responsable el 2026-12-29. Ver el [glosario](glosario.md#recorrido-del-sistema).
+
 ## 11. Clasificación de elementos (decisiones 32-53)
 
 ### 11.1 Rutas sin uso: no se documentan (32-36)
 `/inventario/[id]/clasificacion`, `/inventario/[id]/fmea/[evaluationId]/plan/summary`, `/inventario/[id]/anexo-iv`, los prefijos `/governance` y `/settings` del middleware. (`/datos/*` salió de esta lista en v1.2: se documenta, §13.2.)
+
+> **v1.15:** las tres rutas de `/inventario` son solo redirecciones, para que sigan sirviendo los enlaces guardados.
 
 ### 11.2 Código muerto: no se documenta (37-43)
 `lib/auth/permissions.ts`, `hasModule`/`requireModule` (lib/modules/entitlements.ts), el rol `partner` (`platform_admin` se usa desde v1.5), `profiles.copilot_enabled`, `ComingSoonNotice`, `notifications_email` y `getAppAuthState().membership`.
@@ -653,7 +680,7 @@ Se documentan como «pendiente de implementar». No se describen como existentes
 
 | # | Funcionalidad | Base que ya existe |
 |---|---|---|
-| 54 | Recuperación de contraseña | Supabase Auth |
+| 54 | Recuperación de contraseña | Supabase Auth. v1.15: aplazada; depende de la integración con la suite |
 | 55 | Política de seguridad de la organización: MFA obligatorio, dominios permitidos, timeout de sesión (planificado) | Campos en `/ajustes > Seguridad` |
 | 56 | Bloqueo de acceso a miembros desactivados (`is_active`) | Columna `profiles.is_active` |
 | 57 | Selector de organización (usuario en varias organizaciones) | `profiles` UNIQUE(user_id, organization_id) |

@@ -1,17 +1,18 @@
 /**
  * Recorrido de ISO/IEC 42001: los seis pasos (rediseño, fase 6).
  *
- * Alcance · Política y roles · Declaración de Aplicabilidad · Cláusulas 6 a 10 ·
- * Auditoría interna · Revisión por la dirección. Es de la organización, no de un
+ * Contexto y alcance · Liderazgo y política · Declaración de Aplicabilidad ·
+ * Cláusulas 6 a 10 · Auditoría interna · Revisión por la dirección. Es de la organización, no de un
  * sistema. El paso actual es el primero sin completar; los demás se pueden
  * adelantar. No se guarda: se calcula con lo ya registrado.
- *   - Alcance: descrito en la Declaración y con algún sistema dentro.
+ *   - Contexto y alcance: además de sus cláusulas, el alcance descrito en la
+ *     Declaración y con algún sistema dentro.
  *   - Declaración: aprobada en su circuito. Los controles excluidos sin
  *     justificar se avisan y no bloquean, igual que al enviarla a revisión.
  *   - Lo demás: sus cláusulas están resueltas, que es decisión de una persona.
  *   - Lo vencido no hace retroceder: se avisa en cualquier paso.
  *
- * Reúne lo que sigue la aplicación, no todos los requisitos de la norma.
+ * Reparte las 27 cláusulas de los capítulos 4 a 10 (C-03).
  *
  * Es la única fuente de la pantalla, de Inicio y de Mi trabajo. Módulo puro.
  */
@@ -23,12 +24,16 @@ import { SGAI_CLAUSE_INFO, type SgaiClause, type SgaiStatus } from './management
 export type IsoStepKey = 'alcance' | 'politica' | 'declaracion' | 'clausulas' | 'auditoria' | 'revision'
 
 export const ISO_STEPS: ReadonlyArray<{ key: IsoStepKey; label: string; help: string; clauses: readonly SgaiClause[] }> = [
-  { key: 'alcance', label: 'Alcance', help: 'Qué sistemas y actividades entran en el sistema de gestión (ISO/IEC 42001, §4.3).', clauses: [] },
-  { key: 'politica', label: 'Política y roles', help: 'La política de IA y quién responde de qué.', clauses: ['ISO42001-5.2', 'ISO42001-5.3'] },
+  { key: 'alcance', label: 'Contexto y alcance', help: 'En qué entorno trabaja la organización, quién tiene interés en ello y qué sistemas y actividades entran en el sistema de gestión.', clauses: ['ISO42001-4.1', 'ISO42001-4.2', 'ISO42001-4.3', 'ISO42001-4.4'] },
+  { key: 'politica', label: 'Liderazgo y política', help: 'El compromiso de la dirección, la política de IA y quién responde de qué.', clauses: ['ISO42001-5.1', 'ISO42001-5.2', 'ISO42001-5.3'] },
   { key: 'declaracion', label: 'Declaración de Aplicabilidad', help: 'Qué controles del Anexo A aplican, por qué y en qué estado están.', clauses: [] },
   {
     key: 'clausulas', label: 'Cláusulas 6 a 10', help: 'Lo que la norma pide para planificar, operar, medir y corregir. La auditoría y la revisión tienen su propio paso.',
-    clauses: ['ISO42001-6.1.4', 'ISO42001-6.2', 'ISO42001-7.1', 'ISO42001-7.2', 'ISO42001-8.1', 'ISO42001-8.2', 'ISO42001-9.1', 'ISO42001-10.2'],
+    clauses: [
+      'ISO42001-6.1.1', 'ISO42001-6.1.2', 'ISO42001-6.1.3', 'ISO42001-6.1.4', 'ISO42001-6.2', 'ISO42001-6.3',
+      'ISO42001-7.1', 'ISO42001-7.2', 'ISO42001-7.3', 'ISO42001-7.4', 'ISO42001-7.5',
+      'ISO42001-8.1', 'ISO42001-8.2', 'ISO42001-8.3', 'ISO42001-8.4', 'ISO42001-9.1', 'ISO42001-10.1', 'ISO42001-10.2',
+    ],
   },
   { key: 'auditoria', label: 'Auditoría interna', help: 'Comprueba que lo declarado se cumple.', clauses: ['ISO42001-9.2'] },
   { key: 'revision', label: 'Revisión por la dirección', help: 'La dirección revisa los resultados y decide las mejoras, al menos una vez cada 12 meses.', clauses: ['ISO42001-9.3'] },
@@ -92,6 +97,9 @@ const item = (step: IsoStepKey, { notYet = false, optional = false, ownerUserId 
 
 export const clauseHref = (step: IsoStepKey, code: string) => `${ISO_HREF}?paso=${step}&clausula=${code}`
 
+/** Del enlace de una cláusula al de su paso. */
+export const clauseStepHref = (href: string) => href.replace(/&clausula=.*$/, '')
+
 function soaItems(soa: IsoFacts['soa']): IsoItem[] {
   const aprobada = soa.status === 'approved'
   const enviada = soa.status === 'under_review'
@@ -136,6 +144,7 @@ export function isoJourney(f: IsoFacts, nowIso: string): IsoJourney {
     alcance: [
       item('alcance', { key: 'alcance_texto', label: 'Alcance descrito', action: 'Describir el alcance del sistema de gestión', done: f.scopeText.trim() !== '', href: `${ISO_HREF}?paso=alcance` }),
       item('alcance', { key: 'alcance_sistemas', label: 'Sistemas de IA dentro del alcance', action: 'Incluir algún sistema de IA en el alcance', done: f.inScopeSystems > 0, href: `${ISO_HREF}?paso=alcance` }),
+      ...clausulas('alcance', ISO_STEPS[0].clauses),
     ],
     politica: clausulas('politica', ISO_STEPS[1].clauses),
     declaracion: soaItems(f.soa),

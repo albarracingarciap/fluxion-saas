@@ -25,9 +25,9 @@ organización según ISO/IEC 42001. Indica en qué paso está, qué falta y dón
 
 ## Propósito
 
-Reunir en un solo sitio lo que ISO/IEC 42001 pide a la organización, más allá de cada sistema de IA. Recoge los
-requisitos que sigue la aplicación, no todos los de la norma: completarlo no equivale a una certificación, y la propia
-vista lo dice.
+Reunir en un solo sitio lo que ISO/IEC 42001 pide a la organización, más allá de cada sistema de IA. Reúne las 27
+cláusulas de los capítulos 4 a 10, también las que se trabajan en otra pantalla, con su enlace. Completarlo no equivale
+a una certificación, y la propia vista lo dice.
 
 ## Acceso y permisos
 
@@ -53,10 +53,10 @@ El paso actual es el primero sin completar. Los demás se pueden adelantar. No s
 
 | Paso | Se completa cuando |
 |---|---|
-| **1. Alcance** (§4.3) | El alcance está descrito y hay al menos un sistema dentro |
-| **2. Política y roles** | §5.2 y §5.3 están en «Resuelta» |
+| **1. Contexto y alcance** | El alcance está descrito, hay al menos un sistema dentro y §4.1 a §4.4 están en «Resuelta» |
+| **2. Liderazgo y política** | §5.1, §5.2 y §5.3 están en «Resuelta» |
 | **3. Declaración de Aplicabilidad** | Está aprobada en los Flujos de aprobación |
-| **4. Cláusulas 6 a 10** | §6.1.4, §6.2, §7.1, §7.2, §8.1, §8.2, §9.1 y §10.2 están en «Resuelta» |
+| **4. Cláusulas 6 a 10** | §6.1.1 a §6.1.4, §6.2, §6.3, §7.1 a §7.5, §8.1 a §8.4, §9.1, §10.1 y §10.2 están en «Resuelta». Se agrupan por capítulo |
 | **5. Auditoría interna** | §9.2 está en «Resuelta» |
 | **6. Revisión por la dirección** | §9.3 está en «Resuelta» |
 
@@ -66,6 +66,14 @@ Los controles excluidos sin justificar se muestran en el paso 3 como «no bloque
 - más de 12 meses desde la última revisión por la dirección;
 - la fecha de próxima revisión de la Declaración aprobada, si ha pasado;
 - la fecha límite de una cláusula sin resolver, si ha pasado.
+
+### Todas las cláusulas
+
+Al final de la vista, las 27 cláusulas por capítulo, con su estado, si tienen propuesta y cuántas están resueltas. Cada
+una abre su ficha en el paso al que pertenece. **Ver todas las cláusulas** lleva hasta ellas desde la cabecera.
+
+Hasta el 2026-12-30 se seguían 12. Mientras solo haya resueltas de esas 12, la vista explica por qué baja el avance. Lo
+ya resuelto no cambia (C-03, D-1).
 
 ### Alcance
 
@@ -86,24 +94,34 @@ Es el mismo dato que la cabecera de la Declaración de Aplicabilidad.
 | **Fecha límite** | fecha | No | — | `due_date` |
 | **Notas de trabajo** | texto | No | — | `notes` |
 | **Cómo se cumple** | texto | Para resolverla | — | `resolution_notes` |
+| **Se trabaja en** | enlaces | — | Pantallas en las que se hace el trabajo de la cláusula, si las hay | `lib/iso/management-system.ts` |
 | **Evidencias** | selección múltiple | No | De la [Biblioteca de evidencias](evidencias.md). Indica los tipos que pide el catálogo | `organization_obligation_evidences` |
 
-Una cláusula sin guardar se muestra como Pendiente; su fila se crea al guardarla. §5.2 y §5.3 no están en el catálogo
-de obligaciones: su texto está en `lib/iso/management-system.ts`.
+Una cláusula sin guardar se muestra como Pendiente; su fila se crea al guardarla. De las 27, 10 están en el catálogo
+de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 
 **Propuestas de «Resuelta».** No completan nada por sí solas: las acepta una persona.
 
 | Cláusula | Se propone cuando |
 |---|---|
+| §4.3 | El alcance está descrito y hay algún sistema dentro |
 | §5.2 | El control A.2.2 (Política de IA) está implantado en la Declaración |
 | §5.3 | Hay al menos un miembro activo con el rol Responsable del SGAI |
+| §6.1.2 | Todos los sistemas del alcance tienen aprobada la evaluación de riesgos |
+| §6.1.3 | Todos los sistemas del alcance tienen el plan de tratamiento aprobado y la Declaración está aprobada |
 | §6.1.4 | Todos los sistemas del alcance tienen la AISIA aprobada |
 | §7.2 | Todos los miembros activos tienen alfabetización en IA válida |
 | §8.2 | Todos los sistemas del alcance tienen aprobada la evaluación de riesgos |
+| §8.3 | Todos los sistemas del alcance tienen el plan aprobado y sin mitigaciones abiertas |
+| §8.4 | Todos los sistemas del alcance tienen la AISIA aprobada hace menos de 12 meses |
 | §9.3 | Hay una revisión por la dirección celebrada en los últimos 12 meses |
 | Las demás del catálogo | Tienen evidencias válidas de todos los tipos obligatorios |
 
-El paso 4 muestra además los tres recuentos en que se basan §8.2, §6.1.4 y §7.2.
+Las que no están en el catálogo ni en la tabla (§4.1, §4.2, §4.4, §5.1, §6.1.1, §6.3, §7.3 a §7.5 y §10.1) no tienen
+propuesta: las resuelve una persona.
+
+El paso 4 muestra además los cuatro recuentos en que se basan las propuestas: evaluación de riesgos, plan de tratamiento,
+AISIA y alfabetización en IA.
 
 ### Revisión por la dirección
 
@@ -130,6 +148,8 @@ Inicio y Mi trabajo muestran los pasos a quien le tocan. Orienta; no cambia perm
 | La aprobación de la Declaración | Quien decide el paso actual del flujo |
 | Una cláusula con responsable | Su responsable, si su rol le permite completarla |
 | Lo demás | Responsable del SGAI. Si no hay, Analista de cumplimiento o Administrador; para la revisión por la dirección, Administrador |
+
+En Mi trabajo, más de cuatro cláusulas del mismo paso y persona se resumen en una línea: «Completar 17 cláusulas».
 
 Solo aparecen si la organización sigue ISO/IEC 42001: la tiene entre sus
 [marcos aplicables](../glosario.md#marco-aplicable), ha constituido el comité Revisión por la Dirección o ya ha

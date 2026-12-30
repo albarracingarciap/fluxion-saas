@@ -6,11 +6,12 @@ import Link from 'next/link'
 import { AlertCircle, AlertTriangle, ArrowRight, CheckCircle2, Circle, CircleDashed, Loader2, ShieldCheck } from 'lucide-react'
 
 import { StepRail } from '@/components/journey/StepRail'
-import { ISO_HREF, isoStepOf, SOA_HREF, type IsoItem, type IsoStepKey } from '@/lib/iso/journey'
+import { clauseHref, ISO_HREF, isoStepOf, SOA_HREF, type IsoItem, type IsoStepKey } from '@/lib/iso/journey'
 import { managementReviewDue } from '@/lib/iso/management-review'
+import { byChapter, sgaiTotalChanged } from '@/lib/iso/management-system'
 
 import { saveSgaiScope, type SgaiView } from './actions'
-import { Clausula } from './clausula'
+import { Clausula, EstadoClausula } from './clausula'
 
 const card = 'bg-ltcard border border-ltb rounded-[12px]'
 const label = 'font-plex text-[10px] uppercase tracking-[0.7px] text-lttm'
@@ -34,7 +35,7 @@ export function SgaiClient({ view }: { view: SgaiView }) {
   const elegido = isoStepOf(params.get('paso')) ?? inicial
   const abierta = params.get('clausula')
   const visible = journey.steps.find((s) => s.key === elegido)!
-  const clausulas = view.obligations.filter((o) => (visible.clauses as readonly string[]).includes(o.code))
+  const capitulos = byChapter(view.obligations.filter((o) => (visible.clauses as readonly string[]).includes(o.code)))
 
   // Sin volver a pedir la página: solo cambia lo que se muestra.
   const ir = (paso: IsoStepKey, clausula: string | null = null) =>
@@ -54,8 +55,12 @@ export function SgaiClient({ view }: { view: SgaiView }) {
         <h1 className="font-sora font-bold text-[30px] leading-tight text-ltt mt-2">Sistema de gestión de la IA</h1>
         <p className="font-sora text-[14px] text-ltt2 mt-2 max-w-[760px]">
           Seis pasos para construir el sistema de gestión de la organización según ISO/IEC 42001. Puedes adelantar cualquiera.
-          Recogen los requisitos que sigue la aplicación: completarlos no equivale a una certificación.
+          Recogen las {view.obligations.length} cláusulas de los capítulos 4 a 10 de la norma. Completarlas no equivale a una certificación.
         </p>
+        <button type="button" onClick={() => document.getElementById('todas-titulo')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+          className={`mt-2 font-sora text-[13px] ${enlace}`}>
+          Ver todas las cláusulas
+        </button>
       </header>
 
       <section aria-label="Recorrido de ISO 42001" className="rounded-[10px] border border-ltb bg-ltcard shadow-sm overflow-hidden">
@@ -98,27 +103,71 @@ export function SgaiClient({ view }: { view: SgaiView }) {
         {elegido === 'clausulas' && <Datos view={view} />}
         {elegido === 'revision' && <Revision view={view} />}
 
-        {clausulas.map((o) => (
-          <Clausula
-            // Al cambiar lo guardado, el formulario vuelve a partir de ello.
-            key={`${o.code}:${o.status}:${o.resolutionNotes}`}
-            o={o}
-            view={view}
-            abierta={abierta === o.code}
-            onToggle={() => ir(elegido, abierta === o.code ? null : o.code)}
-          />
+        {capitulos.map((c) => (
+          <div key={c.number} className="flex flex-col gap-3">
+            {capitulos.length > 1 && <h3 className="font-sora text-[14px] font-semibold text-ltt mt-2">Capítulo {c.number} · {c.title}</h3>}
+            {c.items.map((o) => (
+              <Clausula
+                // Al cambiar lo guardado, el formulario vuelve a partir de ello.
+                key={`${o.code}:${o.status}:${o.resolutionNotes}`}
+                o={o}
+                view={view}
+                abierta={abierta === o.code}
+                onToggle={() => ir(elegido, abierta === o.code ? null : o.code)}
+              />
+            ))}
+          </div>
         ))}
       </section>
+
+      <Todas view={view} />
     </div>
+  )
+}
+
+/** Las cláusulas de la norma en un solo sitio, por capítulo. Cada una abre su ficha en el paso al que pertenece. */
+function Todas({ view: { obligations, journey } }: { view: SgaiView }) {
+  const resueltas = obligations.filter((o) => o.status === 'resolved').length
+  const pasoDe = (code: string) => journey.steps.find((s) => (s.clauses as readonly string[]).includes(code))!.key
+  return (
+    <section aria-labelledby="todas-titulo" className={`${card} p-5`}>
+      <h2 id="todas-titulo" className="scroll-mt-4 font-sora text-[17px] font-semibold text-ltt">Todas las cláusulas</h2>
+      <p className="font-sora text-[13px] text-ltt2 mt-0.5">
+        {resueltas} de {obligations.length} resueltas.
+        {sgaiTotalChanged(obligations) && ' Antes se seguían 12 y ahora todas las de la norma: el avance baja, pero lo ya resuelto se conserva.'}
+      </p>
+      <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-5">
+        {byChapter(obligations).map((c) => (
+          <div key={c.number}>
+            <h3 className="font-sora text-[13px] font-semibold text-ltt pb-1.5 border-b border-ltb">
+              {c.number}. {c.title}
+              <span className="font-normal text-ltt2"> · {c.items.filter((o) => o.status === 'resolved').length} de {c.items.length}</span>
+            </h3>
+            <ul className="divide-y divide-ltb">
+              {c.items.map((o) => (
+                <li key={o.code}>
+                  <Link href={clauseHref(pasoDe(o.code), o.code)} scroll={false} className="group flex items-center gap-3 py-2 font-sora text-[13px] text-ltt">
+                    <span className="w-11 shrink-0 font-plex text-[11.5px] text-ltt2">{o.clause}</span>
+                    <span className="flex-1 min-w-0 group-hover:text-brand-blue group-hover:underline">{o.title}</span>
+                    <EstadoClausula status={o.status} propuesta={o.proposal !== null} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
 /** Lo que acredita la aplicación; de aquí salen las propuestas de las cláusulas. */
 function Datos({ view: { facts: f } }: { view: SgaiView }) {
   return (
-    <dl className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <dl className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
       {[
         ['Evaluación de riesgos aprobada', `${f.riskEvaluationApproved} de ${f.inScopeSystems}`, 'sistemas del alcance'],
+        ['Plan de tratamiento aprobado', `${f.planApproved} de ${f.inScopeSystems}`, 'sistemas del alcance'],
         ['AISIA aprobada', `${f.aisiaApproved} de ${f.inScopeSystems}`, 'sistemas del alcance'],
         ['Alfabetización en IA', `${f.literacyMembers} de ${f.activeMembers}`, 'miembros activos'],
       ].map(([k, v, detalle]) => (

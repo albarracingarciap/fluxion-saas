@@ -52,7 +52,10 @@ fuente:
   - apps/web/lib/auth/platform.ts
   - apps/web/lib/modules/registry.ts
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/evaluar/fmea-evaluation-client.tsx
-  - apps/web/app/(app)/inventario/[id]/aisia/[assessmentId]/aisia-wizard-client.tsx
+  - apps/web/lib/evaluation-status/stages.ts
+  - apps/web/lib/iso/journey.ts
+  - apps/web/lib/navigation/areas.ts
+  - apps/web/lib/treatment-plans/data.ts
   - supabase/migrations/20261020150100_aprobaciones_politicas_defecto.sql
 ---
 
@@ -102,10 +105,21 @@ Los artículos del AI Act se citan según su texto oficial en español. Las clá
 - **No usar:** «log», «auditoría del sistema».
 - **En el código:** `fluxion.ai_system_history`.
 
-### Etapa de evaluación
-- **Definición:** grado en que un sistema de IA tiene hecho lo que le es exigible según su clasificación AI Act y el rol de la organización (DP-02). Las etapas son sucesivas: **Sin clasificar**, **Clasificado** (clasificación confirmada y obligaciones aceptadas o excluidas), **Evaluado** (evaluación de riesgos y plan aprobados, AISIA y documentos exigibles aprobados y, en alto riesgo, supervisión humana designada) y **Tratado** (mitigaciones cerradas, sin modos de severidad 9 sin tratar y obligaciones resueltas). **Vigente** es una condición transversal: sin evidencias caducadas, revisiones vencidas, plazos del plan vencidos ni [reevaluaciones](#disparador-de-reevaluación) pendientes. Una práctica prohibida no se evalúa: su etapa es **Retirada o rediseño**. Un sistema fuera del ámbito del AI Act, o que no es un sistema de IA, se queda en Clasificado. La [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001) aprobada es un requisito de la organización, no del sistema. Se ve en la ficha del sistema y decide el siguiente paso del Dashboard y de Evaluaciones.
-- **No usar:** «sistema totalmente evaluado» como sí o no, «estado de cumplimiento».
-- **En el código:** `lib/evaluation-status/stages.ts` (`systemStage`, `EvaluationStage`); se calcula, no se guarda.
+### Recorrido del sistema
+- **Definición:** los siete pasos que sigue un sistema de IA, con lo que le es exigible según su clasificación AI Act y el rol de la organización (DP-02). El paso actual es el primero sin completar, y se muestra como «Paso 4 de 7 · Evaluar riesgos». Se ve en la ficha del sistema, en Inicio, en la lista de sistemas y en Evaluaciones.
+- **Reglas:** los documentos se pueden adelantar, pero el paso actual no salta. Si aparece algo nuevo, como una reclasificación u obligaciones por aceptar, el sistema vuelve a ese paso y conserva lo hecho. Lo vencido no hace retroceder: se avisa en cualquier paso. Un sistema fuera del ámbito del AI Act, o que no es un sistema de IA, termina en Clasificar. Una práctica prohibida no tiene pasos: muestra **Retirar o rediseñar**. Un sistema retirado tampoco los tiene. La [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001) es un requisito de la organización y no cuenta para el sistema.
+- **No usar:** «etapa de evaluación» ni las etapas anteriores «Sin clasificar», «Clasificado», «Evaluado» y «Tratado» (sustituidas por los siete pasos, reglas validadas el 2026-12-29); «sistema totalmente evaluado» como sí o no; «estado de cumplimiento».
+- **En el código:** `lib/evaluation-status/stages.ts` (`systemStage`, `STEPS`, `StepKey`); se calcula, no se guarda.
+
+| Paso | Valor | Se completa cuando |
+|---|---|---|
+| 1. Registrar | `registrar` | El sistema está en el inventario |
+| 2. Clasificar | `clasificar` | La clasificación AI Act está confirmada y no hay reclasificaciones pendientes |
+| 3. Obligaciones | `obligaciones` | Todas las obligaciones sugeridas están aceptadas o excluidas con justificación |
+| 4. Evaluar riesgos | `evaluar` | La evaluación de riesgos está aprobada, en el mismo acto que su plan |
+| 5. Tratar | `tratar` | El plan está aprobado, sus mitigaciones cerradas con evidencia y ningún modo de severidad 9 o más queda sin acción |
+| 6. Documentar | `documentar` | La AISIA y los documentos exigibles están aprobados, las obligaciones resueltas y, en alto riesgo, la supervisión humana designada |
+| 7. Vigente | `vigente` | No hay evidencias caducadas, revisiones, verificaciones ni plazos del plan vencidos, ni [reevaluaciones](#disparador-de-reevaluación) pendientes. Si algo falla, el paso se llama **No vigente** |
 
 ### Descubrimiento de inventario
 - **Definición:** módulo que detecta sistemas de IA en fuentes externas y los propone para incorporarlos al inventario. Tiene dos fuentes: Conector MLflow y Detección de IA no declarada.
@@ -152,10 +166,25 @@ Los artículos del AI Act se citan según su texto oficial en español. Las clá
 - **Normativa:** ISO/IEC 42001, §4.4.
 
 ### Cláusula del sistema de gestión
-- **Definición:** obligación de ISO/IEC 42001 que se cumple a nivel de organización, no de cada sistema: objetivos (§6.2), evaluación de impacto (§6.1.4), recursos (§7.1), competencia (§7.2), planificación y control operacional (§8.1), evaluación de riesgos (§8.2), seguimiento y medición (§9.1), auditoría interna (§9.2), revisión por la dirección (§9.3) y acción correctiva (§10.2). Cada una tiene estado (**Pendiente**, **En curso** o **Resuelta**), responsable, fecha límite y evidencias; para resolverla hay que explicar cómo se cumple. No se excluye, porque es un requisito de la norma. CompaaS IA propone resolverla cuando los datos de la aplicación lo acreditan (por ejemplo, §8.2 con la evaluación de riesgos aprobada en todos los sistemas del alcance de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001)) o cuando tiene evidencias válidas de los tipos que pide el catálogo. Se gestiona en **ISO 42001 › Sistema de gestión**.
+- **Definición:** obligación de ISO/IEC 42001 que se cumple a nivel de organización, no de cada sistema. Son las 27 de los capítulos 4 a 10 de la norma: contexto (§4.1 a §4.4), liderazgo (§5.1 a §5.3), planificación (§6.1.1 a §6.1.4, §6.2 y §6.3), apoyo (§7.1 a §7.5), operación (§8.1 a §8.4), evaluación del desempeño (§9.1 a §9.3) y mejora (§10.1 y §10.2). Cada una tiene estado (**Pendiente**, **En curso** o **Resuelta**), responsable, fecha límite y evidencias; para resolverla hay que explicar cómo se cumple. No se excluye, porque es un requisito de la norma. CompaaS IA propone resolverla cuando los datos de la aplicación lo acreditan (por ejemplo, §8.2 con la evaluación de riesgos aprobada en todos los sistemas del alcance de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001)) o cuando tiene evidencias válidas de los tipos que pide el catálogo. Se ven todas juntas, por capítulos, en **ISO 42001 › Sistema de gestión**, y cada una se completa en un paso del [recorrido de ISO 42001](#recorrido-de-iso-42001).
 - **No usar:** «control» (reservado para los del Anexo A), «obligación ISO» a secas.
-- **En el código:** catálogo `compliance.obligations` (códigos `ISO42001-6.2`…`ISO42001-10.2`); por organización, `fluxion.organization_obligations` con `status` ∈ `pending`, `in_progress`, `resolved`, y `organization_obligation_evidences`.
-- **Normativa:** ISO/IEC 42001, cláusulas 6 a 10.
+- **En el código:** catálogo `compliance.obligations` (diez de ellas, códigos `ISO42001-6.1.4`…`ISO42001-10.2`) y, para las 17 que no están en el catálogo, `lib/iso/management-system.ts` (`SGAI_CLAUSES`); por organización, `fluxion.organization_obligations` con `status` ∈ `pending`, `in_progress`, `resolved`, y `organization_obligation_evidences`.
+- **Normativa:** ISO/IEC 42001, cláusulas 4 a 10.
+
+### Recorrido de ISO 42001
+- **Definición:** los seis pasos con que la organización construye su [SGAI](#sgai-sistema-de-gestión-de-la-ia). Es de la organización, no de un sistema. El paso actual es el primero sin completar y los demás se pueden adelantar. Lo vencido se avisa en cualquier paso, sin hacer retroceder. Recoge las 27 [cláusulas](#cláusula-del-sistema-de-gestión) y la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001).
+- **No usar:** «certificación», «nivel de madurez» (completar el recorrido no certifica a la organización).
+- **En el código:** `lib/iso/journey.ts` (`isoJourney`, `ISO_STEPS`, `IsoStepKey`); vista `/plantillas/sgai-iso42001`; se calcula, no se guarda.
+- **Normativa:** ISO/IEC 42001, cláusulas 4 a 10.
+
+| Paso | Valor | Se completa cuando |
+|---|---|---|
+| 1. Contexto y alcance | `alcance` | El alcance está descrito, hay algún sistema dentro y §4.1 a §4.4 están resueltas |
+| 2. Liderazgo y política | `politica` | §5.1, §5.2 y §5.3 están resueltas |
+| 3. Declaración de Aplicabilidad | `declaracion` | La Declaración está aprobada |
+| 4. Cláusulas 6 a 10 | `clausulas` | Están resueltas las 18 cláusulas de los capítulos 6 a 10, salvo §9.2 y §9.3 |
+| 5. Auditoría interna | `auditoria` | §9.2 está resuelta |
+| 6. Revisión por la dirección | `revision` | §9.3 está resuelta |
 
 ### Marco aplicable
 - **Definición:** cada marco normativo que la organización ha declarado aplicable: AI Act, ISO/IEC 42001, RGPD, DORA, etc.
@@ -437,9 +466,14 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 | Posponer con revisión | `diferir` | Revisión periódica |
 
 ### Revisión periódica
-- **Definición:** reevaluación programada de las acciones de tratamiento aceptadas o pospuestas, con la frecuencia que marca la zona de riesgo.
+- **Definición:** reevaluación programada de las acciones de tratamiento aceptadas o pospuestas, con la frecuencia que marca la zona de riesgo. Se ven en **Planes**, con el filtro **Pendientes de revisar**.
 - **No usar:** «recordatorio», «seguimiento».
-- **En el código:** `fluxion.treatment_action_reviews`; vista `/planes/revisiones-pendientes`.
+- **En el código:** `fluxion.treatment_action_reviews`; vista `/planes?reviews=1` (`/planes/revisiones-pendientes` redirige a ella).
+
+### Objetivo no alcanzado
+- **Definición:** situación de una mitigación cerrada cuya [severidad residual](#severidad-residual-s_residual) queda por encima del objetivo del plan o no se ha registrado. En los indicadores se da como porcentaje de las mitigaciones cerradas.
+- **No usar:** «slippage», «desviación».
+- **En el código:** `slippageRate` en `lib/treatment-plans/data.ts`; `treatment_actions.s_residual_achieved` y `s_residual_target`.
 
 ### Control
 - **Definición:** medida concreta que la organización implanta en un sistema de IA para reducir un modo de fallo. Se instancia a partir de una plantilla de control o se crea como **control propio**.
@@ -732,7 +766,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **Normativa:** AI Act, Art. 5.
 
 ### Disparador de reevaluación
-- **Definición:** hecho que obliga a revisar la evaluación de un sistema de IA. Hay seis: un **incidente grave** del sistema, un **cambio de supuestos AI Act** en su ficha, la **revisión de la evaluación de riesgos vencida**, la **actualización de las reglas de clasificación** y la **revisión anual de la FRIA** o **de la AISIA** (12 meses después de aprobarse). Cada uno pide reevaluar algo concreto: los dos primeros, la evaluación de riesgos y, si aplican y ya hay una aprobada, la FRIA y la AISIA; la revisión vencida, la evaluación de riesgos; las reglas actualizadas, la clasificación AI Act; la revisión anual, ese documento. Se cierra solo cuando se aprueba lo que pide después de producirse; el Administrador y el Responsable del SGAI pueden descartarlo con un motivo. Mientras esté abierto, el sistema no está **Vigente** ([etapa de evaluación](#etapa-de-evaluación)) y tiene una tarea **Reevaluar sistema**: una sola abierta por sistema, a la que se suman los disparadores nuevos, asignada al Responsable del sistema y que se completa al cerrarse todos.
+- **Definición:** hecho que obliga a revisar la evaluación de un sistema de IA. Hay seis: un **incidente grave** del sistema, un **cambio de supuestos AI Act** en su ficha, la **revisión de la evaluación de riesgos vencida**, la **actualización de las reglas de clasificación** y la **revisión anual de la FRIA** o **de la AISIA** (12 meses después de aprobarse). Cada uno pide reevaluar algo concreto: los dos primeros, la evaluación de riesgos y, si aplican y ya hay una aprobada, la FRIA y la AISIA; la revisión vencida, la evaluación de riesgos; las reglas actualizadas, la clasificación AI Act; la revisión anual, ese documento. Se cierra solo cuando se aprueba lo que pide después de producirse; el Administrador y el Responsable del SGAI pueden descartarlo con un motivo. Mientras esté abierto, el sistema no está **Vigente** ([recorrido del sistema](#recorrido-del-sistema)) y tiene una tarea **Reevaluar sistema**: una sola abierta por sistema, a la que se suman los disparadores nuevos, asignada al Responsable del sistema y que se completa al cerrarse todos.
 - **No usar:** «alerta de reevaluación», «trigger».
 - **En el código:** `fluxion.reevaluation_triggers` (`trigger_key` ∈ `incidente_grave`, `supuestos_aiact`, `revision_fmea`, `catalogo`, `revision_fria`, `revision_aisia`; `scope`; `state` ∈ `detectado`, `resuelto`, `descartado`); tarea con origen `reevaluation`; `lib/evaluation-status/reevaluation.ts`.
 
@@ -784,7 +818,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** `fluxion.system_operation_checks` con `kind = 'monitoring'`.
 - **Normativa:** AI Act, Art. 26.5.
 
-**Condición de Vigente (B28):** donde son obligatorios, una verificación de los datos de entrada o una revisión del funcionamiento vencida quita la condición «Vigente» de la [etapa de evaluación](#etapa-de-evaluación). Quince días antes del vencimiento se crea la tarea **Verificar los datos de entrada** o **Revisar el funcionamiento**.
+**Condición de Vigente (B28):** donde son obligatorios, una verificación de los datos de entrada o una revisión del funcionamiento vencida quita la condición «Vigente» del [recorrido del sistema](#recorrido-del-sistema). Quince días antes del vencimiento se crea la tarea **Verificar los datos de entrada** o **Revisar el funcionamiento**.
 
 ### Señal de riesgo
 - **Definición:** observación que un módulo o una integración envía a CompaaS IA sobre un sistema de IA (por ejemplo, un modelo promocionado o un presupuesto superado). Según su gravedad, queda en el historial, genera un aviso o crea una tarea.
@@ -845,6 +879,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 
 ### Coste y uso de IA (FinOps)
 - **Definición:** módulo que mide el coste, el volumen y la latencia de las llamadas a modelos de IA de la organización a partir de sus trazas, sin guardar el contenido de prompts ni respuestas.
+- **Término admitido:** «Uso y coste», que es el nombre de la pantalla en **Operación › Uso y coste**. «Coste y uso de IA» sigue siendo el nombre del módulo.
 - **No usar:** «Observabilidad», «Telemetría» (nombres técnicos del servicio).
 - **En el código:** módulo `telemetry`; `telemetry.llm_spans`, `telemetry.rollup_daily`; vista `/observabilidad`.
 
@@ -862,6 +897,11 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **Definición:** trabajo asignado a una persona, con estado, prioridad y fecha. Puede crearse a mano o surgir de una acción de tratamiento, una brecha, una evaluación, una señal de riesgo crítica o un incidente.
 - **No usar:** «ticket», «to-do».
 - **En el código:** `fluxion.tasks` (`status` ∈ `todo`, `in_progress`, `blocked`, `in_review`, `done`, `cancelled`; `source_type`).
+
+### Mi trabajo
+- **Definición:** [área](#área) que reúne lo que depende de cada persona: sus tareas, sus aprobaciones pendientes y los pasos de los recorridos que le toca completar.
+- **No usar:** «bandeja de entrada», «pendientes».
+- **En el código:** área `trabajo` en `lib/navigation/areas.ts`; vistas `/tareas` y `/aprobaciones`.
 
 ### Aviso en la app
 - **Definición:** notificación que una persona recibe dentro de CompaaS IA (campana de la barra superior).
@@ -954,6 +994,11 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 
 - **No usar:** «rol» para estas funciones, «cargo».
 - **En el código:** `fluxion.governance_designations` (enum `governance_function`).
+
+### Área
+- **Definición:** cada una de las ocho entradas del menú de CompaaS IA: **Inicio**, **Sistemas de IA**, **Riesgos y tratamiento**, **ISO 42001**, **Evidencias**, **Mi trabajo**, **Operación** y **Administración**. Organiza las pantallas; no depende de lo que se contrata.
+- **No usar:** «módulo» (es una unidad contratable), «sección», «apartado».
+- **En el código:** `AREAS` y `ROUTES` en `lib/navigation/areas.ts`.
 
 ### Core
 - **Definición:** funcionalidades incluidas siempre, en todos los planes y sin contratar nada aparte.

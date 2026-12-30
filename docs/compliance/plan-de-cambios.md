@@ -81,7 +81,7 @@ Las fases 2 a 6 pueden solaparse: las dependencias mandan sobre el orden de la t
 
 ### Decisiones que necesita el responsable
 
-- **D-1. Ampliar DP-09.** Esa decisión fijó 10 cláusulas. Con C-03 serán 27, y un cliente con 10 de 10 pasará a 10 de 27. Recomendación: añadir las 17 de una vez y explicarlo en la pantalla.
+- **D-1. Ampliar DP-09. Aceptada el 2026-12-30.** Esa decisión fijó 10 cláusulas. Con C-03 serán 27, y un cliente con 10 de 10 pasará a 10 de 27. Recomendación: añadir las 17 de una vez y explicarlo en la pantalla.
 - **D-2. Personas sin usuario.** El acuse de lectura y la formación solo llegan a miembros de la aplicación. Recomendación: un registro de personas sin acceso para la formación (C-17) y una evidencia de grupo para el acuse (C-10).
 - **D-3. Publicación externa de la política.** Recomendación: PDF descargable y registro de dónde se publicó, sin página pública.
 - **D-4. Exigencia por ISO fuera de alto riesgo.** Recomendación: pedir los controles operativos a los sistemas del alcance cuando el control del anexo A es aplicable en la Declaración. Al principio, sin que su falta quite la etapa «Vigente».

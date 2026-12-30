@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { logAuditEvent } from '@/lib/audit'
 import { hasAnyRole } from '@/lib/auth/roles'
 import { loadIsoJourney, type LoadedIsoJourney } from '@/lib/iso/journey-server'
-import { SGAI_CLAUSE_INFO, SGAI_CLAUSES, SGAI_STATUS_LABEL, sgaiDataProposal, type SgaiProposal, type SgaiStatus } from '@/lib/iso/management-system'
+import { SGAI_CLAUSE_INFO, SGAI_CLAUSES, sgaiDataProposal, type SgaiProposal, type SgaiStatus } from '@/lib/iso/management-system'
 import { SESSION_MANAGE_ROLES, SESSION_STATUS_LABEL, type SessionStatus } from '@/lib/governance/committee-sessions'
 import { obligationProposal } from '@/lib/obligations/proposals'
 import { soaEditBlock } from '@/lib/soa/permissions'
@@ -43,7 +43,6 @@ export type SgaiObligationView = {
   title: string
   description: string
   status: SgaiStatus
-  statusLabel: string
   ownerUserId: string | null
   ownerName: string | null
   dueDate: string | null
@@ -150,7 +149,6 @@ export async function getSgaiView(): Promise<SgaiView | { error: string }> {
         title: SGAI_CLAUSE_INFO[code].title,
         description: o?.description ?? SGAI_CLAUSE_INFO[code].description ?? '',
         status,
-        statusLabel: SGAI_STATUS_LABEL[status],
         ownerUserId: owner,
         ownerName: owner ? nombre.get(owner) ?? null : null,
         dueDate: (f?.due_date as string | null | undefined) ?? null,

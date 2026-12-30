@@ -547,7 +547,7 @@ flowchart TD
 > §9.3, revisión por la dirección celebrada en los últimos 12 meses) o por evidencias válidas de los tipos
 > obligatorios del catálogo. Las editan el Administrador, el Responsable del SGAI y el Analista de cumplimiento.
 > Abrir la vista no crea registros: una cláusula sin guardar se muestra como Pendiente. Desde el rediseño, fase 6, la
-> vista es un recorrido de seis pasos y añade §5.2 y §5.3; ver [Sistema de gestión](sistema-gestion.md).
+> vista es un recorrido de seis pasos y, desde C-03, sigue las 27 cláusulas de la norma; ver [Sistema de gestión](sistema-gestion.md).
 
 ---
 

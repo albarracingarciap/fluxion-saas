@@ -107,7 +107,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 5 · Mi trabajo | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 6 · ISO 42001 | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 7 · Riesgos, Operación y textos | Integrado en `main` | — | 2026-12-29 | No |
-| Rediseño, fase 8 · Cierre | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 8 · Cierre | Integrado en `main` | — | 2026-12-29 | No |
+| C-03 · Todas las cláusulas de ISO/IEC 42001 (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3348,9 +3349,50 @@ revisar las evidencias sin caducidad y las obligaciones sin fecha.
 **Prevención.** `tests/gaps-en-bloque.test.ts` cubre las dos reglas de Gaps, y `tests/navegacion.test.ts` comprueba que las
 pantallas retiradas solo redirigen.
 
-**Pendiente de decidir.** TODO 334 (inventario y glosario) y 335 (acciones de servidor sin uso).
+**Pendiente de decidir.** TODO 335 (acciones de servidor sin uso). El 334 se resuelve en la sección siguiente.
 
 **Verificación.** `npm test` 318/318 (cuatro tests nuevos), `next lint`, `check-server-actions.sh` y `npm run build` correctos.
 Recorridas unas 60 pantallas en el navegador con una base de datos simulada, como Administrador, Responsable del SGAI y
 Lector, sin errores de página, y probado el envío del plan como Analista de riesgos. Las acciones en bloque de Gaps están
 comprobadas con tests y compilación, no pulsadas en el navegador. No se ha probado contra la base de datos real.
+
+## Glosario e inventario v1.15 tras el rediseño
+
+**Fecha:** 2026-12-30 · **Migración:** no · Solo documentación, con permiso expreso del responsable.
+
+- **Glosario, términos nuevos:** «Área», «Mi trabajo», «Recorrido de ISO 42001» y «Objetivo no alcanzado».
+- **Glosario, cambios:** «Recorrido del sistema» (siete pasos) sustituye a «Etapa de evaluación»; las cláusulas del
+  sistema de gestión son doce; la revisión periódica cita el filtro de Planes; «Uso y coste» se admite como nombre de la
+  pantalla del módulo Coste y uso de IA.
+- **Inventario v1.15:** áreas del menú y nombres de pantalla (§10.4), pantallas retiradas, Configuración en tres pantallas
+  y recuperación de contraseña aplazada. La versión queda pendiente de validar por el responsable.
+- **Trazabilidad ISO 42001, RIA y conjunta:** nombres y ubicaciones de las pantallas al día, con una nota fechada en cada
+  documento.
+  Los estados, lo que falta y los hallazgos son los de la revisión original.
+
+Resuelve los TODO 321, 322, 323, 328, 332, 334 y 336.
+
+## C-03 · Todas las cláusulas de ISO/IEC 42001
+
+**Fecha:** 2026-12-30 · **Migración:** no · **Decisión:** el responsable acepta D-1 y pide que todas estén en un único sitio.
+
+**Problema.** El sistema de gestión seguía 12 de las 27 cláusulas de los capítulos 4 a 10. El recorrido podía salir
+completo sin haber tratado el contexto, las partes interesadas, los cambios, la toma de conciencia o la comunicación.
+
+**Cambios.**
+- **27 cláusulas:** se añaden 4.1 a 4.4, 5.1, 6.1.1 a 6.1.3, 6.3, 7.3 a 7.5, 8.3, 8.4 y 10.1, con estado, responsable, fecha,
+  notas y evidencias, como las demás.
+- **Todas las cláusulas:** lista única por capítulo, con el estado de cada una y cuántas están resueltas.
+- **Se trabaja en:** cada cláusula enlaza las pantallas donde se hace su trabajo.
+- **Recorrido:** siguen siendo seis pasos. El 1 pasa a «Contexto y alcance» y el 2, a «Liderazgo y política».
+- **Propuestas nuevas por datos:** §4.3, §6.1.2, §6.1.3, §8.3 y §8.4. Siempre las acepta una persona (TODO 338).
+- **Mi trabajo:** más de cuatro cláusulas del mismo paso y persona se resumen en una línea.
+
+**Efecto en los clientes.** El avance baja, porque el total pasa de 12 a 27: pasos completos vuelven a estar pendientes. La
+vista lo explica. Lo ya resuelto se conserva.
+
+**Diferencia con el plan.** No se amplía el catálogo `compliance.obligations`: el texto de las cláusulas nuevas está en el
+código, como el de §5.2 y §5.3, y no piden tipos de evidencia. Siguen pendientes los registros propios de contexto, partes
+interesadas, comunicación y demás (C-06 a C-18), y corregir las evidencias que piden §6.2 y §9.2 (C-02).
+
+**Verificación.** 323 pruebas correctas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos simulados y el rol Responsable del SGAI: lista de cláusulas, apertura desde la lista, guardado de una cláusula ya registrada y tareas agrupadas. No se ha probado contra la base de datos real; en particular, falta comprobar allí el primer guardado de una cláusula nueva, que crea su fila.

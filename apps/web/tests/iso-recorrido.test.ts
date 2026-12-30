@@ -22,7 +22,7 @@ test('cada cláusula está en un paso y solo en uno', () => {
 
 test('sin nada registrado empieza por el alcance; con todo, está completo', () => {
   const j = isoJourney(nada, AHORA)
-  assert.equal(j.label, 'Paso 1 de 6 · Alcance')
+  assert.equal(j.label, 'Paso 1 de 6 · Contexto y alcance')
   assert.equal(j.next?.key, 'alcance_texto')
   assert.equal(j.alerts.length, 0)
   assert.ok(j.steps.every((s) => !s.done))
@@ -36,6 +36,12 @@ test('el paso actual es el primero sin completar, aunque haya otros adelantados'
   assert.equal(j.current, 'politica')
   assert.deepEqual(j.steps.filter((s) => s.done).map((s) => s.key), ['alcance', 'declaracion', 'clausulas', 'revision'])
   assert.equal(j.next?.key, 'ISO42001-5.3')
+})
+
+test('el primer paso pide también sus cláusulas', () => {
+  const j = ver({ clauses: clausulas(['ISO42001-4.2']) })
+  assert.equal(j.current, 'alcance')
+  assert.equal(j.next?.key, 'ISO42001-4.2')
 })
 
 test('la Declaración: empezar, justificar, enviar y esperar la aprobación', () => {
@@ -103,6 +109,15 @@ test('la aprobación de la Declaración es de quien decide y no se cuenta dos ve
 
 test('sin recorrido, Inicio no muestra ISO 42001', () => {
   assert.equal(buildHomeView({ systems: [], members: equipo, viewerId: 'sgai', approvals: [] }).iso, null)
+})
+
+test('Mi trabajo: muchas cláusulas del mismo paso y persona van en una línea', () => {
+  const codigos = ISO_STEPS[3]!.clauses
+  const v = inicio('sgai', { clauses: clausulas([...codigos]) })
+  assert.deepEqual(buildWorkSteps([], [], 'sgai', v.iso).mine.map((p) => [p.action, p.href]),
+    [[`Completar ${codigos.length} cláusulas`, '/plantillas/sgai-iso42001?paso=clausulas']])
+  const pocas = inicio('sgai', { clauses: clausulas(codigos.slice(0, 4)) })
+  assert.equal(buildWorkSteps([], [], 'sgai', pocas.iso).mine.length, 4)
 })
 
 test('Mi trabajo: los pasos de ISO 42001, sin repetir la revisión que ya tiene tarea', () => {

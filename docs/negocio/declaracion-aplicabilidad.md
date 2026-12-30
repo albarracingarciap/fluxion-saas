@@ -29,7 +29,7 @@ hecho en los sistemas y propone la aplicabilidad y la justificación de cada con
 
 Disponer de una Declaración de Aplicabilidad completa, justificada y aprobada, coherente con los
 sistemas de IA de la organización y lista para una auditoría de certificación. Es el tercero de los seis pasos con
-que se construye el sistema de gestión: alcance, política y roles, Declaración, cláusulas 6 a 10, auditoría interna y
+que se construye el sistema de gestión: contexto y alcance, liderazgo y política, Declaración, cláusulas 6 a 10, auditoría interna y
 revisión por la dirección. Es el único documento del
 recorrido que pertenece a la organización y no a un sistema concreto. Forma parte del
 [Core](../glosario.md#core).
