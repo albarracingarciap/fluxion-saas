@@ -111,7 +111,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-03 · Todas las cláusulas de ISO/IEC 42001 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-02 · Evidencias de §6.2 y §9.2 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230090000_iso42001_evidencias_objetivos_auditoria.sql` |
 | C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
-| C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | No |
+| C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3474,4 +3474,4 @@ por la dirección no trataba ninguno de los dos temas y su acta solo se vinculab
 
 **Verificación.** 334 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Recorrido en navegador con datos
 simulados y el rol Responsable del SGAI: sesión convocada antes del cambio, actualización de los datos, aviso y cierre. Con un
-solo punto tratado, el acta se vinculó a §9.3 y a §7.1, no a §5.1. Falta comprobarlo en producción.
+solo punto tratado, el acta se vinculó a §9.3 y a §7.1, no a §5.1. El responsable comprobó en producción el 2026-12-30 que aparecen los dos puntos. Falta comprobar allí el vínculo del acta con las cláusulas (prueba 15.5 del cliente).
