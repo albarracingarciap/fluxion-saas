@@ -60,7 +60,7 @@ export function ActionRow({
         />
       )}
 
-      <div className={`w-11 h-11 rounded-[10px] border flex items-center justify-center font-fraunces text-[20px] ${severityMeta.circle}`}>
+      <div className={`w-11 h-11 rounded-[10px] border flex items-center justify-center font-sora font-bold text-[20px] ${severityMeta.circle}`}>
         {action.s_actual_at_creation}
       </div>
 

@@ -134,7 +134,7 @@ export function PlanHeader({
               </button>
             </div>
           )}
-          <span className="print:hidden font-sora text-[12px] text-lttm">{draftSyncLabel}</span>
+          {!readOnly && <span className="print:hidden font-sora text-[12px] text-lttm">{draftSyncLabel}</span>}
         </div>
       </div>
     </>

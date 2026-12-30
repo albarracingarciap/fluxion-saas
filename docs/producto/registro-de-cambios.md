@@ -106,7 +106,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 4 · Inicio y lista de sistemas | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 5 · Mi trabajo | Integrado en `main` | — | 2026-12-29 | No |
 | Rediseño, fase 6 · ISO 42001 | Integrado en `main` | — | 2026-12-29 | No |
-| Rediseño, fase 7 · Riesgos, Operación y textos | En curso | — | 2026-12-29 | No |
+| Rediseño, fase 7 · Riesgos, Operación y textos | Integrado en `main` | — | 2026-12-29 | No |
+| Rediseño, fase 8 · Cierre | En curso | — | 2026-12-29 | No |
 
 ## Migraciones pendientes de aplicar
 
@@ -3320,3 +3321,36 @@ la suite; el PDF resumen de la ficha (330) no se hace.
 **Verificación.** `npm test` 314/314 (seis tests nuevos), `tsc --noEmit`, `next lint`, `check-server-actions.sh` y
 `npm run build` correctos. Probado en el navegador con una base de datos simulada como Administrador, Responsable del
 SGAI y Lector antes del cambio de marca, comprobado solo con los tests y la compilación. No se ha probado contra la base de datos real.
+
+## Rediseño, fase 8 · Cierre
+
+**Fecha:** 2026-12-29 · **Migración:** no
+
+**Problema.** Quedaban dos pantallas antiguas que repetían lo que ya muestran la ficha y el plan, y la documentación del
+recorrido describía como pendientes gaps ya resueltos. La revisión final encontró además dos fallos en las acciones en
+bloque de Gaps.
+
+**Cambios.**
+- **Pantallas retiradas:** `/inventario/[id]/clasificacion` redirige a la ficha y `…/plan/summary`, al plan.
+- **Envío del plan:** al enviarlo a aprobación se sigue en el plan, que confirma «Plan enviado a aprobación». Antes se
+  abría la pantalla de resumen.
+- **Gaps, Crear tareas en bloque (`R13`):** crea las tareas de los gaps que no la tienen. Antes no creaba ninguna.
+- **Gaps, asignar en bloque o por grupo:** solo cambia el campo que se rellena. Antes, asignar solo un responsable borraba
+  la fecha, y al revés. En evidencias, la fecha es su caducidad.
+- **Presentación:** la fecha límite del plan en formato español, las cifras destacadas con la misma tipografía y sin
+  «Borrador sincronizado» en un plan que no se puede editar.
+- **Documentación:** el flujo completo de evaluación marca los gaps resueltos y describe el onboarding, la AISIA y los
+  informes actuales.
+
+**Datos ya afectados.** Las fechas y los responsables que borró la asignación en bloque no se recuperan solos: conviene
+revisar las evidencias sin caducidad y las obligaciones sin fecha.
+
+**Prevención.** `tests/gaps-en-bloque.test.ts` cubre las dos reglas de Gaps, y `tests/navegacion.test.ts` comprueba que las
+pantallas retiradas solo redirigen.
+
+**Pendiente de decidir.** TODO 334 (inventario y glosario) y 335 (acciones de servidor sin uso).
+
+**Verificación.** `npm test` 318/318 (cuatro tests nuevos), `next lint`, `check-server-actions.sh` y `npm run build` correctos.
+Recorridas unas 60 pantallas en el navegador con una base de datos simulada, como Administrador, Responsable del SGAI y
+Lector, sin errores de página, y probado el envío del plan como Analista de riesgos. Las acciones en bloque de Gaps están
+comprobadas con tests y compilación, no pulsadas en el navegador. No se ha probado contra la base de datos real.

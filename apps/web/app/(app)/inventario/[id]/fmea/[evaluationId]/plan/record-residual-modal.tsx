@@ -106,7 +106,7 @@ export function RecordResidualModal({
                         key={val}
                         type="button"
                         onClick={() => setSAchieved(val)}
-                        className={`w-9 h-9 rounded-[8px] border font-fraunces text-[16px] transition-colors ${
+                        className={`w-9 h-9 rounded-[8px] border font-sora font-bold text-[16px] transition-colors ${
                           selected
                             ? isTarget || (target !== null && val <= target)
                               ? 'border-cyan-border bg-cyan-dim text-brand-cyan'

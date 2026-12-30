@@ -152,20 +152,17 @@ Bloque aparte, siempre visible:
 
 Las mismas evidencias aparecen también en la cola, que es donde se pueden seleccionar y excluir.
 
-> TODO: confirmar el texto de la cabecera. Dice que la pantalla «es de lectura» y que su intención es
-> «priorizar trabajo, no editarlo aquí», pero permite asignar, fijar fechas, crear tareas y excluir.
-
 ## Acciones
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **Asignar** / **Editar asignación** | Todos | `updateGapAssignment`: responsable y fecha. En caducidades, la fecha es la nueva caducidad de la evidencia | Actualiza la obligación, la acción del plan o la evidencia de origen. No disponible en brechas FMEA ni de la Declaración (el responsable es el propietario del control en la Declaración) |
-| **Asignar grupo** | Todos | `updateGapGroupAssignment` | Ídem, en todas las brechas del grupo |
+| **Asignar grupo** | Todos | `updateGapGroupAssignment` | Ídem, en todas las brechas del grupo. Solo se guarda el campo que cambia |
 | **Crear tarea** | Todos | `createGapTaskAction`: crea una [tarea](../glosario.md#tarea) con el título de la brecha, prioridad según la gravedad, responsable y fecha | Si ya existe, la reutiliza. Notifica al asignado. No disponible en brechas FMEA |
 | **Reabrir tarea** | Todos | Sustituye a **Crear tarea** si la tarea de la brecha, o la de su grupo, está completada. La devuelve a **Pendiente** | La que se completó sola [se reabre sola](tareas.md#campos) |
 | **Crear tareas** (grupo) | Todos | Una tarea por brecha, o una tarea paraguas del grupo | La paraguas queda vinculada a cada brecha |
 | **Excluir** | Roles con permiso | Modal de [disposición](../glosario.md#disposición-de-la-brecha) | La brecha sale de la cola y pasa a [Brechas excluidas](brechas-excluidas.md). Si una política de aprobación gobierna su capa (por defecto, Riesgo sin tratar y Obligación sin cubrir, DP-07), la exclusión queda pendiente y abre una solicitud en [Aprobaciones](aprobaciones.md): la brecha sigue en la cola con **Exclusión pendiente de aprobación** (enlace a Brechas excluidas) en lugar de **Excluir** (B11d) |
-| Selección múltiple › **Asignar** / **Crear tareas** / **Excluir** / **Exportar** | Según la acción | Acciones en bloque sobre las brechas seleccionadas de la página visible | FMEA queda excluida de la asignación y de las tareas |
+| Selección múltiple › **Asignar** / **Crear tareas** / **Excluir** / **Exportar** | Según la acción | Acciones en bloque sobre las brechas seleccionadas de la página visible | FMEA queda excluida de la asignación y de las tareas. **Crear tareas** omite las que ya tienen tarea. **Asignar** solo cambia el campo que se rellena: el otro conserva el valor de cada brecha (`lib/gaps/bulk.ts`) |
 | **Exportar CSV** | Todos | Descarga las brechas filtradas | Columnas: Clave, Capa, Severidad, Sistema (código), Sistema, Título, Responsable, Fecha límite, Vencido, Días hasta vencimiento, Contexto, Origen |
 | **Guardar instantánea** | Todos | `saveGapAnalysisSnapshot` | Crea una [instantánea](../glosario.md#instantánea) de la organización y navega a ella |
 | **Guardar instantánea del sistema** (con el filtro de un sistema, B16c) | Todos | `saveGapAnalysisSnapshot({ systemId })`: el análisis reducido a ese sistema, con sus resúmenes recalculados (`filterGapsDataBySystem`) | Instantánea del sistema (`system_report_snapshots.ai_system_id`) y evidencia del sistema en revisión («Análisis de gaps · {sistema} · {fecha}», tipo informe, etiqueta `analisis-gaps`), que abre su solicitud en [Aprobaciones](aprobaciones.md). Historial «Análisis de gaps guardado como evidencia». Navega a la instantánea. No aparece en el historial de instantáneas de la organización, que solo compara las de toda la organización |
@@ -199,12 +196,6 @@ En las brechas Obligación sin cubrir, el modal avisa: «Excluir un riesgo sin t
 obligación sin cubrir es aceptarlo: la exclusión pasa por Aprobaciones y la brecha sigue en la cola hasta que se
 aprueba.» El aviso de la exclusión en bloque indica cuántas quedan pendientes. El aviso sigue la política por
 defecto; lo que decide es la política activa.
-
-> TODO: confirmar varios fallos de esta vista.
-> - **Crear tareas en bloque no crea ninguna:** la vista cuenta todas las brechas como si ya tuvieran
->   tarea y deshabilita el botón. Comprobado en el código.
-> - **Asignar en bloque borra datos:** si solo se rellena el responsable o solo la fecha, el otro campo se
->   vacía en el origen, aunque la etiqueta diga «Sin cambios».
 
 ## Validaciones
 

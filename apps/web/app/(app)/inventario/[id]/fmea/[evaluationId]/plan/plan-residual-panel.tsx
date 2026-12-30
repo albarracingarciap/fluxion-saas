@@ -53,11 +53,11 @@ export function PlanResidualPanel({
           <div className="p-5 space-y-4">
             <div>
               <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Acciones candidatas</div>
-              <div className="font-fraunces text-[28px] text-ltt">{actionsTotal}</div>
+              <div className="font-sora font-bold text-[28px] text-ltt">{actionsTotal}</div>
             </div>
             <div>
               <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Aceptaciones</div>
-              <div className="font-fraunces text-[28px] text-ltt">{acceptedCount}</div>
+              <div className="font-sora font-bold text-[28px] text-ltt">{acceptedCount}</div>
             </div>
             <div>
               <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Nivel requerido</div>

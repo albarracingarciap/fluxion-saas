@@ -918,13 +918,9 @@ export async function submitTreatmentPlanForApproval(input: SubmitTreatmentPlanI
   ]);
 
   revalidatePath(`/inventario/${input.aiSystemId}/fmea/${input.evaluationId}/plan`);
-  revalidatePath(`/inventario/${input.aiSystemId}/fmea/${input.evaluationId}/plan/summary`);
   revalidatePath(`/inventario/${input.aiSystemId}`);
 
-  return {
-    success: true,
-    summaryPath: `/inventario/${input.aiSystemId}/fmea/${input.evaluationId}/plan/summary`,
-  };
+  return { success: true };
 }
 
 async function requireActionOwnership(params: {

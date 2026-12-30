@@ -55,6 +55,12 @@ export function GapAssignmentPanel(props: GapAssignmentPanelProps) {
     setError(null)
     setSuccess(null)
 
+    // Solo lo que ha cambiado: en un grupo con valores distintos, lo no tocado se conserva.
+    const cambios = {
+      ownerId: ownerId !== (props.currentOwnerId ?? '') ? ownerId || null : undefined,
+      dueDate: dueDate !== (props.currentDueDate ?? '') ? dueDate || null : undefined,
+    }
+
     startTransition(async () => {
       const payload =
         props.mode === 'group'
@@ -62,15 +68,13 @@ export function GapAssignmentPanel(props: GapAssignmentPanelProps) {
               layer: props.layer,
               ids: props.ids,
               systemIds: props.systemIds,
-              ownerId: ownerId || null,
-              dueDate: dueDate || null,
+              ...cambios,
             })
           : await updateGapAssignment({
               layer: props.layer,
               id: props.id,
               systemId: props.systemId,
-              ownerId: ownerId || null,
-              dueDate: dueDate || null,
+              ...cambios,
             })
 
       if (payload && 'error' in payload && payload.error) {

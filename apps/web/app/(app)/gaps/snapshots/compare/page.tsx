@@ -242,7 +242,7 @@ function DeltaKpi({
     <div className="bg-ltcard border border-ltb rounded-[14px] p-5">
       <p className="font-plex text-[10px] uppercase tracking-[0.8px] text-lttm mb-2">{label}</p>
       <div className="flex items-end gap-2">
-        <span className="font-fraunces text-[32px] leading-none text-ltt">{after}</span>
+        <span className="font-sora font-bold text-[32px] leading-none text-ltt">{after}</span>
         {change !== null && change !== 0 && (
           <span className={`font-sora text-[12px] font-semibold mb-0.5 flex items-center gap-0.5 ${toneColor}`}>
             {change > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}

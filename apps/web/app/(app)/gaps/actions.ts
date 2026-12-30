@@ -1,5 +1,6 @@
 'use server'
 
+import { assignmentPatch, type AssignableLayer } from '@/lib/gaps/bulk'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -20,16 +21,16 @@ type GapAssignmentInput = {
   layer: GapLayer
   id: string
   systemId: string
-  ownerId: string | null
-  dueDate: string | null
+  ownerId?: string | null
+  dueDate?: string | null
 }
 
 type GapGroupAssignmentInput = {
   layer: GapLayer
   systemIds: string[]
   ids: string[]
-  ownerId: string | null
-  dueDate: string | null
+  ownerId?: string | null
+  dueDate?: string | null
 }
 
 /**
@@ -142,8 +143,9 @@ export async function saveGapAnalysisSnapshot(input?: { systemId?: string | null
 
 export async function bulkUpdateGapAssignmentAction(input: {
   gaps: Array<{ layer: GapLayer; id: string; systemId: string }>
-  ownerId: string | null
-  dueDate: string | null
+  /** Sin valor, se conserva el que tenga cada gap. */
+  ownerId?: string
+  dueDate?: string
 }): Promise<{ ok: true; updated: number } | { error: string }> {
   const { fluxion, membership } = await assertGapWriteContext()
 
@@ -205,7 +207,7 @@ export async function deleteGapAnalysisSnapshotAction(
   return { ok: true }
 }
 
-function canAssignLayer(layer: GapLayer) {
+function canAssignLayer(layer: GapLayer): layer is AssignableLayer {
   return layer === 'normativo' || layer === 'control' || layer === 'caducidad'
 }
 
@@ -224,13 +226,20 @@ async function assertGapWriteContext() {
   return { fluxion, user, membership }
 }
 
+const ASSIGNMENT_TABLES: Record<AssignableLayer, string> = {
+  normativo: 'system_obligations',
+  control: 'treatment_actions',
+  caducidad: 'system_evidences',
+}
+
+/** `undefined` en responsable o fecha es «sin cambios». */
 async function applyGapAssignmentUpdate(params: {
   fluxion: ReturnType<typeof createFluxionClient>
   organizationId: string
   layer: GapLayer
   ids: string[]
-  ownerId: string | null
-  dueDate: string | null
+  ownerId?: string | null
+  dueDate?: string | null
 }) {
   if (!canAssignLayer(params.layer)) {
     return { error: 'Esta capa no admite asignación directa desde Análisis de gaps.' }
@@ -240,40 +249,12 @@ async function applyGapAssignmentUpdate(params: {
     return { error: 'No se encontraron registros para actualizar.' }
   }
 
-  if (params.layer === 'normativo') {
-    const { error } = await params.fluxion
-      .from('system_obligations')
-      .update({
-        owner_user_id: params.ownerId,
-        due_date: params.dueDate,
-      })
-      .eq('organization_id', params.organizationId)
-      .in('id', params.ids)
-
-    if (error) return { error: error.message }
-    return { success: true }
-  }
-
-  if (params.layer === 'control') {
-    const { error } = await params.fluxion
-      .from('treatment_actions')
-      .update({
-        owner_id: params.ownerId,
-        due_date: params.dueDate,
-      })
-      .eq('organization_id', params.organizationId)
-      .in('id', params.ids)
-
-    if (error) return { error: error.message }
-    return { success: true }
-  }
+  const patch = assignmentPatch(params.layer, { ownerId: params.ownerId, dueDate: params.dueDate })
+  if (Object.keys(patch).length === 0) return { error: 'Indica un responsable o una fecha.' }
 
   const { error } = await params.fluxion
-    .from('system_evidences')
-    .update({
-      owner_user_id: params.ownerId,
-      expires_at: params.dueDate,
-    })
+    .from(ASSIGNMENT_TABLES[params.layer])
+    .update(patch)
     .eq('organization_id', params.organizationId)
     .in('id', params.ids)
 

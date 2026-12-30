@@ -35,7 +35,6 @@ fuente:
   - apps/web/app/(app)/aprobaciones/actions.ts
   - apps/web/lib/documents/derive-aisia.ts
   - apps/web/app/(app)/inventario/[id]/expediente/[key]/actions.ts
-  - apps/web/app/(app)/inventario/[id]/technical-dossier/actions.ts
   - apps/web/app/(app)/evidencias/actions.ts
   - apps/web/app/(app)/plantillas/soa-iso42001/actions.ts
   - apps/web/app/(app)/gaps/actions.ts
@@ -209,7 +208,7 @@ flowchart TD
 
 | Paso | Qué bloquea | Condición |
 |---|---|---|
-| Onboarding | Todas las vistas protegidas | ⛔ Hasta pulsar **Acceder al Dashboard** |
+| Onboarding | Todas las vistas protegidas | ⛔ Hasta terminarlo |
 | Alta del sistema | Todo el trabajo por sistema | ⛔ Sin sistema no hay nada |
 | Activar modos de fallo | La evaluación FMEA | ⛔ «Activa antes los modos de fallo» |
 | Evaluación FMEA completa | La creación del plan | ⛔ Sin pendientes, pospuestos, justificaciones ni segundas revisiones abiertas |
@@ -282,24 +281,19 @@ documento funcional.
 
 - **Vista:** [Onboarding](onboarding.md) (`/onboarding`). ⛔ Obligatorio para entrar en el resto de vistas
   protegidas.
-- **Pasos:**
-  1. **Detalles de la organización:** sector, país, apetito al riesgo, tamaño,
-     [marcos aplicables](../glosario.md#marco-aplicable) (AI Act, ISO 42001, RGPD… según el sector) y
-     logotipo.
-  2. **Contexto de cumplimiento:** estado frente a ISO 42001, estado del inventario y madurez de
-     gobernanza.
-  3. **Prioridad de despliegue:** foco inicial (Inventario, Cumplimiento, Riesgos o Gobernanza).
-  4. **Completado:** **Acceder al Dashboard**.
+- **Pasos** (B18c), solo para el Administrador de una organización sin configurar:
+  1. **Organización:** sector, país, tamaño, apetito al riesgo,
+     [marcos aplicables](../glosario.md#marco-aplicable) y logotipo.
+  2. **Equipo:** Responsable del SGAI y DPO (invitar o asumir el rol) y constitución del Comité de IA.
+  3. **Primer sistema:** cuestionario preliminar, alta directa o más tarde.
+- El resto de miembros solo ve una bienvenida y no modifica la organización.
 - **Validaciones:** ninguna; todos los pasos se pueden omitir.
-- **Resultado:** datos de la organización guardados y onboarding marcado como completado para esa
-  persona. El [Dashboard](dashboard.md) muestra la guía de primeros pasos del foco elegido.
+- **Resultado:** datos de la organización guardados y onboarding completado para esa persona. Sin sistemas, el
+  [Dashboard](dashboard.md) muestra la guía de primeros pasos.
 
-> **⚠ GAP-02 · El onboarding no prepara el gobierno.** No pide responsables (Responsable del SGAI, DPO),
-> miembros ni comités, que son los que después aprueban. El primer paso que lo necesita (enviar el plan
-> de tratamiento) llega mucho más tarde y falla si no hay un DPO (ver [fase 5](#7-fase-5--plan-de-tratamiento-y-aprobación)).
+> **✔ GAP-02 · Resuelto en B18c.** El onboarding pide el Responsable del SGAI, el DPO y el Comité de IA.
 
-> **⚠ GAP-03 · Invitados que no son administradores.** También pasan por el onboarding, pero sus
-> respuestas no se guardan y la subida del logo falla (`A2`).
+> **✔ GAP-03 · Resuelto en B18c.** Los invitados solo ven la bienvenida y no modifican la organización (`A2`).
 
 > **ℹ Aclaración.** El apetito al riesgo y los marcos aplicables se guardan, pero no cambian las zonas de
 > riesgo, los niveles de aprobación ni las obligaciones.
@@ -336,16 +330,16 @@ flowchart LR
 ### 3.2 Organización: gobernanza y comités
 
 - **Vista:** [Organización](organizacion.md) (**Administración › Organización**).
-- **Gobernanza:** nombre y correo del Responsable del SGAI, del DPO y del auditor externo.
+- **Gobernanza:** miembros con el rol de Responsable del SGAI y de DPO, funciones de gobierno (CISO, Legal, Riesgos
+  corporativos, Responsable del tratamiento, Función de calidad) y datos del auditor externo.
 - **Comités:** Comité de IA, Comité de Riesgos de IA y Revisión por la Dirección, con miembros internos o
   externos y su rol (Presidente, Secretario, Miembro, Asesor). Los comités se usan como aprobadores en
   las políticas.
 
-> **⚠ GAP-04 · La gobernanza es texto libre.** Los responsables de **Gobernanza** no están ligados a
-> miembros ni a roles, y ninguna otra parte de la aplicación los usa: no deciden quién aprueba ni
-> aparecen en los documentos (`A11`).
+> **✔ GAP-04 · Resuelto en B23b.** Gobernanza muestra miembros y funciones designadas, que las políticas de
+> aprobación usan como aprobadores. El auditor externo sigue en texto: no es miembro.
 
-> **⚠ GAP-05 · Comités sin sesiones.** ✔ Resuelto en B20b (DP-09, decisión 62): cada comité de
+> **✔ GAP-05 · Comités sin sesiones. Resuelto en B20b** (DP-09, decisión 62): cada comité de
 > **Organización › Comités** convoca sesiones (ordinaria o extraordinaria) con fecha, lugar y orden del día, que
 > puede incluir las solicitudes de aprobación pendientes del comité. En la sesión
 > (`/organizacion/sesiones/[id]`) se marcan los asistentes (con el quórum del comité), se redacta el acta y se
@@ -398,13 +392,8 @@ Son opcionales para la evaluación.
 - **ℹ Aclaración.** Hoy el acceso por módulo solo oculta entradas del menú: todas las vistas de este
   recorrido funcionan aunque su módulo no esté activo.
 
-> **⚠ GAP-06 · Dependencia del Core respecto a un módulo.** La Declaración de Aplicabilidad (Core) solo
-> propone aplicabilidad a partir de AISIA aprobadas, y la AISIA pertenece al módulo Evaluación de impacto
-> (`_inventario.md` §10, decisión 29). Cuando se active el control por módulo, una organización sin ese
-> módulo no podrá usar **Analizar AISIA**, y ISO/IEC 42001 (§6.1.4) exige la evaluación de impacto.
->
-> TODO: confirmar si la AISIA debe seguir fuera del Core o si la Declaración debe tener una vía
-> alternativa.
+> **✔ GAP-06 · Resuelto con DP-04 (B15).** La AISIA pasa al Core, así que la Declaración no depende de un módulo
+> contratable.
 
 ---
 
@@ -538,10 +527,9 @@ flowchart TD
 > Art. 50 se sugiere por apartados (50.1 a 50.4, según el supuesto y el rol obligado), el Art. 27 solo en
 > los supuestos del Art. 27.1 y el Art. 6.4 cuando el proveedor se acoge a la excepción del Art. 6.3.
 
-> **⚠ GAP-10 · Clasificación sin aprobación.** La clasificación es la decisión que condiciona todo el
-> expediente, pero cualquier miembro la cambia y concilia sin aprobación. ✔ El rastro se resolvió en
-> B13a: la conciliación deja «Clasificación AI Act conciliada» en el historial y actualiza la cabecera
-> completa (`I10`).
+> **⚠ GAP-10 · Clasificación sin aprobación.** La clasificación condiciona todo el expediente y no pasa por
+> Aprobaciones. Desde C-31 solo la concilian el Administrador, el Responsable del SGAI o el Analista de cumplimiento,
+> y el historial registra «Clasificación AI Act conciliada» (`I10`).
 
 > **◐ GAP-11 · Las obligaciones no se actualizan desde las demás fases (en parte resuelto en B17c).** La
 > evaluación de riesgos aprobada propone resolver el Art. 9; el Anexo IV aprobado, el Art. 11; la FRIA aprobada y
@@ -549,7 +537,7 @@ flowchart TD
 > B). Desde B17e1 también se propone resuelta la obligación que tiene vinculadas evidencias válidas de todos los
 > tipos obligatorios del catálogo (cada evidencia lleva su tipo del catálogo). La persona acepta la propuesta.
 
-> **⚠ GAP-12 · Solo obligaciones AI Act por sistema.** ✔ Resuelto en B20a (DP-09): las 10 obligaciones de
+> **✔ GAP-12 · Solo obligaciones AI Act por sistema. Resuelto en B20a** (DP-09): las 10 obligaciones de
 > ISO/IEC 42001 del catálogo, con sus cláusulas corregidas (§6.1.4, §6.2, §7.1, §7.2, §8.1, §8.2, §9.1, §9.2,
 > §9.3 y §10.2; antes figuraban como controles del Anexo A), se siguen a nivel de organización en **ISO 42001 ›
 > Sistema de gestión** (`/plantillas/sgai-iso42001`): estado (Pendiente, En curso, Resuelta; no se excluyen),
@@ -647,8 +635,7 @@ Se guarda con **Guardar decisión** o con el guardado automático (30 s).
 > controles sugeridos salía vacía por un error de consulta y no se podía crear un control libre (`R1`,
 > `R9`). Ahora se muestran los sugeridos y se puede definir un **Control propio**.
 
-> **⚠ GAP-16 · «Guardar borrador» no guarda las decisiones** aunque la vista las marque como guardadas
-> (`R7`). Hay que usar **Guardar decisión**.
+> **✔ GAP-16 · Resuelto en B05.** **Guardar borrador** guarda también las decisiones de las acciones (`R7`).
 
 ### 7.2 Enviar a aprobación
 
@@ -728,7 +715,7 @@ Con el plan aprobado:
   **Escalar a comité** (justificación de 80 caracteres).
 - Cada lunes se avisa en la app de las revisiones que vencen en 30 días.
 
-> **⚠ GAP-21 · Revisiones incompletas.** ✔ Resuelto: «Diferir» guarda fecha de revisión (B05), el
+> **✔ GAP-21 · Revisiones incompletas. Resuelto:** «Diferir» guarda fecha de revisión (B05), el
 > recordatorio llega al perfil del responsable (`R11`, P1) y escalar a comité avisa a quien aprobó el plan
 > (B22, decisión 70).
 
@@ -739,7 +726,7 @@ Con el plan aprobado:
 ### 8.1 AISIA
 
 - **Vistas:** Ficha del sistema › **ISO 42001** › **Ir a la AISIA →**;
-  [AISIA](aisia.md) (`/inventario/[id]/aisia/[assessmentId]`).
+  [AISIA](aisia.md) (`/inventario/[id]/expediente/aisia`). Es una plantilla del expediente (B15).
 - **Cuándo:** después del plan de tratamiento, porque S3 lee los modos de fallo y S4 el plan.
 
 | Sección | Se apoya en |
@@ -754,30 +741,27 @@ Con el plan aprobado:
 ```mermaid
 stateDiagram-v2
   [*] --> Borrador: Empezar documento
-  Borrador --> En_revisión: Enviar para aprobación
+  Borrador --> En_revisión: Enviar a revisión
   En_revisión --> Aprobada: Aprobar (en Aprobaciones)
   En_revisión --> Rechazada: Rechazar (en Aprobaciones)
   Rechazada --> Borrador: Corregir y reenviar (nueva versión)
 ```
 
-- **Aprobación:** solo en [Aprobaciones](aprobaciones.md) (B11g). **Enviar para aprobación →** exige una
+- **Aprobación:** solo en [Aprobaciones](aprobaciones.md) (B11g). **Enviar a revisión** exige una
   política activa para la AISIA y abre la solicitud; por defecto decide el Comité de IA, con dictamen
   previo del DPO. Quien la creó y quien la envió no deciden. La ficha ya no tiene botones de aprobar ni
   rechazar.
 - **Efecto en la Declaración:** al aprobarse, los controles A.5.2 a A.5.5 de la Declaración pasan a
   «Implantado» si todos los sistemas vinculados a cada control tienen AISIA aprobada.
-- **Evidencias:** no genera evidencia.
+- **Evidencias:** como el resto del expediente, su PDF queda como evidencia.
 
 > **✔ GAP-22 · Resuelto en B11g.** La AISIA solo se aprueba en Flujos de aprobación, con los aprobadores
 > de DP-01 (Comité de IA, con dictamen del DPO) y sin que decida quien la preparó; la base de datos impide
 > aprobarla o rechazarla fuera del circuito. Desde B08, la sincronización de los controles A.5.2-A.5.5 no
 > toca una Declaración que no esté en borrador.
->
-> **Pendiente de implementar.** AISIA como plantilla del expediente (B15, DP-04 y DP-05 aprobadas).
 
-> **⚠ GAP-23 · AISIA no actualizable.** Una AISIA aprobada no se puede reabrir ni versionar: si cambia el
-> sistema o el plan, no hay forma de rehacerla. Se resuelve en B15, con las versiones del expediente. La
-> precarga de S1 y S2 ya se guarda (B08, `E19`).
+> **✔ GAP-23 · Resuelto en B15.** Reabrir una AISIA aprobada crea la versión siguiente en borrador y deja la
+> anterior como «Sustituido», como cualquier documento del expediente.
 
 > **💡 Sugerencia.** Precargar S3 con los modos tratados del plan aprobado y S4 con sus acciones, en lugar
 > de una selección libre. Hoy nada impide aprobar una AISIA sin modos ni plan seleccionados.
@@ -808,35 +792,30 @@ ficha, la última evaluación FMEA y el último plan.
 - **Evidencia:** cada PDF crea una evidencia **válida** de tipo documento regulatorio con caducidad de
   12 meses y una instantánea inmutable.
 
-> **✔ GAP-24 · Resuelto en parte en B09.** Se aprueba desde «En revisión» (se puede volver a borrador) y
+> **✔ GAP-24 · Resuelto en B09 y B11f.** Se aprueba desde «En revisión» (se puede volver a borrador) y
 > solo en borrador se edita; aprueba el Responsable del SGAI que no ha redactado el expediente; reabrir un
 > aprobado crea una versión nueva y deja la aprobada como «Sustituido»; cada cambio queda en el historial;
 > la evidencia del PDF nace pendiente de revisión salvo con el expediente aprobado, y cada PDF lleva el
 > rótulo de su plantilla (`E15`, `E16`).
 >
-> **Pendiente de implementar.** Los aprobadores de DP-01 por plantilla: el Anexo IV, la función de
-> calidad si la organización es proveedora; la DPIA, el responsable del tratamiento con dictamen del DPO;
-> la FRIA, el Comité de IA (B11 y B23b).
->
-> **Pendiente de implementar.** Aprobación del expediente mediante Flujos de aprobación.
+> Desde B11f, el expediente se aprueba en Flujos de aprobación con los aprobadores de DP-01 por plantilla. Ver
+> [Expediente documental](expediente-documental.md).
 
 > **💡 Sugerencia.** Generar el PDF solo de expedientes aprobados, o marcar el entregable como
 > «borrador» si no lo está. Hoy se genera en cualquier estado y la evidencia nace válida igualmente.
 
 ### 9.2 Informes del sistema
 
-Desde **Acciones rápidas** de la ficha. Los tres se pueden **Guardar como evidencia**: crean una
-instantánea y una evidencia **pendiente de revisión**.
+Desde B16 (DP-06) no hay informes aparte:
 
-| Informe | Para qué | Caducidad por defecto |
-|---|---|---|
-| [Dossier técnico](dossier-tecnico.md) | Vista consolidada del sistema | 180 días |
-| [Ficha para el registro UE](registro-ue.md) | Preparar la inscripción (alto riesgo). La presentación es manual | 180 días |
-| [Informe de brechas del sistema](informe-brechas-sistema.md) | Foto de lo que falta | 90 días |
+| Antes | Ahora |
+|---|---|
+| [Dossier técnico](dossier-tecnico.md) | Ficha del sistema y Anexo IV del expediente |
+| [Ficha para el registro UE](registro-ue.md) | Documento del expediente. La presentación es manual |
+| [Informe de brechas del sistema](informe-brechas-sistema.md) | [Análisis de brechas](brechas.md) filtrado por el sistema; su instantánea queda como evidencia |
 
-> **⚠ GAP-25 · Ficha para el registro UE insuficiente.** La lista de comprobación no cubre la mayor parte
-> del Anexo VIII del AI Act, y la evidencia que guarda no se puede abrir desde la biblioteca (`E13`,
-> `E12`).
+> **✔ GAP-25 · Resuelto en B16b.** La ficha para el registro UE es un documento del expediente con las secciones del
+> Anexo VIII (`E12`, `E13`).
 
 ---
 
@@ -886,7 +865,7 @@ stateDiagram-v2
 > (20 MB). Desde B11g, aprobar o rechazar se decide solo en Flujos de aprobación, también en la base de
 > datos.
 
-> **⚠ GAP-27 · Avisos de caducidad solo dentro de la biblioteca.** ✔ Resuelto en B22 (decisión 71): el
+> **✔ GAP-27 · Avisos de caducidad solo dentro de la biblioteca. Resuelto en B22** (decisión 71): el
 > responsable de la evidencia recibe un aviso en la app al entrar en cada ventana (30 días, 7 días,
 > caducada).
 
@@ -933,9 +912,9 @@ flowchart TD
 >
 > Desde B11g, la Declaración se aprueba solo mediante Flujos de aprobación.
 
-> **⚠ GAP-29 · Estado de implantación desconectado del tratamiento.** El estado de cada control se fija a
-> mano, salvo A.5.2-A.5.5 (AISIA). No se relaciona con los controles implantados en los planes de
-> tratamiento ni con las evidencias validadas.
+> **✔ GAP-29 · Resuelto en B17e2.** Un control propone «Implantado» cuando todos sus sistemas vinculados tienen en el
+> plan una mitigación completada, con evidencia válida, de una plantilla que corresponde a ese control. Se acepta en la
+> [Declaración de Aplicabilidad](declaracion-aplicabilidad.md).
 
 ### 11.2 Análisis de brechas
 
@@ -951,23 +930,17 @@ flowchart TD
 > **✔ GAP-30 · Exclusión con aprobación, resuelta en B11d (DP-07).** Excluir un gap «Riesgo sin tratar» u
 > «Obligación sin cubrir» pasa por Aprobaciones (por defecto, el Responsable del SGAI) y el gap sigue en la cola
 > hasta que se aprueba. Desde B17d (F-14) «Riesgo sin tratar» y «Control sin implantar» no se excluyen (se resuelven
-> en el plan), excluir una «Obligación sin cubrir» excluye la obligación y «Evidencia caducada» solo se pospone. Sigue
-> abierto `R13`: **Crear tareas** en bloque no crea ninguna.
+> en el plan), excluir una «Obligación sin cubrir» excluye la obligación y «Evidencia caducada» solo se pospone. **Crear
+> tareas** en bloque funciona desde la fase 8 del rediseño (`R13`).
 
 > **ℹ Aclaración.** Las brechas no incluyen la Declaración de Aplicabilidad: un control aplicable sin
 > implantar en la Declaración no aparece como brecha.
 
 ### 11.3 Cláusulas del sistema de gestión
 
-> **⚠ GAP-31 · ISO/IEC 42001 solo se cubre por el Anexo A.** CompaaS IA cubre la evaluación de riesgos y su
-> tratamiento (§6.1.2, §6.1.3, §8.2, §8.3), la evaluación de impacto (§6.1.4) y la Declaración de
-> Aplicabilidad, pero el resto de requisitos del [SGAI](../glosario.md#sgai-sistema-de-gestión-de-la-ia)
-> no tienen flujo: política de IA, objetivos, competencia, auditoría interna, revisión por la dirección y
-> no conformidades. El catálogo ya tiene obligaciones ISO para ellos (GAP-12), pero no se aplican.
->
-> ✔ Resuelto en B20a, B20b y B20c (DP-09): las cláusulas se siguen en **ISO 42001 › Sistema de gestión**
-> (GAP-12), los comités celebran sesiones con acta (GAP-05) y la revisión por la dirección tiene su sesión, su
-> orden del día de §9.3.2 y su recordatorio anual.
+> **✔ GAP-31 · Resuelto en B20 (DP-09).** Las cláusulas del sistema de gestión se siguen en **ISO 42001 › Sistema de
+> gestión**, con un [recorrido de seis pasos](sistema-gestion.md#recorrido). Los comités celebran sesiones con acta y la
+> revisión por la dirección tiene su sesión, su orden del día de §9.3.2 y su recordatorio anual.
 
 ---
 
@@ -983,14 +956,12 @@ flowchart TD
 | Aprobaciones | [Aprobaciones](aprobaciones.md) | Por suceso | Planes pendientes |
 | Próxima revisión del sistema | Ficha (fecha) | Según la periodicidad | Debería disparar la reevaluación |
 
-**Reevaluar un sistema** debería crear versiones nuevas de la evaluación FMEA, del plan, de la AISIA y
-del expediente, y dejar las anteriores como sustituidas.
+**Reevaluar un sistema** crea versiones nuevas de la evaluación FMEA, del plan, de la AISIA y
+del expediente, y deja las anteriores como sustituidas.
 
-> **⚠ GAP-32 · La reevaluación no es posible de punta a punta.**
-> - **FMEA y plan:** ✔ resuelto en B07. **Nueva versión** abre la versión siguiente desde la vigente,
->   partiendo de sus valores; al aprobarse, la anterior y su plan pasan a «Sustituida» y «Sustituido».
-> - **AISIA:** una aprobada no se puede rehacer (GAP-23).
-> - **Disparadores:** ✔ resuelto en B21a (decisión 63). Ver [Disparadores de reevaluación](#disparadores-de-reevaluación).
+> **✔ GAP-32 · Resuelto en B07, B15 y B21.** La evaluación, su plan, la AISIA y el expediente admiten versiones nuevas
+> que sustituyen a las anteriores al aprobarse, y los [disparadores](#disparadores-de-reevaluación) avisan de cuándo
+> reevaluar.
 
 ### Disparadores de reevaluación
 
@@ -1059,13 +1030,13 @@ Resumen de todo lo que se aprueba en el recorrido:
 | 3 · Obligaciones | Prueba de cada obligación resuelta | Evidencia vinculada a la obligación | Ciclo de la biblioteca |
 | 4 · FMEA | La evaluación | **Exportar PDF** imprimible; al aprobarse con su plan, PDF del hito como evidencia (B19) | Hito: no (nace válida) |
 | 5 · Plan | Aprobación del plan; controles implantados | Instantáneas del plan; acta si hay comité; evidencia de la acción en la biblioteca (B12) | Acta: sí, en cada decisión; acción: sí, en Aprobaciones |
-| 6 · AISIA | La AISIA aprobada | No se genera | — |
+| 6 · AISIA | La AISIA aprobada | **Generar PDF** del expediente (B15) | Como el resto de documentos |
 | 7 · Documentos | Anexo IV, FRIA, DPIA, ficha del modelo | **Generar PDF** | **No** (nace válida) |
-| 7 · Informes | Dossier, registro UE, informe de brechas | **Guardar como evidencia** | Sí |
+| 7 · Informes | Análisis de brechas del sistema | **Guardar instantánea** con el filtro del sistema (B16c) | Sí |
 | 9 · Declaración | La Declaración aprobada | **Exportar PDF** del navegador; al aprobarse, PDF del hito como evidencia de la organización (B19) | Hito: no (nace válida) |
 | 9 · Brechas | Estado en una fecha | **Guardar instantánea** (instantánea, no evidencia) | — |
 
-> **⚠ GAP-33 · Las piezas clave no se guardan como evidencia.** ✔ Resuelto en B19 para la evaluación de
+> **✔ GAP-33 · Las piezas clave no se guardan como evidencia. Resuelto en B19** para la evaluación de
 > riesgos y la Declaración: al aprobarse en Flujos de aprobación se genera un PDF inmutable (bucket de
 > documentos con retención de 10 años) y se registra como evidencia válida, con las etiquetas `hito`,
 > `evaluacion-riesgos` o `declaracion-aplicabilidad` y la de su solicitud. La evaluación caduca en su fecha de
@@ -1085,73 +1056,70 @@ recorrido se completa, pero sin las garantías que debería · **Fricción** = t
 | GAP-15 | 5 | ✔ Resuelto en B02: no se podía mitigar (controles sugeridos vacíos) | — | `R1`, `R9` |
 | GAP-18 | 5 | ✔ Resuelto en B03: las acciones no se podían cerrar ni registrar residual | — | `R2` |
 | GAP-28 | 9 | ✔ Resuelto en B04: la Declaración de Aplicabilidad no se podía enviar ni aprobar | — | `E1` |
-| GAP-32 | 10 | La reevaluación no es posible: AISIA y disparadores (FMEA y plan resueltos en B07) | Corta | `E19` |
+| GAP-32 | 10 | ✔ Resuelto en B07, B15 y B21: reevaluación de punta a punta | — | `E19` |
 | GAP-13 | 4 | ✔ Resuelto en B05 y B07: evaluación FMEA sin estado final | — | `R3` |
 | — | 5 | ✔ Resuelto en B01: sin un DPO no se editaba el plan ni se resolvían segundas revisiones | — | `_inventario.md` §5.2 |
 | GAP-09 | 3 | ✔ Resuelto en B13a y B13d: dos motores de clasificación; prohibidos sin obligaciones; GPAI como nivel | — | `I1`-`I4` |
 | GAP-14 | 5 | ✔ Resuelto en B01 y B06: aprobador al azar y sin aviso | — | — |
 | GAP-17 | 5 | ✔ Resuelto en B11c: cancelación, caducidad y avisos del circuito de aprobación | — | `O7`, `O8`, `S12` |
-| GAP-19 | 5 | Residual sin evidencia validada; evidencias del plan fuera de la biblioteca | Debilita | ✔ Resuelto en B12 |
-| GAP-22 | 6 | AISIA sin acta y sin el aprobador de DP-01 (rol, segregación y Declaración resueltos en B08) | Debilita | — |
-| GAP-24 | 7 | Aprobadores del expediente por plantilla (ciclo, segregación, versiones, rótulo y evidencia resueltos en B09) | Debilita | — |
-| GAP-26 | 8 | Validar evidencias no pasa por Flujos de aprobación (revisión obligatoria y versiones resueltas en B10) | Debilita | — |
-| GAP-10 | 3 | Clasificación sin aprobación (historial resuelto en B13a) | Debilita | `I10` |
-| GAP-11 | 3 | Obligaciones no se actualizan desde las demás fases | Debilita | — |
-| GAP-12, GAP-31 | 3, 9 | Cláusulas del SGAI de ISO/IEC 42001 sin flujo; obligaciones ISO no aplicadas (✔ B20) | Debilita | `I22` |
-| GAP-29 | 9 | Estado de controles de la Declaración desconectado del tratamiento | Debilita | — |
-| GAP-30 | 9 | Exclusión de brechas sin aprobación | Debilita | ✔ Aprobación en B11d; `R13` abierto |
-| GAP-33 | 4 a 9 | FMEA, AISIA y Declaración no se conservan como evidencia | Debilita | — |
+| GAP-19 | 5 | ✔ Resuelto en B12: evidencias del plan en la biblioteca y residual con evidencia validada | — | — |
+| GAP-22 | 6 | ✔ Resuelto en B08, B11g y B15: aprobación y acta de la AISIA | — | — |
+| GAP-24 | 7 | ✔ Resuelto en B09 y B11f: ciclo y aprobadores del expediente | — | — |
+| GAP-26 | 8 | ✔ Resuelto en B10 y B11g: validar evidencias pasa por Flujos de aprobación | — | — |
+| GAP-10 | 3 | Clasificación sin aprobación (roles limitados en C-31; historial en B13a) | Debilita | `I10` |
+| GAP-11 | 3 | Obligaciones que las demás fases solo proponen resolver en parte (B17c) | Debilita | — |
+| GAP-12, GAP-31 | 3, 9 | ✔ Resuelto en B20: cláusulas del SGAI y obligaciones ISO de la organización | — | `I22` |
+| GAP-29 | 9 | ✔ Resuelto en B17e2: la Declaración propone los controles implantados en los planes | — | — |
+| GAP-30 | 9 | ✔ Resuelto en B11d y B17d: exclusión de brechas con aprobación | — | — |
+| GAP-33 | 4 a 9 | ✔ Resuelto en B15 y B19: evaluación, AISIA y Declaración quedan como evidencia | — | — |
 | GAP-20 | 5 | ✔ Resuelto en B07: el plan nunca se cerraba | — | `R12` |
-| GAP-21 | 5 | Escalados sin aviso y destinatario del recordatorio (la fecha de «Diferir» se resolvió en B05) | Debilita | `R11` |
-| GAP-25 | 7 | Registro UE no cubre el Anexo VIII | Debilita | `E12`, `E13` |
-| GAP-06 | 1 | Declaración (Core) depende de la AISIA (módulo) | Debilita (futuro) | — |
+| GAP-21 | 5 | ✔ Resuelto en B05 y B22: revisiones, escalados y recordatorio | — | `R11` |
+| GAP-25 | 7 | ✔ Resuelto en B16b: ficha con las secciones del Anexo VIII | — | `E12`, `E13` |
+| GAP-06 | 1 | ✔ Resuelto en B15 (DP-04): la AISIA es Core | — | — |
 | GAP-01 | 0 | ✔ Resuelto en B06: bandeja de Aprobaciones oculta en una organización nueva | — | — |
-| GAP-02 | 0 | El onboarding no prepara el gobierno | Fricción | — |
-| GAP-03 | 0 | Onboarding de invitados no guarda datos | Fricción | `A2` |
-| GAP-04 | 1 | Gobernanza en texto libre, sin uso | Fricción | `A11` |
-| GAP-05 | 1 | Comités sin sesiones ni actas (✔ B20b) | Fricción | — |
+| GAP-02 | 0 | ✔ Resuelto en B18c: el onboarding prepara el gobierno | — | — |
+| GAP-03 | 0 | ✔ Resuelto en B18c: bienvenida para los invitados | — | `A2` |
+| GAP-04 | 1 | ✔ Resuelto en B23b: gobernanza con miembros y funciones | — | `A11` |
+| GAP-05 | 1 | ✔ Resuelto en B20b: comités con sesiones y actas | — | — |
 | GAP-07 | 2 | ✔ Resuelto en B13b y B13c: cuestionario preliminar desconectado del alta | — | `E20` |
 | GAP-08 | 2 | Alta desde sistema detectado: ✔ clasifica desde B13a; sin obligaciones sugeridas ni historial | Fricción | `I20` |
 | GAP-16 | 5 | ✔ Resuelto en B05: «Guardar borrador» no guardaba decisiones | — | `R7` |
-| GAP-23 | 6 | AISIA no actualizable; precarga no guardada | Fricción | `E19` |
-| GAP-27 | 8 | Caducidades sin aviso al responsable | Fricción | — |
+| GAP-23 | 6 | ✔ Resuelto en B15: la AISIA admite versiones nuevas | — | `E19` |
+| GAP-27 | 8 | ✔ Resuelto en B22: aviso al responsable de la evidencia | — | — |
 
-Además, el [Dashboard](dashboard.md) no guía el recorrido completo:
-
-> **⚠ GAP-34 · El siguiente paso recomendado cubre una parte del flujo.** Solo propone activar modos de
-> fallo de sistemas de alto riesgo, continuar un FMEA o un plan en borrador, revisar evidencias o atender
-> el sistema más rezagado. Nunca propone clasificar, aceptar obligaciones, iniciar la AISIA, preparar el
-> expediente, inicializar o aprobar la Declaración, decidir aprobaciones pendientes ni atender revisiones
-> vencidas.
+> **✔ GAP-34 · Resuelto en B18 y en el rediseño.** El [Dashboard](dashboard.md) dice en qué paso está cada sistema, qué
+> falta, quién actúa y qué es lo siguiente para quien mira, de Registrar a Vigente, y también el recorrido de ISO 42001,
+> las aprobaciones y lo que vence.
 
 ## Sugerencias
 
-En orden de prioridad.
+En orden de prioridad. Con las fases B00 a B30 y el rediseño, todas están hechas; se conservan como referencia de lo
+que se pedía.
 
-1. **Desbloquear el recorrido.** Corregir antes que nada los gaps que cortan el flujo: controles
+1. ✔ **Desbloquear el recorrido.** Corregir antes que nada los gaps que cortan el flujo: controles
    sugeridos (`R1`), creación de tareas o cierre de acciones sin tarea (`R2`), rol de la Declaración
    (`E1`), permiso de edición del plan y de la segunda revisión (roles inexistentes) y ciclo de vida de la
    evaluación FMEA.
-2. **Cerrar el ciclo de la evaluación FMEA.** Pasar la evaluación a «Aprobada» cuando se aprueba su plan
+2. ✔ **Cerrar el ciclo de la evaluación FMEA.** Pasar la evaluación a «Aprobada» cuando se aprueba su plan
    (o cuando se envía sin candidatos), y a «Sustituida» al iniciar una nueva versión. Es la base de la
    reevaluación y de la comparativa.
-3. **Un único circuito de aprobación.** Aplicar Flujos de aprobación a los cinco tipos de objeto, con
+3. ✔ **Un único circuito de aprobación.** Aplicar Flujos de aprobación a los cinco tipos de objeto, con
    una política por defecto creada con la organización y la bandeja siempre visible (hecho en B11a a
    B11e).
-4. **Preparar el gobierno en el onboarding.** Añadir un paso que invite a los responsables con su rol
+4. ✔ **Preparar el gobierno en el onboarding.** Añadir un paso que invite a los responsables con su rol
    (Responsable del SGAI, DPO, CAIO) y constituya los comités, y ligar **Gobernanza** a miembros reales.
    Indicar los roles mínimos para recorrer el flujo (ver la aclaración de la fase 1).
-5. **Lista de verificación por sistema.** Una tarjeta en la ficha con la etapa de
-   [«totalmente evaluado»](#qué-significa-sistema-totalmente-evaluado) alcanzada y lo que falta, y extender el
-   siguiente paso del Dashboard con los eslabones que faltan (GAP-34).
-6. **Conectar las fases.** Proponer el estado de las obligaciones a partir del plan aprobado (Art. 9),
+5. ✔ **Lista de verificación por sistema.** Hecho: la ficha muestra los siete pasos de
+   [«totalmente evaluado»](#qué-significa-sistema-totalmente-evaluado) y lo que falta, y el Dashboard, lo siguiente
+   (B18 y rediseño, fases 3 y 4).
+6. ✔ **Conectar las fases.** Proponer el estado de las obligaciones a partir del plan aprobado (Art. 9),
    del expediente aprobado (Art. 11) y de las evidencias validadas; exigir evidencia validada para que el
    residual cuente; reflejar en la Declaración los controles implantados por los planes.
-7. **Conservar los hitos como evidencia.** Generar un PDF inmutable de la evaluación FMEA, del plan
+7. ✔ **Conservar los hitos como evidencia.** Generar un PDF inmutable de la evaluación FMEA, del plan
    aprobado, de la AISIA aprobada y de la Declaración aprobada, como ya se hace con el expediente.
-8. **Completar ISO/IEC 42001.** Aplicar a la organización las obligaciones ISO del catálogo y habilitar
+8. ✔ **Completar ISO/IEC 42001.** Aplicar a la organización las obligaciones ISO del catálogo y habilitar
    las sesiones de comité para la revisión por la dirección.
-9. **Reevaluación guiada.** Usar la próxima revisión del sistema, los incidentes graves y los cambios en
+9. ✔ **Reevaluación guiada.** Usar la próxima revisión del sistema, los incidentes graves y los cambios en
    la ficha como disparadores que abran una tarea de reevaluación.
 10. ✔ **Conectar el cuestionario preliminar con el alta**, para no introducir dos veces los mismos datos
     (hecho en B13c).
@@ -1163,7 +1131,7 @@ En orden de prioridad.
 - **El hito real de la evaluación de riesgos** es el plan de tratamiento aprobado, no la evaluación FMEA.
 - **Zona y nivel.** La zona de partida fija el nivel de aprobación, el plazo y la frecuencia de revisión.
   Un sistema de alto riesgo nunca queda por debajo de la Zona II ([suelo AI Act](../glosario.md#suelo-ai-act)).
-- **Disponibilidad.** AISIA, riesgos de negocio y cuestionario preliminar son del módulo Evaluación de
+- **Disponibilidad.** La AISIA es Core (DP-04). Riesgos de negocio y cuestionario preliminar son del módulo Evaluación de
   impacto, y el expediente del módulo Documentación del sistema. Hoy funcionan sin el módulo activo,
   porque el control por módulo no está implementado.
 - **Registro UE.** CompaaS IA prepara la ficha; la inscripción la hace la organización a mano.

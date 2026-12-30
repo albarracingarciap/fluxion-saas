@@ -298,7 +298,7 @@ export function ActionDetailPanel({
               <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm">
                 S residual objetivo
               </div>
-              <div className="font-fraunces text-[24px] text-gr">
+              <div className="font-sora font-bold text-[24px] text-gr">
                 {action.s_residual_target ?? Math.max(action.s_actual_at_creation - 2, 1)}
               </div>
             </div>

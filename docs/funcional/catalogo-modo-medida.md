@@ -76,7 +76,7 @@ Cada pareja modo-medida solo puede existir una vez. Al editar solo se puede camb
 |---|---|---|---|
 | **Añadir Correspondencia** / **Editar** › **Guardar** | Administración de la plataforma | Crea la relación o cambia si es primaria | — |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Eliminar la correspondencia "{modo} → {medida}"?») y la borra | — |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 ## Validaciones
 

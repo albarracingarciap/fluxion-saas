@@ -43,7 +43,7 @@ export function PlanProgressPanel({ actions, deadline, tasksTotal, tasksDone }: 
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <span className="font-fraunces text-[28px] text-ltt">{pct}%</span>
+          <span className="font-sora font-bold text-[28px] text-ltt">{pct}%</span>
           {overdue.length > 0 && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[7px] border border-reb bg-red-dim font-plex text-[10px] uppercase tracking-[1px] text-re">
               <AlertTriangle className="w-3 h-3 shrink-0" />
@@ -80,14 +80,14 @@ export function PlanProgressPanel({ actions, deadline, tasksTotal, tasksDone }: 
             <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1 truncate">
               {ACTION_STATUS_META[key].label}
             </div>
-            <div className={`font-fraunces text-[22px] ${ACTION_STATUS_META[key].color}`}>{value}</div>
+            <div className={`font-sora font-bold text-[22px] ${ACTION_STATUS_META[key].color}`}>{value}</div>
           </div>
         ))}
 
         <div className="px-4 py-3">
           <div className="font-plex text-[10px] uppercase tracking-[1px] text-lttm mb-1">Días restantes</div>
           <div
-            className={`font-fraunces text-[22px] ${
+            className={`font-sora font-bold text-[22px] ${
               daysRemaining === null
                 ? 'text-lttm'
                 : daysRemaining <= 0

@@ -87,7 +87,7 @@ S = round(2 + (R+I+D+E)·7/12).
 |---|---|---|---|
 | **Añadir Nuevo** / **Editar** › **Guardar** | Administración de la plataforma | Crea o actualiza el modo | Ver abajo |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Estás seguro de que deseas eliminar el modo de fallo {código}?») y lo borra | Ver abajo |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 **Efectos en los datos existentes:**
 

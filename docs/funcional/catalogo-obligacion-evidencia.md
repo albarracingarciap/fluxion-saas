@@ -79,7 +79,7 @@ nueva.».
 |---|---|---|---|
 | **Añadir Correspondencia** / **Editar** › **Guardar** | Administración de la plataforma | Crea la relación o cambia su nivel y notas | — |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Eliminar la correspondencia "{obligación} → {tipo}"?») y la borra | — |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 Una pareja repetida devuelve el error técnico de la base de datos.
 

@@ -35,8 +35,8 @@ export function BulkAssignModal({ selectedGaps, members, onClose, onSuccess }: P
     startTransition(async () => {
       const res = await bulkUpdateGapAssignmentAction({
         gaps: assignableGaps.map((g) => ({ layer: g.layer, id: g.id, systemId: g.system_id })),
-        ownerId: ownerId || null,
-        dueDate: dueDate || null,
+        ownerId: ownerId || undefined,
+        dueDate: dueDate || undefined,
       })
 
       if ('error' in res) {

@@ -76,7 +76,7 @@ Sin resultados: «No se encontraron tipos de evidencia».
 |---|---|---|---|
 | **Añadir Tipo** / **Editar** › **Guardar** | Administración de la plataforma | Crea o actualiza el tipo | — |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Eliminar el tipo de evidencia {código}?») y lo borra | Elimina también sus relaciones con obligaciones, sin avisar |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 No hay mensaje de confirmación. Los errores se muestran en una ventana del navegador: «Error al guardar:
 …» o «Error eliminando: …».

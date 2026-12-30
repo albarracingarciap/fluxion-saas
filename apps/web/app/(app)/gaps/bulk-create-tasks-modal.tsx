@@ -5,6 +5,7 @@ import { X, ClipboardList, Loader2, CheckCircle2, ChevronDown } from 'lucide-rea
 
 import type { UnifiedGapRecord, GapAssignableMember, GapSeverity } from '@/lib/gaps/data'
 import type { TaskGapStatus } from '@/lib/tasks/queries'
+import { splitByTask } from '@/lib/gaps/bulk'
 import { createGapTaskAction } from '@/app/(app)/tareas/actions'
 
 function severityToPriority(severity: GapSeverity): 'critical' | 'high' | 'medium' {
@@ -37,8 +38,7 @@ export function BulkCreateTasksModal({ selectedGaps, members, taskStatusMap, onC
 
   const taskableGaps = selectedGaps.filter((g) => g.layer !== 'fmea')
   const skippedFmea = selectedGaps.length - taskableGaps.length
-  const alreadyHaveTask = taskableGaps.filter((g) => taskStatusMap[g.id] !== null)
-  const toCreate = taskableGaps.filter((g) => taskStatusMap[g.id] === null)
+  const { withTask: alreadyHaveTask, toCreate } = splitByTask(taskableGaps, taskStatusMap)
 
   const isComplete = progress && progress.done === progress.total && !progress.error
 

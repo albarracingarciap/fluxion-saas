@@ -1,7 +1,7 @@
 // Mapa de la aplicación: áreas, pestañas y ubicación de cada pantalla (lib/navigation/areas.ts).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { AREAS, ROUTES, isTabActive, resolveLocation, visibleTabs } from '../lib/navigation/areas'
@@ -16,6 +16,20 @@ test('toda pantalla de la aplicación tiene ubicación, y no sobra ninguna', () 
     .filter((f) => f.endsWith('/page.tsx'))
     .map((f) => `/${f.slice(0, -'/page.tsx'.length)}`)
   assert.deepEqual(Object.keys(ROUTES).sort(), pantallas.sort())
+})
+
+test('las pantallas retiradas solo redirigen, para que sirvan los enlaces guardados', () => {
+  for (const ruta of [
+    'inventario/[id]/clasificacion',
+    'inventario/[id]/fmea/[evaluationId]/plan/summary',
+    'inventario/[id]/anexo-iv',
+    'inventario/[id]/technical-dossier',
+    'planes/revisiones-pendientes',
+  ]) {
+    const codigo = readFileSync(new URL(`../app/(app)/${ruta}/page.tsx`, import.meta.url), 'utf8')
+    assert.match(codigo, /^\s*redirect\(/m, ruta)
+    assert.doesNotMatch(codigo, /return \(/, ruta)
+  }
 })
 
 test('son ocho áreas y todas sus pestañas llevan a una pantalla de la misma área', () => {

@@ -57,7 +57,7 @@ Cuando la organización no tiene ningún sistema en `ai_systems`:
 | Bloque | Contenido |
 |---|---|
 | **Guía de despliegue** | Cuatro pestañas: Inventario, Cumplimiento, Riesgos y Gobernanza. Se abre la del foco guardado en `organizations.settings.first_focus`, marcada «Tu foco»; desde B18c el onboarding ya no lo pide y, sin él, se abre Inventario. Cada pestaña muestra tres pasos y un botón: **Registrar primer sistema** o, en Gobernanza, **Ir a mi organización** |
-| **Dashboard listo** | Invita a registrar el primer sistema, con los botones **Crear primer sistema**, **Cuestionario preliminar** y **Ver inventario**, y explica lo que desbloquea |
+| **Todo listo para empezar** | Invita a registrar el primer sistema, con los botones **Crear primer sistema**, **Cuestionario preliminar** y **Ver inventario**, y explica lo que desbloquea |
 
 ### Variante con sistemas
 
@@ -97,14 +97,14 @@ El reparto de ISO 42001 está en [Sistema de gestión](sistema-gestion.md#quién
 
 | Bloque | Contenido | Cálculo |
 |---|---|---|
-| **Compliance global** | Porcentaje medio de cumplimiento AI Act y media ISO 42001 | Media de los sistemas no retirados con obligaciones exigibles. Por sistema, el mismo cálculo que su ficha: [obligaciones](../glosario.md#obligación) resueltas sobre las no excluidas (`lib/obligations/summary.ts`). «—» si no hay ninguna exigible |
+| **Cumplimiento global** | Porcentaje medio de cumplimiento AI Act y media ISO 42001 | Media de los sistemas no retirados con obligaciones exigibles. Por sistema, el mismo cálculo que su ficha: [obligaciones](../glosario.md#obligación) resueltas sobre las no excluidas (`lib/obligations/summary.ts`). «—» si no hay ninguna exigible |
 | **Gaps críticos** | Brechas activas de severidad crítica | La misma cifra que [Gaps](brechas.md) (`buildGapsData`). «—» si no se pueden cargar |
 | **Sistemas IA** | Número de sistemas, cuántos en producción y cuántos de alto riesgo | Alto riesgo incluye «Práctica prohibida» y no cuenta los retirados, como el inventario |
 | **Evidencias OK** | [Evidencias](../glosario.md#evidencia) válidas y pendientes de revisión | `system_evidences.status` |
 | **Declaración de Aplicabilidad** | Estado del documento, % de cumplimiento, controles implantados, en progreso (en curso o planificados) y sin iniciar, aplicables y versión. Botón **Ver SoA** | Solo si existe la [Declaración de Aplicabilidad](../glosario.md#declaración-de-aplicabilidad-iso-42001) |
 | **Gobierno documental** | Total, válidas, pendientes, que caducan en 30 días o menos, sin responsable y cobertura válida. Enlace **Ver biblioteca** | — |
-| **Planes de tratamiento** | Activos con su desglose (en borrador, en aprobación, aprobados o en ejecución), acciones vencidas, objetivo no alcanzado (mitigaciones cerradas sin llegar a la severidad objetivo), mediana de cierre, revisiones y progreso medio. Enlaces **Ver todos** y revisiones | Solo si hay planes no sustituidos. Slippage: mitigaciones completadas sin severidad residual alcanzada o por encima del objetivo |
-| **Estado de compliance** | Porcentaje AI Act y cuatro pilares: documentación técnica, supervisión humana, transparencia y gobernanza y riesgos. También la madurez ISO 42001 | Cada obligación se asigna a un pilar por palabras de su título |
+| **Planes de tratamiento** | Activos con su desglose (en borrador, en aprobación, aprobados o en ejecución), acciones vencidas, objetivo no alcanzado (mitigaciones cerradas sin llegar a la severidad objetivo), mediana de cierre, revisiones y progreso medio. Enlaces **Ver todos** y revisiones | Solo si hay planes no sustituidos. Objetivo no alcanzado: mitigaciones completadas sin severidad residual alcanzada o por encima del objetivo |
+| **Estado de cumplimiento** | Porcentaje AI Act y cuatro pilares: documentación técnica, supervisión humana, transparencia y gobernanza y riesgos. También la madurez ISO 42001 | Cada obligación se asigna a un pilar por palabras de su título |
 | **Cumplimiento por sistema** | Seis sistemas con más por atender: estado, nivel de riesgo, % de cumplimiento, brechas y evidencias pendientes | Orden: brechas críticas, alto riesgo, menor cumplimiento, producción |
 | **Top 5 subcategorías con mayor nivel de riesgo** | Subcategorías de [modos de fallo](../glosario.md#modo-de-fallo) con mayor puntuación agregada | Modos priorizados de todos los sistemas |
 | **Top 5 modos de fallo más críticos** | Modos con mayor puntuación y número de sistemas afectados | Ídem |
@@ -117,9 +117,7 @@ El reparto de ISO 42001 está en [Sistema de gestión](sistema-gestion.md#quién
 | Enlaces de bloques y filas | Todos | Navegan a [Inventario](inventario.md), [Alta de sistema](inventario-alta.md), [Ficha del sistema](ficha-sistema.md), [Cuestionario preliminar](cuestionario-preliminar.md), [Biblioteca de evidencias](evidencias.md), [Planes de tratamiento](planes-de-tratamiento.md), [Revisiones pendientes](revisiones-pendientes.md), [Declaración de Aplicabilidad](declaracion-aplicabilidad.md) u [Organización](organizacion.md) | Ninguno: la vista no escribe datos |
 | Pestañas de la guía | Todos | Cambian la pestaña visible | No cambian el foco guardado |
 
-> TODO: confirmar varios comportamientos que parecen no intencionados:
-> - **Revisar evidencias pendientes** lleva al inventario y no a la biblioteca de evidencias, y
->   **Abrir plan** lleva al FMEA.
+> TODO: confirmar un comportamiento que parece no intencionado:
 > - El aviso de revisiones del menú y la tarjeta de planes cuentan las vencidas con criterios distintos
 >   (fecha igual o anterior a hoy frente a anterior a hoy).
 

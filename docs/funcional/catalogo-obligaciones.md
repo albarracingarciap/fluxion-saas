@@ -107,7 +107,7 @@ excepción del Art. 6.3 y registrar el sistema).
 | **Añadir Obligación** / **Editar** › **Guardar** | Administración de la plataforma | Crea o actualiza la obligación | Cambia la cobertura de la obligación por modos de fallo y las obligaciones que se sugieren en las clasificaciones siguientes; no cambia las ya registradas en los sistemas |
 | **Retirar** / **Recuperar** | Administración de la plataforma (`profiles.platform_role` = `platform_admin`); el resto no ve el botón | Pide confirmación («¿Retirar la obligación {código}? Dejará de sugerirse a los sistemas; las ya registradas se conservan.» o «¿Recuperar la obligación {código}? Volverá a sugerirse en las próximas clasificaciones.») y fija o borra `retired_at` | Cambia las obligaciones que se sugieren en las clasificaciones siguientes; no cambia las ya registradas |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Eliminar la obligación {código}?») y la borra | Elimina también sus relaciones con tipos de evidencia, sin avisar |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 No hay mensaje de confirmación. Los errores se muestran en una ventana del navegador: «Error al guardar:
 …» o «Error eliminando: …».

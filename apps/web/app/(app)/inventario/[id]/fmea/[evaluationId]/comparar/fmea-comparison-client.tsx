@@ -88,7 +88,7 @@ function SActualCell({ value, status }: { value: number | null; status: string |
       : value >= 6
       ? 'text-or'
       : 'text-gr';
-  return <span className={`font-fraunces text-[15px] font-semibold ${severity}`}>{value}</span>;
+  return <span className={`font-sora font-bold text-[15px] ${severity}`}>{value}</span>;
 }
 
 function ZoneArrow({
@@ -391,27 +391,27 @@ export function FmeaComparisonClient({ data }: { data: FmeaVersionComparisonData
               <TrendingDown className="w-3 h-3 text-gr" />
               Mejoraron
             </div>
-            <div className="font-fraunces text-[24px] text-gr">{summary.improved}</div>
+            <div className="font-sora font-bold text-[24px] text-gr">{summary.improved}</div>
           </div>
           <div className="px-5 py-4">
             <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-1.5 flex items-center gap-1.5">
               <TrendingUp className="w-3 h-3 text-re" />
               Empeoraron
             </div>
-            <div className="font-fraunces text-[24px] text-re">{summary.deteriorated}</div>
+            <div className="font-sora font-bold text-[24px] text-re">{summary.deteriorated}</div>
           </div>
           <div className="px-5 py-4">
             <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-1.5 flex items-center gap-1.5">
               <Minus className="w-3 h-3 text-[#94b0c8]" />
               Sin cambio
             </div>
-            <div className="font-fraunces text-[24px] text-[#c3d6e7]">{summary.unchanged}</div>
+            <div className="font-sora font-bold text-[24px] text-[#c3d6e7]">{summary.unchanged}</div>
           </div>
           <div className="px-5 py-4">
             <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-1.5">
               Nuevos modos
             </div>
-            <div className="font-fraunces text-[24px] text-[#00adef]">{summary.new_modes}</div>
+            <div className="font-sora font-bold text-[24px] text-[#00adef]">{summary.new_modes}</div>
           </div>
           <div className="px-5 py-4">
             <div className="font-plex text-[10px] uppercase tracking-[1px] text-[#94b0c8] mb-1.5">

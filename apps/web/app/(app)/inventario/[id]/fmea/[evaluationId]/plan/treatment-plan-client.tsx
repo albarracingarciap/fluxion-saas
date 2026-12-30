@@ -75,6 +75,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
   const [planNotes, setPlanNotes] = useState(data.plan.residual_risk_notes ?? '');
   const [savedNotes, setSavedNotes] = useState(data.plan.residual_risk_notes ?? '');
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const [justSubmitted, setJustSubmitted] = useState(false);
   const [savingActionId, setSavingActionId] = useState<string | null>(null);
   const [isSavingAction, startSavingAction] = useTransition();
   const [isSavingDraft, startSavingDraft] = useTransition();
@@ -108,6 +109,12 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
     action: EditableTreatmentAction
     previousStatus: TaskStatus
   } | null>(null);
+
+  const submitNoticeRef = useRef<HTMLDivElement | null>(null);
+  const showSubmitNotice = justSubmitted && data.plan.status === 'in_review';
+  useEffect(() => {
+    if (showSubmitNotice) submitNoticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [showSubmitNotice]);
 
   const readOnly = data.read_only || data.plan.status !== 'draft';
   const isExecutiveApproval = data.plan.approval_level === 'level_3';
@@ -541,9 +548,8 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
         return;
       }
 
-      if (result?.summaryPath) {
-        router.push(result.summaryPath);
-      }
+      setJustSubmitted(true);
+      router.refresh();
     });
   }
 
@@ -625,6 +631,15 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
           overdueReviewsCount={data.overdue_reviews_count}
         />
       </div>
+
+      {showSubmitNotice && (
+        <div ref={submitNoticeRef} role="status" className="mb-3 rounded-[12px] border border-grb bg-grdim px-5 py-3.5 flex items-center gap-3">
+          <CheckCircle2 size={16} className="text-gr shrink-0" />
+          <p className="font-sora text-[13.5px] text-ltt">
+            <strong>Plan enviado a aprobación.</strong> Hasta que se decida no se puede modificar.
+          </p>
+        </div>
+      )}
 
       {data.plan.status === 'in_review' && <ApprovalReviewPanel data={data} />}
 

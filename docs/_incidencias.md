@@ -121,7 +121,7 @@ Corregir cada patrón resuelve muchas incidencias a la vez.
 | I11 | **✔ Resuelta (2026-10-26):** se guardan todos los tipos (`output_types`). Alta: el **Tipo de output** admite varias opciones, pero solo se guarda la primera | Error | Media | Análisis | 78 |
 | I12 | Alta: la madurez ISO 42001 de la vista previa no se guarda | Error | Baja | Análisis | 79 |
 | I13 | Alta: los datos de los campos que se ocultan se guardan igualmente | Error | Baja | Análisis | 81 |
-| I14 | Ficha: **Exportar PDF** y **Abrir agente** no hacen nada | Error | Media | Análisis | 82 |
+| I14 | **✔ Resuelta en la fase 7 del rediseño** (**Exportar PDF** se retira; **Preguntar al asistente** abre el asistente). Ficha: **Exportar PDF** y **Abrir agente** no hacen nada | Error | Media | Análisis | 82 |
 | I15 | Ficha: varios eventos del historial aparecen como «Evento» y no se pueden filtrar | Error | Baja | Análisis | 85 |
 | I16 | Ficha: el modal de evidencias permite fijar «Válida» sin revisión y solo admite URL | Incongruencia | Media | Análisis | 86 |
 | I17 | **✔ Resuelta en B13a:** la edición no toca `created_by` y propone una reclasificación que se concilia en la ficha. Edición: sobrescribe quién creó el sistema y no inicia reconciliación | Error | Media | Análisis | 92 |
@@ -148,7 +148,7 @@ Corregir cada patrón resuelve muchas incidencias a la vez.
 | R10 | **✔ Resuelta (bloque P1).** Nombres de responsables y aprobadores vacíos, y el filtro por aprobador no funciona (P1) | Error | Media | Código | 106, 107, 185 |
 | R11 | **✔ Resuelta (bloque P1).** El recordatorio semanal de revisiones puede no llegar a la persona correcta (P1) | Error | Media | Análisis | 108 |
 | R12 | No consta cómo pasa un plan a «En curso» y «Cerrado» | Carencia | Media | — | 32 |
-| R13 | Brechas: **Crear tareas en bloque** no crea ninguna | Error | Alta | Código | 111 |
+| R13 | **✔ Resuelta en la fase 8 del rediseño.** Brechas: **Crear tareas en bloque** no crea ninguna | Error | Alta | Código | 111 |
 | R14 | Brechas: la cabecera dice «de lectura», pero la vista permite editar | Incongruencia | Baja | Código | 110 |
 | R15 | Brechas excluidas: **Reactivar** no funciona para otros roles y no avisa; al reactivar se pierde la traza | Error | Media | Análisis | 112, 113 |
 | R16 | Instantáneas de brechas: posible fallo de permisos al comparar y borrar; las excluidas no se muestran | Error | Media | Probable | 114, 115 |

@@ -98,7 +98,7 @@ Un nodo está activo en un sistema si tiene vinculado algún modo de fallo activ
 |---|---|---|---|
 | **Añadir Nueva** / **Editar** › **Guardar** | Administración de la plataforma | Crea o actualiza la relación | Cambia las cadenas y avisos de todos los sistemas |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Estás seguro de que deseas eliminar la relación {id}?») y la borra | Ídem |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 No hay mensaje de confirmación. Los errores se muestran en una ventana del navegador con el texto técnico
 de la base de datos.

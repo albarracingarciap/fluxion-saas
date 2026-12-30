@@ -21,7 +21,6 @@ fuente:
   - apps/web/lib/evidences/expiry-alerts.ts
   - apps/web/lib/evidences/storage.ts
   - apps/web/app/api/cron/evidence-expiry/route.ts
-  - apps/web/components/inventory/save-report-evidence-modal.tsx
   - supabase/migrations/00000000000001_schema.sql
 ---
 

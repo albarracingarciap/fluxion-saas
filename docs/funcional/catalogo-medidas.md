@@ -85,7 +85,7 @@ Sin resultados: «No se encontraron medidas de control».
 |---|---|---|---|
 | **Añadir Medida** / **Editar** › **Guardar** | Administración de la plataforma | Crea o actualiza la medida | Los cambios de título y descripción se ven en los controles de las organizaciones que la usan |
 | **Eliminar** | Administración de la plataforma | Pide confirmación («¿Eliminar la medida {código}?») y la borra | Elimina sus relaciones con modos de fallo. Si alguna organización la usa como control, el borrado falla |
-| **Volver a Datos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
+| **Volver a Catálogos** | Todos | Vuelve al [Catálogo de tablas básicas](catalogo.md) | — |
 
 No hay mensaje de confirmación. Los errores se muestran en una ventana del navegador: «Error al guardar:
 …» o «Error eliminando: …».

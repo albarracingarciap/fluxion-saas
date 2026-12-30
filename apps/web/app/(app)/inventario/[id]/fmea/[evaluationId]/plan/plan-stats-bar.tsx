@@ -62,7 +62,11 @@ export function PlanStatsBar({
 
         <div className="px-5 py-4">
           <div className="font-plex text-[11px] uppercase tracking-[1px] text-[#94b0c8] mb-1">Fecha límite</div>
-          <div className="font-sora text-[14px] text-white">{plan.deadline}</div>
+          <div className="font-sora text-[14px] text-white">
+            {plan.deadline
+              ? new Date(`${plan.deadline}T00:00:00`).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })
+              : '—'}
+          </div>
         </div>
 
         <div className="px-5 py-4">
