@@ -31,6 +31,8 @@ fuente:
   - supabase/migrations/20261028170000_cese_uso_clasificacion_proveedor.sql
   - supabase/migrations/20261028190000_sgai_obligaciones_organizacion.sql
   - apps/web/lib/iso/management-system.ts
+  - apps/web/lib/documents/org-documents.ts
+  - supabase/migrations/20261230110000_documentos_organizacion.sql
   - supabase/migrations/20261028200000_comites_sesiones_acta.sql
   - apps/web/lib/governance/committee-sessions.ts
   - apps/web/lib/iso/management-review.ts
@@ -674,6 +676,12 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **Definición:** vista de la ficha del sistema donde se redactan y generan los documentos de Documentación del sistema. Cada sistema ve solo los documentos que le aplican según su [aplicabilidad](#aplicabilidad-de-un-documento) (DP-11).
 - **No usar:** «expediente técnico» (se confunde con el dossier técnico, ya retirado).
 - **En el código:** vista `/inventario/[id]/expediente/[key]`.
+
+### Documento de la organización
+- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. El primero es la **Política de IA**. Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y genera un PDF que queda como evidencia. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en la Política de IA).
+- **No usar:** «expediente» (reservado para los documentos de un sistema), «política corporativa».
+- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key = 'ai_policy'`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
+- **Normativa:** ISO/IEC 42001, §5.2 (Política de IA) y §7.5.
 
 ### Aplicabilidad de un documento
 - **Definición:** si un documento del expediente se exige a un sistema y cómo, según el [rol en la cadena de valor](#rol-en-la-cadena-de-valor) de la organización y la clasificación AI Act del sistema (DP-11). Tiene tres modos:

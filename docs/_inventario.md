@@ -2,7 +2,7 @@
 
 | Versión | Fecha | Estado | Cambios |
 |---|---|---|---|
-| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), compromiso de la dirección en la revisión anual (C-08), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
+| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), compromiso de la dirección en la revisión anual (C-08), documentos de la organización y Política de IA (C-04), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
 | 1.14 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
 | 1.13 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30a, DP-13): columna `ai_systems.oversight_review_mode`, `hitl_overview(p_days, p_system_id)` con filtro por sistema, `/supervision?sistema=` y `/ajustes?tab=`. Ver §2, §3.2 y §3.4 |
 | 1.12 | 2026-10-28 | Revisado por Pedro Albarracín | Datos de entrada y vigilancia del funcionamiento (B28, DP-12): ruta `/inventario/[id]/operacion`, cuatro tablas nuevas, tipo de evidencia `EVT-TEC-06`, origen de tarea `operation_check` y tareas de verificación en el cron `reevaluation-triggers`. Ver §2.2, §3.2, §4.5 y §12 |
@@ -168,6 +168,8 @@ Columna Control:
 |---|---|---|
 | `/plantillas/soa-iso42001` | Declaración de Aplicabilidad (38 controles del Anexo A, ciclo draft → under_review → approved, sugerencias IA) | AUTH |
 | `/plantillas/sgai-iso42001` | Sistema de gestión: las cláusulas de ISO/IEC 42001 a nivel de organización, con estado, responsable, evidencias y propuestas de estado (v1.9, B20a). v1.15: recorrido de seis pasos y las 27 cláusulas de los capítulos 4 a 10 (C-03), en una lista por capítulos; las 16 que no están en el catálogo se definen en `lib/iso/management-system.ts`. Cambiar el alcance registra la acción de auditoría `org.sgai_scope_updated` | AUTH |
+| `/plantillas/sgai-iso42001/documentos` | v1.15: documentos de la organización (C-04): estado, versión vigente y próxima revisión de cada uno | AUTH |
+| `/plantillas/sgai-iso42001/documentos/[key]` | v1.15: documento de la organización, hoy `ai_policy` (Política de IA): apartados, envío a aprobación, versiones y PDF (C-04). Los cambios registran la acción de auditoría `org.document_changed` | Lectura: AUTH. Redacción: `org_admin`, `sgai_manager`, `caio` y `compliance_analyst` |
 
 ### 2.6 Datos: catálogos maestros globales (esquema `compliance`)
 `/datos` (portada), `/datos/modos-de-fallo`, `/datos/medidas`, `/datos/tipos-de-evidencia`, `/datos/obligaciones`,
@@ -247,8 +249,8 @@ El inventario de abril (`recursos/docs/db_inventory_2026-04-28.md`) está parcia
 | Auditoría | `audit_log` y logs por dominio (`ai_system_history`, `fmea_item_history`, `treatment_action_events`, `soa_*_log`, `member_role_changes`, `task_activity_log`) |
 | API e integración | `api_keys` (hash SHA-256 y scopes), `webhooks`, `signals`, `connector_connections`, `connector_sync_runs`, `shadow_ai_findings`, `outbox_events`, `outbox_deliveries` |
 | Incidentes (Art. 73) | `ai_incidents` (referencia INC-AAAA-NNN y plazo calculados por trigger), `ai_incident_systems`, `incident_deadline_alerts` |
-| Documentos | `document_templates` (annex_iv, fria, dpia, model_card, approval_minutes), `documents`, `document_renders` (inmutable), `system_report_snapshots` |
-| Aprobaciones | `approval_policies`, `approval_policy_steps`, `approval_requests`, `approval_decisions` (inmutable), `approval_delegations` |
+| Documentos | `document_templates` (annex_iv, fria, dpia, model_card, approval_minutes), `documents`, `document_renders` (inmutable), `system_report_snapshots`. v1.15 (C-04): plantilla `ai_policy`, de la organización y sin sistema, con una versión vigente y otra en preparación a la vez |
+| Aprobaciones | `approval_policies`, `approval_policy_steps`, `approval_requests`, `approval_decisions` (inmutable), `approval_delegations`. v1.15 (C-04): política por defecto de la Política de IA, con consulta al Comité de IA y aprobación del rol Directivo |
 | HITL | `hitl_reason_codes`, `hitl_decisions` |
 | Telemetría | `telemetry.model_prices`, `llm_spans` (particionada por mes), `rollup_daily`, `rollup_runs`, `cost_budgets`, `cost_budget_alerts` |
 | RAG | `rag.documents`, `rag.chunks` (vector 1024), `rag.ingestion_jobs` y el equivalente por organización: `organization_documents`, `organization_chunks` (vector 1536), `org_ingestion_jobs` |
@@ -618,7 +620,7 @@ Validadas por el cliente el 2026-12-29. Organizan las pantallas y no cambian los
 | **Inicio** | — | `/dashboard` |
 | **Sistemas de IA** | Sistemas · Descubrimientos | `/inventario`, `/inventario/descubrimientos` |
 | **Riesgos y tratamiento** | Evaluaciones · Planes · Gaps | `/evaluaciones`, `/planes`, `/gaps` |
-| **ISO 42001** | Sistema de gestión · Declaración de Aplicabilidad | `/plantillas/sgai-iso42001`, `/plantillas/soa-iso42001` |
+| **ISO 42001** | Sistema de gestión · Declaración de Aplicabilidad · Documentos | `/plantillas/sgai-iso42001`, `/plantillas/soa-iso42001`, `/plantillas/sgai-iso42001/documentos` |
 | **Evidencias** | — | `/evidencias` |
 | **Mi trabajo** | Tareas · Aprobaciones | `/tareas`, `/aprobaciones` |
 | **Operación** | Incidentes · Supervisión humana · Uso y coste | `/incidentes`, `/supervision`, `/observabilidad` |
