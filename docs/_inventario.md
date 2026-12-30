@@ -2,7 +2,7 @@
 
 | Versión | Fecha | Estado | Cambios |
 |---|---|---|---|
-| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), y pantallas retiradas que solo redirigen. Ver §2, §9, §10.4, §11.1 y §12 |
+| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
 | 1.14 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
 | 1.13 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30a, DP-13): columna `ai_systems.oversight_review_mode`, `hitl_overview(p_days, p_system_id)` con filtro por sistema, `/supervision?sistema=` y `/ajustes?tab=`. Ver §2, §3.2 y §3.4 |
 | 1.12 | 2026-10-28 | Revisado por Pedro Albarracín | Datos de entrada y vigilancia del funcionamiento (B28, DP-12): ruta `/inventario/[id]/operacion`, cuatro tablas nuevas, tipo de evidencia `EVT-TEC-06`, origen de tarea `operation_check` y tareas de verificación en el cron `reevaluation-triggers`. Ver §2.2, §3.2, §4.5 y §12 |
@@ -134,7 +134,7 @@ Columna Control:
 | `/inventario/[id]/fmea` | Abre la evaluación FMEA en curso y redirige. v1.15: si no hay ninguna, ofrece iniciarla; abrir la página ya no la crea | MW |
 | `…/fmea/[evaluationId]/evaluar` | Evaluación FMEA (O/D, estimación por familia causal, grafo) | FMEA |
 | `…/fmea/[evaluationId]/comparar` | Comparativa entre versiones de la FMEA | FMEA |
-| `…/fmea/[evaluationId]/plan` | Plan de tratamiento (mitigar, aceptar, transferir, evitar, diferir), evidencias, aprobación, riesgo residual | FMEA |
+| `…/fmea/[evaluationId]/plan` | Plan de tratamiento (mitigar, aceptar, transferir, evitar, diferir), evidencias, aprobación, riesgo residual. v1.15: pestaña **Anexo A**, que compara los controles del plan con los aplicables de la Declaración de Aplicabilidad (C-16) | FMEA |
 | `…/fmea/[evaluationId]/plan/summary` | v1.15: redirige al plan de tratamiento (pantalla retirada). No era huérfana: se abría al enviar el plan a aprobación | — |
 | `…/fmea/[evaluationId]/exportar` | HTML imprimible de la FMEA (route handler) | AUTH |
 | `/gaps` | Análisis consolidado de brechas (capas: normativo, fmea, control, caducidad) | AUTH, MW |
@@ -235,7 +235,7 @@ El inventario de abril (`recursos/docs/db_inventory_2026-04-28.md`) está parcia
 | Obligaciones | `compliance.obligations`, `compliance.evidence_types`, `compliance.obligation_evidence_types`, `compliance.control_templates`, `fluxion.system_obligations`, `fluxion.organization_obligations` y `organization_obligation_evidences` (cláusulas del sistema de gestión ISO/IEC 42001, códigos `ISO42001-4.1`…`ISO42001-10.2`; once en el catálogo y 16 en `lib/iso/management-system.ts`; v1.9, B20a; v1.15, C-03 y C-02, que añade los tipos de evidencia `EVT-DOC-06`, `EVT-PRO-06` y `EVT-PRO-07`), `compliance.frameworks`, `compliance.requirements` y `compliance.requirement_control_mappings` (las tres últimas vacías) |
 | Modos de fallo (catálogo) | `compliance.risk_dimensions` (6), `failure_modes` (436), `failure_mode_norm_refs`, `failure_mode_control_refs`, `causal_families` (A a H), `causal_nodes`, `causal_relationships`, `causal_node_failure_mode_links`, `failure_mode_causal_relations` (vacía) |
 | FMEA | `system_failure_modes`, `fmea_evaluations`, `fmea_items`, `fmea_item_history`, `fmea_family_estimates`, `causal_graph_instances`, `reevaluation_triggers` |
-| Plan de tratamiento | `treatment_plans`, `treatment_actions`, `treatment_action_events`, `treatment_action_reviews`, `treatment_plan_snapshots`, `controls`, `evidence_controls` y dos tablas `*_legacy_20260417` |
+| Plan de tratamiento | `treatment_plans`, `treatment_actions`, `treatment_action_events`, `treatment_action_reviews`, `treatment_plan_snapshots`, `controls`, `evidence_controls` y dos tablas `*_legacy_20260417`. v1.15 (C-16): columnas `treatment_plans.annex_a_conclusion` y `controls.soa_control_codes` |
 | Gaps | `gaps` (parece muerta), `gap_dispositions`, `task_gap_links`. Las brechas se calculan en `apps/web/lib/gaps/data.ts` |
 | Evidencias | `system_evidences`, `system_evidence_versions`, `system_obligation_evidences`, `system_failure_mode_evidences`, `evidence_expiry_alerts`, `evidences` (segundo modelo) |
 | Operación del despliegue | v1.12 (B28): `system_input_data`, `system_monitoring_plan`, `system_operation_checks` (no se modifican) y `system_operation_check_evidences`. Tipo de evidencia `compliance.evidence_types` `EVT-TEC-06` (Informe de calidad de datos de entrada) |

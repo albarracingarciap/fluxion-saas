@@ -19,6 +19,7 @@ fuente:
   - supabase/migrations/20261020100000_fmea_ciclo_evaluacion.sql
   - docs/producto/plan-de-accion.md
   - supabase/migrations/20261021120000_evidencias_biblioteca_unica.sql
+  - apps/web/lib/soa/annex-comparison.ts
 ---
 
 # Plan de tratamiento
@@ -103,15 +104,19 @@ tratar, el plan se envía igualmente a aprobación, sin acciones, y se cierra al
    acciones a la vez.
 3. **Zona objetivo.** Con las severidades residuales objetivo de las mitigaciones, CompaaS IA calcula la
    zona que alcanzará el sistema al completar el plan. Nunca queda por debajo del suelo AI Act.
-4. **Envío a aprobación.** El plan solo se puede enviar cuando todas las acciones están decididas y
-   completas.
-5. **Aprobación.** El plan se aprueba siempre en los [Flujos de aprobación](../glosario.md#flujos-de-aprobación),
+4. **Comparación con el anexo A.** El plan muestra qué controles aplicables de la
+   [Declaración de Aplicabilidad](declaracion-aplicabilidad.md) están implantados, previstos o sin cubrir, y
+   permite escribir una conclusión. Un control propio puede indicar a qué controles del anexo A equivale.
+5. **Envío a aprobación.** El plan solo se puede enviar cuando todas las acciones están decididas y
+   completas. Que falte algún control del anexo A se avisa, pero no lo impide. La comparación queda guardada
+   en el historial.
+6. **Aprobación.** El plan se aprueba siempre en los [Flujos de aprobación](../glosario.md#flujos-de-aprobación),
    con la política de su nivel: por defecto, el Responsable del SGAI en el nivel 1, el Comité de Riesgos de
    IA en el nivel 2 y la Revisión por la Dirección en el nivel 3, con la consulta al CISO si el plan tiene
    controles de seguridad. Si se rechaza, vuelve al autor con el motivo. El acta se genera sola. Cada transición guarda una
    [instantánea](../glosario.md#instantánea) del plan. La aprobación del plan aprueba también las
    aceptaciones de riesgo que contiene.
-6. **Ejecución.**
+7. **Ejecución.**
    - Cada acción, salvo las aceptadas, tiene su tarea. Cuando la tarea se completa, la acción se cierra.
    - El plan está en ejecución mientras quede alguna acción abierta y se cierra solo cuando no queda
      ninguna.
@@ -122,14 +127,14 @@ tratar, el plan se envía igualmente a aprobación, sin acciones, y se cierra al
      para la zona del sistema cuando la evidencia está aprobada; hasta entonces, la acción queda pendiente
      de evidencia.
    - El plan muestra el progreso, las advertencias (por ejemplo, plazos vencidos) y su historial.
-7. **[Revisión periódica](../glosario.md#revisión-periódica).**
+8. **[Revisión periódica](../glosario.md#revisión-periódica).**
    - Las acciones aceptadas o pospuestas se revisan con la frecuencia que marca la zona.
    - Cada lunes, CompaaS IA avisa a cada responsable de las revisiones que vencen en los próximos 30 días
      o ya vencidas.
    - Un aviso en la parte superior de la aplicación recuerda las revisiones atrasadas.
-8. **Nueva versión.** Cuando se aprueba una nueva versión de la evaluación, el plan anterior queda
+9. **Nueva versión.** Cuando se aprueba una nueva versión de la evaluación, el plan anterior queda
    sustituido y sus acciones pendientes se cancelan: lo que siga haciendo falta está en el plan nuevo.
-9. **Vista de conjunto.** La vista **Planes de tratamiento** reúne todos los planes de la
+10. **Vista de conjunto.** La vista **Planes de tratamiento** reúne todos los planes de la
    organización. **Revisiones pendientes** agrupa las acciones que toca revisar.
 
 > **Pendiente de implementar.**
@@ -144,7 +149,7 @@ tratar, el plan se envía igualmente a aprobación, sin acciones, y se cierra al
 | AI Act | Art. 9.2.d | Adopción de medidas de gestión de riesgos adecuadas y específicas |
 | AI Act | Art. 9.5 | Riesgo residual juzgado aceptable y aprobado |
 | AI Act | Art. 9.2 | Gestión de riesgos como proceso iterativo: revisión periódica de lo aceptado o pospuesto |
-| ISO/IEC 42001 | §6.1.3 | Tratamiento de riesgos de la IA: selección de opciones y controles |
+| ISO/IEC 42001 | §6.1.3 | Tratamiento de riesgos de la IA: selección de opciones y controles, y comparación con el anexo A |
 | ISO/IEC 42001 | §8.3 | Implantación del plan de tratamiento de riesgos de la IA |
 
 ## Módulos relacionados

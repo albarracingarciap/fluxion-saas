@@ -1,5 +1,6 @@
 'use client';
 
+import { ANNEX_SITUATION_LABEL, annexTitle, type AnnexSnapshot } from '@/lib/soa/annex-comparison';
 import { useState } from 'react';
 import { X, GitCommit, ArrowRight } from 'lucide-react';
 import type { PlanSnapshot } from '@/lib/fmea/treatment-plan';
@@ -29,6 +30,7 @@ const PLAN_FIELD_LABELS: Record<string, string> = {
   actions_total: 'Total acciones',
   actions_completed: 'Acciones completadas',
   residual_risk_notes: 'Notas riesgo residual',
+  annex_a_conclusion: 'Conclusión de la comparación con el anexo A',
   approval_minutes_ref: 'Referencia acta',
   approval_committee_notes: 'Notas comité',
 };
@@ -37,7 +39,7 @@ const PLAN_FIELD_ORDER = [
   'code', 'status', 'zone_at_creation', 'zone_target', 'ai_act_floor',
   's_max_at_creation', 'deadline', 'review_cadence', 'approval_level',
   'accepted_risk_count', 'actions_total', 'actions_completed',
-  'residual_risk_notes', 'approval_minutes_ref', 'approval_committee_notes',
+  'residual_risk_notes', 'annex_a_conclusion', 'approval_minutes_ref', 'approval_committee_notes',
 ];
 
 const STATUS_LABELS: Record<string, string> = {
@@ -129,7 +131,7 @@ function diffActions(
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-type Tab = 'plan' | 'acciones';
+type Tab = 'plan' | 'acciones' | 'anexo';
 
 export function PlanSnapshotModal({
   snapshot,
@@ -147,6 +149,8 @@ export function PlanSnapshotModal({
   const prevPs = prevSnapshot ? (prevSnapshot.plan_state as Record<string, unknown>) : null;
   const actions = (snapshot.actions_state ?? []) as ActionRow[];
   const prevActions = (prevSnapshot?.actions_state ?? []) as ActionRow[];
+
+  const annex = (snapshot.metadata?.annex_a ?? null) as AnnexSnapshot | null;
 
   const planDiffs = compareMode && prevPs ? diffPlanState(ps, prevPs) : new Set<string>();
   const actionDiffs = compareMode && prevSnapshot ? diffActions(actions, prevActions) : new Map<string, Set<string>>();
@@ -194,7 +198,7 @@ export function PlanSnapshotModal({
           {/* Tabs + compare toggle */}
           <div className="flex items-center justify-between px-5 border-b border-ltb bg-ltcard2 shrink-0">
             <div className="flex items-center">
-              {(['plan', 'acciones'] as Tab[]).map((t) => (
+              {(['plan', 'acciones', ...(annex ? ['anexo'] : [])] as Tab[]).map((t) => (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
@@ -204,7 +208,7 @@ export function PlanSnapshotModal({
                       : 'border-transparent text-lttm hover:text-ltt'
                   }`}
                 >
-                  {t === 'plan' ? `Plan ${compareMode && changedPlanFields > 0 ? `(${changedPlanFields} cambios)` : ''}` : `Acciones (${actions.length})${compareMode && changedActionRows > 0 ? ` · ${changedActionRows} con cambios` : ''}`}
+                  {t === 'anexo' ? 'Anexo A' : t === 'plan' ? `Plan ${compareMode && changedPlanFields > 0 ? `(${changedPlanFields} cambios)` : ''}` : `Acciones (${actions.length})${compareMode && changedActionRows > 0 ? ` · ${changedActionRows} con cambios` : ''}`}
                 </button>
               ))}
             </div>
@@ -261,6 +265,29 @@ export function PlanSnapshotModal({
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {tab === 'anexo' && annex && (
+              <div>
+                <p className="mb-3 font-sora text-[12.5px] text-ltt2">Comparación con el anexo A al enviar el plan a aprobación.</p>
+                {annex.rows.length === 0 && <p className="font-sora text-[13px] text-lttm">La Declaración no tenía controles aplicables.</p>}
+                <ul className="divide-y divide-ltb">
+                  {annex.rows.map((r) => (
+                    <li key={r.code} className="py-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-sora text-[12.5px]">
+                      <span className="font-plex text-[11.5px] text-lttm w-[58px] shrink-0">{r.code}</span>
+                      <span className="text-ltt">{annexTitle(r.code)}</span>
+                      <span className="text-ltt2 sm:ml-auto">
+                        {ANNEX_SITUATION_LABEL[r.situation]}{r.controls.length > 0 ? `: ${r.controls.join(', ')}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {annex.not_applicable.length > 0 && (
+                  <p className="mt-3 font-sora text-[12.5px] text-or">
+                    Cubiertos por el plan y no aplicables en la Declaración: {annex.not_applicable.join(', ')}.
+                  </p>
+                )}
               </div>
             )}
 

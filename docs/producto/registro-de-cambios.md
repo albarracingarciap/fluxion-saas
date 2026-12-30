@@ -110,6 +110,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | Rediseño, fase 8 · Cierre | Integrado en `main` | — | 2026-12-29 | No |
 | C-03 · Todas las cláusulas de ISO/IEC 42001 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-02 · Evidencias de §6.2 y §9.2 (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230090000_iso42001_evidencias_objetivos_auditoria.sql` |
+| C-16 · Comparar el plan de tratamiento con el anexo A (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | **Sí** · `20261230100000_plan_comparacion_anexo_a.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -141,6 +142,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261228090000_obligaciones_codigo_conciliacion.sql` | C-31 (1/2) | Rellena `obligation_code` en las obligaciones nacidas de una reconciliación y lista los duplicados activos, sin tocarlos | Antes o después de desplegar. Revisa los avisos «Obligación duplicada» |
 | `supabase/migrations/20261228090100_obligaciones_unicas_activas.sql` | C-31 (2/2) | Índice único: una obligación AI Act activa por sistema y código | **Después** de desplegar la web y el servicio de agentes. Si quedan duplicados se detiene sin cambiar nada: archívalos antes |
 | `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
+| `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | **Antes** de desplegar la web: el plan y la Declaración leen las columnas |
 
 ---
 
@@ -3424,3 +3426,30 @@ las lista en sus avisos.
 **Verificación.** Migración probada en un Postgres local con el catálogo inicial: quita dos correspondencias y añade cuatro,
 se puede repetir, no cambia estados y se detiene sin cambiar nada si un código nuevo ya se usa para otro tipo. 323 pruebas, tipos y lint correctos. Aplicada por el
 responsable el 2026-12-30: las cuatro correspondencias están en la base de datos.
+
+## C-16 · Comparar el plan de tratamiento con el anexo A
+
+**Fecha:** 2026-12-30 · **Migración:** sí, antes de desplegar la web · **Origen:** plan ISO 42001 y RIA (§6.1.3).
+
+**Problema.** La norma pide comparar los controles del plan con los del anexo A para no omitir ninguno necesario. La
+correspondencia existía, pero el plan no la mostraba.
+
+**Cambios.**
+- **Etiqueta:** cada control del plan indica sus controles del anexo A.
+- **Controles propios:** se puede indicar a cuáles equivalen, con el plan en borrador.
+- **Pestaña Anexo A:** los controles aplicables de la Declaración, en cuatro grupos: No cubierto por el plan, Previsto,
+  Implantado y Se gestiona en la Declaración. Destaca los vinculados al sistema y admite una conclusión.
+- **Envío a aprobación:** avisa de lo no cubierto sin impedir el envío y guarda la comparación en el historial.
+- **Declaración:** un control propio con equivalente propone «Implantado» con las reglas de siempre.
+
+**Añadido al alcance acordado.**
+- La pestaña avisa si el plan cubre controles que la Declaración no marca como aplicables.
+- Enviar el plan guarda antes los cambios pendientes; si no, se enviaría una conclusión sin guardar.
+- Los diálogos del plan se centran en la pantalla. Antes se centraban en la página y, en planes largos, quedaban fuera de la vista.
+
+**Efecto en los clientes.** Los planes ya aprobados, las zonas de riesgo, los niveles de aprobación y la Declaración no
+cambian. Los envíos anteriores no tienen comparación guardada.
+
+**Verificación.** 331 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración probada en un Postgres local:
+se puede repetir y rechaza códigos que no existen. Recorrido en navegador con datos simulados y el rol Analista de riesgos:
+etiquetas, equivalentes, pestaña, conclusión, envío e historial. Falta probarlo con la base de datos real.

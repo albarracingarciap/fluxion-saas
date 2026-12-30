@@ -1,4 +1,5 @@
 import { calculateFmeaZone } from '@/lib/fmea/domain'
+import type { AnnexPlanFact } from '@/lib/soa/annex-comparison'
 import type { TreatmentOption, TreatmentPlanActionView } from '@/lib/fmea/treatment-plan'
 
 export type EditableTreatmentAction = TreatmentPlanActionView & {
@@ -84,6 +85,7 @@ export function getComparableActionSignature(action: EditableTreatmentAction) {
     control_template_id: action.control_template_id,
     custom_control_title: action.custom_control_title ?? null,
     custom_control_description: action.custom_control_description ?? null,
+    custom_control_annex_codes: action.custom_control_annex_codes ?? [],
     control_id: action.control_id,
     s_residual_target: action.s_residual_target,
     justification: action.justification ?? '',
@@ -91,6 +93,28 @@ export function getComparableActionSignature(action: EditableTreatmentAction) {
     due_date: action.due_date,
     review_due_date: action.review_due_date,
   })
+}
+
+/** Controles del anexo A a los que corresponde el control elegido en la acción (C-16). */
+export function getActionAnnexCodes(action: EditableTreatmentAction): string[] {
+  if (action.control_template_id) {
+    const ref = action.control_refs.find((r) => r.control_template_id === action.control_template_id)
+    return ref ? ref.annex_codes : action.linked_control_annex_codes
+  }
+  if (action.custom_control_title !== null) return action.custom_control_annex_codes
+  return action.control_id ? action.linked_control_annex_codes : []
+}
+
+/** Acciones del plan como las lee la comparación con el anexo A. */
+export function getAnnexFacts(actions: EditableTreatmentAction[]): AnnexPlanFact[] {
+  return actions.map((a) => ({
+    annexCodes: a.option === 'mitigar' ? getActionAnnexCodes(a) : [],
+    label: a.control_refs.find((r) => r.control_template_id === a.control_template_id)?.control_code
+      ?? (a.custom_control_title?.trim() || 'Control del catálogo'),
+    option: a.option,
+    status: a.status,
+    evidenceStatus: a.evidence_status,
+  }))
 }
 
 export function getDaysFromToday(dateValue: string | null) {

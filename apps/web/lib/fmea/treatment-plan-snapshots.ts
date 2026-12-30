@@ -65,7 +65,7 @@ export async function captureSnapshot(params: {
         residual_risk_notes, accepted_risk_count,
         approval_level, approver_id, approved_at,
         approval_minutes_ref, approval_committee_notes,
-        deadline, review_cadence,
+        deadline, review_cadence, annex_a_conclusion,
         created_by, created_at, updated_at
       `)
       .eq('id', planId)

@@ -1,3 +1,5 @@
+import { normalizeAnnexCodes, type AnnexContext } from '@/lib/soa/annex-comparison';
+import { loadAnnexContext } from '@/lib/soa/annex-context';
 import { createComplianceClient } from '@/lib/supabase/compliance';
 import { createFluxionClient } from '@/lib/supabase/fluxion';
 import { canPrepareTreatmentPlan } from '@/lib/auth/roles-flujo';
@@ -83,6 +85,8 @@ export type TreatmentPlanRecord = {
   approval_committee_notes: string | null;
   deadline: string;
   review_cadence: string | null;
+  /** Conclusión de la comparación con el anexo A (C-16). */
+  annex_a_conclusion: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -198,6 +202,8 @@ export type TreatmentPlanControlSuggestion = {
   existing_control_status: string | null;
   existing_control_owner_id: string | null;
   existing_control_notes: string | null;
+  /** Controles del anexo A a los que corresponde la plantilla (C-16). */
+  annex_codes: string[];
 };
 
 export type TreatmentPlanActionView = TreatmentPlanActionRecord & {
@@ -219,6 +225,10 @@ export type TreatmentPlanActionView = TreatmentPlanActionRecord & {
   /** Título del control propio (sin plantilla). Nulo si el control es del catálogo o no hay control. */
   custom_control_title: string | null;
   custom_control_description: string | null;
+  /** Controles del anexo A a los que equivale el control propio (C-16). */
+  custom_control_annex_codes: string[];
+  /** Los del control vinculado cuando su plantilla ya no se sugiere para el modo de fallo. */
+  linked_control_annex_codes: string[];
   control_refs: TreatmentPlanControlSuggestion[];
   task_status: string | null;
   evidence_title: string | null;
@@ -294,6 +304,8 @@ export type TreatmentPlanData = {
   versions: EvaluationVersionsInfo | null;
   /** Tiene una solicitud pendiente en Flujos de aprobación, la única vía (B11e). */
   in_approval_circuit: boolean;
+  /** Con qué se compara el plan en la pestaña Anexo A (C-16); null si no se pudo leer. */
+  annex_context: AnnexContext | null;
 };
 
 export async function generateTreatmentPlanCode(params: {
@@ -416,6 +428,7 @@ export async function buildTreatmentPlanData(params: {
       approval_committee_notes,
       deadline,
       review_cadence,
+      annex_a_conclusion,
       created_by,
       created_at,
       updated_at
@@ -467,6 +480,7 @@ export async function buildTreatmentPlanData(params: {
       approval_committee_notes: null,
       deadline: getDefaultDeadlineForZone(evaluation.cached_zone ?? 'zona_iv'),
       review_cadence: getReviewCadenceForZone(evaluation.cached_zone ?? 'zona_iv'),
+      annex_a_conclusion: null,
       created_by: 'system',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -666,6 +680,8 @@ export async function buildTreatmentPlanData(params: {
   );
   const controlsById = new Map((controls ?? []).map((control) => [control.id, control]));
 
+  const annex = await loadAnnexContext(params.organizationId, params.aiSystemId);
+
   const refsByFailureMode = new Map<string, TreatmentPlanControlSuggestion[]>();
 
   for (const ref of controlRefs ?? []) {
@@ -684,6 +700,7 @@ export async function buildTreatmentPlanData(params: {
       existing_control_status: existing?.status ?? null,
       existing_control_owner_id: existing?.owner_id ?? null,
       existing_control_notes: existing?.notes ?? null,
+      annex_codes: annex?.codesByTemplate[template.id] ?? [],
     });
     refsByFailureMode.set(ref.failure_mode_id, current);
   }
@@ -755,18 +772,23 @@ export async function buildTreatmentPlanData(params: {
       .map((a) => a.control_id)
       .filter((id): id is string => typeof id === 'string' && id.length > 0 && !controlsById.has(id))
   ));
-  const customControlsById = new Map<string, { title: string | null; description: string | null }>();
+  const customControlsById = new Map<string, { title: string | null; description: string | null; annexCodes: string[] }>();
+  const otherControlAnnexCodes = new Map<string, string[]>();
   if (customControlIds.length > 0) {
     const { data: customRows } = await fluxion
       .from('controls')
-      .select('id, template_id, title, description')
+      .select('id, template_id, title, description, soa_control_codes')
       .eq('organization_id', params.organizationId)
       .in('id', customControlIds);
     for (const row of (customRows ?? []) as Array<Record<string, unknown>>) {
-      if (row.template_id !== null) continue;
+      if (row.template_id !== null) {
+        otherControlAnnexCodes.set(row.id as string, annex?.codesByTemplate[row.template_id as string] ?? []);
+        continue;
+      }
       customControlsById.set(row.id as string, {
         title: (row.title as string | null) ?? null,
         description: (row.description as string | null) ?? null,
+        annexCodes: normalizeAnnexCodes(row.soa_control_codes as string[] | null),
       });
     }
   }
@@ -807,6 +829,8 @@ export async function buildTreatmentPlanData(params: {
         control_template_id: controlTemplateId,
         custom_control_title: action.control_id ? (customControlsById.get(action.control_id)?.title ?? null) : null,
         custom_control_description: action.control_id ? (customControlsById.get(action.control_id)?.description ?? null) : null,
+        custom_control_annex_codes: action.control_id ? (customControlsById.get(action.control_id)?.annexCodes ?? []) : [],
+        linked_control_annex_codes: action.control_id ? (otherControlAnnexCodes.get(action.control_id) ?? []) : [],
         control_refs: refsByFailureMode.get(item.failure_mode_id) ?? [],
         task_status: action.task_id ? (taskStatusByTaskId.get(action.task_id) ?? null) : null,
         evidence_title: action.evidence_id ? (evidenceDataMap.get(action.evidence_id)?.title ?? null) : null,
@@ -910,6 +934,7 @@ export async function buildTreatmentPlanData(params: {
     action_reviews: actionReviews,
     pending_reviews_count: pendingReviewsCount,
     overdue_reviews_count: overdueReviewsCount,
+    annex_context: annex?.context ?? null,
     in_approval_circuit: currentPlan.id
       ? Boolean((await fluxion
           .from('approval_requests')

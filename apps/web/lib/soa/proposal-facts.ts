@@ -40,7 +40,7 @@ export async function loadSoaProposalFacts(fluxion: FluxionClient, organizationI
 
   const [{ data: controles }, { data: evidencias }] = await Promise.all([
     controlIds.length
-      ? fluxion.from('controls').select('id, system_id, template_id').eq('organization_id', organizationId).in('id', controlIds)
+      ? fluxion.from('controls').select('id, system_id, template_id, title, soa_control_codes').eq('organization_id', organizationId).in('id', controlIds)
       : { data: [] },
     evidenceIds.length
       ? fluxion.from('system_evidences').select('id, status').eq('organization_id', organizationId).in('id', evidenceIds)
@@ -54,7 +54,7 @@ export async function loadSoaProposalFacts(fluxion: FluxionClient, organizationI
     ? await createComplianceClient().from('control_templates').select('id, code').in('id', templateIds)
     : { data: [] }
 
-  const controlMap = new Map(((controles ?? []) as Array<{ id: string; system_id: string; template_id: string | null }>).map((c) => [c.id, c]))
+  const controlMap = new Map(((controles ?? []) as Array<{ id: string; system_id: string; template_id: string | null; title: string | null; soa_control_codes: string[] | null }>).map((c) => [c.id, c]))
   const evidenceStatus = new Map(((evidencias ?? []) as Array<{ id: string; status: string }>).map((e) => [e.id, e.status]))
   const templateCode = new Map(((plantillas ?? []) as Array<{ id: string; code: string }>).map((t) => [t.id, t.code]))
 
@@ -66,6 +66,8 @@ export async function loadSoaProposalFacts(fluxion: FluxionClient, organizationI
       systemId: c.system_id,
       templateId: c.template_id,
       templateCode: c.template_id ? templateCode.get(c.template_id) ?? null : null,
+      customTitle: c.template_id ? null : c.title,
+      customCodes: c.template_id ? [] : c.soa_control_codes ?? [],
       option: a.option,
       status: a.status,
       evidenceStatus: a.evidence_id ? evidenceStatus.get(a.evidence_id) ?? null : null,

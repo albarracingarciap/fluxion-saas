@@ -503,6 +503,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **Backend.** Cargar `control_template_soa_controls` en `lib/fmea/treatment-plan.ts` y añadir un resumen: qué controles del anexo A cubre el plan y cuáles, aplicables en la Declaración, no cubre.
 - **UI.** Etiqueta «Anexo A» en cada control (`action-detail-panel.tsx`) y tabla en el resumen del plan. Para un control propio, selector del control equivalente.
 - **Datos.** Columna opcional en `treatment_actions` para ese selector. **Catálogo.** Sin cambios.
+- **Hecho (2026-12-30).** El equivalente se guarda en `controls.soa_control_codes`, no en `treatment_actions`: es un dato del control. Además, conclusión opcional, comparación guardada al enviar el plan y propuesta de «Implantado» en la Declaración desde los controles propios.
 
 ### C-17 · Competencias y plan de formación · M
 

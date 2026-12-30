@@ -442,9 +442,9 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 ## 4. Tratamiento y aprobación
 
 ### Plan de tratamiento
-- **Definición:** conjunto de acciones que decide la organización para los modos de fallo de un análisis aprobado. Tiene zona de partida, zona objetivo, plazo y nivel de aprobación.
+- **Definición:** conjunto de acciones que decide la organización para los modos de fallo de un análisis aprobado. Tiene zona de partida, zona objetivo, plazo y nivel de aprobación. Compara sus controles con los del Anexo A que la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001) marca como aplicables: cada uno queda «Implantado», «Previsto», «No cubierto por el plan» o «Se gestiona en la Declaración».
 - **No usar:** «plan de acción», «plan de mitigación».
-- **En el código:** `fluxion.treatment_plans` (`status` ∈ `draft`, `in_review`, `approved`, `in_progress`, `closed`, `superseded`).
+- **En el código:** `fluxion.treatment_plans` (`status` ∈ `draft`, `in_review`, `approved`, `in_progress`, `closed`, `superseded`; `annex_a_conclusion`); comparación en `lib/soa/annex-comparison.ts`.
 - **Normativa:** AI Act, Art. 9.2.d; ISO/IEC 42001, §6.1.3 y §8.3.
 
 ### Acción de tratamiento
@@ -483,9 +483,9 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - > TODO: confirmar el término. La interfaz llama «Medidas» al catálogo de plantillas de control (`/datos/medidas`). Propuesta: «Control» en toda la documentación y «Medida» como sinónimo desaconsejado.
 
 ### Control propio
-- **Definición:** control que la organización crea sin partir de una plantilla del catálogo, con su título y su descripción. Se usa cuando ninguna plantilla encaja con el modo de fallo que se quiere mitigar.
+- **Definición:** control que la organización crea sin partir de una plantilla del catálogo, con su título y su descripción. Se usa cuando ninguna plantilla encaja con el modo de fallo que se quiere mitigar. Puede indicar a qué controles del Anexo A equivale.
 - **No usar:** «control libre», «control manual».
-- **En el código:** `fluxion.controls` con `template_id` nulo y `title`, `description`.
+- **En el código:** `fluxion.controls` con `template_id` nulo y `title`, `description`, `soa_control_codes`.
 
 ### Plantilla de control
 - **Definición:** control genérico del catálogo (CTL-001 a CTL-059) que se puede asociar a modos de fallo y aplicar a un sistema.

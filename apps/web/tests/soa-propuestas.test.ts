@@ -58,3 +58,12 @@ test('sin propuesta si el control no aplica, ya está implantado o externalizado
   assert.equal(soaControlProposal(control('A.6.2.7', []), correspondencia, hechos), null)
   assert.equal(soaControlProposal(control('A.2.3', ['s1']), correspondencia, hechos), null)
 })
+
+test('un control propio con equivalente en el Anexo A propone con las mismas reglas (C-16)', () => {
+  const propio = (s: string, cambios = {}) => accion(s, null, { customTitle: 'Revisión externa', customCodes: ['A.10.2'], ...cambios })
+  const c = control('A.10.2', ['s1', 's2'])
+  assert.match(soaControlProposal(c, correspondencia, [propio('s1'), propio('s2')], { s1: 'Scoring', s2: 'Chatbot' })!.reason, /Scoring \(Revisión externa\); Chatbot/)
+  assert.equal(soaControlProposal(c, correspondencia, [propio('s1')]), null)
+  assert.equal(soaControlProposal(c, correspondencia, [propio('s1'), propio('s2', { evidenceStatus: 'draft' })]), null)
+  assert.equal(soaControlProposal(control('A.10.3', ['s1']), correspondencia, [propio('s1')]), null)
+})

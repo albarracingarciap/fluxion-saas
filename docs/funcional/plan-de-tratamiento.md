@@ -15,6 +15,7 @@ fuente:
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/plan/evidence-section.tsx
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/plan/plan-history-tab.tsx
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/plan/plan-snapshot-modal.tsx
+  - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/plan/plan-annex-tab.tsx
   - apps/web/app/(app)/inventario/[id]/fmea/[evaluationId]/plan/actions.ts
   - apps/web/lib/fmea/treatment-plan.ts
   - apps/web/lib/fmea/treatment-plan-snapshots.ts
@@ -29,6 +30,9 @@ fuente:
   - supabase/migrations/20261021090000_plan_solo_circuito.sql
   - supabase/migrations/20261021120000_evidencias_biblioteca_unica.sql
   - apps/web/lib/treatment-plans/review-escalation.ts
+  - apps/web/lib/soa/annex-comparison.ts
+  - apps/web/lib/soa/annex-context.ts
+  - supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql
 ---
 
 # Plan de tratamiento
@@ -85,12 +89,12 @@ El plan solo se puede editar en borrador. En el resto de estados se muestra en s
 | Barra de estado | Zona proyectada, [nivel de aprobación](../glosario.md#nivel-de-aprobación), fecha límite, acciones definidas, tareas completadas, estado del plan, zona al crear, suelo AI Act, pendientes, cadencia, **Aprobado por** (quien emitió la decisión final; «Pendiente en Aprobaciones» mientras está en revisión, «—» antes) |
 | Eficacia | Acciones vencidas, que vencen en 7 días, objetivo no alcanzado (mitigaciones cerradas sin severidad residual o por encima del objetivo) y mediana de días de cierre |
 | **Progreso de ejecución** | % de acciones completadas o aceptadas, contadores por estado, días restantes, acciones vencidas, tareas vinculadas |
-| Avisos | Revisiones vencidas o próximas; acciones vencidas; Zona I (la aprueba la Revisión por la Dirección en Aprobaciones; el acta se genera al cerrarse); acciones sin definir o incompletas |
+| Avisos | Revisiones vencidas o próximas; acciones vencidas; Zona I (la aprueba la Revisión por la Dirección en Aprobaciones; el acta se genera al cerrarse); acciones sin definir o incompletas; en borrador, controles aplicables del anexo A que el plan no cubre, con **Ver la comparación** (no impide el envío) |
 | **Riesgo residual asumido** | Texto libre (`treatment_plans.residual_risk_notes`) y resumen: acciones candidatas, aceptaciones, nivel requerido |
 
 ### Acciones
 
-Pestañas **Acciones** e **Historial de auditoría**. Las acciones se agrupan en tres bloques según la
+Pestañas **Acciones**, **Anexo A** e **Historial de auditoría**. Las acciones se agrupan en tres bloques según la
 severidad actual del modo:
 - **Tratamiento crítico · Severidad 9**;
 - **Tratamiento prioritario · Severidad 8**;
@@ -112,8 +116,9 @@ Filtros: **Vencidas**, **Vencen pronto**, **Objetivo no alcanzado**.
 | Campo | Tipo | Obligatorio | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|---|---|
 | **Decisión de tratamiento** | 5 botones | Sí | Mitigar · Aceptar (no disponible con severidad 9) · Transferir · Evitar · Diferir | `option` |
-| **Controles sugeridos** | lista | Sí, en Mitigar (uno de los sugeridos o un control propio) | [Plantillas de control](../glosario.md#plantilla-de-control) asociadas al modo. Cada tarjeta indica «Nuevo en este sistema» o «Ya en este sistema · {estado}»; la elegida se marca con «✓ Seleccionado» y explica qué hará **Guardar decisión** (crear el control en estado Planificado o vincular el existente) | `control_id` |
+| **Controles sugeridos** | lista | Sí, en Mitigar (uno de los sugeridos o un control propio) | [Plantillas de control](../glosario.md#plantilla-de-control) asociadas al modo. Cada tarjeta indica «Nuevo en este sistema» o «Ya en este sistema · {estado}»; la elegida se marca con «✓ Seleccionado» y explica qué hará **Guardar decisión** (crear el control en estado Planificado o vincular el existente). Debajo, sus controles del anexo A («Anexo A: A.6.2.8») o «Sin equivalente en el anexo A» | `control_id` |
 | **Control propio** | título y descripción | Título de 5 caracteres o más, si se elige | Control que no está en el catálogo. Se crea para el sistema al guardar la decisión; si la acción ya tenía uno, se actualiza | `controls.title`, `controls.description` (sin `template_id`) |
+| **Equivalente en el anexo A** | selección múltiple | No | Solo en un control propio: los controles del anexo A que cubre. Se edita con el plan en borrador; después, si no tiene, se lee «Sin equivalente indicado» | `controls.soa_control_codes` |
 | **S residual objetivo** | deslizador | Sí, en Mitigar | De 1 a la severidad actual − 1. Por defecto, la actual − 2 | `s_residual_target` |
 | **Justificación y trazabilidad** | texto largo | Sí, salvo en Mitigar | Aceptar: 100 caracteres mínimo. Transferir, Evitar y Diferir: 50. Diferir más de 90 días: 100 | `justification` |
 | **Responsable** | selector | Sí | Miembros de la organización | `owner_id` |
@@ -124,14 +129,31 @@ Filtros: **Vencidas**, **Vencen pronto**, **Objetivo no alcanzado**.
 **Fecha de revisión** es obligatoria en Aceptar y en Diferir («Posponer con revisión»): las dos entran en
 [Revisiones pendientes](revisiones-pendientes.md).
 
+### Anexo A
+
+Compara los controles del plan con los que la
+[Declaración de Aplicabilidad](declaracion-aplicabilidad.md) marca como aplicables (ISO/IEC 42001, §6.1.3). Cuentan
+las acciones de Mitigar. Los controles que la Declaración vincula al sistema llevan «Vinculado a este sistema».
+
+| Grupo | Cuándo |
+|---|---|
+| **No cubierto por el plan** | Hay plantillas de control para él y el plan no incluye ninguna |
+| **Previsto** | El plan incluye un control que le corresponde, todavía sin completar con evidencia válida |
+| **Implantado** | La acción está completada y su evidencia, válida |
+| **Se gestiona en la Declaración** | Ninguna plantilla le corresponde y ningún control propio lo cubre |
+
+- **Conclusión de la comparación:** texto opcional, editable en borrador (`treatment_plans.annex_a_conclusion`).
+- **Controles no aplicables:** avisa si el plan cubre controles que la Declaración no marca como aplicables.
+- La comparación se calcula al abrir el plan. Al enviarlo a aprobación queda guardada en su instantánea.
+
 ## Acciones
 
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **Guardar decisión** | Editor del plan | `saveTreatmentActionDecision`. En Mitigar reutiliza el control del sistema o crea uno en estado «Planificado» | Evento «Opción seleccionada». Historial «Decisión de tratamiento guardada» |
-| Guardado automático (30 s tras cada cambio) | Editor del plan | Guarda las acciones modificadas y el riesgo residual, sin validar | — |
-| **Guardar borrador** | Editor del plan | Guarda el riesgo residual y la zona objetivo | Historial «Borrador del plan guardado» |
-| **Enviar a aprobación** / **Enviar a alta dirección** (nivel 3) | Editor del plan | `submitTreatmentPlanForApproval`. Exige una política activa para el nivel. Ya no pide referencia de acta (B11e). Al terminar, el propio plan muestra «Plan enviado a aprobación. Hasta que se decida no se puede modificar.» | Plan «En aprobación» y solicitud abierta en [Flujos de aprobación](../glosario.md#flujos-de-aprobación), con el contexto `approval_level` y `has_security_controls`; aviso a quien decide el primer paso. Si la solicitud no se abre, el plan vuelve a borrador. Guarda una [instantánea](../glosario.md#instantánea). Historial «Plan enviado a aprobación» y «Solicitud de aprobación emitida» |
+| Guardado automático (30 s tras cada cambio) | Editor del plan | Guarda las acciones modificadas, el riesgo residual y la conclusión de la comparación, sin validar | — |
+| **Guardar borrador** | Editor del plan | Guarda el riesgo residual, la conclusión de la comparación y la zona objetivo | Historial «Borrador del plan guardado» |
+| **Enviar a aprobación** / **Enviar a alta dirección** (nivel 3) | Editor del plan | `submitTreatmentPlanForApproval`. Antes guarda los cambios pendientes. Exige una política activa para el nivel. Ya no pide referencia de acta (B11e). Al terminar, el propio plan muestra «Plan enviado a aprobación. Hasta que se decida no se puede modificar.» | Plan «En aprobación» y solicitud abierta en [Flujos de aprobación](../glosario.md#flujos-de-aprobación), con el contexto `approval_level` y `has_security_controls`; aviso a quien decide el primer paso. Si la solicitud no se abre, el plan vuelve a borrador. Guarda una [instantánea](../glosario.md#instantánea) con la comparación con el anexo A. Historial «Plan enviado a aprobación» y «Solicitud de aprobación emitida» |
 | Cambiar estado de la tarea | Todos | Actualiza la tarea vinculada | Al completarla, la acción pasa a «Completada» (también si se completa desde [Tareas](tareas.md)). En Mitigar abre **Registrar S residual alcanzado** |
 | **Cerrar acción** (S residual) | Todos, con el plan aprobado | Registra la severidad residual alcanzada, o marca que no se pudo medir. En una mitigación sin tarea vinculada aparece como botón en el detalle de la acción. Si la evidencia no está válida, el diálogo avisa de que la acción quedará «Evidencia pdte.» | Con evidencia **Válida**, cierra la acción y la severidad residual pasa al ítem del FMEA. Sin ella (B12), la acción queda «Evidencia pdte.» y se completa sola, trasladando la severidad, cuando la evidencia se aprueba. Cierra la tarea, si la hay |
 | Subir / vincular / desvincular evidencia | Todos | Gestiona la evidencia de la acción (`uploadEvidenceForActionAction`, `linkUrlEvidenceToActionAction`) | La crea en la biblioteca y abre su revisión (`openEvidenceReview`). Sin evento en el plan |
@@ -228,7 +250,7 @@ cuando no queda ninguna. Si una acción se reabre, el plan vuelve a «En ejecuci
 |---|---|
 | Instantáneas | Enviado a aprobación · Aprobado · Devuelto al autor · Ejecución iniciada · Plan cerrado · Reemplazado por nuevo plan |
 | Decisiones | Opción seleccionada · Responsable cambiado · Fecha objetivo cambiada · S residual alcanzado registrado · Cierre sin alcanzar el objetivo · Tarea actualizada |
-| Detalle de cada instantánea | Plan y acciones en ese momento, con **Comparar con anterior** |
+| Detalle de cada instantánea | Plan y acciones en ese momento, con **Comparar con anterior**. En «Enviado a aprobación», también la pestaña **Anexo A** con la comparación guardada (en los envíos desde C-16) |
 
 ## Vistas relacionadas
 

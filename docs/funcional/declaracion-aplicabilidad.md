@@ -127,14 +127,14 @@ pertenece a la organización.».
 Un control aplicable que no está «Implantado» ni «Externalizado» propone **Implantado** cuando todos sus
 sistemas vinculados tienen en su [plan de tratamiento](../glosario.md#plan-de-tratamiento) una acción de
 mitigación completada, con evidencia válida, cuyo control sale de una
-[plantilla de control](../glosario.md#plantilla-de-control) que corresponde a ese control del Anexo A. La
+[plantilla de control](../glosario.md#plantilla-de-control) que corresponde a ese control del Anexo A, o es un control propio con ese equivalente indicado en el plan (C-16). La
 correspondencia la mantiene la administración de la plataforma en **Administración › Catálogos › Plantilla ↔ Anexo A**
 (`compliance.control_template_soa_controls`); la inicial está en
 [la correspondencia aprobada](../producto/correspondencia-controles-anexo-a.md). Sin sistemas vinculados no hay
 propuesta.
 
 La lista muestra la etiqueta **Propuesta: Implantado** junto al estado, con el motivo al pasar el ratón, y el
-panel lateral, el motivo completo: las plantillas implantadas en cada sistema. La propuesta no cambia nada sola.
+panel lateral, el motivo completo: los controles implantados en cada sistema. La propuesta no cambia nada sola.
 
 > TODO: confirmar un comportamiento de la edición de controles.
 > - **Vista Por sistema:** muestra todos los controles aplicables en todos los sistemas en alcance, no los

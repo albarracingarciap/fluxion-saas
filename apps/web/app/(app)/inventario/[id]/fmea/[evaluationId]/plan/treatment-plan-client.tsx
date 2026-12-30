@@ -11,6 +11,7 @@ import type {
 import type { TaskStatus } from '@/lib/tasks/types';
 import {
   buildInitialActions,
+  getAnnexFacts,
   getComparableActionSignature,
   getDaysFromToday,
   getProjectedZone,
@@ -30,6 +31,8 @@ import { BulkSetDueDateModal } from './bulk-set-duedate-modal';
 import { BulkChangeOptionModal } from './bulk-change-option-modal';
 import { exportTreatmentActionsCsv } from '@/lib/treatment-plans/csv';
 import { PlanHistoryTab } from './plan-history-tab'
+import { PlanAnnexTab } from './plan-annex-tab';
+import { annexComparison } from '@/lib/soa/annex-comparison';
 import { ReviewAcceptanceModal } from './review-acceptance-modal';
 import { EvaluationVersionBar } from '../../evaluation-version-bar';
 
@@ -56,6 +59,7 @@ function buildDirtyActionPayload(actions: EditableTreatmentAction[], savedAction
       controlTemplateId: action.control_template_id,
       customControlTitle: action.control_template_id ? null : action.custom_control_title,
       customControlDescription: action.control_template_id ? null : action.custom_control_description,
+      customControlAnnexCodes: action.control_template_id ? [] : action.custom_control_annex_codes,
       reviewDueDate: action.review_due_date,
     }));
 }
@@ -74,6 +78,8 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
   });
   const [planNotes, setPlanNotes] = useState(data.plan.residual_risk_notes ?? '');
   const [savedNotes, setSavedNotes] = useState(data.plan.residual_risk_notes ?? '');
+  const [annexConclusion, setAnnexConclusion] = useState(data.plan.annex_a_conclusion ?? '');
+  const [savedConclusion, setSavedConclusion] = useState(data.plan.annex_a_conclusion ?? '');
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [justSubmitted, setJustSubmitted] = useState(false);
   const [savingActionId, setSavingActionId] = useState<string | null>(null);
@@ -100,7 +106,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
   const [activeFilter, setActiveFilter] = useState<ActionFilter>(null);
   type BulkModal = 'assign' | 'duedate' | 'option' | null;
   const [bulkModal, setBulkModal] = useState<BulkModal>(null);
-  type PlanTab = 'acciones' | 'historial';
+  type PlanTab = 'acciones' | 'anexo' | 'historial';
   const [activeTab, setActiveTab] = useState<PlanTab>('acciones');
   const [reviewingActionId, setReviewingActionId] = useState<string | null>(null);
 
@@ -110,6 +116,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
     previousStatus: TaskStatus
   } | null>(null);
 
+  const tabsRef = useRef<HTMLDivElement | null>(null);
   const submitNoticeRef = useRef<HTMLDivElement | null>(null);
   const showSubmitNotice = justSubmitted && data.plan.status === 'in_review';
   useEffect(() => {
@@ -124,7 +131,11 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
   );
   const definedCount = actions.filter((action) => action.option !== null).length;
   const pendingCount = actions.length - definedCount;
-  const hasUnsavedNotes = planNotes.trim() !== savedNotes.trim();
+  const hasUnsavedNotes = planNotes.trim() !== savedNotes.trim() || annexConclusion.trim() !== savedConclusion.trim();
+  const annex = useMemo(
+    () => (data.annex_context ? annexComparison(data.annex_context, getAnnexFacts(actions)) : null),
+    [actions, data.annex_context]
+  );
   const hasUnsavedActionChanges = useMemo(() => {
     if (actions.length !== savedActions.length) return true;
     const savedMap = new Map(savedActions.map((action) => [action.id, getComparableActionSignature(action)]));
@@ -299,6 +310,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
           aiSystemId: data.system.id,
           evaluationId: data.evaluation.id,
           notes: planNotes,
+          annexConclusion,
           actions: buildDirtyActionPayload(actions, savedActions),
         });
 
@@ -308,6 +320,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
         }
 
         setSavedNotes(planNotes);
+        setSavedConclusion(annexConclusion);
         setSavedActions(actions);
       });
     }, 30000);
@@ -320,6 +333,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
     };
   }, [
     actions,
+    annexConclusion,
     data.evaluation.id,
     data.system.id,
     hasPendingLocalChanges,
@@ -412,6 +426,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
       control_template_id: option === 'mitigar' ? current.control_template_id : null,
       custom_control_title: option === 'mitigar' ? current.custom_control_title : null,
       custom_control_description: option === 'mitigar' ? current.custom_control_description : null,
+      custom_control_annex_codes: option === 'mitigar' ? current.custom_control_annex_codes : [],
       control_id: option === 'mitigar' ? current.control_id : null,
       review_due_date: option === 'aceptar' || option === 'diferir' ? current.review_due_date : null,
     }));
@@ -430,6 +445,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
           aiSystemId: data.system.id,
           evaluationId: data.evaluation.id,
           notes: planNotes,
+          annexConclusion,
           actions: dirty,
         });
         if (batch?.error) {
@@ -442,6 +458,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
         aiSystemId: data.system.id,
         evaluationId: data.evaluation.id,
         notes: planNotes,
+        annexConclusion,
       });
 
       if (result?.error) {
@@ -450,6 +467,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
       }
 
       setSavedNotes(planNotes);
+      setSavedConclusion(annexConclusion);
       setSavedActions(actions);
     });
   }
@@ -476,6 +494,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
         controlTemplateId: action.control_template_id,
         customControlTitle: action.control_template_id ? null : action.custom_control_title,
         customControlDescription: action.control_template_id ? null : action.custom_control_description,
+        customControlAnnexCodes: action.control_template_id ? [] : action.custom_control_annex_codes,
         reviewDueDate: action.review_due_date,
       });
 
@@ -538,6 +557,24 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
 
     // La referencia del acta ya no se teclea: la genera la aprobación (B11e).
     startSubmittingPlan(async () => {
+      // Lo escrito y aún sin guardar también se envía: después ya no se puede editar.
+      if (hasPendingLocalChanges) {
+        const saved = await saveTreatmentPlanBatchDraft({
+          aiSystemId: data.system.id,
+          evaluationId: data.evaluation.id,
+          notes: planNotes,
+          annexConclusion,
+          actions: buildDirtyActionPayload(actions, savedActions),
+        });
+        if (saved?.error) {
+          setGlobalError(saved.error);
+          return;
+        }
+        setSavedNotes(planNotes);
+        setSavedConclusion(annexConclusion);
+        setSavedActions(actions);
+      }
+
       const result = await submitTreatmentPlanForApproval({
         aiSystemId: data.system.id,
         evaluationId: data.evaluation.id,
@@ -554,7 +591,7 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
   }
 
   return (
-    <div className="max-w-[1500px] mx-auto w-full animate-fadein pb-10">
+    <div className="max-w-[1500px] mx-auto w-full animate-[fadein_0.35s_ease] pb-10">
       <PlanHeader
         systemName={data.system.name}
         systemId={data.system.id}
@@ -629,6 +666,11 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
           planStatus={data.plan.status}
           pendingReviewsCount={data.pending_reviews_count}
           overdueReviewsCount={data.overdue_reviews_count}
+          annexUncovered={annex?.counts.uncovered ?? 0}
+          onOpenAnnex={() => {
+            setActiveTab('anexo');
+            requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth' }));
+          }}
         />
       </div>
 
@@ -653,8 +695,8 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
       />
 
       {/* Tab switcher */}
-      <div className="print:hidden flex items-center gap-1 mb-4 border-b border-ltb">
-        {(['acciones', 'historial'] as PlanTab[]).map((tab) => (
+      <div ref={tabsRef} className="print:hidden scroll-mt-4 flex items-center gap-1 mb-4 border-b border-ltb">
+        {(['acciones', 'anexo', 'historial'] as PlanTab[]).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -665,10 +707,19 @@ export function TreatmentPlanClient({ data }: { data: TreatmentPlanData }) {
                 : 'border-transparent text-lttm hover:text-ltt'
             }`}
           >
-            {tab === 'acciones' ? 'Acciones' : 'Historial de auditoría'}
+            {tab === 'acciones' ? 'Acciones' : tab === 'anexo' ? 'Anexo A' : 'Historial de auditoría'}
           </button>
         ))}
       </div>
+
+      {activeTab === 'anexo' && (
+        <PlanAnnexTab
+          comparison={annex}
+          conclusion={annexConclusion}
+          readOnly={readOnly}
+          onConclusionChange={setAnnexConclusion}
+        />
+      )}
 
       {activeTab === 'historial' && (
         <PlanHistoryTab

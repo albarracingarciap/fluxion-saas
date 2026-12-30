@@ -30,6 +30,8 @@ import {
   type BulkChangeOptionInput,
   type BulkSkippedItem,
 } from '@/lib/treatment-plans/bulk-types';
+import { annexComparison, annexSnapshot, normalizeAnnexCodes, type AnnexSnapshot } from '@/lib/soa/annex-comparison';
+import { loadAnnexContext } from '@/lib/soa/annex-context';
 import { createFluxionClient } from '@/lib/supabase/fluxion';
 import { createClient } from '@/lib/supabase/server';
 // Sin cache: se consulta si hay un circuito de aprobacion vivo, y eso decide
@@ -44,12 +46,16 @@ type SaveTreatmentPlanDraftInput = {
   aiSystemId: string;
   evaluationId: string;
   notes: string | null;
+  /** Conclusión de la comparación con el anexo A (C-16). */
+  annexConclusion: string | null;
 };
 
 type SaveTreatmentPlanBatchDraftInput = {
   aiSystemId: string;
   evaluationId: string;
   notes: string | null;
+  /** Conclusión de la comparación con el anexo A (C-16). */
+  annexConclusion: string | null;
   actions: Array<{
     actionId: string;
     option: TreatmentOption | null;
@@ -60,6 +66,7 @@ type SaveTreatmentPlanBatchDraftInput = {
     controlTemplateId: string | null;
     customControlTitle: string | null;
     customControlDescription: string | null;
+    customControlAnnexCodes: string[];
     reviewDueDate: string | null;
   }>;
 };
@@ -77,6 +84,8 @@ type SaveTreatmentActionInput = {
   /** Control propio (sin plantilla del catálogo). Se usa si no hay controlTemplateId. */
   customControlTitle: string | null;
   customControlDescription: string | null;
+  /** Controles del anexo A a los que equivale el control propio (C-16). */
+  customControlAnnexCodes: string[];
   reviewDueDate: string | null;
 };
 
@@ -228,6 +237,7 @@ async function upsertCustomMitigationControl(params: {
   currentControlId: string | null;
   title: string;
   description: string | null;
+  annexCodes: string[];
 }) {
   const fluxion = createFluxionClient();
 
@@ -245,6 +255,7 @@ async function upsertCustomMitigationControl(params: {
         .update({
           title: params.title,
           description: params.description,
+          soa_control_codes: params.annexCodes,
           ...(params.ownerId ? { owner_id: params.ownerId } : {}),
         })
         .eq('id', current.id);
@@ -262,6 +273,7 @@ async function upsertCustomMitigationControl(params: {
       template_id: null,
       title: params.title,
       description: params.description,
+      soa_control_codes: params.annexCodes,
       status: 'planned',
       owner_id: params.ownerId,
       notes: 'Control propio creado desde el plan de tratamiento FMEA.',
@@ -350,6 +362,53 @@ async function calculateCurrentPlanProjectedZone(params: {
   });
 }
 
+/**
+ * Comparación del plan con el anexo A, para su historial (C-16). Null si no se
+ * pudo leer: el envío no se detiene por ello.
+ */
+async function planAnnexSnapshot(params: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  fluxion: any;
+  organizationId: string;
+  aiSystemId: string;
+  planId: string;
+}): Promise<AnnexSnapshot | null> {
+  const annex = await loadAnnexContext(params.organizationId, params.aiSystemId);
+  if (!annex) return null;
+
+  const { data: acciones, error } = await params.fluxion
+    .from('treatment_actions').select('option, status, control_id').eq('plan_id', params.planId);
+  if (error) return null;
+
+  const filas = (acciones ?? []) as Array<{ option: string | null; status: string; control_id: string | null }>;
+  const ids = Array.from(new Set(filas.map((a) => a.control_id).filter((id): id is string => Boolean(id))));
+  const { data: controles, error: controlesError } = ids.length
+    ? await params.fluxion.from('controls').select('id, template_id, title, soa_control_codes')
+        .eq('organization_id', params.organizationId).in('id', ids)
+    : { data: [], error: null };
+  if (controlesError) return null;
+
+  const porId = new Map(((controles ?? []) as Array<{ id: string; template_id: string | null; title: string | null; soa_control_codes: string[] | null }>)
+    .map((c) => [c.id, c]));
+  const plantillas = Array.from(new Set(Array.from(porId.values()).map((c) => c.template_id).filter((id): id is string => Boolean(id))));
+  const { data: codigos } = plantillas.length
+    ? await createComplianceClient().from('control_templates').select('id, code').in('id', plantillas)
+    : { data: [] };
+  const codigo = new Map(((codigos ?? []) as Array<{ id: string; code: string }>).map((t) => [t.id, t.code]));
+
+  return annexSnapshot(annexComparison(annex.context, filas.map((a) => {
+    const c = a.control_id ? porId.get(a.control_id) : undefined;
+    return {
+      annexCodes: c?.template_id ? annex.codesByTemplate[c.template_id] ?? [] : c?.soa_control_codes ?? [],
+      label: (c?.template_id ? codigo.get(c.template_id) : c?.title) ?? 'Control del catálogo',
+      option: a.option,
+      status: a.status,
+      // Un plan en borrador no tiene acciones completadas: ninguna cuenta como implantada.
+      evidenceStatus: null,
+    };
+  })));
+}
+
 export async function saveTreatmentPlanDraft(input: SaveTreatmentPlanDraftInput) {
   const context = await requireEditableTreatmentPlan({
     aiSystemId: input.aiSystemId,
@@ -371,6 +430,7 @@ export async function saveTreatmentPlanDraft(input: SaveTreatmentPlanDraftInput)
     .from('treatment_plans')
     .update({
       residual_risk_notes: input.notes?.trim() || null,
+      annex_a_conclusion: input.annexConclusion?.trim() || null,
       zone_target: projectedZone,
       status: 'draft',
     })
@@ -450,6 +510,7 @@ export async function saveTreatmentPlanBatchDraft(input: SaveTreatmentPlanBatchD
           .update({
             title: actionInput.customControlTitle.trim(),
             description: actionInput.customControlDescription?.trim() || null,
+            soa_control_codes: normalizeAnnexCodes(actionInput.customControlAnnexCodes),
           })
           .eq('id', currentControl.id);
         controlId = currentControl.id;
@@ -490,6 +551,7 @@ export async function saveTreatmentPlanBatchDraft(input: SaveTreatmentPlanBatchD
     .from('treatment_plans')
     .update({
       residual_risk_notes: input.notes?.trim() || null,
+      annex_a_conclusion: input.annexConclusion?.trim() || null,
       zone_target: projectedZone,
       status: 'draft',
     })
@@ -631,6 +693,7 @@ export async function saveTreatmentActionDecision(input: SaveTreatmentActionInpu
       currentControlId: action.control_id,
       title: input.customControlTitle.trim(),
       description: input.customControlDescription?.trim() || null,
+      annexCodes: normalizeAnnexCodes(input.customControlAnnexCodes),
     });
 
     if ('error' in controlResult) {
@@ -874,6 +937,14 @@ export async function submitTreatmentPlanForApproval(input: SubmitTreatmentPlanI
     };
   }
 
+  // Constancia de la comparación con el anexo A tal como estaba al enviarlo (C-16).
+  const annexA = await planAnnexSnapshot({
+    fluxion,
+    organizationId: membership.organization_id,
+    aiSystemId: input.aiSystemId,
+    planId: plan.id,
+  });
+
   await captureSnapshot({
     fluxion,
     planId: plan.id,
@@ -883,6 +954,7 @@ export async function submitTreatmentPlanForApproval(input: SubmitTreatmentPlanI
     metadata: {
       approval_level: plan.approval_level,
       approval_request_id: apertura.requestId,
+      ...(annexA ? { annex_a: annexA } : {}),
     },
   });
 

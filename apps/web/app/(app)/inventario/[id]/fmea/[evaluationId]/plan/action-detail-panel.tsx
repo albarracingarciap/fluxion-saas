@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { Check, ListTodo, Loader2, Save } from 'lucide-react'
+import { Check, ListTodo, Loader2, Save, X } from 'lucide-react'
 import type { TreatmentOption, TreatmentPlanMember } from '@/lib/fmea/treatment-plan'
 import type { TaskStatus } from '@/lib/tasks/types'
 import { getDaysFromToday, type EditableTreatmentAction } from '@/lib/fmea/treatment-plan-utils'
+import { ISO_42001_CONTROLS } from '@/lib/templates/iso42001-catalog'
+import { annexTitle, normalizeAnnexCodes } from '@/lib/soa/annex-comparison'
 import { OPTION_META } from './treatment-plan-ui-constants'
 import { TaskStatusChip } from './task-status-chip'
 import { EvidenceSection } from './evidence-section'
@@ -15,6 +17,48 @@ const CONTROL_STATUS_LABEL: Record<string, string> = {
   partial: 'Parcial',
   implemented: 'Implementado',
   excluded: 'Excluido',
+}
+
+/** Controles del anexo A a los que equivale un control propio (C-16). */
+function AnnexCodesField({ id, codes, readOnly, onChange }: {
+  id: string
+  codes: string[]
+  readOnly: boolean
+  onChange: (codes: string[]) => void
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="font-sora text-[12.5px] font-medium text-ltt">Equivalente en el anexo A</label>
+      {codes.length === 0 && readOnly && <p className="font-sora text-[12px] text-lttm">Sin equivalente indicado</p>}
+      {codes.length > 0 && (
+        <ul className="mt-1.5 flex flex-wrap gap-1.5">
+          {codes.map((c) => (
+            <li key={c} className="inline-flex items-center gap-1.5 rounded-[6px] border border-cyan-border bg-ltcard px-2 py-1 font-sora text-[12px] text-ltt">
+              {c} {annexTitle(c)}
+              {!readOnly && (
+                <button type="button" aria-label={`Quitar ${c}`} onClick={() => onChange(codes.filter((x) => x !== c))} className="text-lttm hover:text-re">
+                  <X size={12} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!readOnly && (
+        <select
+          id={id}
+          value=""
+          onChange={(e) => { if (e.target.value) onChange(normalizeAnnexCodes([...codes, e.target.value])) }}
+          className="mt-1.5 w-full rounded-[8px] border border-ltb bg-ltcard px-3 py-2 font-sora text-[13px] text-ltt outline-none focus:border-cyan-border"
+        >
+          <option value="">Añadir un control del anexo A (opcional)…</option>
+          {ISO_42001_CONTROLS.filter((c) => !codes.includes(c.id)).map((c) => (
+            <option key={c.id} value={c.id}>{c.id} · {c.title}</option>
+          ))}
+        </select>
+      )}
+    </div>
+  )
 }
 
 type Props = {
@@ -186,6 +230,7 @@ export function ActionDetailPanel({
                     control_template_id: control.control_template_id,
                     custom_control_title: null,
                     custom_control_description: null,
+                    custom_control_annex_codes: [],
                   }))
                 }
                 className={`w-full rounded-[8px] border px-4 py-3 text-left transition-colors ${
@@ -208,6 +253,9 @@ export function ActionDetailPanel({
                         {control.control_description}
                       </p>
                     )}
+                    <p className="mt-2 font-sora text-[12px] text-ltt2" title={control.annex_codes.map((c) => `${c} ${annexTitle(c)}`).join('\n')}>
+                      {control.annex_codes.length > 0 ? `Anexo A: ${control.annex_codes.join(', ')}` : 'Sin equivalente en el anexo A'}
+                    </p>
                   </div>
                   {/* Selección: la tarjeta entera es el botón; esto solo indica cuál está elegida. */}
                   {action.control_template_id === control.control_template_id && (
@@ -279,6 +327,12 @@ export function ActionDetailPanel({
                     placeholder="Descripción: qué hace el control y cómo se comprueba que funciona"
                     rows={3}
                     className="w-full rounded-[8px] border border-ltb bg-ltcard px-3 py-2 font-sora text-[12.5px] text-ltt outline-none focus:border-cyan-border disabled:opacity-70"
+                  />
+                  <AnnexCodesField
+                    id={`anexo-a-${action.id}`}
+                    codes={action.custom_control_annex_codes}
+                    readOnly={readOnly}
+                    onChange={(codes) => onPatch((current) => ({ ...current, custom_control_annex_codes: codes }))}
                   />
                 </div>
               )}
