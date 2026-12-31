@@ -5,6 +5,8 @@ import { hasAnyRole } from '@/lib/auth/roles'
 import { hasValidLiteracy } from '@/lib/governance/oversight'
 import { loadTrainings } from '@/lib/governance/oversight-server'
 
+import { contextFacts } from './context'
+import { loadContextRegistry } from './context-server'
 import { AISIA_VALID_MONTHS, sumarMeses, type SgaiFacts } from './management-system'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,7 +22,7 @@ const MITIGACION_ABIERTA = ['pending', 'in_progress', 'evidence_pending']
  * alcance; sin etiquetas, todos), sin los sistemas retirados.
  */
 export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: string): Promise<SgaiFacts> {
-  const [{ data: meta }, { data: sistemas }, { data: miembros }, trainings, { data: revisiones }, { data: politica }, policy] = await Promise.all([
+  const [{ data: meta }, { data: sistemas }, { data: miembros }, trainings, { data: revisiones }, { data: politica }, policy, contexto] = await Promise.all([
     fluxion.from('organization_soa_metadata').select('scope, scope_system_tags, lifecycle_status').eq('organization_id', organizationId).maybeSingle(),
     fluxion.from('ai_systems').select('id, tags, status').eq('organization_id', organizationId),
     fluxion.from('profiles').select('id, is_active, full_name, display_name, role, roles').eq('organization_id', organizationId),
@@ -30,6 +32,7 @@ export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: stri
     fluxion.from('organization_soa_controls').select('is_applicable, status')
       .eq('organization_id', organizationId).eq('control_code', 'A.2.2').maybeSingle(),
     loadPolicyFact(fluxion, organizationId),
+    loadContextRegistry(fluxion, organizationId),
   ])
   const etiquetas: string[] = (meta?.scope_system_tags as string[] | null) ?? []
   const alcance = ((sistemas ?? []) as Array<{ id: string; tags: string[] | null; status: string | null }>)
@@ -73,6 +76,7 @@ export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: stri
     lastManagementReviewAt: fechas.length ? fechas[fechas.length - 1] : null,
     policyControlImplemented: politica?.is_applicable === true && politica.status === 'implemented',
     policy,
+    context: contexto && contextFacts(contexto, hoy),
     sgaiManagers: activos.filter((m) => hasAnyRole(m, ['sgai_manager'])).map((m) => m.display_name || m.full_name || 'Usuario'),
   }
 }

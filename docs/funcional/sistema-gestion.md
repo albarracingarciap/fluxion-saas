@@ -27,6 +27,11 @@ fuente:
   - apps/web/lib/documents/org-policy.ts
   - apps/web/lib/iso/clause-evidence.ts
   - apps/web/lib/approvals/effects.ts
+  - apps/web/app/(app)/plantillas/sgai-iso42001/contexto/actions.ts
+  - apps/web/app/(app)/plantillas/sgai-iso42001/contexto/context-client.tsx
+  - apps/web/lib/iso/context.ts
+  - apps/web/lib/iso/context-server.ts
+  - supabase/migrations/20261231090000_contexto_partes_interesadas.sql
 ---
 
 # Sistema de gestión (ISO 42001)
@@ -115,6 +120,8 @@ de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 
 | Cláusula | Se propone cuando |
 |---|---|
+| §4.1 | Hay al menos una cuestión externa y una interna vigentes, el cambio climático está valorado y no hay revisiones vencidas |
+| §4.2 | Hay al menos una parte interesada vigente, todas tienen requisitos y todos los requisitos tienen decidido si se atienden |
 | §4.3 | El alcance está descrito y hay algún sistema dentro |
 | §5.2 | Hay una Política de IA aprobada, con su PDF como evidencia válida y sin pasar su revisión. El motivo recuerda que falta acreditar su comunicación. También si el control A.2.2 (Política de IA) está implantado en la Declaración, o hay vinculada una evidencia válida de tipo «Política de IA» |
 | §5.3 | Hay al menos un miembro activo con el rol Responsable del SGAI |
@@ -130,7 +137,7 @@ de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 | §9.3 | Hay una revisión por la dirección celebrada en los últimos 12 meses |
 | Las demás del catálogo | Tienen evidencias válidas de todos los tipos obligatorios |
 
-Las que no están en el catálogo ni en la tabla (§4.1, §4.2, §4.4, §5.1, §6.1.1, §6.3, §7.3 a §7.5 y §10.1) no tienen
+Las que no están en el catálogo ni en la tabla (§4.4, §5.1, §6.1.1, §6.3, §7.3 a §7.5 y §10.1) no tienen
 propuesta: las resuelve una persona.
 
 El paso 4 muestra además los cuatro recuentos en que se basan las propuestas: evaluación de riesgos, plan de tratamiento,
@@ -154,6 +161,61 @@ El orden del día de cada revisión incluye dos puntos sobre el compromiso de la
   se puede cerrar. El estado de la cláusula no cambia ni se propone.
 - **Sesiones ya convocadas:** reciben los puntos con **Actualizar los datos**. Un punto quitado vuelve a aparecer al
   pulsarlo.
+
+El orden del día recoge también los cambios del [contexto](#contexto-y-partes-interesadas) desde la revisión anterior:
+lo añadido, modificado y cerrado (hasta cinco nombres de cada uno) y la valoración del cambio climático. Los recuentos de
+sistemas y de requerimientos de la autoridad se conservan debajo. Las sesiones cerradas no cambian.
+
+### Contexto y partes interesadas
+
+Lo que piden §4.1 y §4.2 (C-06): en qué entorno trabaja la organización y quién tiene interés en cómo usa la IA.
+
+- **Ruta:** `/plantillas/sgai-iso42001/contexto`. `?tab=partes` abre **Partes interesadas**.
+- **Navegación:** **ISO 42001 › Contexto** y las cláusulas 4.1 y 4.2.
+
+| Rol | Ver | Acciones permitidas |
+|---|---|---|
+| Todos los roles | Sí | Consultar |
+| Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Ídem | Añadir, editar, cerrar y reabrir |
+
+La base de datos aplica la misma restricción (`can_edit_org_documents`). Nadie puede borrar.
+
+**[Cuestiones](../glosario.md#cuestión-externa-o-interna)** (`organization_context_issues`)
+
+| Campo | Obligatorio | Descripción y valores | Origen |
+|---|---|---|---|
+| **Tipo** | Sí | Externa · Interna | `kind` |
+| **Categoría** | Sí | Externas: Legal y regulatoria, Mercado y competencia, Social, Económica, Tecnología. Internas: Tecnología, Gobierno y organización, Personas y competencias, Recursos, Cultura y valores | `category` |
+| **Cuestión** | Sí | — | `title` |
+| **Descripción** | No | — | `description` |
+| **Cómo afecta al sistema de gestión** | Sí | — | `effect` |
+| **Responsable** | No | Miembros activos | `owner_profile_id` |
+| **Próxima revisión** | Sí | 12 meses por defecto. En rojo si ha vencido | `review_date` |
+
+**Cambio climático** (`organization_climate_assessments`, una por organización): **Pertinente** o **No pertinente**
+(`relevant`), **Justificación** (`justification`, siempre obligatoria) y **Próxima revisión** (`review_date`).
+
+**[Partes interesadas](../glosario.md#parte-interesada)** (`organization_interested_parties`) y sus requisitos (`organization_interested_party_requirements`)
+
+| Campo | Obligatorio | Descripción y valores | Origen |
+|---|---|---|---|
+| **Nombre** | Sí | — | `name` |
+| **Externa o interna** | Sí | — | `kind` |
+| **Tipo** | Sí | Clientes, Personas afectadas, Autoridades y reguladores, Proveedores, Socios y colaboradores, Personal, Dirección y propiedad, Otra | `party_type` |
+| **Notas** | No | — | `notes` |
+| **Requisito** | Sí | Qué necesita o espera. Una parte puede tener varios | `requirement` |
+| **Origen** | Sí | Ley o regulación, Contrato o acuerdo, Expectativa, Política interna | `source` |
+| **¿Se atiende en el sistema de gestión?** | No | Sin decidir · Sí · No | `addressed` |
+| **Cómo se atiende** / **Por qué no se atiende** | Con la decisión tomada | — | `treatment` |
+
+- **Sugerencias:** cuestiones y partes habituales según el sector, el tamaño, los países y los marcos aplicables del perfil
+  regulatorio. Abren el formulario relleno; no se guarda nada hasta que una persona lo hace. Lo ya registrado, aunque esté
+  cerrado, no se vuelve a sugerir.
+- **Cerrar:** pide un motivo y lo conserva con su fecha. Lo cerrado no se edita: antes hay que reabrirlo. Los requisitos de
+  una parte cerrada no cuentan.
+- **Revisión vencida:** se avisa en la pantalla y §4.1 deja de proponerse. No crea tareas. **Revisada sin cambios** la
+  aplaza 12 meses desde hoy.
+- **Qué cuenta como cambio:** el contenido. Cambiar el responsable o la fecha de revisión no cuenta.
 
 ### Documentos de la organización
 
@@ -206,6 +268,7 @@ aplica los mismos pasos. Es también lo que hay que hacer con una política apro
 | **Abrir la Declaración** / **Empezar la Declaración** | Todos | Abre la [Declaración de Aplicabilidad](declaracion-aplicabilidad.md) | — |
 | **Guardar** (cláusula) | Administrador, Responsable del SGAI, Analista de cumplimiento | Guarda la cláusula y sus evidencias | Auditoría (`org.sgai_obligation_updated`) |
 | **Aceptar propuesta** | Ídem | Resuelve la cláusula con el motivo propuesto | Ídem |
+| **Guardar**, **Cerrar**, **Reabrir**, **Revisada sin cambios** (contexto) | Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Cambia el contexto o las partes interesadas | Auditoría (`org.context_updated`) |
 | **Empezar documento**, **Preparar versión nueva** | Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Crea el borrador | Auditoría (`org.document_changed`) |
 | **Enviar a aprobación** / **Volver a borrador** | Ídem | Abre o cancela la solicitud | Auditoría (`org.document_changed`) y aviso a quien decide |
 | **Generar PDF** | Ídem | PDF de la versión que se muestra | Evidencia de la organización. Si la versión está aprobada, los mismos efectos que al aprobarse |
@@ -237,6 +300,9 @@ empezado la Declaración o alguna cláusula.
 - **Enviar un documento con apartados obligatorios vacíos:** «No se puede enviar a aprobación con apartados obligatorios sin
   cubrir: {apartados}.» El botón se desactiva mientras hay un apartado en edición.
 - **Enviar un documento que nadie puede aprobar:** «No se puede enviar: nadie más puede decidir por el rol Directivo. […]».
+- **Decidir un requisito sin explicarlo:** «Explica cómo se atiende.» o «Explica por qué no se atiende.»
+- **Valorar el cambio climático sin motivo:** «Justifica la valoración, también si no es pertinente.»
+- **Cerrar sin motivo:** «Explica por qué se cierra.»
 - **Preparar una segunda versión:** «Ya hay una versión en preparación.»
 
 ## Estados

@@ -7,6 +7,8 @@ import { loadTrainings } from '@/lib/governance/oversight-server'
 import { normalizeDecisions } from '@/lib/governance/committee-sessions'
 import { createAdminFluxionClient } from '@/lib/supabase/fluxion'
 
+import { contextChanges } from './context'
+import { loadContextRegistry } from './context-server'
 import {
   MANAGEMENT_REVIEW_TASK_TITLE,
   followsIso42001,
@@ -49,7 +51,7 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
   const [
     { data: sesionPrevia }, { data: sistemas }, requerimientos, { data: incidentes }, reevaluaciones,
     accionesVencidas, { data: evidencias }, { data: clausulas }, { data: soaMeta }, { data: soaControles },
-    { data: miembros }, trainings,
+    { data: miembros }, trainings, contexto,
   ] = await Promise.all([
     previa ? client.from('committee_sessions').select('decisions').eq('id', previa.id).maybeSingle() : Promise.resolve({ data: null }),
     client.from('ai_systems').select('status, aiact_risk_level, created_at').eq('organization_id', organizationId),
@@ -64,6 +66,7 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
     client.from('organization_soa_controls').select('is_applicable, status').eq('organization_id', organizationId),
     client.from('profiles').select('id, is_active, role, roles').eq('organization_id', organizationId),
     loadTrainings(client, organizationId),
+    loadContextRegistry(client, organizationId),
   ])
 
   // Acuerdos con tarea de la revisión anterior.
@@ -99,6 +102,7 @@ export async function loadManagementReviewData(client: FluxionClient, organizati
       retired: filasSistema.length - activos.length,
     },
     authorityRequests: requerimientos,
+    context: contexto && contextChanges(contexto, desde),
     incidents: {
       total: delPeriodo.length,
       serious: delPeriodo.filter((i) => i.is_serious).length,

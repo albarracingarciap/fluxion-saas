@@ -13,6 +13,7 @@ const datos: ManagementReviewData = {
   previousActions: { total: 4, done: 3, open: 1, overdue: 1 },
   systems: { active: 6, highRisk: 2, newSincePrevious: 3, retired: 1 },
   authorityRequests: 1,
+  context: null,
   incidents: { total: 5, serious: 1, open: 2 },
   openReevaluations: 2,
   overdueTreatmentActions: 3,

@@ -114,7 +114,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-08 · Compromiso de la dirección en la revisión anual (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
-| C-05 · Política de IA: evidencia y propuestas al aprobar (plan ISO 42001 y RIA) | En curso | — | 2026-12-30 | **Sí** · `20261230120000_evidencias_sustituidas.sql` |
+| C-05 · Política de IA: evidencia y propuestas al aprobar (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230120000_evidencias_sustituidas.sql` |
+| C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | En curso | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -148,7 +149,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261230090000_iso42001_evidencias_objetivos_auditoria.sql` | C-02 | Tres tipos de evidencia, §5.2 en el catálogo y nuevas correspondencias de §5.2, §6.2 y §9.2 | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | Aplicada el 2026-12-30 |
-| `supabase/migrations/20261230120000_evidencias_sustituidas.sql` | C-05 | Estado `superseded` de las evidencias y de su historial. Un usuario no lo pone ni lo modifica. No cambia datos | **Antes** de desplegar la web |
+| `supabase/migrations/20261230120000_evidencias_sustituidas.sql` | C-05 | Estado `superseded` de las evidencias y de su historial. Un usuario no lo pone ni lo modifica. No cambia datos | Aplicada el 2026-12-31 |
+| `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | **Antes** de desplegar la web |
 
 ---
 
@@ -3566,4 +3568,29 @@ mismos pasos. Los expedientes de los sistemas no cambian.
 
 **Verificación.** 350 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
 local con las anteriores. Recorrido en navegador con datos simulados: aprobación, propuestas y su aceptación, segunda y tercera
-versión, fallo del PDF, Declaración aprobada y expediente de sistema.
+versión, fallo del PDF, Declaración aprobada y expediente de sistema. El responsable comprobó en producción el 2026-12-31 el PDF
+automático, las propuestas de A.2.2 y A.2.3 y la sustitución del PDF al aprobar la segunda versión.
+
+## C-06 · Contexto y partes interesadas
+
+**Fecha:** 2026-12-31 · **Migración:** sí, `20261231090000_contexto_partes_interesadas.sql` (antes de desplegar) · **Origen:** plan ISO 42001 y RIA (§4.1, §4.2 y §9.3).
+
+**Problema.** La aplicación no guardaba las cuestiones que afectan al sistema de gestión, la valoración del cambio climático ni las
+partes interesadas. La revisión por la dirección trataba esos puntos solo con recuentos de sistemas y de requerimientos.
+
+**Cambios.**
+- **ISO 42001 › Contexto:** cuestiones externas e internas, valoración del cambio climático y partes interesadas con sus requisitos.
+- **Sugerencias** según el perfil regulatorio. Una persona las revisa y las guarda.
+- **§4.1 y §4.2:** proponen «Resuelta» cuando hay datos suficientes. La pantalla dice qué falta.
+- **Revisión por la dirección:** muestra lo añadido, modificado y cerrado desde la anterior, y conserva los recuentos.
+- **Sin borrado:** se cierra con motivo y se puede reabrir.
+- **Permisos:** editan el Administrador, el Responsable del SGAI, el CAIO y el Analista de cumplimiento. Los demás consultan.
+
+**Efecto en los clientes.** Las cláusulas ya resueltas y las sesiones cerradas no cambian. Una revisión ya convocada recibe los
+cambios con **Actualizar los datos**.
+
+**Fuera de alcance.** Documento de alcance (C-07), riesgos del sistema de gestión (C-15), plan de comunicación (C-18) y PDF del contexto.
+
+**Verificación.** 359 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
+local con las anteriores: permisos por rol, separación entre organizaciones, fechas, cierre y reapertura. Recorrido en navegador con
+datos simulados, como Administrador y como Lector. Sin comprobar en producción.

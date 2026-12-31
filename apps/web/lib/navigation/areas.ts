@@ -94,6 +94,7 @@ export const AREAS: readonly Area[] = [
     key: 'iso', label: 'ISO 42001', sub: 'Sistema de gestión', href: '/plantillas/sgai-iso42001',
     tabs: [
       { label: 'Sistema de gestión', href: '/plantillas/sgai-iso42001' },
+      { label: 'Contexto', href: '/plantillas/sgai-iso42001/contexto' },
       { label: 'Declaración de Aplicabilidad', href: '/plantillas/soa-iso42001' },
       { label: 'Documentos', href: '/plantillas/sgai-iso42001/documentos' },
     ],
@@ -184,6 +185,7 @@ export const ROUTES: Readonly<Record<string, RouteDef>> = {
 
   '/plantillas/sgai-iso42001': { area: 'iso', label: 'Sistema de gestión' },
   '/plantillas/soa-iso42001': { area: 'iso', label: 'Declaración de Aplicabilidad' },
+  '/plantillas/sgai-iso42001/contexto': { area: 'iso', label: 'Contexto' },
   '/plantillas/sgai-iso42001/documentos': { area: 'iso', label: 'Documentos' },
   '/plantillas/sgai-iso42001/documentos/[key]': { area: 'iso', label: 'Documento', parent: '/plantillas/sgai-iso42001/documentos' },
 

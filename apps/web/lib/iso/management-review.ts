@@ -14,6 +14,7 @@
 
 import type { AgendaItem, Decision } from '@/lib/governance/committee-sessions'
 
+import { changesSummary, type ContextChanges } from './context'
 import { MANAGEMENT_REVIEW_MONTHS } from './management-system'
 
 /** Puntos del orden del día: entradas de §9.3.2 y resultados de §9.3.3. */
@@ -48,6 +49,8 @@ export type ManagementReviewData = {
   /** `retired`: retirados en total (la aplicación no guarda la fecha de retirada). */
   systems: { active: number; highRisk: number; newSincePrevious: number; retired: number }
   authorityRequests: number
+  /** Cambios en el contexto y las partes interesadas (C-06); null si no se pudieron leer. */
+  context: ContextChanges | null
   incidents: { total: number; serious: number; open: number }
   openReevaluations: number
   overdueTreatmentActions: number
@@ -71,6 +74,9 @@ const estado = (s: string | null) => (s ? STATUS[s] ?? s : 'sin registrar')
 const desde = (d: ManagementReviewData) =>
   d.previousReviewAt ? `desde la revisión del ${new Date(d.previousReviewAt).toLocaleDateString('es-ES')}` : 'sin revisión anterior'
 
+const contexto = (que: 'issues' | 'parties', d: ManagementReviewData) =>
+  d.context ? changesSummary(que, d.context, desde(d)) : ['No se pudo leer el registro de ISO 42001 › Contexto. Actualiza los datos.']
+
 /** Resumen de datos de cada punto; null en los que no tienen datos de la aplicación. */
 export function managementReviewSummary(key: string, d: ManagementReviewData): string | null {
   switch (key) {
@@ -79,9 +85,12 @@ export function managementReviewSummary(key: string, d: ManagementReviewData): s
         ? `Acuerdos con tarea de la revisión del ${new Date(d.previousReviewAt).toLocaleDateString('es-ES')}: ${d.previousActions.total}; completados ${d.previousActions.done}, abiertos ${d.previousActions.open} (${d.previousActions.overdue} vencidos).`
         : 'Primera revisión por la dirección: no hay acciones anteriores.'
     case 'cuestiones':
-      return `Sistemas de IA en uso: ${d.systems.active} (${d.systems.highRisk} de alto riesgo). Altas ${desde(d)}: ${d.systems.newSincePrevious}. Retirados: ${d.systems.retired}.`
+      return [
+        ...contexto('issues', d),
+        `Sistemas de IA en uso: ${d.systems.active} (${d.systems.highRisk} de alto riesgo). Altas ${desde(d)}: ${d.systems.newSincePrevious}. Retirados: ${d.systems.retired}.`,
+      ].join('\n')
     case 'partes_interesadas':
-      return `Requerimientos de la autoridad recibidos ${desde(d)}: ${d.authorityRequests}.`
+      return [...contexto('parties', d), `Requerimientos de la autoridad recibidos ${desde(d)}: ${d.authorityRequests}.`].join('\n')
     case 'no_conformidades':
       return `Incidentes ${desde(d)}: ${d.incidents.total} (${d.incidents.serious} graves); abiertos ahora: ${d.incidents.open}. Acciones de tratamiento vencidas: ${d.overdueTreatmentActions}.`
     case 'seguimiento':

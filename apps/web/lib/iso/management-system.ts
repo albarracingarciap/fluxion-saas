@@ -11,6 +11,7 @@
  * Módulo puro.
  */
 
+import { CONTEXT_HREF, contextProposalReason, PARTIES_HREF, type ContextFacts } from './context'
 import { isPolicyCurrent, type PolicyFact } from '../soa/proposals'
 
 /** Cláusulas en el orden de la norma. */
@@ -38,9 +39,10 @@ type ClauseInfo = {
 export const SGAI_CLAUSE_INFO: Record<SgaiClause, ClauseInfo> = {
   'ISO42001-4.1': { clause: '§4.1', title: 'Contexto de la organización',
     description: 'Cuestiones externas e internas que afectan al sistema de gestión, incluido si el cambio climático es pertinente, y papel de la organización frente a la IA.',
-    links: [{ label: 'Perfil regulatorio', href: '/organizacion?tab=perfil-regulatorio' }] },
+    links: [{ label: 'Contexto', href: CONTEXT_HREF }, { label: 'Perfil regulatorio', href: '/organizacion?tab=perfil-regulatorio' }] },
   'ISO42001-4.2': { clause: '§4.2', title: 'Partes interesadas y sus requisitos',
-    description: 'Quién tiene interés en cómo se usa la IA, qué requisitos plantea y cuáles se atienden en el sistema de gestión.' },
+    description: 'Quién tiene interés en cómo se usa la IA, qué requisitos plantea y cuáles se atienden en el sistema de gestión.',
+    links: [{ label: 'Partes interesadas', href: PARTIES_HREF }] },
   'ISO42001-4.3': { clause: '§4.3', title: 'Alcance del sistema de gestión',
     description: 'Límites del sistema de gestión, documentados y coherentes con el contexto y las partes interesadas.' },
   'ISO42001-4.4': { clause: '§4.4', title: 'Sistema de gestión de la IA',
@@ -153,6 +155,8 @@ export type SgaiFacts = {
   lastManagementReviewAt: string | null
   /** El control A.2.2 (Política de IA) está implantado en la Declaración. */
   policyControlImplemented: boolean
+  /** Contexto y partes interesadas (C-06); null si no se pudieron leer. */
+  context: ContextFacts | null
   /** Política de IA vigente con su PDF como evidencia (C-05); null si no la hay. */
   policy: PolicyFact | null
   /** Miembros activos con el rol Responsable del SGAI. */
@@ -182,6 +186,11 @@ export function sgaiDataProposal(code: string, f: SgaiFacts, nowIso: string): Sg
   const alcance = f.inScopeSystems === 1 ? 'el sistema del alcance' : `los ${f.inScopeSystems} sistemas del alcance`
   const propone = (si: boolean, reason: string): SgaiProposal | null => (si ? { status: 'resolved', reason } : null)
   switch (code) {
+    case 'ISO42001-4.1':
+    case 'ISO42001-4.2': {
+      const motivo = f.context && contextProposalReason(code, f.context)
+      return motivo ? { status: 'resolved', reason: motivo } : null
+    }
     case 'ISO42001-4.3':
       return propone(f.scopeDescribed && f.inScopeSystems > 0, `Alcance descrito, con ${f.inScopeSystems} ${f.inScopeSystems === 1 ? 'sistema de IA' : 'sistemas de IA'} dentro.`)
     case 'ISO42001-6.1.2':

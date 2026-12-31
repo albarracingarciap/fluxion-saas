@@ -42,6 +42,7 @@ export type AuditAction =
   | 'org.sgai_obligation_updated'
   | 'org.sgai_scope_updated'
   | 'org.document_changed'
+  | 'org.context_updated'
   | 'org.committee_session_scheduled'
   | 'org.committee_session_updated'
   | 'org.committee_session_closed'

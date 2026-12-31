@@ -2,7 +2,7 @@
 
 | Versión | Fecha | Estado | Cambios |
 |---|---|---|---|
-| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), compromiso de la dirección en la revisión anual (C-08), documentos de la organización y Política de IA (C-04), evidencia y propuestas al aprobar la Política de IA (C-05), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
+| **1.15** | **2026-12-30** | Pendiente de validar por Pedro Albarracín | Rediseño, fases 1 a 8: ocho áreas de menú y nombres de pantalla (§2.8 y §10.4), recorrido del sistema en siete pasos y de ISO 42001 en seis, las 27 cláusulas del sistema de gestión (C-03), evidencias que piden §5.2, §6.2 y §9.2 (C-02), comparación del plan de tratamiento con el Anexo A (C-16), compromiso de la dirección en la revisión anual (C-08), documentos de la organización y Política de IA (C-04), evidencia y propuestas al aprobar la Política de IA (C-05), contexto y partes interesadas (C-06), y pantallas retiradas que solo redirigen. Ver §2, §3, §9, §10.4, §11.1 y §12 |
 | 1.14 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30b, DP-13): `hitl_overview(p_days, p_system_id, p_until)` con periodo cerrado; importación CSV de decisiones; ingesta compartida en `lib/hitl/ingest.ts`; informe de supervisión humana como evidencia. Ver §3.4 y §4 |
 | 1.13 | 2026-10-28 | Revisado por Pedro Albarracín | Supervisión humana (B30a, DP-13): columna `ai_systems.oversight_review_mode`, `hitl_overview(p_days, p_system_id)` con filtro por sistema, `/supervision?sistema=` y `/ajustes?tab=`. Ver §2, §3.2 y §3.4 |
 | 1.12 | 2026-10-28 | Revisado por Pedro Albarracín | Datos de entrada y vigilancia del funcionamiento (B28, DP-12): ruta `/inventario/[id]/operacion`, cuatro tablas nuevas, tipo de evidencia `EVT-TEC-06`, origen de tarea `operation_check` y tareas de verificación en el cron `reevaluation-triggers`. Ver §2.2, §3.2, §4.5 y §12 |
@@ -168,6 +168,7 @@ Columna Control:
 |---|---|---|
 | `/plantillas/soa-iso42001` | Declaración de Aplicabilidad (38 controles del Anexo A, ciclo draft → under_review → approved, sugerencias IA) | AUTH |
 | `/plantillas/sgai-iso42001` | Sistema de gestión: las cláusulas de ISO/IEC 42001 a nivel de organización, con estado, responsable, evidencias y propuestas de estado (v1.9, B20a). v1.15: recorrido de seis pasos y las 27 cláusulas de los capítulos 4 a 10 (C-03), en una lista por capítulos; las 16 que no están en el catálogo se definen en `lib/iso/management-system.ts`. Cambiar el alcance registra la acción de auditoría `org.sgai_scope_updated` | AUTH |
+| `/plantillas/sgai-iso42001/contexto` | v1.15: contexto de la organización (C-06): cuestiones externas e internas, cambio climático y partes interesadas con sus requisitos (`?tab=partes`). Los cambios registran la acción de auditoría `org.context_updated` | Lectura: AUTH. Edición: `org_admin`, `sgai_manager`, `caio` y `compliance_analyst` |
 | `/plantillas/sgai-iso42001/documentos` | v1.15: documentos de la organización (C-04): estado, versión vigente y próxima revisión de cada uno | AUTH |
 | `/plantillas/sgai-iso42001/documentos/[key]` | v1.15: documento de la organización, hoy `ai_policy` (Política de IA): apartados, envío a aprobación, versiones y PDF (C-04). Al aprobarse se genera su PDF como evidencia válida, vinculada a §5.2 (C-05). Los cambios registran la acción de auditoría `org.document_changed` | Lectura: AUTH. Redacción: `org_admin`, `sgai_manager`, `caio` y `compliance_analyst` |
 
@@ -184,7 +185,7 @@ Columna Control:
 | Ruta | Pestañas | Quién edita |
 |---|---|---|
 | `/organizacion` | Identidad, Datos legales, Perfil regulatorio, Gobernanza, Operaciones, Comités, Plan (solo lectura), Módulos | `org_admin` (comités: también `sgai_manager` y `caio`) |
-| `/organizacion/sesiones/[id]` | Sesión de comité: convocatoria, orden del día, asistentes, acta y acuerdos (v1.10, B20b). v1.15: la revisión por la dirección incluye los puntos de recursos (§7.1) y comunicación (§5.1), y su acta se vincula a esas cláusulas si se trataron (C-08) | `org_admin`, `sgai_manager`, `caio` y presidente o secretario del comité |
+| `/organizacion/sesiones/[id]` | Sesión de comité: convocatoria, orden del día, asistentes, acta y acuerdos (v1.10, B20b). v1.15: la revisión por la dirección incluye los puntos de recursos (§7.1) y comunicación (§5.1), y su acta se vincula a esas cláusulas si se trataron (C-08), y muestra los cambios del contexto y de las partes interesadas (C-06) | `org_admin`, `sgai_manager`, `caio` y presidente o secretario del comité |
 | `/usuarios` | Miembros (con drawer de detalle), Invitaciones, Roles y permisos (descriptiva), Auditoría | `org_admin` |
 | `/ajustes` | v1.15: tres pantallas de Administración según `?tab=`: **Flujos de aprobación**; **Conectores y avisos** (Conectores, Canales de aviso, API y desarrolladores, Webhooks); **Seguridad y auditoría** (Auditoría, Seguridad). Lo personal está en `/perfil` | Flujos de aprobación: `org_admin`, `sgai_manager` y `caio`. El resto: `org_admin` |
 | `/perfil` | Información personal, Cuenta, Seguridad (contraseña y TOTP), Preferencias, Notificaciones, Apariencia | El propio usuario |
@@ -235,6 +236,7 @@ El inventario de abril (`recursos/docs/db_inventory_2026-04-28.md`) está parcia
 | Inventario | `ai_systems` (más de 100 columnas; v1.13: `oversight_review_mode`, modalidad de supervisión, B30a), `ai_system_history`, `discovered_assets` |
 | Clasificación AI Act | `classification_events`, `classification_diffs`, `ai_system_classification_reviews`, `agent_sessions`, `agent_messages`, `preliminary_questionnaires` |
 | Obligaciones | `compliance.obligations`, `compliance.evidence_types`, `compliance.obligation_evidence_types`, `compliance.control_templates`, `fluxion.system_obligations`, `fluxion.organization_obligations` y `organization_obligation_evidences` (cláusulas del sistema de gestión ISO/IEC 42001, códigos `ISO42001-4.1`…`ISO42001-10.2`; once en el catálogo y 16 en `lib/iso/management-system.ts`; v1.9, B20a; v1.15, C-03 y C-02, que añade los tipos de evidencia `EVT-DOC-06`, `EVT-PRO-06` y `EVT-PRO-07`), `compliance.frameworks`, `compliance.requirements` y `compliance.requirement_control_mappings` (las tres últimas vacías) |
+| Contexto (ISO/IEC 42001) | v1.15 (C-06): `organization_context_issues`, `organization_climate_assessments` (una por organización), `organization_interested_parties` y `organization_interested_party_requirements`. Se cierran con motivo; no se borran |
 | Modos de fallo (catálogo) | `compliance.risk_dimensions` (6), `failure_modes` (436), `failure_mode_norm_refs`, `failure_mode_control_refs`, `causal_families` (A a H), `causal_nodes`, `causal_relationships`, `causal_node_failure_mode_links`, `failure_mode_causal_relations` (vacía) |
 | FMEA | `system_failure_modes`, `fmea_evaluations`, `fmea_items`, `fmea_item_history`, `fmea_family_estimates`, `causal_graph_instances`, `reevaluation_triggers` |
 | Plan de tratamiento | `treatment_plans`, `treatment_actions`, `treatment_action_events`, `treatment_action_reviews`, `treatment_plan_snapshots`, `controls`, `evidence_controls` y dos tablas `*_legacy_20260417`. v1.15 (C-16): columnas `treatment_plans.annex_a_conclusion` y `controls.soa_control_codes` |
@@ -620,7 +622,7 @@ Validadas por el cliente el 2026-12-29. Organizan las pantallas y no cambian los
 | **Inicio** | — | `/dashboard` |
 | **Sistemas de IA** | Sistemas · Descubrimientos | `/inventario`, `/inventario/descubrimientos` |
 | **Riesgos y tratamiento** | Evaluaciones · Planes · Gaps | `/evaluaciones`, `/planes`, `/gaps` |
-| **ISO 42001** | Sistema de gestión · Declaración de Aplicabilidad · Documentos | `/plantillas/sgai-iso42001`, `/plantillas/soa-iso42001`, `/plantillas/sgai-iso42001/documentos` |
+| **ISO 42001** | Sistema de gestión · Contexto · Declaración de Aplicabilidad · Documentos | `/plantillas/sgai-iso42001`, `/plantillas/sgai-iso42001/contexto`, `/plantillas/soa-iso42001`, `/plantillas/sgai-iso42001/documentos` |
 | **Evidencias** | — | `/evidencias` |
 | **Mi trabajo** | Tareas · Aprobaciones | `/tareas`, `/aprobaciones` |
 | **Operación** | Incidentes · Supervisión humana · Uso y coste | `/incidentes`, `/supervision`, `/observabilidad` |

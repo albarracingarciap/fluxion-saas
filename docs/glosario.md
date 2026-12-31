@@ -35,6 +35,8 @@ fuente:
   - supabase/migrations/20261230110000_documentos_organizacion.sql
   - apps/web/lib/documents/org-policy.ts
   - supabase/migrations/20261230120000_evidencias_sustituidas.sql
+  - apps/web/lib/iso/context.ts
+  - supabase/migrations/20261231090000_contexto_partes_interesadas.sql
   - supabase/migrations/20261028200000_comites_sesiones_acta.sql
   - apps/web/lib/governance/committee-sessions.ts
   - apps/web/lib/iso/management-review.ts
@@ -174,6 +176,18 @@ Los artículos del AI Act se citan según su texto oficial en español. Las clá
 - **No usar:** «control» (reservado para los del Anexo A), «obligación ISO» a secas.
 - **En el código:** catálogo `compliance.obligations` (once de ellas, códigos `ISO42001-5.2`…`ISO42001-10.2`) y, para las 16 que no están en el catálogo, `lib/iso/management-system.ts` (`SGAI_CLAUSES`); por organización, `fluxion.organization_obligations` con `status` ∈ `pending`, `in_progress`, `resolved`, y `organization_obligation_evidences`.
 - **Normativa:** ISO/IEC 42001, cláusulas 4 a 10.
+
+### Cuestión externa o interna
+- **Definición:** circunstancia del entorno (externa) o de la propia organización (interna) que afecta al [SGAI](#sgai-sistema-de-gestión-de-la-ia), como la regulación, la tecnología o los recursos. Lleva su efecto, un responsable opcional y la fecha de su próxima revisión, 12 meses por defecto. La norma pide valorar además si el **cambio climático** es pertinente, con su justificación. Cuando deja de aplicar se cierra con un motivo; no se borra. Se registran en **ISO 42001 › Contexto**, y sus cambios se tratan en la [revisión por la dirección](#revisión-por-la-dirección).
+- **No usar:** «riesgo» (reservado al análisis de modos de fallo), «incidencia».
+- **En el código:** `fluxion.organization_context_issues` (`kind` ∈ `external`, `internal`), `organization_climate_assessments`; `lib/iso/context.ts`.
+- **Normativa:** ISO/IEC 42001, §4.1.
+
+### Parte interesada
+- **Definición:** persona, grupo u organización con interés en cómo la organización usa la IA: clientes, personas afectadas, autoridades, proveedores, personal o dirección. Cada una tiene uno o varios **requisitos** (lo que necesita o espera), con su origen y la decisión de si se atienden en el [SGAI](#sgai-sistema-de-gestión-de-la-ia), siempre explicada. Se registran en **ISO 42001 › Contexto** y se cierran con un motivo, sin borrarse.
+- **No usar:** «stakeholder», «grupo de interés».
+- **En el código:** `fluxion.organization_interested_parties` y `organization_interested_party_requirements` (`addressed` nulo: sin decidir).
+- **Normativa:** ISO/IEC 42001, §4.2.
 
 ### Recorrido de ISO 42001
 - **Definición:** los seis pasos con que la organización construye su [SGAI](#sgai-sistema-de-gestión-de-la-ia). Es de la organización, no de un sistema. El paso actual es el primero sin completar y los demás se pueden adelantar. Lo vencido se avisa en cualquier paso, sin hacer retroceder. Recoge las 27 [cláusulas](#cláusula-del-sistema-de-gestión) y la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001).
