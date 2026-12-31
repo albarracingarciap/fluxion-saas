@@ -11,6 +11,8 @@ import { documentAuthors } from '@/lib/documents/lifecycle-rules'
 import {
   ORG_DOCUMENT_EDIT_ROLES, orgVersions, reviewDueOn, stepsWithoutApprover, type ApprovalStep,
 } from '@/lib/documents/org-documents'
+import { SCOPE_DOC_KEY, SCOPE_TEXT_REF, scopeChange, type ScopeChange } from '@/lib/documents/org-scope'
+import { loadScopeSystems } from '@/lib/documents/org-scope-server'
 import { generateRender } from '@/lib/documents/render'
 import {
   ORG_TEMPLATE_KEYS, ORG_TEMPLATE_META, isOrgTemplateKey, type OrgTemplateKey,
@@ -21,7 +23,7 @@ import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
 
 /**
  * Documentos de la organización (C-04): los que no pertenecen a un sistema,
- * empezando por la política de IA (ISO/IEC 42001, §5.2).
+ * la política de IA (ISO/IEC 42001, §5.2) y el alcance (§4.3, C-07).
  *
  * Abrir la vista no crea nada. La versión aprobada sigue vigente mientras se
  * prepara la siguiente; la sustitución la hace la base de datos al aprobar.
@@ -125,6 +127,8 @@ export type OrgDocumentView = {
   currentId: string | null
   workingId: string | null
   reviewDue: string | null
+  /** Alcance (C-07): sistemas que han cambiado desde que se envió la versión que se muestra. */
+  scopeChange: ScopeChange | null
   /** La versión que se muestra; null si no se ha empezado. */
   doc: ComposedDocument | null
 }
@@ -142,6 +146,9 @@ export async function getOrgDocument(key: string, version?: number): Promise<Org
   const elegida = (version ? filas.find((f) => f.version === version) : null) ?? working ?? current
   const doc = elegida ? await composeDocument(elegida.id) : null
   if (elegida && !doc) return { error: 'No se pudo componer el documento.' }
+  // En borrador los datos son los de ahora, y una versión sustituida ya no tiene que coincidir.
+  const comparable = doc?.orgData && (doc.document.status === 'in_review' || doc.document.status === 'approved')
+  const alcance = comparable ? await loadScopeSystems(c.fluxion, c.profile.organization_id) : null
 
   return {
     key,
@@ -153,6 +160,7 @@ export async function getOrgDocument(key: string, version?: number): Promise<Org
     currentId: current?.id ?? null,
     workingId: working?.id ?? null,
     reviewDue: revision(current, plantilla),
+    scopeChange: alcance && doc?.orgData ? scopeChange(doc.orgData.systems, alcance.systems) : null,
     doc,
   }
 }
@@ -210,6 +218,9 @@ export async function startOrgDocument(key: string): Promise<Resultado> {
   if (!plantilla) return { error: 'No hay ninguna plantilla activa para este documento.' }
   // Con una versión ya creada se sigue con ella o se prepara la siguiente.
   if (filas.length === 0) {
+    // El alcance parte del texto de la Declaración (C-07). Si no se puede leer, no se empieza sin él.
+    const alcance = key === SCOPE_DOC_KEY ? await loadScopeSystems(c.fluxion, c.profile.organization_id) : null
+    if (key === SCOPE_DOC_KEY && !alcance) return { error: 'No se pudo leer el alcance actual. Inténtalo de nuevo.' }
     const { data, error } = await c.fluxion
       .from('documents')
       .insert({
@@ -219,6 +230,9 @@ export async function startOrgDocument(key: string): Promise<Resultado> {
         template_version: plantilla.version,
         title: plantilla.title,
         created_by: c.profile.id,
+        ...(alcance?.text
+          ? { content: { [SCOPE_TEXT_REF]: { text: alcance.text, author_id: c.profile.id, updated_at: new Date().toISOString() } } }
+          : {}),
       })
       .select('id')
       .single()

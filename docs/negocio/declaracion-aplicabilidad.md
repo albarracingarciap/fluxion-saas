@@ -123,7 +123,7 @@ flowchart TD
 | ISO/IEC 42001 | §6.1.3 | Elaboración de la Declaración de Aplicabilidad con los controles necesarios y la justificación de su inclusión o exclusión |
 | ISO/IEC 42001 | Anexo A | Los 38 controles de referencia (A.2 a A.10) |
 | ISO/IEC 42001 | §6.1.4 | Uso de las evaluaciones de impacto como base de la aplicabilidad |
-| ISO/IEC 42001 | §4.3 | Alcance del sistema de gestión, mediante las etiquetas de alcance |
+| ISO/IEC 42001 | §4.3 | Alcance del sistema de gestión, mediante las etiquetas de alcance y un documento de alcance que se aprueba |
 
 ## Módulos relacionados
 

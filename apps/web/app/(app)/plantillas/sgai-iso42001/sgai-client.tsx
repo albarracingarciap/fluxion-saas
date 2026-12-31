@@ -7,6 +7,7 @@ import { AlertCircle, AlertTriangle, ArrowRight, CheckCircle2, Circle, CircleDas
 
 import { StepRail } from '@/components/journey/StepRail'
 import { clauseHref, ISO_HREF, isoStepOf, SOA_HREF, type IsoItem, type IsoStepKey } from '@/lib/iso/journey'
+import { SCOPE_DOC_HREF } from '@/lib/documents/org-scope'
 import { managementReviewDue } from '@/lib/iso/management-review'
 import { byChapter, sgaiTotalChanged } from '@/lib/iso/management-system'
 
@@ -183,7 +184,7 @@ function Datos({ view: { facts: f } }: { view: SgaiView }) {
 function Alcance({ view }: { view: SgaiView }) {
   const router = useRouter()
   const [pending, start] = useTransition()
-  const { scope } = view
+  const { scope, facts: { scopeDocument } } = view
   const [text, setText] = useState(scope.text)
   const [tags, setTags] = useState(scope.tags)
   const [mensaje, setMensaje] = useState<{ error: boolean; texto: string } | null>(null)
@@ -204,6 +205,16 @@ function Alcance({ view }: { view: SgaiView }) {
 
   return (
     <div className={`${card} p-5 flex flex-col gap-4`}>
+      <p className="font-sora text-[12.5px] text-ltt2">
+        {scopeDocument ? (
+          <>
+            <Link href={SCOPE_DOC_HREF} className={enlace}>Documento de alcance</Link>, versión {scopeDocument.version}, aprobado el {dia(scopeDocument.approvedAt)}.
+            {!scopeDocument.sameSystems && <span className="text-or"> Los sistemas del alcance han cambiado desde entonces: conviene preparar una versión nueva.</span>}
+          </>
+        ) : (
+          <>Lo que se describe aquí es el resumen que lleva la Declaración. El alcance completo se redacta y se aprueba en el <Link href={SCOPE_DOC_HREF} className={enlace}>documento de alcance</Link>, todavía sin versión vigente.</>
+        )}
+      </p>
       {bloqueado && (
         <p className="font-sora text-[12.5px] text-ltt2">
           {scope.blocked} El alcance forma parte de la <Link href={SOA_HREF} className={enlace}>Declaración de Aplicabilidad</Link>.

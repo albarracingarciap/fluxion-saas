@@ -4,6 +4,8 @@ import { deriveFromApproval, type ApprovalContext } from './derive-approval'
 import { deriveAisiaFromFmea, deriveAisiaFromSystem, type AisiaFmeaItem, type AisiaPlanAction } from './derive-aisia'
 import { deriveEuRegistry, euRegistrySectionFilter, type EuRegistryContext } from './derive-eu-registry'
 import { applicabilityFacts, documentApplicability } from './applicability'
+import { SCOPE_DOC_KEY, type FrozenDocumentData } from './org-scope'
+import { loadScopeDocumentData } from './org-scope-server'
 import { deriveFriaDpia, deriveFriaRisks, type FriaRiskItem } from './derive-fria'
 
 import { pickReferenceEvaluation } from '@/lib/fmea/lifecycle-rules'
@@ -29,6 +31,8 @@ export type SectionSource =
   | 'manual' | 'derived:system' | 'derived:fmea' | 'derived:history'
   // Actas de aprobacion: todo sale de la politica congelada y de los votos.
   | 'derived:approval'
+  // Documento de alcance (C-07): sistemas del alcance y registro de Contexto.
+  | 'derived:scope' | 'derived:context'
 
 export type TemplateSection = {
   ref: string
@@ -62,6 +66,8 @@ export type ComposedDocument = {
   gaps: Array<{ ref: string; title: string }>
   completeness: number
   staleSince: string | null
+  /** Lo que pone la aplicación en el documento de alcance (C-07): lo de ahora en borrador; después, lo congelado al enviarlo. */
+  orgData?: FrozenDocumentData
 }
 
 // ── Formato ───────────────────────────────────────────────────────────────────
@@ -346,7 +352,7 @@ export async function composeDocument(documentId: string): Promise<ComposedDocum
 
   const { data: doc } = await fluxion
     .from('documents')
-    .select('id, title, status, template_key, template_version, version, approved_at, content, ai_system_id, approval_request_id, updated_at')
+    .select('id, title, status, template_key, template_version, version, approved_at, content, frozen_data, organization_id, ai_system_id, approval_request_id, updated_at')
     .eq('id', documentId)
     .maybeSingle()
 
@@ -529,6 +535,14 @@ export async function composeDocument(documentId: string): Promise<ComposedDocum
     aprobacion = await cargarContextoAprobacion(doc.approval_request_id)
   }
 
+  // Sin los datos no se compone: un fallo de lectura parecería un apartado vacío.
+  let orgData: FrozenDocumentData | null = null
+  if (doc.template_key === SCOPE_DOC_KEY) {
+    orgData = (doc.status !== 'draft' && (doc.frozen_data as FrozenDocumentData | null))
+      || await loadScopeDocumentData(fluxion, doc.organization_id)
+    if (!orgData) return null
+  }
+
   const sections: ComposedSection[] = sectionsDef.map((def) => {
     let derived: string | null = null
     const esAisia = def.ref.startsWith('AISIA.')
@@ -547,6 +561,7 @@ export async function composeDocument(documentId: string): Promise<ComposedDocum
     }
     else if (def.source === 'derived:history') derived = deriveFromHistory(def.ref, history)
     else if (def.source === 'derived:approval') derived = deriveFromApproval(def.ref, aprobacion)
+    else if (def.source === 'derived:scope' || def.source === 'derived:context') derived = orgData?.sections[def.ref] ?? null
 
     // Anexo IV 2(e) y FRIA 27.1.e piden las medidas de vigilancia humana. Si
     // hay decisiones registradas, se añaden a lo que ya diga la ficha: una
@@ -600,6 +615,7 @@ ${evidencia}`
     gaps,
     completeness: obligatorias.length ? cubiertas.length / obligatorias.length : 1,
     staleSince,
+    ...(orgData ? { orgData } : {}),
   }
 }
 

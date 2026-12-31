@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { loadPolicyFact } from '@/lib/documents/org-policy'
+import { loadPolicyFact, loadScopeDocumentFact } from '@/lib/documents/org-policy'
+import { scopeChange, systemsInScope } from '@/lib/documents/org-scope'
 import { hasAnyRole } from '@/lib/auth/roles'
 import { hasValidLiteracy } from '@/lib/governance/oversight'
 import { loadTrainings } from '@/lib/governance/oversight-server'
@@ -22,9 +23,9 @@ const MITIGACION_ABIERTA = ['pending', 'in_progress', 'evidence_pending']
  * alcance; sin etiquetas, todos), sin los sistemas retirados.
  */
 export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: string): Promise<SgaiFacts> {
-  const [{ data: meta }, { data: sistemas }, { data: miembros }, trainings, { data: revisiones }, { data: politica }, policy, contexto] = await Promise.all([
-    fluxion.from('organization_soa_metadata').select('scope, scope_system_tags, lifecycle_status').eq('organization_id', organizationId).maybeSingle(),
-    fluxion.from('ai_systems').select('id, tags, status').eq('organization_id', organizationId),
+  const [{ data: meta }, { data: sistemas }, { data: miembros }, trainings, { data: revisiones }, { data: politica }, policy, contexto, documento] = await Promise.all([
+    fluxion.from('organization_soa_metadata').select('scope_system_tags, lifecycle_status').eq('organization_id', organizationId).maybeSingle(),
+    fluxion.from('ai_systems').select('id, name, tags, status').eq('organization_id', organizationId),
     fluxion.from('profiles').select('id, is_active, full_name, display_name, role, roles').eq('organization_id', organizationId),
     loadTrainings(fluxion, organizationId),
     fluxion.from('committee_sessions').select('ended_at, scheduled_at')
@@ -33,12 +34,11 @@ export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: stri
       .eq('organization_id', organizationId).eq('control_code', 'A.2.2').maybeSingle(),
     loadPolicyFact(fluxion, organizationId),
     loadContextRegistry(fluxion, organizationId),
+    loadScopeDocumentFact(fluxion, organizationId),
   ])
   const etiquetas: string[] = (meta?.scope_system_tags as string[] | null) ?? []
-  const alcance = ((sistemas ?? []) as Array<{ id: string; tags: string[] | null; status: string | null }>)
-    .filter((s) => s.status !== 'retirado')
-    .filter((s) => etiquetas.length === 0 || (s.tags ?? []).some((t) => etiquetas.includes(t)))
-    .map((s) => s.id)
+  const dentro = systemsInScope((sistemas ?? []) as Array<{ id: string; name: string; tags: string[] | null; status: string | null }>, etiquetas)
+  const alcance = dentro.map((s) => s.id)
 
   const [{ data: evaluaciones }, { data: aisias }, { data: planes }] = alcance.length
     ? await Promise.all([
@@ -67,7 +67,10 @@ export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: stri
     aisiaApproved: new Set(((aisias ?? []) as Array<{ ai_system_id: string }>).map((d) => d.ai_system_id)).size,
     aisiaCurrent: new Set(((aisias ?? []) as Array<{ ai_system_id: string; approved_at: string | null }>)
       .filter((d) => d.approved_at && sumarMeses(d.approved_at, AISIA_VALID_MONTHS) >= ahora).map((d) => d.ai_system_id)).size,
-    scopeDescribed: String(meta?.scope ?? '').trim() !== '',
+    scopeDocument: documento && {
+      version: documento.version, approvedAt: documento.approvedAt, reviewDue: documento.reviewDue,
+      sameSystems: scopeChange(documento.systems, dentro) === null,
+    },
     soaApproved: meta?.lifecycle_status === 'approved',
     planApproved: conPlan.size,
     planApplied: Array.from(conPlan).filter((s) => !sistemasConAbiertas.has(s)).length,

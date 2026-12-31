@@ -1,10 +1,14 @@
 'use client'
 
 import { FileText, User, CheckCircle2, MapPin, CalendarClock, Tag } from 'lucide-react'
+import Link from 'next/link'
+import { SCOPE_DOC_HREF } from '@/lib/documents/org-scope'
 import type { SoAMetadata } from '@/lib/templates/data'
 
 type Props = {
   metadata: SoAMetadata
+  /** Versión vigente del documento de alcance (C-07); null si no la hay. */
+  scopeDocumentVersion: number | null
 }
 
 function formatDate(dateStr: string | null): string {
@@ -20,7 +24,7 @@ function formatDate(dateStr: string | null): string {
   }
 }
 
-export function SoAMetadataBar({ metadata }: Props) {
+export function SoAMetadataBar({ metadata, scopeDocumentVersion }: Props) {
   const approvedByLabel = [metadata.approved_by, metadata.approved_by_role]
     .filter(Boolean)
     .join(' · ') || 'No definido'
@@ -56,6 +60,7 @@ export function SoAMetadataBar({ metadata }: Props) {
           <ScopeItem
             scope={metadata.scope}
             tags={metadata.scope_system_tags}
+            documentVersion={scopeDocumentVersion}
           />
         </div>
       </div>
@@ -102,7 +107,7 @@ function InfoItem({
   )
 }
 
-function ScopeItem({ scope, tags }: { scope: string; tags: string[] }) {
+function ScopeItem({ scope, tags, documentVersion }: { scope: string; tags: string[]; documentVersion: number | null }) {
   return (
     <div className="bg-ltcard border border-ltb rounded-[14px] px-4 py-3.5 shadow-[0_2px_12px_rgba(0,74,173,0.02)] flex items-start gap-3 group hover:border-brand-cyan/20 transition-all h-full">
       <div className="w-8 h-8 shrink-0 rounded-lg bg-ltbg border border-ltb flex items-center justify-center text-lttm group-hover:text-brand-cyan group-hover:bg-cyan-dim2 group-hover:border-cyan-border transition-all">
@@ -129,6 +134,11 @@ function ScopeItem({ scope, tags }: { scope: string; tags: string[] }) {
           </p>
         ) : (
           <p className="font-sora text-[12px] text-ltt2 italic">No definido</p>
+        )}
+        {documentVersion !== null && (
+          <Link href={`${SCOPE_DOC_HREF}?version=${documentVersion}`} className="mt-1 inline-block font-sora text-[12px] text-brand-blue hover:underline">
+            Documento de alcance, versión {documentVersion}
+          </Link>
         )}
       </div>
     </div>

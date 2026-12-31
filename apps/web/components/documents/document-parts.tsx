@@ -20,6 +20,8 @@ const SOURCE_META: Record<string, { label: string; icon: React.ReactNode }> = {
   'derived:system':  { label: 'Ficha del sistema',  icon: <Database size={11} /> },
   'derived:fmea':    { label: 'FMEA y tratamiento', icon: <ShieldAlert size={11} /> },
   'derived:history': { label: 'Historial',          icon: <History size={11} /> },
+  'derived:scope':   { label: 'Alcance',            icon: <Database size={11} /> },
+  'derived:context': { label: 'Contexto',           icon: <Database size={11} /> },
   manual:            { label: 'Redacción propia',   icon: <Pencil size={11} /> },
 }
 

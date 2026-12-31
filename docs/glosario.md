@@ -37,6 +37,8 @@ fuente:
   - supabase/migrations/20261230120000_evidencias_sustituidas.sql
   - apps/web/lib/iso/context.ts
   - supabase/migrations/20261231090000_contexto_partes_interesadas.sql
+  - apps/web/lib/documents/org-scope.ts
+  - supabase/migrations/20261231100000_documento_alcance.sql
   - supabase/migrations/20261028200000_comites_sesiones_acta.sql
   - apps/web/lib/governance/committee-sessions.ts
   - apps/web/lib/iso/management-review.ts
@@ -697,11 +699,17 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** vista `/inventario/[id]/expediente/[key]`.
 
 ### Documento de la organización
-- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. El primero es la **Política de IA**. Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y, al aprobarse, genera un PDF que queda como evidencia válida y se vincula a su cláusula. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en la Política de IA).
+- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. Hay dos: la **Política de IA** y el **Alcance del sistema de gestión** ([documento de alcance](#documento-de-alcance)). Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y, al aprobarse, genera un PDF que queda como evidencia válida y se vincula a su cláusula. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en los dos).
 - La Política de IA aprobada propone «Resuelta» en §5.2 e «Implantado» en los controles A.2.2 y A.2.3 de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001), y en A.2.4 desde su segunda versión aprobada. Las propuestas las acepta una persona. El PDF de la versión anterior pasa a «Sustituida» (ver [Estado de la evidencia](#estado-de-la-evidencia)).
 - **No usar:** «expediente» (reservado para los documentos de un sistema), «política corporativa».
-- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key = 'ai_policy'`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
-- **Normativa:** ISO/IEC 42001, §5.2 (Política de IA) y §7.5.
+- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key` `ai_policy` o `aims_scope`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
+- **Normativa:** ISO/IEC 42001, §4.3 (alcance), §5.2 (Política de IA) y §7.5.
+
+### Documento de alcance
+- **Definición:** [documento de la organización](#documento-de-la-organización) que fija qué cubre el [SGAI](#sgai-sistema-de-gestión-de-la-ia): actividades, ubicaciones, papel frente a la IA, límites con terceros y exclusiones justificadas. En la aplicación se titula **Alcance del sistema de gestión**. Los sistemas de IA incluidos y el contexto considerado los pone CompaaS IA y quedan fijados al enviarlo a aprobación. Aprobado, propone «Resuelta» en §4.3 mientras no venza su revisión y los sistemas del alcance sean los mismos.
+- No sustituye al texto de alcance de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001), que queda como resumen, ni a las etiquetas, que deciden qué sistemas entran.
+- **En el código:** `template_key = 'aims_scope'`; `documents.frozen_data`; `lib/documents/org-scope.ts`.
+- **Normativa:** ISO/IEC 42001, §4.3.
 
 ### Aplicabilidad de un documento
 - **Definición:** si un documento del expediente se exige a un sistema y cómo, según el [rol en la cadena de valor](#rol-en-la-cadena-de-valor) de la organización y la clasificación AI Act del sistema (DP-11). Tiene tres modos:

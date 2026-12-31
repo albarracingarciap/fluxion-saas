@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { byChapter, SGAI_CLAUSES, SGAI_CLAUSE_INFO, sgaiClauseSummary, sgaiTotalChanged, sgaiDataProposal, type SgaiFacts } from '../lib/iso/management-system'
 
 const AHORA = '2026-10-28T10:00:00Z'
-const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, policy: null, context: null, sgaiManagers: [], scopeDescribed: false, soaApproved: false, planApproved: 0, planApplied: 0, aisiaCurrent: 0 }
+const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, policy: null, context: null, sgaiManagers: [], scopeDocument: null, soaApproved: false, planApproved: 0, planApplied: 0, aisiaCurrent: 0 }
 
 test('§8.2 y §6.1.4 con todos los sistemas del alcance aprobados', () => {
   assert.match(sgaiDataProposal('ISO42001-8.2', base, AHORA)!.reason, /3 sistemas del alcance/)
@@ -58,8 +58,12 @@ test('se siguen las 27 cláusulas de los capítulos 4 a 10, en orden y con enlac
 test('§4.3, §6.1.2, §6.1.3, §8.3 y §8.4 se proponen con datos de todo el alcance', () => {
   const propone = (c: string, x: Partial<SgaiFacts> = {}) => sgaiDataProposal(`ISO42001-${c}`, { ...base, ...x }, AHORA) !== null
   assert.equal(propone('4.3'), false)
-  assert.equal(propone('4.3', { scopeDescribed: true }), true)
-  assert.equal(propone('4.3', { scopeDescribed: true, inScopeSystems: 0 }), false)
+  const scopeDocument = { version: 2, approvedAt: '2026-06-01T10:00:00Z', reviewDue: '2027-06-01', sameSystems: true }
+  assert.equal(propone('4.3', { scopeDocument }), true)
+  assert.equal(propone('4.3', { scopeDocument, inScopeSystems: 0 }), false)
+  assert.equal(propone('4.3', { scopeDocument: { ...scopeDocument, sameSystems: false } }), false)
+  assert.equal(propone('4.3', { scopeDocument: { ...scopeDocument, reviewDue: '2026-10-27' } }), false)
+  assert.equal(propone('4.3', { scopeDocument: { ...scopeDocument, reviewDue: '2026-10-28' } }), true)
   assert.equal(propone('6.1.2'), true)
   assert.equal(propone('6.1.3', { planApproved: 3 }), false)
   assert.equal(propone('6.1.3', { planApproved: 3, soaApproved: true }), true)

@@ -82,7 +82,8 @@ botón **Crear Versión 0 del SoA** crea los 38 controles como no aplicables y n
 | **Última aprobación** (fecha) | solo lectura | — | La escribe el circuito al aprobar | `approved_at` |
 | **Próxima revisión** | fecha | No | Se resalta si faltan 30 días o menos | `next_review_date` |
 | **Sistemas incluidos en el alcance** | etiquetas | No | Etiquetas de los sistemas del inventario. Sin etiquetas, entran todos | `scope_system_tags` |
-| **Justificación del alcance** | texto largo | No | — | `scope` |
+| **Justificación del alcance** | texto largo | No | Resumen. No cambia al aprobarse el documento de alcance | `scope` |
+| **Documento de alcance, versión N** | enlace | — | Versión vigente del [documento de alcance](sistema-gestion.md#documento-de-alcance), si la hay (C-07) | `documents.version` |
 
 ### Indicadores y alertas
 

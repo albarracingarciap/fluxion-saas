@@ -115,7 +115,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-26, C-27, C-28 y C-48 · Correcciones de textos y avisos (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | No |
 | C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
 | C-05 · Política de IA: evidencia y propuestas al aprobar (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230120000_evidencias_sustituidas.sql` |
-| C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | En curso | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
+| C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
+| C-07 · Documento de alcance (plan ISO 42001 y RIA) | Listo, sin integrar | — | — | **Sí** · `20261231100000_documento_alcance.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -150,7 +151,8 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261230100000_plan_comparacion_anexo_a.sql` | C-16 | Columnas `controls.soa_control_codes` y `treatment_plans.annex_a_conclusion`. No cambia datos | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230120000_evidencias_sustituidas.sql` | C-05 | Estado `superseded` de las evidencias y de su historial. Un usuario no lo pone ni lo modifica. No cambia datos | Aplicada el 2026-12-31 |
-| `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | **Antes** de desplegar la web |
+| `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | Aplicada el 2026-12-31 |
+| `supabase/migrations/20261231100000_documento_alcance.sql` | C-07 | Plantilla `aims_scope` y su política de aprobación en cada organización, columna `documents.frozen_data` y reglas de C-04 para cualquier documento de la organización. No cambia documentos ni alcances | **Antes** de desplegar la web |
 
 ---
 
@@ -3593,4 +3595,33 @@ cambios con **Actualizar los datos**.
 
 **Verificación.** 359 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
 local con las anteriores: permisos por rol, separación entre organizaciones, fechas, cierre y reapertura. Recorrido en navegador con
-datos simulados, como Administrador y como Lector. Sin comprobar en producción.
+datos simulados, como Administrador y como Lector. El responsable comprobó en producción el 2026-12-31 las cuatro tablas, las
+propuestas de §4.1 y §4.2 y los cambios en la revisión por la dirección.
+
+---
+
+## C-07 · Documento de alcance
+
+**Fecha:** 2026-12-31 · **Migración:** sí, `20261231100000_documento_alcance.sql` (antes de desplegar) · **Origen:** plan ISO 42001 y RIA (§4.3).
+
+**Problema.** El alcance era un texto libre y unas etiquetas. No se aprobaba por separado, no tenía versiones y no recogía límites,
+exclusiones ni el contexto considerado. §4.3 se proponía con solo tener ese texto y algún sistema.
+
+**Cambios.**
+- **ISO 42001 › Documentos:** documento nuevo, «Alcance del sistema de gestión», con apartados, aprobación, versiones y PDF.
+- **Datos que pone la aplicación:** los sistemas del alcance y el contexto registrado. Se fijan al enviar a aprobación.
+- **Aviso** si después entra o sale un sistema del alcance.
+- **Al aprobarse:** su PDF queda como evidencia de §4.3 y sustituye al anterior.
+- **§4.3:** se propone solo con el documento vigente y los mismos sistemas que hay ahora.
+- **Declaración:** la cabecera enlaza la versión vigente. Su texto de alcance se conserva como resumen y las etiquetas siguen
+  decidiendo qué sistemas entran.
+- **Aprobación por defecto:** Revisión por la Dirección o, si no está constituida, un Directivo.
+
+**Efecto en los clientes.** Cada organización recibe una política de aprobación nueva. Una cláusula 4.3 ya resuelta no cambia; si
+está pendiente, deja de proponerse hasta que se apruebe el documento.
+
+**Fuera de alcance.** Cambiar cómo se eligen los sistemas, la descripción del sistema de gestión (C-09) y el borrador con IA.
+
+**Verificación.** 364 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
+local con las anteriores: permisos por rol, separación entre organizaciones, datos fijados, versiones y política de aprobación con y
+sin comité. Recorrido en navegador con datos simulados, como Administrador y como Lector.

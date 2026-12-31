@@ -425,7 +425,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-06 · Contexto y partes interesadas · M
 
-> **En curso desde el 2026-12-31**, con la migración `20261231090000` por aplicar. Decisiones del responsable: se cierra con motivo y no se borra; la revisión por la dirección conserva los recuentos anteriores debajo de los cambios; revisión cada 12 meses sin tarea automática; sin flujo de aprobación propio. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+> **Hecho el 2026-12-31**, con la migración `20261231090000` aplicada. Decisiones del responsable: se cierra con motivo y no se borra; la revisión por la dirección conserva los recuentos anteriores debajo de los cambios; revisión cada 12 meses sin tarea automática; sin flujo de aprobación propio. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 - **Datos.** `organization_context_issues` (externa o interna, categoría, descripción, efecto, responsable, estado, fecha de revisión), `organization_interested_parties` (nombre, tipo, interna o externa) y `organization_interested_party_requirements` (requisito, origen, si se aborda en el sistema de gestión, cómo o por qué no). El cambio climático es una valoración obligatoria: pertinente o no, con justificación.
 - **RLS.** Escriben `org_admin`, `sgai_manager`, `caio` y `compliance_analyst`.
@@ -433,6 +433,8 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **UI.** Ruta nueva `plantillas/sgai-iso42001/contexto`, con pestañas **Cuestiones** y **Partes interesadas**. Valores iniciales sugeridos desde el perfil regulatorio, que una persona confirma.
 
 ### C-07 · Documento de alcance · S
+
+> **Implementado el 2026-12-31**, con la migración `20261231100000`, pendiente de aplicar y desplegar. Decisiones del responsable: aprueba la Revisión por la Dirección, con un Directivo como respaldo; los datos que pone la aplicación se fijan al enviar a aprobación; §4.3 se propone solo con el documento vigente y los mismos sistemas; el texto de alcance de la Declaración se conserva como resumen. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 - **Datos.** Plantilla `aims_scope`: límites, unidades, ubicaciones, papeles frente a la IA, exclusiones justificadas, y cuestiones y partes consideradas (de C-06). Aprueba Revisión por la Dirección.
 - **Backend.** La lista de sistemas se deriva de `scope_system_tags`, que sigue siendo la única fuente: la usan los indicadores y la Declaración. El texto de `scope` actual se ofrece como punto de partida. Propuesta de §4.3.

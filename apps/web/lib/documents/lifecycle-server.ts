@@ -127,6 +127,8 @@ export async function changeStatus(
   // Solo en el circuito (B11f): sin política para la plantilla no se envía, y
   // quien aprueba solo puede decir sí o no, así que los huecos se comprueban
   // antes de enviarlo, no al votar.
+  // Lo que pone la aplicación se congela al enviarlo (C-07): se aprueba lo que se envió.
+  let frozen: Record<string, unknown> = {}
   if (input.action === 'submit') {
     if (!(await hasApprovalPolicy(doc.organization_id, 'document', { template_key: doc.template_key }))) {
       return {
@@ -142,11 +144,12 @@ export async function changeStatus(
     }
     const motivo = await beforeSubmit?.(doc)
     if (motivo) return { error: motivo }
+    if (composed.orgData) frozen = { frozen_data: composed.orgData }
   }
 
   const { data: updated, error: updErr } = await fluxion
     .from('documents')
-    .update({ status: transition.to, updated_at: new Date().toISOString() })
+    .update({ status: transition.to, updated_at: new Date().toISOString(), ...frozen })
     .eq('id', input.documentId)
     .select('id')
 

@@ -128,7 +128,7 @@ async function evidenciaDeOrganizacion(
   const { label } = templateMeta(d.template_key)
   const sinPdf = (motivo: string) => {
     console.error('[approvals/effects] PDF de la organización:', motivo)
-    return { aviso: `${label} quedó aprobada, pero no se pudo completar su evidencia. Pulsa «Generar PDF» en ISO 42001 › Documentos.` }
+    return { aviso: `La aprobación de «${label}» quedó registrada, pero no se pudo completar su evidencia. Pulsa «Generar PDF» en ISO 42001 › Documentos.` }
   }
   try {
     const { error } = await supersedeOrgDocumentEvidence(admin, d)

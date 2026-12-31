@@ -3,7 +3,8 @@ import 'server-only'
 import { linkEvidenceToClause } from '@/lib/iso/clause-evidence'
 import { POLICY_CONTROLS, type PolicyFact } from '@/lib/soa/proposals'
 import { reviewDueOn } from './org-documents'
-import { ORG_TEMPLATE_META, isOrgTemplateKey } from './templates'
+import type { FrozenDocumentData, ScopeDocumentFact } from './org-scope'
+import { ORG_TEMPLATE_META, isOrgTemplateKey, type OrgTemplateKey } from './templates'
 
 /**
  * Qué acredita un documento de la organización aprobado (C-05): su PDF es la
@@ -14,13 +15,15 @@ import { ORG_TEMPLATE_META, isOrgTemplateKey } from './templates'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FluxionClient = any
 
-/** Política de IA aprobada con su PDF como evidencia válida; null si falta algo. */
-export async function loadPolicyFact(client: FluxionClient, organizationId: string): Promise<PolicyFact | null> {
+/** Documento de la organización aprobado con su PDF como evidencia válida; null si falta algo. */
+async function loadOrgDocumentFact(
+  client: FluxionClient, organizationId: string, key: OrgTemplateKey,
+): Promise<(PolicyFact & { frozen: FrozenDocumentData | null }) | null> {
   const { data: doc } = await client
     .from('documents')
-    .select('id, version, approved_at, template_version')
+    .select('id, version, approved_at, template_version, frozen_data')
     .eq('organization_id', organizationId)
-    .eq('template_key', 'ai_policy')
+    .eq('template_key', key)
     .eq('status', 'approved')
     .is('ai_system_id', null)
     .maybeSingle()
@@ -28,7 +31,7 @@ export async function loadPolicyFact(client: FluxionClient, organizationId: stri
 
   const [{ data: plantilla }, { data: renders }] = await Promise.all([
     client.from('document_templates').select('validity_months')
-      .eq('key', 'ai_policy').eq('version', doc.template_version).limit(1).maybeSingle(),
+      .eq('key', key).eq('version', doc.template_version).limit(1).maybeSingle(),
     client.from('document_renders').select('evidence_id')
       .eq('organization_id', organizationId).eq('document_id', doc.id).eq('document_status', 'approved').not('evidence_id', 'is', null),
   ])
@@ -44,7 +47,21 @@ export async function loadPolicyFact(client: FluxionClient, organizationId: stri
     approvedAt: doc.approved_at,
     reviewDue: meses ? reviewDueOn(doc.approved_at, meses) : null,
     evidenceId: evidencia.id,
+    frozen: (doc.frozen_data as FrozenDocumentData | null) ?? null,
   }
+}
+
+export async function loadPolicyFact(client: FluxionClient, organizationId: string): Promise<PolicyFact | null> {
+  const hecho = await loadOrgDocumentFact(client, organizationId, 'ai_policy')
+  if (!hecho) return null
+  const { version, approvedAt, reviewDue, evidenceId } = hecho
+  return { version, approvedAt, reviewDue, evidenceId }
+}
+
+/** Documento de alcance vigente y los sistemas con los que se aprobó (C-07). */
+export async function loadScopeDocumentFact(client: FluxionClient, organizationId: string): Promise<ScopeDocumentFact | null> {
+  const hecho = await loadOrgDocumentFact(client, organizationId, 'aims_scope')
+  return hecho?.frozen ? { version: hecho.version, approvedAt: hecho.approvedAt, reviewDue: hecho.reviewDue, systems: hecho.frozen.systems } : null
 }
 
 type OrgDocument = { id: string; organization_id: string; template_key: string; version: number | null }
@@ -94,7 +111,7 @@ export async function registerOrgDocumentEvidence(admin: FluxionClient, doc: Org
   const { error } = await supersedeOrgDocumentEvidence(admin, doc, evidenceId)
   if (error) console.error('[org-policy] no se pudieron retirar los PDF anteriores:', error)
   await linkEvidenceToClause(admin, doc.organization_id, evidenceId, ORG_TEMPLATE_META[doc.template_key].clause)
-  await syncPolicySoaEvidence(admin, doc.organization_id)
+  if (doc.template_key === 'ai_policy') await syncPolicySoaEvidence(admin, doc.organization_id)
 }
 
 /**

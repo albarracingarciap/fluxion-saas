@@ -11,6 +11,7 @@ import { ShieldCheck, Clock, CheckCircle2, FileEdit } from 'lucide-react'
 import { ISO_HREF, ISO_STEPS } from '@/lib/iso/journey'
 import { rolesOf } from '@/lib/auth/roles'
 import { soaEditBlock } from '@/lib/soa/permissions'
+import { SCOPE_DOC_KEY } from '@/lib/documents/org-scope'
 import { createFluxionClient } from '@/lib/supabase/fluxion'
 
 const LIFECYCLE_CONFIG = {
@@ -69,6 +70,15 @@ export default async function SoAPage({
     .eq('object_type', 'soa')
     .eq('object_id', membership.organization_id)
     .eq('status', 'pending')
+    .maybeSingle()
+
+  // Documento de alcance vigente (C-07).
+  const { data: documentoAlcance } = await createFluxionClient()
+    .from('documents')
+    .select('version')
+    .eq('organization_id', membership.organization_id)
+    .eq('template_key', SCOPE_DOC_KEY)
+    .eq('status', 'approved')
     .maybeSingle()
 
   const lifecycleStatus = data.metadata.lifecycle_status ?? 'draft'
@@ -134,7 +144,7 @@ export default async function SoAPage({
             </div>
           </div>
 
-          <SoAMetadataBar metadata={data.metadata} />
+          <SoAMetadataBar metadata={data.metadata} scopeDocumentVersion={documentoAlcance?.version ?? null} />
 
           <section className="grid gap-4 md:grid-cols-3">
             <KpiCard
