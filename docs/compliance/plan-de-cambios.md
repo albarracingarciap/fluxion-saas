@@ -595,7 +595,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **Backend.** Al aprobarse, proponer A.6.1.3 y A.9.2 con la regla de organización de C-05. Aprueba el Responsable del SGAI. RLS, la de C-04.
 - **UI.** Lista de documentos en `plantillas/sgai-iso42001/documentos`.
 - **Quién.** Producto para el ciclo; la redacción puede ser consultoría.
-- **Hecho el 2026-12-31**, con la migración `20261231120000`, pendiente de aplicar. Los procedimientos propios se distinguen por una serie, y pueden descartarse en borrador y retirarse. Normativa debe revisar las plantillas y el texto de partida. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+- **Hecho el 2026-12-31**, con la migración `20261231120000` aplicada. Los procedimientos propios se distinguen por una serie, y pueden descartarse en borrador y retirarse. Normativa debe revisar las plantillas y el texto de partida. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-26 · Nombres de los controles del anexo A · S
 

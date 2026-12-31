@@ -118,7 +118,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
 | C-07 · Documento de alcance (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231100000_documento_alcance.sql` |
 | C-09 · Descripción del sistema de gestión (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231110000_descripcion_sistema_gestion.sql` |
-| C-25 · Procedimientos (plan ISO 42001 y RIA) | Pendiente de commit y despliegue | — | — | **Sí** · `20261231120000_procedimientos.sql` |
+| C-25 · Procedimientos (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231120000_procedimientos.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -156,7 +156,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231100000_documento_alcance.sql` | C-07 | Plantilla `aims_scope` y su política de aprobación en cada organización, columna `documents.frozen_data` y reglas de C-04 para cualquier documento de la organización. No cambia documentos ni alcances | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231110000_descripcion_sistema_gestion.sql` | C-09 | Plantilla `aims_description` y su política de aprobación en cada organización. Rehace la restricción y los dos índices de los documentos de la organización. No cambia documentos | Aplicada el 2026-12-31 |
-| `supabase/migrations/20261231120000_procedimientos.sql` | C-25 | Tres plantillas de procedimientos y su política de aprobación en cada organización, columnas `series_id` y `retired_*` en `documents`, reglas por serie y funciones para descartar y retirar. No cambia documentos | **Antes** de desplegar la web |
+| `supabase/migrations/20261231120000_procedimientos.sql` | C-25 | Tres plantillas de procedimientos y su política de aprobación en cada organización, columnas `series_id` y `retired_*` en `documents`, reglas por serie y funciones para descartar y retirar. No cambia documentos | Aplicada el 2026-12-31 |
 
 ---
 
@@ -3696,4 +3696,6 @@ desarrollo y de uso (C-11) y borrador con IA.
 **Verificación.** 377 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres local con
 las anteriores: permisos por rol, separación entre organizaciones, series independientes, versiones, descartar y retirar con sus
 evidencias, y política de aprobación. Recorrido en navegador con datos simulados, como Administrador (hasta aprobar, con la propuesta de
-A.9.2, descartar y retirar) y como Lector. Pendiente de comprobar en producción.
+A.9.2, descartar y retirar) y como Lector. El responsable
+comprobó en producción el 2026-12-31 la política de aprobación en todas las organizaciones, el texto de partida del procedimiento de uso,
+que descartar un procedimiento no afecta a otro y que la Política de IA y el documento de alcance se abren como antes.
