@@ -10,7 +10,7 @@ import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history'
 import { hasAnyRole, type RoleHolder } from '@/lib/auth/roles'
 import { syncAisiaSoaControls } from '@/lib/aisia/soa-sync'
 import { loadSoaProposals } from '@/lib/soa/proposal-facts'
-import { syncPolicySoaEvidence } from '@/lib/documents/org-policy'
+import { syncOrgDocumentSoaEvidence } from '@/lib/documents/org-policy'
 import { SOA_EDIT_ROLES, SOA_REOPEN_ROLES, soaEditBlock } from '@/lib/soa/permissions'
 import { composeDocument } from '@/lib/documents/compose'
 import { cancelLiveApprovalRequest, hasApprovalPolicy, openApprovalRequest } from '@/lib/approvals/open'
@@ -460,7 +460,7 @@ export async function transitionSoAStatus(
   if (newStatus === 'draft') {
     await cancelLiveApprovalRequest('soa', membership.organization_id, 'Devuelta a borrador.')
     await syncAisiaSoaControls(adminClient, membership.organization_id)
-    await syncPolicySoaEvidence(adminClient, membership.organization_id)
+    await syncOrgDocumentSoaEvidence(adminClient, membership.organization_id)
   }
 
   revalidatePath('/plantillas/soa-iso42001')

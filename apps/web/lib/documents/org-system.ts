@@ -85,7 +85,8 @@ export type SystemDocInput = {
   policies: readonly SystemDocPolicy[]
   /** Nombre de los miembros, por su id de perfil. */
   people: ReadonlyMap<string, string>
-  documents: ReadonlyArray<{ template_key: string; version: number; approved_at: string }>
+  /** `name`: el de un procedimiento propio (C-25); los demás llevan el de su plantilla. */
+  documents: ReadonlyArray<{ template_key: string; name?: string; version: number; approved_at: string }>
   /** Hay algún sistema de alto riesgo, no retirado, del que la organización es proveedora. */
   highRiskProvider: boolean
   now: string
@@ -148,7 +149,7 @@ export function systemDocumentData(input: SystemDocInput): FrozenDocumentData {
   const politicas = input.policies.map((p) => politica(p, input)).sort((a, b) => orden(a.label, b.label) || orden(a.id, b.id))
   const documentos = input.documents
     .filter((d) => d.template_key !== SYSTEM_DOC_KEY)
-    .map((d) => ({ id: d.template_key, label: templateMeta(d.template_key).label, detail: `versión ${d.version}, del ${new Date(d.approved_at).toLocaleDateString('es-ES')}` }))
+    .map((d) => ({ id: d.template_key, label: d.name ?? templateMeta(d.template_key).label, detail: `versión ${d.version}, del ${new Date(d.approved_at).toLocaleDateString('es-ES')}` }))
     .sort((a, b) => orden(a.label, b.label))
   return {
     frozen_at: input.now,

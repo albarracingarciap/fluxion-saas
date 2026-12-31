@@ -188,6 +188,7 @@ export const ROUTES: Readonly<Record<string, RouteDef>> = {
   '/plantillas/sgai-iso42001/contexto': { area: 'iso', label: 'Contexto' },
   '/plantillas/sgai-iso42001/documentos': { area: 'iso', label: 'Documentos' },
   '/plantillas/sgai-iso42001/documentos/[key]': { area: 'iso', label: 'Documento', parent: '/plantillas/sgai-iso42001/documentos' },
+  '/plantillas/sgai-iso42001/documentos/[key]/[series]': { area: 'iso', label: 'Procedimiento', parent: '/plantillas/sgai-iso42001/documentos' },
 
   '/evidencias': { area: 'evidencias', label: 'Evidencias' },
   '/evidencias/[id]': { area: 'evidencias', label: 'Detalle' },

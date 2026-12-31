@@ -118,6 +118,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
 | C-07 · Documento de alcance (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231100000_documento_alcance.sql` |
 | C-09 · Descripción del sistema de gestión (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231110000_descripcion_sistema_gestion.sql` |
+| C-25 · Procedimientos (plan ISO 42001 y RIA) | Pendiente de commit y despliegue | — | — | **Sí** · `20261231120000_procedimientos.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -155,6 +156,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231100000_documento_alcance.sql` | C-07 | Plantilla `aims_scope` y su política de aprobación en cada organización, columna `documents.frozen_data` y reglas de C-04 para cualquier documento de la organización. No cambia documentos ni alcances | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231110000_descripcion_sistema_gestion.sql` | C-09 | Plantilla `aims_description` y su política de aprobación en cada organización. Rehace la restricción y los dos índices de los documentos de la organización. No cambia documentos | Aplicada el 2026-12-31 |
+| `supabase/migrations/20261231120000_procedimientos.sql` | C-25 | Tres plantillas de procedimientos y su política de aprobación en cada organización, columnas `series_id` y `retired_*` en `documents`, reglas por serie y funciones para descartar y retirar. No cambia documentos | **Antes** de desplegar la web |
 
 ---
 
@@ -3661,3 +3663,37 @@ con las anteriores: permisos por rol, separación entre organizaciones, un solo 
 aprobación. Recorrido en navegador con datos simulados, como Administrador (hasta aprobar, con las propuestas de §4.4 y del Art. 17) y como Lector. El responsable
 comprobó en producción el 2026-12-31 la política de aprobación en todas las organizaciones, el inicio del documento con sus comités y
 funciones, el PDF vinculado a §4.4 al aprobarlo y que la Política de IA y el documento de alcance se abren como antes.
+
+---
+
+## C-25 · Procedimientos
+
+**Fecha:** 2026-12-31 · **Migración:** sí, `20261231120000_procedimientos.sql` (antes de desplegar) · **Origen:** plan ISO 42001 y RIA (§7.5, A.6.1.3 y A.9.2).
+
+**Problema.** No había dónde redactar y aprobar procedimientos. Los controles A.6.1.3 y A.9.2 solo se registraban en la Declaración, sin el
+documento que piden.
+
+**Cambios.**
+- **ISO 42001 › Documentos:** «Desarrollo responsable de la IA» y «Uso responsable de la IA», uno de cada, y «Otros procedimientos», tantos
+  como haga falta, cada uno con su nombre. Con apartados, aprobación, versiones, PDF y revisión a los 12 meses.
+- **Texto de partida** solo en los apartados que describen lo que la aplicación ya hace.
+- **Declaración:** los dos primeros, aprobados, proponen A.6.1.3 y A.9.2 con su PDF, sin sistemas vinculados. La propuesta desde el plan
+  de tratamiento sigue si no hay procedimiento.
+- **§7.5:** los PDF quedan vinculados y la cláusula enlaza con los documentos. No se propone como resuelta.
+- **Procedimientos propios:** se cambia su nombre en borrador, se descarta un borrador y se retira uno vigente con su motivo. Sus PDF se
+  conservan como «Sustituida».
+- **Aprobación por defecto:** el Responsable del SGAI, con una sola política para los tres tipos.
+- **Descripción del sistema de gestión:** cita los procedimientos vigentes, los propios por su nombre.
+
+**Efecto en los clientes.** Cada organización recibe una política de aprobación nueva. Si ya tiene aprobada la Descripción del sistema de
+gestión, esta avisará de que se ha añadido esa política; §4.4 se sigue proponiendo. No cambia ningún control ni cláusula.
+
+**Corrección de documentación.** En `modelo-datos.md`, las filas de `documents` y `document_renders` estaban mezcladas con otra desde C-07.
+
+**Fuera de alcance.** Subir un procedimiento ya escrito (se adjunta en Evidencias), difusión y acuse de lectura (C-10), objetivos de
+desarrollo y de uso (C-11) y borrador con IA.
+
+**Verificación.** 377 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres local con
+las anteriores: permisos por rol, separación entre organizaciones, series independientes, versiones, descartar y retirar con sus
+evidencias, y política de aprobación. Recorrido en navegador con datos simulados, como Administrador (hasta aprobar, con la propuesta de
+A.9.2, descartar y retirar) y como Lector. Pendiente de comprobar en producción.

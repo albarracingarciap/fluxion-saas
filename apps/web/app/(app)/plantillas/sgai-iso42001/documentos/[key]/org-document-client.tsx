@@ -11,12 +11,13 @@ import {
 import { DOCUMENT_STATUS_LABELS } from '@/lib/documents/templates'
 import { SCOPE_DOC_KEY } from '@/lib/documents/org-scope'
 import { SYSTEM_DOC_KEY } from '@/lib/documents/org-system'
+import { ORG_DOCUMENTS_HREF, PROCEDURE_KEY, PROCEDURE_STARTER_NOTES } from '@/lib/documents/org-procedures'
 import {
-  generateOrgDocumentPdf, newOrgDocumentVersion, returnOrgDocument, saveOrgDocumentSection,
-  startOrgDocument, submitOrgDocument, type OrgDocumentView,
+  discardOrgProcedure, generateOrgDocumentPdf, newOrgDocumentVersion, renameOrgProcedure, retireOrgProcedure,
+  returnOrgDocument, saveOrgDocumentSection, startOrgDocument, submitOrgDocument, type OrgDocumentView,
 } from '../actions'
+import { ProcedureForm } from './procedure-actions'
 
-const RUTA = '/plantillas/sgai-iso42001/documentos'
 const fecha = (d: string) => new Date(d).toLocaleDateString('es-ES')
 const boton = 'px-3.5 py-2 rounded-[8px] border border-ltb font-sora text-[12.5px] text-ltt hover:bg-ltcard2 disabled:opacity-50 inline-flex items-center gap-1.5'
 const botonPrincipal = 'px-4 py-2 rounded-[8px] bg-gradient-to-br from-[#00adef] to-[#33c3f5] text-white font-sora text-[12.5px] font-medium disabled:opacity-60 inline-flex items-center gap-1.5'
@@ -33,7 +34,11 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
   // Apartados abiertos en edición: no se envía un documento con texto sin guardar.
   const [abiertos, setAbiertos] = useState<readonly string[]>([])
 
+  // Cambiar el nombre o retirar, solo en los procedimientos propios (C-25).
+  const [form, setForm] = useState<'rename' | 'retire' | null>(null)
+
   const { doc, canEdit } = view
+  const esProcedimiento = view.key === PROCEDURE_KEY
   const status = doc?.document.status
 
   function run(accion: () => Promise<{ ok: true } | { error: string }>, transicion = start, despues?: () => void) {
@@ -47,7 +52,7 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
 
   const cabecera = (
     <>
-      <Link href={RUTA} className="font-sora text-[12.5px] text-lttm hover:text-ltt flex items-center gap-1.5 w-fit">
+      <Link href={ORG_DOCUMENTS_HREF} className="font-sora text-[12.5px] text-lttm hover:text-ltt flex items-center gap-1.5 w-fit">
         <ArrowLeft aria-hidden="true" size={14} /> Documentos de la organización
       </Link>
       <header>
@@ -76,6 +81,7 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
             estén los obligatorios.
             {view.key === SCOPE_DOC_KEY && ' El texto de alcance de la Declaración de Aplicabilidad, si lo hay, se copia en el primer apartado; los sistemas y el contexto los pone la aplicación.'}
             {view.key === SYSTEM_DOC_KEY && ' Los procesos empiezan con un texto de partida que tienes que revisar y adaptar a la organización; los comités, las funciones y las aprobaciones los pone la aplicación.'}
+            {PROCEDURE_STARTER_NOTES[view.key] && ` ${PROCEDURE_STARTER_NOTES[view.key]}`}
           </p>
           {canEdit ? (
             <button type="button" className={botonPrincipal} disabled={pending} onClick={() => run(() => startOrgDocument(view.key))}>
@@ -94,6 +100,8 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
   const esVigente = id === view.currentId
   const vigente = view.versions.find((v) => v.id === view.currentId)
   const enPreparacion = view.versions.find((v) => v.id === view.workingId)
+  // Lo que se retiró es la última versión aprobada.
+  const retirada = view.retired ? view.versions.find((v) => v.approvedAt)?.id : undefined
   const readOnly = !canEdit || status !== 'draft'
   const pct = Math.round(doc.completeness * 100)
   const datos = view.key === SYSTEM_DOC_KEY ? 'Los comités, las funciones, las aprobaciones y los documentos vigentes' : 'Los sistemas del alcance y el contexto'
@@ -106,7 +114,14 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
       + `La versión ${vigente?.version} sigue vigente hasta que se apruebe la nueva. ¿Continuar?`,
     )) return
     // Sin `?version=`, la página muestra la que se prepara.
-    run(() => newOrgDocumentVersion(id), start, () => router.replace(`${RUTA}/${view.key}`))
+    run(() => newOrgDocumentVersion(id), start, () => router.replace(view.href))
+  }
+
+  function descartar() {
+    if (!window.confirm(vigente
+      ? `Se borrará el borrador de la versión ${doc!.document.version}. La versión ${vigente.version} sigue vigente. ¿Continuar?`
+      : 'Se borrará el borrador de este procedimiento con todo su contenido. ¿Continuar?')) return
+    run(() => discardOrgProcedure(id), start, () => router.replace(vigente ? view.href : ORG_DOCUMENTS_HREF))
   }
 
   return (
@@ -116,7 +131,7 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
       <div className="border border-ltb rounded-[12px] bg-ltcard p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <p className="font-sora text-[13px] text-ltt2">
-            <span className="font-semibold text-ltt">{esVigente ? 'Vigente' : DOCUMENT_STATUS_LABELS[status]}</span>
+            <span className="font-semibold text-ltt">{esVigente ? 'Vigente' : doc.document.id === retirada ? 'Retirado' : DOCUMENT_STATUS_LABELS[status]}</span>
             {' · versión '}{doc.document.version}
             {doc.document.approved_at && ` · aprobada el ${fecha(doc.document.approved_at)}`}
           </p>
@@ -137,10 +152,33 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
                   Preparar versión nueva
                 </button>
               )}
+              {esProcedimiento && status === 'draft' && (
+                <>
+                  <button type="button" className={boton} disabled={pending} onClick={() => setForm('rename')}>Cambiar nombre</button>
+                  <button type="button" className={boton} disabled={pending} onClick={descartar}>Descartar borrador</button>
+                </>
+              )}
+              {esProcedimiento && esVigente && !enPreparacion && (
+                <button type="button" className={boton} disabled={pending} onClick={() => setForm('retire')}>Retirar</button>
+              )}
             </div>
           )}
         </div>
 
+        {form && (form === 'rename' ? status === 'draft' : esVigente) && (
+          <ProcedureForm
+            mode={form}
+            title={view.title}
+            pending={pending}
+            onCancel={() => setForm(null)}
+            onSubmit={(v) => run(() => form === 'rename' ? renameOrgProcedure(id, v) : retireOrgProcedure(id, v), start, () => setForm(null))}
+          />
+        )}
+        {view.retired && (
+          <p className="font-sora text-[12.5px] text-ltt2">
+            Procedimiento retirado el {fecha(view.retired.at)}. Motivo: {view.retired.reason}
+          </p>
+        )}
         {status === 'draft' && abiertos.length > 0 && (
           <p className="font-sora text-[12.5px] text-lttm">Guarda o cancela el apartado que estás editando para poder enviarlo.</p>
         )}
@@ -159,12 +197,12 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
         )}
         {esVigente && enPreparacion && (
           <p className="font-sora text-[12.5px] text-lttm">
-            Hay una versión {enPreparacion.version} en preparación. <Link href={`${RUTA}/${view.key}`} className="text-brand-cyan hover:underline">Ver la versión {enPreparacion.version}</Link>
+            Hay una versión {enPreparacion.version} en preparación. <Link href={view.href} className="text-brand-cyan hover:underline">Ver la versión {enPreparacion.version}</Link>
           </p>
         )}
         {id === view.workingId && vigente && (
           <p className="font-sora text-[12.5px] text-lttm">
-            La versión {vigente.version} sigue vigente hasta que se apruebe esta. <Link href={`${RUTA}/${view.key}?version=${vigente.version}`} className="text-brand-cyan hover:underline">Ver la versión vigente</Link>
+            La versión {vigente.version} sigue vigente hasta que se apruebe esta. <Link href={`${view.href}?version=${vigente.version}`} className="text-brand-cyan hover:underline">Ver la versión vigente</Link>
           </p>
         )}
         {doc.orgData && (
@@ -229,12 +267,12 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
           {view.versions.map((v) => (
             <li key={v.id} className="py-2.5 flex items-center justify-between gap-4 font-sora text-[12.5px]">
               <span className="text-ltt2">
-                <span className="text-ltt font-semibold">Versión {v.version}</span> · {v.id === view.currentId ? 'Vigente' : DOCUMENT_STATUS_LABELS[v.status]}
+                <span className="text-ltt font-semibold">Versión {v.version}</span> · {v.id === view.currentId ? 'Vigente' : v.id === retirada ? 'Retirado' : DOCUMENT_STATUS_LABELS[v.status]}
                 {v.approvedAt ? ` · aprobada el ${fecha(v.approvedAt)}` : ` · última edición el ${fecha(v.updatedAt)}`}
               </span>
               {v.id === id
                 ? <span className="text-lttm shrink-0">La que estás viendo</span>
-                : <Link href={`${RUTA}/${view.key}?version=${v.version}`} aria-label={`Ver la versión ${v.version}`} className="text-brand-cyan hover:underline shrink-0">Ver</Link>}
+                : <Link href={`${view.href}?version=${v.version}`} aria-label={`Ver la versión ${v.version}`} className="text-brand-cyan hover:underline shrink-0">Ver</Link>}
             </li>
           ))}
         </ul>

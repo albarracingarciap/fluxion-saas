@@ -614,7 +614,7 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 | Caducada | `expired` |
 | Sustituida | `superseded` |
 
-- **Sustituida:** PDF de un [documento de la organización](#documento-de-la-organización) que ya no es el vigente. La pone la aplicación, no una persona; la evidencia se conserva para consulta, no se modifica y no cuenta como vigente ni como caducada.
+- **Sustituida:** PDF de un [documento de la organización](#documento-de-la-organización) que ya no es el vigente, o de un [procedimiento](#procedimiento) descartado o retirado. La pone la aplicación, no una persona; la evidencia se conserva para consulta, no se modifica y no cuenta como vigente ni como caducada.
 
 ### Tipo de evidencia
 - **Definición:** clase de evidencia que espera una obligación (por ejemplo, política, informe de pruebas, acta). Cada obligación indica qué tipos de evidencia la cubren y con qué nivel de exigencia.
@@ -699,10 +699,10 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** vista `/inventario/[id]/expediente/[key]`.
 
 ### Documento de la organización
-- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. Hay tres: la **Política de IA**, el **Alcance del sistema de gestión** ([documento de alcance](#documento-de-alcance)) y la **Descripción del sistema de gestión** ([ver su entrada](#descripción-del-sistema-de-gestión)). Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y, al aprobarse, genera un PDF que queda como evidencia válida y se vincula a su cláusula. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en los tres).
+- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. Hay uno de cada: la **Política de IA**, el **Alcance del sistema de gestión** ([documento de alcance](#documento-de-alcance)) y la **Descripción del sistema de gestión** ([ver su entrada](#descripción-del-sistema-de-gestión)) y los procedimientos **Desarrollo responsable de la IA** y **Uso responsable de la IA**. Además, tantos procedimientos propios como hagan falta (ver [Procedimiento](#procedimiento)). Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y, al aprobarse, genera un PDF que queda como evidencia válida y se vincula a su cláusula. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en todos).
 - La Política de IA aprobada propone «Resuelta» en §5.2 e «Implantado» en los controles A.2.2 y A.2.3 de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001), y en A.2.4 desde su segunda versión aprobada. Las propuestas las acepta una persona. El PDF de la versión anterior pasa a «Sustituida» (ver [Estado de la evidencia](#estado-de-la-evidencia)).
 - **No usar:** «expediente» (reservado para los documentos de un sistema), «política corporativa».
-- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key` `ai_policy`, `aims_scope` o `aims_description`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
+- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key` `ai_policy`, `aims_scope`, `aims_description`, `responsible_development`, `responsible_use` o `procedure`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
 - **Normativa:** ISO/IEC 42001, §4.3 (alcance), §4.4 (descripción), §5.2 (Política de IA) y §7.5.
 
 ### Documento de alcance
@@ -717,6 +717,13 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **No usar:** «manual del sistema de gestión», «manual de calidad».
 - **En el código:** `template_key = 'aims_description'`; `documents.frozen_data`; `lib/documents/org-system.ts`.
 - **Normativa:** ISO/IEC 42001, §4.4; AI Act, Art. 17 (bloque opcional).
+
+### Procedimiento
+- **Definición:** [documento de la organización](#documento-de-la-organización) que dice cómo se hace una actividad del [SGAI](#sgai-sistema-de-gestión-de-la-ia) y quién responde de ella. **Desarrollo responsable de la IA** y **Uso responsable de la IA** son únicos y, aprobados, proponen «Implantado» en los controles A.6.1.3 y A.9.2 de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001) mientras no venza su revisión. Los demás aparecen en **Otros procedimientos**, cada uno con su nombre y sus versiones, y no proponen ningún control. El PDF de todos se vincula a §7.5, que no se propone como resuelta.
+- **Descartar y retirar:** solo en los procedimientos propios. **Descartar** borra una versión en borrador. **Retirar** deja sin vigencia un procedimiento aprobado, con su motivo; se conserva para consulta. En los dos casos sus PDF pasan a «Sustituida» (ver [Estado de la evidencia](#estado-de-la-evidencia)).
+- **No usar:** «protocolo», «instrucción de trabajo».
+- **En el código:** `template_key` `responsible_development`, `responsible_use` o `procedure`; `documents.series_id` y `retired_*`; `lib/documents/org-procedures.ts`.
+- **Normativa:** ISO/IEC 42001, §7.5, A.6.1.3 y A.9.2.
 
 ### Aplicabilidad de un documento
 - **Definición:** si un documento del expediente se exige a un sistema y cómo, según el [rol en la cadena de valor](#rol-en-la-cadena-de-valor) de la organización y la clasificación AI Act del sistema (DP-11). Tiene tres modos:

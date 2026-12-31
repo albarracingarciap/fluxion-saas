@@ -111,7 +111,7 @@ Edición de un control (panel lateral):
 
 | Campo | Tipo | Obligatorio | Descripción y valores | Origen (`tabla.columna`) |
 |---|---|---|---|---|
-| **Propuesta: Implantado** | solo lectura | — | Solo si hay propuesta: el motivo y, en borrador, **Aceptar propuesta**. Ver [Propuesta desde el plan de tratamiento](#propuesta-desde-el-plan-de-tratamiento) y [desde la Política de IA](#propuesta-desde-la-política-de-ia) | Calculada (`lib/soa/proposals.ts`) |
+| **Propuesta: Implantado** | solo lectura | — | Solo si hay propuesta: el motivo y, en borrador, **Aceptar propuesta**. Ver [Propuesta desde el plan de tratamiento](#propuesta-desde-el-plan-de-tratamiento) , [desde la Política de IA](#propuesta-desde-la-política-de-ia) y [desde los procedimientos](#propuesta-desde-los-procedimientos) | Calculada (`lib/soa/proposals.ts`) |
 | Texto normativo | solo lectura | — | Descripción del control | `iso42001-catalog.ts` |
 | **Aplicabilidad** | interruptor | — | ¿Aplica este control a tu SGIA? | `organization_soa_controls.is_applicable` |
 | **Justificación de aplicabilidad/exclusión** | texto largo | Para aprobar, en los aplicables | Con **Sugerir con IA** | `justification` |
@@ -153,6 +153,18 @@ su revisión.
 El motivo cita la versión y la fecha de aprobación. Al aceptar, el PDF queda como **Evidencia asociada**, salvo que el control
 ya tenga otra válida.
 
+#### Propuesta desde los procedimientos
+
+Con las mismas condiciones que la política, y también sin sistemas vinculados (C-25):
+
+| Control | Se propone «Implantado» |
+|---|---|
+| A.6.1.3 | Con el procedimiento [Desarrollo responsable de la IA](sistema-gestion.md#procedimientos) aprobado |
+| A.9.2 | Con el procedimiento [Uso responsable de la IA](sistema-gestion.md#procedimientos) aprobado |
+
+Sin el procedimiento, estos dos controles se siguen proponiendo desde el plan de tratamiento. Los demás procedimientos no
+proponen ningún control.
+
 > TODO: confirmar un comportamiento de la edición de controles.
 > - **Vista Por sistema:** muestra todos los controles aplicables en todos los sistemas en alcance, no los
 >   vínculos reales.
@@ -162,7 +174,7 @@ ya tenga otra válida.
 | Acción | Quién | Qué hace | Efectos |
 |---|---|---|---|
 | **Guardar control** (solo en borrador) | Roles de edición | `updateSoAControl` | Actualiza el control y sus sistemas vinculados. Historial «Actualización de control aplicable» en cada sistema |
-| **Aceptar propuesta** (solo en borrador) | Roles de edición | `acceptSoAProposal`: vuelve a calcular la propuesta y, si sigue vigente, pone el control en «Implantado» | Añade «Propuesta aceptada: …» a las observaciones y, si viene de la Política de IA, su PDF como evidencia. Historial en cada sistema vinculado y registro en **Cambios en controles** |
+| **Aceptar propuesta** (solo en borrador) | Roles de edición | `acceptSoAProposal`: vuelve a calcular la propuesta y, si sigue vigente, pone el control en «Implantado» | Añade «Propuesta aceptada: …» a las observaciones y, si viene de la Política de IA o de un procedimiento, su PDF como evidencia. Historial en cada sistema vinculado y registro en **Cambios en controles** |
 | **Setup rápido** › **Marcar aplicables** / **Marcar excluidos** (solo en borrador) | Roles de edición | Aplicabilidad en bloque | Pone los controles en «No iniciado» |
 | **Sugerir con IA** (solo en borrador) | Roles de edición | Propone una justificación para el control, con el contexto de los sistemas y el alcance | Rellena el campo; no guarda |
 | **Analizar AISIA** (solo en borrador) | Roles de edición | Lee las AISIA aprobadas de los sistemas en alcance y propone con IA la aplicabilidad y la razón de los 38 controles | Muestra las propuestas, marca las que cambian algo y permite invertir cada una |
@@ -221,7 +233,7 @@ y oculta **Setup rápido**, **Analizar AISIA** y **Configurar Cabecera**.
 ## Vistas relacionadas
 
 - [Sistema de gestión](sistema-gestion.md): la Declaración es su paso 3. El alcance se puede editar en los dos sitios.
-- [Documentos de la organización](sistema-gestion.md#documentos-de-la-organización): la Política de IA propone A.2.2 a A.2.4.
+- [Documentos de la organización](sistema-gestion.md#documentos-de-la-organización): la Política de IA propone A.2.2 a A.2.4, y los procedimientos de desarrollo y de uso, A.6.1.3 y A.9.2.
 - [Aprobaciones](aprobaciones.md): decisión de la Declaración.
 - [AISIA](aisia.md): fuente de las propuestas. Al aprobarse una AISIA, los controles A.5.2 a A.5.5 pasan a
   «Implantado» si todos sus sistemas tienen AISIA aprobada.

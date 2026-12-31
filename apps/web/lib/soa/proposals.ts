@@ -44,7 +44,7 @@ export type SoaProposal = {
   evidenceId?: string
 }
 
-/** Política de IA vigente de la organización (C-05). */
+/** Política de IA o procedimiento vigente de la organización (C-05, C-25). */
 export type PolicyFact = {
   version: number
   approvedAt: string
@@ -79,6 +79,31 @@ export function policyControlProposal(
       : control.code === 'A.2.4' && policy.version > 1 ? `Política de IA revisada: versión ${policy.version} aprobada el ${cuando}.`
         : null
   return reason ? { status: 'implemented', reason, evidenceId: policy.evidenceId } : null
+}
+
+/** Controles que acredita un procedimiento, con su plantilla (C-25). */
+export const PROCEDURE_CONTROLS = {
+  'A.6.1.3': { key: 'responsible_development', label: 'Desarrollo responsable de la IA' },
+  'A.9.2': { key: 'responsible_use', label: 'Uso responsable de la IA' },
+} as const
+
+export type ProcedureControl = keyof typeof PROCEDURE_CONTROLS
+export const isProcedureControl = (code: string): code is ProcedureControl => code in PROCEDURE_CONTROLS
+
+/** Propuesta de A.6.1.3 y A.9.2 desde su procedimiento aprobado. Tampoco depende de los sistemas vinculados. */
+export function procedureControlProposal(
+  control: Pick<SoaProposalControl, 'code' | 'isApplicable' | 'status'>,
+  procedure: PolicyFact | null,
+  today: string,
+): SoaProposal | null {
+  if (!isProcedureControl(control.code) || !control.isApplicable || CERRADOS.has(control.status)) return null
+  if (!isPolicyCurrent(procedure, today)) return null
+  const cuando = new Date(procedure.approvedAt).toLocaleDateString('es-ES')
+  return {
+    status: 'implemented',
+    reason: `Procedimiento «${PROCEDURE_CONTROLS[control.code].label}», versión ${procedure.version}, aprobado el ${cuando}.`,
+    evidenceId: procedure.evidenceId,
+  }
 }
 
 const CERRADOS = new Set(['implemented', 'externalized'])

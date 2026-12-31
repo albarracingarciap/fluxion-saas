@@ -63,7 +63,7 @@ export const DOCUMENT_NOTIFICATION: Partial<Record<TemplateKey, {
  * Documentos de la organización (C-04): no pertenecen a ningún sistema y no
  * salen en los expedientes.
  */
-export const ORG_TEMPLATE_KEYS = ['ai_policy', 'aims_scope', 'aims_description'] as const
+export const ORG_TEMPLATE_KEYS = ['ai_policy', 'aims_scope', 'aims_description', 'responsible_development', 'responsible_use', 'procedure'] as const
 
 export type OrgTemplateKey = (typeof ORG_TEMPLATE_KEYS)[number]
 
@@ -75,6 +75,10 @@ export const ORG_TEMPLATE_META: Record<OrgTemplateKey, { label: string; legalRef
   ai_policy: { label: 'Política de IA', legalRef: 'ISO/IEC 42001 · §5.2 · Anexo A.2', slug: 'politica-ia', clause: 'ISO42001-5.2' },
   aims_scope: { label: 'Alcance del sistema de gestión', legalRef: 'ISO/IEC 42001 · §4.3', slug: 'alcance-sistema-gestion', clause: 'ISO42001-4.3' },
   aims_description: { label: 'Descripción del sistema de gestión', legalRef: 'ISO/IEC 42001 · §4.4', slug: 'descripcion-sistema-gestion', clause: 'ISO42001-4.4' },
+  // C-25: de `procedure` hay tantos como haga falta, cada uno con su nombre.
+  responsible_development: { label: 'Desarrollo responsable de la IA', legalRef: 'ISO/IEC 42001 · Anexo A.6.1.3', slug: 'desarrollo-responsable', clause: 'ISO42001-7.5' },
+  responsible_use: { label: 'Uso responsable de la IA', legalRef: 'ISO/IEC 42001 · Anexo A.9.2', slug: 'uso-responsable', clause: 'ISO42001-7.5' },
+  procedure: { label: 'Procedimiento', legalRef: 'ISO/IEC 42001 · §7.5', slug: 'procedimiento', clause: 'ISO42001-7.5' },
 }
 
 export function templateMeta(key: string) {

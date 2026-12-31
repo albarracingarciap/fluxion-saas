@@ -82,7 +82,7 @@ export async function generateRender(input: {
 
   const { data: doc } = await fluxion
     .from('documents')
-    .select('id, organization_id, ai_system_id, template_key, template_version')
+    .select('id, organization_id, ai_system_id, template_key, template_version, series_id')
     .eq('id', input.documentId)
     .maybeSingle()
 
@@ -251,7 +251,7 @@ export async function generateRender(input: {
 
   // C-05: el PDF de la versión vigente acredita su cláusula y sustituye a los anteriores.
   if (deOrganizacion && aprobado && evidence) {
-    await registerOrgDocumentEvidence(admin, { id: doc.id, organization_id: doc.organization_id, template_key: doc.template_key, version: composed.document.version }, evidence.id)
+    await registerOrgDocumentEvidence(admin, { id: doc.id, organization_id: doc.organization_id, template_key: doc.template_key, version: composed.document.version, series_id: doc.series_id }, evidence.id)
   }
 
   return { renderId: render.id, gaps: composed.gaps.length, evidenceId: evidence?.id ?? null }

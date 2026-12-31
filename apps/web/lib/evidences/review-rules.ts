@@ -19,7 +19,7 @@ export const EVIDENCE_REVIEW_TRANSITIONS: Record<EvidenceReviewAction, { from: r
 }
 
 /** C-05: el PDF de una versión anterior de un documento se conserva tal cual. */
-export const SUPERSEDED_EVIDENCE = 'La evidencia está sustituida por una versión más reciente: se conserva para consulta y no se modifica.'
+export const SUPERSEDED_EVIDENCE = 'La evidencia ya no está vigente: se conserva para consulta y no se modifica.'
 
 /** Tamaño máximo de un fichero de evidencia, en la vista y en el servidor. */
 export const MAX_EVIDENCE_FILE_BYTES = 20 * 1024 * 1024

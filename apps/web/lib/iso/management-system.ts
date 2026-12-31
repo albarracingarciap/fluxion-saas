@@ -81,7 +81,7 @@ export const SGAI_CLAUSE_INFO: Record<SgaiClause, ClauseInfo> = {
     description: 'Qué se comunica sobre el sistema de gestión, cuándo, a quién y cómo, dentro y fuera de la organización.' },
   'ISO42001-7.5': { clause: '§7.5', title: 'Información documentada',
     description: 'Los documentos del sistema de gestión se identifican, revisan, aprueban, protegen y conservan.',
-    links: [{ label: 'Evidencias', href: '/evidencias' }] },
+    links: [{ label: 'Documentos', href: '/plantillas/sgai-iso42001/documentos' }, { label: 'Evidencias', href: '/evidencias' }] },
   'ISO42001-8.1': { clause: '§8.1', title: 'Planificación y control operacional', links: [{ label: 'Sistemas de IA', href: '/inventario' }] },
   'ISO42001-8.2': { clause: '§8.2', title: 'Evaluación de riesgos de IA', links: [{ label: 'Evaluaciones', href: '/evaluaciones' }] },
   'ISO42001-8.3': { clause: '§8.3', title: 'Aplicación del tratamiento de riesgos',

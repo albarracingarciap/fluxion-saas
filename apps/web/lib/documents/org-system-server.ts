@@ -4,6 +4,7 @@ import { hasAnyRole } from '@/lib/auth/roles'
 import { applicabilityFacts } from './applicability'
 import type { FrozenDocumentData } from './org-scope'
 import { systemDocumentData, type SystemDocPolicy } from './org-system'
+import { PROCEDURE_KEY } from './org-procedures'
 import { ORG_TEMPLATE_KEYS } from './templates'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,7 +22,7 @@ export async function loadSystemDocumentData(client: FluxionClient, organization
     de('profiles', 'id, full_name, role, roles, is_active'),
     de('governance_designations', 'function, profile_id'),
     de('approval_policies', 'id, name, object_type, conditions, approval_policy_steps(position, approver_type, approver_ref, quorum, fallback_role, kind, condition)').eq('is_active', true),
-    de('documents', 'template_key, version, approved_at').eq('status', 'approved').is('ai_system_id', null).in('template_key', [...ORG_TEMPLATE_KEYS]),
+    de('documents', 'template_key, title, version, approved_at').eq('status', 'approved').is('ai_system_id', null).in('template_key', [...ORG_TEMPLATE_KEYS]),
     de('ai_systems', 'status, value_chain_roles, aiact_result, aiact_risk_level, aiact_inputs'),
   ])
   const fallo = [comites, miembros, perfiles, funciones, politicas, documentos, sistemas].find((r) => r.error)?.error
@@ -44,8 +45,8 @@ export async function loadSystemDocumentData(client: FluxionClient, organization
     policies: ((politicas.data ?? []) as Array<Omit<SystemDocPolicy, 'steps'> & { approval_policy_steps: SystemDocPolicy['steps'] | null }>)
       .map(({ approval_policy_steps, ...p }) => ({ ...p, steps: approval_policy_steps ?? [] })),
     people,
-    documents: ((documentos.data ?? []) as Array<{ template_key: string; version: number | null; approved_at: string | null }>)
-      .flatMap((d) => d.approved_at ? [{ template_key: d.template_key, version: d.version ?? 1, approved_at: d.approved_at }] : []),
+    documents: ((documentos.data ?? []) as Array<{ template_key: string; title: string; version: number | null; approved_at: string | null }>)
+      .flatMap((d) => d.approved_at ? [{ template_key: d.template_key, name: d.template_key === PROCEDURE_KEY ? d.title : undefined, version: d.version ?? 1, approved_at: d.approved_at }] : []),
     highRiskProvider: ((sistemas.data ?? []) as Array<Record<string, unknown>>).some((s) => {
       const f = applicabilityFacts(s)
       return s.status !== 'retirado' && f.level === 'high' && f.valueChainRoles.includes('provider')

@@ -125,6 +125,8 @@ flowchart TD
 | ISO/IEC 42001 | §6.1.4 | Uso de las evaluaciones de impacto como base de la aplicabilidad |
 | ISO/IEC 42001 | §4.3 | Alcance del sistema de gestión, mediante las etiquetas de alcance y un documento de alcance que se aprueba |
 | ISO/IEC 42001 | §4.4 | Descripción del sistema de gestión: sus procesos, quién responde de ellos y quién aprueba |
+| ISO/IEC 42001 | §7.5 | Procedimientos del sistema de gestión, redactados y aprobados en la aplicación, con sus versiones |
+| ISO/IEC 42001 | A.6.1.3 y A.9.2 | Procedimientos de desarrollo responsable y de uso responsable de la IA. Aprobados, proponen el control correspondiente como implantado |
 
 ## Módulos relacionados
 

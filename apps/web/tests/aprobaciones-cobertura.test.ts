@@ -43,6 +43,7 @@ test('las políticas por defecto cubren las plantillas del expediente (B11f; AIS
     doc({ template_key: ['ai_policy'] }),
     doc({ template_key: ['aims_scope'] }),
     doc({ template_key: ['aims_description'] }),
+    doc({ template_key: ['responsible_development', 'responsible_use', 'procedure'] }),
   ]), [])
   assert.deepEqual(documentTemplatesWithoutPolicy([doc({})]), [])
 })
@@ -52,5 +53,5 @@ test('una plantilla sin política activa queda al descubierto', () => {
     doc({ template_key: ['annex_iv', 'fria'] }),
     doc({ template_key: ['dpia'] }, false),
     plan({}),
-  ]), ['eu_registry', 'post_market_plan', 'dpia', 'model_card', 'aisia', 'ai_policy', 'aims_scope', 'aims_description'])
+  ]), ['eu_registry', 'post_market_plan', 'dpia', 'model_card', 'aisia', 'ai_policy', 'aims_scope', 'aims_description', 'responsible_development', 'responsible_use', 'procedure'])
 })

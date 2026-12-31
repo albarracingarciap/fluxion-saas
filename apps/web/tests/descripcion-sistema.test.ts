@@ -33,6 +33,11 @@ test('comités, funciones, aprobaciones y documentos se escriben con los datos d
   assert.equal(sections['DES.2.1'], '- Comité de IA: miembros con voto, Ana (presidencia), Berta; con voz y sin voto, Carlos; quórum de 2; reunión cada 3 meses.')
   assert.match(sections['DES.2.2']!, /^- Responsable del SGAI: Diana\.\n- Seguridad de la información \(CISO\): Elena\.\n- Legal: sin designar\./)
   assert.equal(sections['DES.2.3'], '- Política de IA: Documento regulatorio (Política de IA); consulta a Comité de IA; aprueba Directivo.')
+  // Los procedimientos propios se citan por su nombre (C-25).
+  assert.match(datos({ documents: [
+    { template_key: 'procedure', name: 'Copias', version: 1, approved_at: '2026-06-01T10:00:00Z' },
+    { template_key: 'responsible_use', version: 1, approved_at: '2026-06-01T10:00:00Z' },
+  ] }).sections['DES.3.1']!, /^- Copias: versión 1.*\n- Uso responsable de la IA: versión 1/)
   // La propia descripción no se cita a sí misma.
   assert.equal(sections['DES.3.1'], '- Política de IA: versión 2, del 1/6/2026.')
 })

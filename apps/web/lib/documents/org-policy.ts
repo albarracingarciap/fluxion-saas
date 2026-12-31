@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { linkEvidenceToClause } from '@/lib/iso/clause-evidence'
-import { POLICY_CONTROLS, type PolicyFact } from '@/lib/soa/proposals'
+import { PROCEDURE_CONTROLS, POLICY_CONTROLS, isProcedureControl, type PolicyFact, type ProcedureControl } from '@/lib/soa/proposals'
 import { reviewDueOn } from './org-documents'
 import type { FrozenDocumentData, ScopeDocumentFact } from './org-scope'
 import { qualityComplete, systemChangeText, SYSTEM_DOC_KEY, type SystemDocumentFact } from './org-system'
@@ -11,15 +11,16 @@ import { ORG_TEMPLATE_META, isOrgTemplateKey, type OrgTemplateKey } from './temp
 /**
  * Qué acredita un documento de la organización aprobado (C-05): su PDF es la
  * evidencia de su cláusula y, en la Política de IA, de los controles A.2.2 a
- * A.2.4 de la Declaración, que se proponen y acepta una persona.
+ * A.2.4 de la Declaración, que se proponen y acepta una persona. Los
+ * procedimientos de desarrollo y de uso, de A.6.1.3 y A.9.2 (C-25).
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type FluxionClient = any
 
-/** Documento de la organización aprobado con su PDF como evidencia válida; null si falta algo. */
+/** Documento de la organización aprobado con su PDF como evidencia válida; null si falta algo. De `procedure` puede haber varios: no se pide aquí. */
 async function loadOrgDocumentFact(
-  client: FluxionClient, organizationId: string, key: OrgTemplateKey,
+  client: FluxionClient, organizationId: string, key: Exclude<OrgTemplateKey, 'procedure'>,
 ): Promise<(PolicyFact & { frozen: FrozenDocumentData | null; content: Record<string, { text?: string }> }) | null> {
   const { data: doc } = await client
     .from('documents')
@@ -54,12 +55,18 @@ async function loadOrgDocumentFact(
   }
 }
 
-export async function loadPolicyFact(client: FluxionClient, organizationId: string): Promise<PolicyFact | null> {
-  const hecho = await loadOrgDocumentFact(client, organizationId, 'ai_policy')
+async function hechoDe(client: FluxionClient, organizationId: string, key: Exclude<OrgTemplateKey, 'procedure'>): Promise<PolicyFact | null> {
+  const hecho = await loadOrgDocumentFact(client, organizationId, key)
   if (!hecho) return null
   const { version, approvedAt, reviewDue, evidenceId } = hecho
   return { version, approvedAt, reviewDue, evidenceId }
 }
+
+export const loadPolicyFact = (client: FluxionClient, organizationId: string) => hechoDe(client, organizationId, 'ai_policy')
+
+/** Procedimiento vigente que acredita el control A.6.1.3 o A.9.2 (C-25). */
+export const loadProcedureFact = (client: FluxionClient, organizationId: string, code: ProcedureControl) =>
+  hechoDe(client, organizationId, PROCEDURE_CONTROLS[code].key)
 
 /** Documento de alcance vigente y los sistemas con los que se aprobó (C-07). */
 export async function loadScopeDocumentFact(client: FluxionClient, organizationId: string): Promise<ScopeDocumentFact | null> {
@@ -86,7 +93,7 @@ export async function loadQualitySystemFact(client: FluxionClient, organizationI
   return { version: hecho.version, approvedAt: hecho.approvedAt }
 }
 
-type OrgDocument = { id: string; organization_id: string; template_key: string; version: number | null }
+type OrgDocument = { id: string; organization_id: string; template_key: string; version: number | null; series_id: string | null }
 
 /**
  * Retira los PDF aprobados del documento que ya no están vigentes: los de las
@@ -96,8 +103,10 @@ type OrgDocument = { id: string; organization_id: string; template_key: string; 
 export async function supersedeOrgDocumentEvidence(
   admin: FluxionClient, doc: OrgDocument, keepEvidenceId?: string,
 ): Promise<{ error: string | null }> {
-  const { data: versiones, error: e1 } = await admin.from('documents').select('id')
+  const delTipo = admin.from('documents').select('id')
     .eq('organization_id', doc.organization_id).eq('template_key', doc.template_key).is('ai_system_id', null)
+  // Un procedimiento no retira los PDF de los demás (C-25).
+  const { data: versiones, error: e1 } = await (doc.series_id ? delTipo.eq('series_id', doc.series_id) : delTipo)
   const documentos = ((versiones ?? []) as Array<{ id: string }>).map((v) => v.id)
     .filter((id) => keepEvidenceId || id !== doc.id)
   if (e1 || documentos.length === 0) return { error: e1?.message ?? null }
@@ -133,34 +142,38 @@ export async function registerOrgDocumentEvidence(admin: FluxionClient, doc: Org
   const { error } = await supersedeOrgDocumentEvidence(admin, doc, evidenceId)
   if (error) console.error('[org-policy] no se pudieron retirar los PDF anteriores:', error)
   await linkEvidenceToClause(admin, doc.organization_id, evidenceId, ORG_TEMPLATE_META[doc.template_key].clause)
-  if (doc.template_key === 'ai_policy') await syncPolicySoaEvidence(admin, doc.organization_id)
+  await syncOrgDocumentSoaEvidence(admin, doc.organization_id)
 }
 
 /**
- * Los controles A.2.2 a A.2.4 que citan un PDF sustituido pasan a citar el
- * vigente. Solo con la Declaración en borrador; si no, al abrir su revisión,
+ * Los controles que acredita un documento de la organización (A.2.2 a A.2.4,
+ * A.6.1.3 y A.9.2) y citan un PDF sustituido pasan a citar el vigente. Solo con la Declaración en borrador; si no, al abrir su revisión,
  * como la AISIA (`syncAisiaSoaControls`). No cambia el estado del control.
  */
-export async function syncPolicySoaEvidence(admin: FluxionClient, organizationId: string): Promise<void> {
+export async function syncOrgDocumentSoaEvidence(admin: FluxionClient, organizationId: string): Promise<void> {
   const { data: meta, error } = await admin.from('organization_soa_metadata')
     .select('lifecycle_status').eq('organization_id', organizationId).maybeSingle()
   if (error || ((meta?.lifecycle_status as string | null) ?? 'draft') !== 'draft') return
 
   const { data: controles } = await admin.from('organization_soa_controls')
-    .select('id, validation_evidence_id').eq('organization_id', organizationId)
-    .in('control_code', [...POLICY_CONTROLS]).not('validation_evidence_id', 'is', null)
-  const filas = (controles ?? []) as Array<{ id: string; validation_evidence_id: string }>
+    .select('id, control_code, validation_evidence_id').eq('organization_id', organizationId)
+    .in('control_code', [...POLICY_CONTROLS, ...Object.keys(PROCEDURE_CONTROLS)]).not('validation_evidence_id', 'is', null)
+  const filas = (controles ?? []) as Array<{ id: string; control_code: string; validation_evidence_id: string }>
   if (filas.length === 0) return
 
-  const [{ data: sustituidas }, politica] = await Promise.all([
-    admin.from('system_evidences').select('id').eq('organization_id', organizationId).eq('status', 'superseded')
-      .in('id', filas.map((f) => f.validation_evidence_id)),
-    loadPolicyFact(admin, organizationId),
-  ])
+  const { data: sustituidas } = await admin.from('system_evidences').select('id')
+    .eq('organization_id', organizationId).eq('status', 'superseded').in('id', filas.map((f) => f.validation_evidence_id))
   const viejas = new Set(((sustituidas ?? []) as Array<{ id: string }>).map((e) => e.id))
-  const ids = filas.filter((f) => viejas.has(f.validation_evidence_id)).map((f) => f.id)
-  if (!politica || ids.length === 0) return
-  const { error: updErr } = await admin.from('organization_soa_controls')
-    .update({ validation_evidence_id: politica.evidenceId }).eq('organization_id', organizationId).in('id', ids)
-  if (updErr) console.error('[org-policy] evidencia de los controles A.2:', updErr)
+  const pendientes = filas.filter((f) => viejas.has(f.validation_evidence_id))
+  if (pendientes.length === 0) return
+
+  // Los tres de la política comparten documento: se lee una vez.
+  const politica = pendientes.some((f) => !isProcedureControl(f.control_code)) ? await loadPolicyFact(admin, organizationId) : null
+  await Promise.all(pendientes.map(async (f) => {
+    const hecho = isProcedureControl(f.control_code) ? await loadProcedureFact(admin, organizationId, f.control_code) : politica
+    if (!hecho) return
+    const { error: updErr } = await admin.from('organization_soa_controls')
+      .update({ validation_evidence_id: hecho.evidenceId }).eq('organization_id', organizationId).eq('id', f.id)
+    if (updErr) console.error(`[org-policy] evidencia del control ${f.control_code}:`, updErr)
+  }))
 }

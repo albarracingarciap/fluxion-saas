@@ -38,6 +38,8 @@ fuente:
   - apps/web/lib/documents/org-system.ts
   - apps/web/lib/documents/org-system-server.ts
   - supabase/migrations/20261231110000_descripcion_sistema_gestion.sql
+  - apps/web/lib/documents/org-procedures.ts
+  - supabase/migrations/20261231120000_procedimientos.sql
 ---
 
 # Sistema de gestión (ISO 42001)
@@ -230,15 +232,16 @@ La base de datos aplica la misma restricción (`can_edit_org_documents`). Nadie 
 ### Documentos de la organización
 
 Los que pide la norma y no pertenecen a un sistema de IA (C-04): la **Política de IA** (§5.2), el
-**Alcance del sistema de gestión** (§4.3, C-07) y la **Descripción del sistema de gestión** (§4.4, C-09).
+**Alcance del sistema de gestión** (§4.3, C-07), la **Descripción del sistema de gestión** (§4.4, C-09) y los
+[procedimientos](#procedimientos) (§7.5, C-25).
 
-- **Ruta:** `/plantillas/sgai-iso42001/documentos` (lista), `/documentos/ai_policy`, `/documentos/aims_scope` y `/documentos/aims_description`. `?version=` abre una versión.
-- **Navegación:** **ISO 42001 › Documentos**, las cláusulas 4.3, 4.4 y 5.2, la cabecera de la Declaración (alcance) y la solicitud en [Aprobaciones](aprobaciones.md).
+- **Ruta:** `/plantillas/sgai-iso42001/documentos` (lista), `/documentos/ai_policy`, `/documentos/aims_scope`, `/documentos/aims_description`, `/documentos/responsible_development`, `/documentos/responsible_use` y `/documentos/procedure/[series]` (un procedimiento propio). `?version=` abre una versión.
+- **Navegación:** **ISO 42001 › Documentos**, las cláusulas 4.3, 4.4, 5.2 y 7.5, la cabecera de la Declaración (alcance) y la solicitud en [Aprobaciones](aprobaciones.md).
 
 | Rol | Ver | Acciones permitidas |
 |---|---|---|
 | Todos los roles | Sí | Consultar todas las versiones y descargar los PDF |
-| Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Ídem | Empezar, redactar, enviar, volver a borrador, preparar versión nueva y generar PDF |
+| Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Ídem | Empezar, redactar, enviar, volver a borrador, preparar versión nueva y generar PDF. En los procedimientos propios, además, crear, cambiar el nombre, descartar y retirar |
 
 La base de datos aplica la misma restricción de redacción (`can_edit_org_documents`).
 
@@ -247,7 +250,7 @@ La base de datos aplica la misma restricción de redacción (`can_edit_org_docum
 | Estado | **Sin empezar**, **Borrador**, **En revisión** o **Vigente**, con la versión en preparación si la hay | `documents.status` |
 | **Versión vigente** | Número y fecha de aprobación | `documents.version`, `approved_at` |
 | **Próxima revisión** | Aprobación más la vigencia de la plantilla: 12 meses en todas. En rojo si ha vencido | `document_templates.validity_months` |
-| Apartados | Texto con una guía en cada uno. En la política, once obligatorios y uno opcional, «Usos no permitidos». En el alcance, ocho obligatorios. En la descripción, siete obligatorios, uno opcional y, si procede, los trece del Art. 17 | `documents.content` |
+| Apartados | Texto con una guía en cada uno. En la política, once obligatorios y uno opcional, «Usos no permitidos». En el alcance, ocho obligatorios. En la descripción, siete obligatorios, uno opcional y, si procede, los trece del Art. 17. Los de los procedimientos, en [su sección](#procedimientos) | `documents.content` |
 | **Entregables** | PDF de todas las versiones | `document_renders` |
 | **Versiones** | Estado y fecha de cada versión, con enlace para verla | `documents` |
 
@@ -256,17 +259,18 @@ La base de datos aplica la misma restricción de redacción (`can_edit_org_docum
     y consta en la solicitud.
   - «Alcance del sistema de gestión (DP-01)»: la Revisión por la Dirección o, si no está constituida, el rol Directivo.
   - «Descripción del sistema de gestión (DP-01)»: el rol Responsable del SGAI. Si solo hay uno, tiene que prepararla y enviarla otra persona con permiso.
+  - «Procedimientos (DP-01)»: una sola política para los tres tipos, con el mismo aprobador.
 - **Versión nueva:** copia el contenido en un borrador. La aprobada sigue vigente hasta que se aprueba la nueva; entonces
   queda **Sustituido**. Solo puede haber una versión en preparación.
-- **PDF:** evidencia de la organización. El de la política es de tipo `EVT-DOC-01`; los otros dos no llevan tipo del catálogo. Si la versión está aprobada nace válida y caduca en la
+- **PDF:** evidencia de la organización. El de la política es de tipo `EVT-DOC-01`; los demás no llevan tipo del catálogo. Si la versión está aprobada nace válida y caduca en la
   próxima revisión del documento; si no, queda pendiente de revisión.
 
 **Al aprobarse una versión (C-05):**
 
 1. Se genera su PDF. El responsable de la evidencia es quien envió el documento: recibe los avisos de caducidad de 30 y 7 días.
-2. El PDF se vincula a su cláusula (§5.2, §4.3 o §4.4), que propone «Resuelta».
-3. Los PDF aprobados anteriores pasan a **Sustituida** y dejan de estar vinculados a la cláusula.
-4. Solo con la política: la [Declaración](declaracion-aplicabilidad.md#propuesta-desde-la-política-de-ia) propone los controles A.2.2 a A.2.4. Los que ya
+2. El PDF se vincula a su cláusula (§5.2, §4.3 o §4.4), que propone «Resuelta». Los de los procedimientos se vinculan a §7.5, que no propone nada.
+3. Los PDF aprobados anteriores del mismo documento pasan a **Sustituida** y dejan de estar vinculados a la cláusula.
+4. Con la política, la [Declaración](declaracion-aplicabilidad.md#propuesta-desde-la-política-de-ia) propone los controles A.2.2 a A.2.4; con los procedimientos de desarrollo y de uso, A.6.1.3 y A.9.2. Los que ya
    citaban un PDF anterior pasan a citar el nuevo si la Declaración está en borrador; si no, al volver a borrador.
 
 Si el PDF falla, la aprobación vale igual y [Aprobaciones](aprobaciones.md) muestra un aviso: se genera con **Generar PDF**, que
@@ -309,6 +313,28 @@ aplica los mismos pasos. Es también lo que hay que hacer con una política apro
 
 > TODO: confirmar con normativa el texto de partida de los procesos, los apartados de la plantilla frente a §4.4 y la lista de aspectos del AI Act, Art. 17.1.
 
+#### Procedimientos
+
+| Documento | Cuántos | Apartados |
+|---|---|---|
+| **Desarrollo responsable de la IA** (A.6.1.3) | Uno | Ocho, todos obligatorios: objeto y alcance, fases, criterios de paso, revisiones y pruebas, datos, participación de personas expertas y usuarias, control de cambios y responsables |
+| **Uso responsable de la IA** (A.9.2) | Uno | Seis, todos obligatorios: objeto y alcance, solicitud y aprobación de un uso, condiciones y usos no permitidos, supervisión humana, incidentes y suspensión del uso, y responsables |
+| **Otros procedimientos** (§7.5) | Los que hagan falta, cada uno con su nombre | Seis: objeto, alcance, responsables, desarrollo, registros que genera y, opcional, documentos relacionados |
+
+- **Texto de partida** (`PROCEDURE_STARTERS`): solo en los apartados que describen lo que la aplicación ya hace. En el de desarrollo, las
+  fases y los criterios de paso, con el recorrido del sistema. En el de uso, la solicitud, la supervisión humana y los incidentes. Hay
+  que revisarlo y adaptarlo. Quien empieza el documento consta como autor de esos apartados y no puede aprobarlo.
+- **Nombre:** obligatorio, de hasta 120 caracteres y distinto de los demás procedimientos no retirados, sin contar mayúsculas ni tildes.
+  Se cambia en borrador; la lista muestra el de la versión vigente.
+- **Descartar borrador:** borra la versión en preparación. Si hay una vigente, no cambia. En revisión, antes hay que volver a borrador.
+- **Retirar:** solo un procedimiento vigente y sin otra versión en preparación. Pide un motivo y no se deshace. Queda en **Retirados**, con
+  sus versiones y sus PDF.
+- **En los dos casos** los PDF se conservan en [Evidencias](evidencias.md) como **Sustituida** y dejan de acreditar cláusulas.
+- **§7.5 no se propone:** los PDF quedan vinculados, y una persona decide si la cláusula está resuelta.
+- Un procedimiento ya escrito en un fichero no se sube aquí: se adjunta en [Evidencias](evidencias.md).
+
+> TODO: confirmar con normativa los apartados y el texto de partida de los procedimientos frente a ISO/IEC 42001, A.6.1.3 y A.9.2.
+
 ## Acciones
 
 | Acción | Quién | Qué hace | Efectos |
@@ -321,6 +347,7 @@ aplica los mismos pasos. Es también lo que hay que hacer con una política apro
 | **Guardar**, **Cerrar**, **Reabrir**, **Revisada sin cambios** (contexto) | Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Cambia el contexto o las partes interesadas | Auditoría (`org.context_updated`) |
 | **Empezar documento**, **Preparar versión nueva** | Administrador, Responsable del SGAI, CAIO, Analista de cumplimiento | Crea el borrador | Auditoría (`org.document_changed`) |
 | **Enviar a aprobación** / **Volver a borrador** | Ídem | Abre o cancela la solicitud | Auditoría (`org.document_changed`) y aviso a quien decide |
+| **Crear procedimiento**, **Cambiar nombre**, **Descartar borrador**, **Retirar** | Ídem | Gestiona los procedimientos propios (C-25) | Auditoría (`org.document_changed`) |
 | **Generar PDF** | Ídem | PDF de la versión que se muestra | Evidencia de la organización. Si la versión está aprobada, los mismos efectos que al aprobarse |
 | **Convocar una sesión** / **Constituir el comité** | Administrador, Responsable del SGAI, CAIO | Abre los comités de [Organización](organizacion.md) | Al cerrar la sesión, su acta se vincula a §9.3 y, si se trataron sus puntos, a §5.1 y §7.1 |
 

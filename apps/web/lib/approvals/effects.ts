@@ -3,7 +3,7 @@ import 'server-only'
 import { insertAiSystemHistoryEvents } from '@/lib/ai-systems/history'
 import { syncAisiaSoaControls } from '@/lib/aisia/soa-sync'
 import { excludeObligations } from '@/lib/gaps/obligation-exclusion'
-import { supersedeOrgDocumentEvidence, syncPolicySoaEvidence } from '@/lib/documents/org-policy'
+import { supersedeOrgDocumentEvidence, syncOrgDocumentSoaEvidence } from '@/lib/documents/org-policy'
 import { generateRender } from '@/lib/documents/render'
 import { isOrgTemplateKey, templateMeta } from '@/lib/documents/templates'
 import { applyRiskEvaluationApproval } from '@/lib/fmea/lifecycle'
@@ -75,7 +75,7 @@ async function aplicarADocumento(params: EfectoParams): Promise<{ aviso?: string
   const admin = createNoCacheAdminClient()
   const { data: d } = await admin
     .from('documents')
-    .select('id, organization_id, ai_system_id, template_key, version, status')
+    .select('id, organization_id, ai_system_id, template_key, version, status, series_id, title')
     .eq('id', params.objectId)
     .maybeSingle()
   if (!d) return { aviso: 'La decisión quedó registrada, pero el expediente ya no existe.' }
@@ -122,10 +122,10 @@ async function aplicarADocumento(params: EfectoParams): Promise<{ aviso?: string
  */
 async function evidenciaDeOrganizacion(
   admin: ReturnType<typeof createNoCacheAdminClient>,
-  d: { id: string; organization_id: string; template_key: string; version: number | null },
+  d: { id: string; organization_id: string; template_key: string; version: number | null; series_id: string | null; title: string },
   params: EfectoParams,
 ): Promise<{ aviso?: string }> {
-  const { label } = templateMeta(d.template_key)
+  const label = d.series_id ? d.title : templateMeta(d.template_key).label
   const sinPdf = (motivo: string) => {
     console.error('[approvals/effects] PDF de la organización:', motivo)
     return { aviso: `La aprobación de «${label}» quedó registrada, pero no se pudo completar su evidencia. Pulsa «Generar PDF» en ISO 42001 › Documentos.` }
@@ -202,7 +202,7 @@ async function aplicarADeclaracion(params: EfectoParams): Promise<{ aviso?: stri
   // Al volver a borrador se aplican las AISIA aprobadas mientras estaba en revisión (B08).
   if (!aprobada) {
     await syncAisiaSoaControls(admin, orgId)
-    await syncPolicySoaEvidence(admin, orgId)
+    await syncOrgDocumentSoaEvidence(admin, orgId)
   }
   return {}
 }
@@ -386,7 +386,7 @@ export async function applyApprovalCancellation(params: {
         organization_id: params.objectId, actor_user_id: null, from_status: 'under_review', to_status: 'draft',
       })
       await syncAisiaSoaControls(admin, params.objectId)
-      await syncPolicySoaEvidence(admin, params.objectId)
+      await syncOrgDocumentSoaEvidence(admin, params.objectId)
       return {}
     }
     case 'evidence': {

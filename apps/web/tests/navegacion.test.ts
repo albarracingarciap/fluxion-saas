@@ -86,4 +86,5 @@ test('las pestañas dependen de los roles y solo salen en las portadas', () => {
 
 test('los documentos de la organización cuelgan de ISO 42001 con su nombre (C-04)', () => {
   assert.deepEqual(rotulos('/plantillas/sgai-iso42001/documentos/ai_policy').slice(-2), ['Documentos', 'Política de IA'])
+  assert.deepEqual(rotulos('/plantillas/sgai-iso42001/documentos/procedure/3f0c1a52-7b1e-4c55-9d5e-0a1b2c3d4e5f').slice(-2), ['Documentos', 'Procedimiento'])
 })

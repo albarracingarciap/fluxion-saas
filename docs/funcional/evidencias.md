@@ -222,7 +222,7 @@ stateDiagram-v2
 ```
 
 **Sustituida** (C-05) es el PDF de un [documento de la organización](sistema-gestion.md#documentos-de-la-organización) que ya no
-es el vigente. La pone la aplicación, no una persona; se conserva para consulta y no se edita, no se elimina ni cambia de
+es el vigente, o el de un procedimiento retirado o descartado (C-25). La pone la aplicación, no una persona; se conserva para consulta y no se edita, no se elimina ni cambia de
 estado. No cuenta como caducada, pendiente ni huérfana.
 
 Fuera de estas transiciones, la base de datos rechaza el cambio de estado. Las evidencias «Válidas» que nadie

@@ -171,7 +171,7 @@ Zona I.
    |---|---|---|
    | Plan de tratamiento | Aprobado; la evaluación de riesgos queda aprobada (B07) | Vuelve a borrador con la nota «[DEVUELTO] {motivo}» |
    | Expediente documental | Aprobado, con quien decidió; si es la AISIA, actualiza los controles A.5.2-A.5.5 si la Declaración está en borrador | Vuelve a borrador |
-   | Documento de la organización (Política de IA, Alcance y Descripción del sistema de gestión) | Aprobado; se genera su PDF como evidencia válida, que sustituye al anterior (C-05). Ver [Sistema de gestión](sistema-gestion.md#documentos-de-la-organización) | Vuelve a borrador |
+   | Documento de la organización (Política de IA, Alcance, Descripción del sistema de gestión y procedimientos) | Aprobado; se genera su PDF como evidencia válida, que sustituye al anterior (C-05). Ver [Sistema de gestión](sistema-gestion.md#documentos-de-la-organización) | Vuelve a borrador |
    | Declaración de Aplicabilidad | Aprobada, con quien decidió | Vuelve a borrador |
    | Evidencia | Válida, con quien decidió | Rechazada, con el motivo |
    | Exclusión de gap | La exclusión pasa a activa: la brecha sale de la cola | La exclusión se borra: la brecha sigue en la cola |

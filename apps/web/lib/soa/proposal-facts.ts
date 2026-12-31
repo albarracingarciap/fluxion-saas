@@ -1,10 +1,12 @@
 import 'server-only'
 
-import { loadPolicyFact } from '@/lib/documents/org-policy'
+import { loadPolicyFact, loadProcedureFact } from '@/lib/documents/org-policy'
 import { createComplianceClient } from '@/lib/supabase/compliance'
 import {
   POLICY_CONTROLS,
+  isProcedureControl,
   policyControlProposal,
+  procedureControlProposal,
   soaControlProposal,
   templatesBySoaCode,
   type PlanControlFact,
@@ -98,6 +100,12 @@ export async function loadSoaProposals(
     const p = policyControlProposal(c, politica, hoy)
     if (p) out[c.code] = p
   }
+  // Los procedimientos (C-25); si no acreditan el control, sigue valiendo el plan de tratamiento.
+  await Promise.all(controls.map(async (c) => {
+    if (!isProcedureControl(c.code)) return
+    const p = procedureControlProposal(c, await loadProcedureFact(fluxion, organizationId, c.code), hoy)
+    if (p) out[c.code] = p
+  }))
 
   const candidatos = controls.filter((c) => c.isApplicable && c.linkedSystemIds.length > 0 && !out[c.code])
   if (candidatos.length === 0) return out
