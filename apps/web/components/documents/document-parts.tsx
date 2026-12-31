@@ -22,6 +22,7 @@ const SOURCE_META: Record<string, { label: string; icon: React.ReactNode }> = {
   'derived:history': { label: 'Historial',          icon: <History size={11} /> },
   'derived:scope':   { label: 'Alcance',            icon: <Database size={11} /> },
   'derived:context': { label: 'Contexto',           icon: <Database size={11} /> },
+  'derived:org':     { label: 'Organización',       icon: <Database size={11} /> },
   manual:            { label: 'Redacción propia',   icon: <Pencil size={11} /> },
 }
 

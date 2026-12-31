@@ -8,6 +8,7 @@ import { AlertCircle, AlertTriangle, ArrowRight, CheckCircle2, Circle, CircleDas
 import { StepRail } from '@/components/journey/StepRail'
 import { clauseHref, ISO_HREF, isoStepOf, SOA_HREF, type IsoItem, type IsoStepKey } from '@/lib/iso/journey'
 import { SCOPE_DOC_HREF } from '@/lib/documents/org-scope'
+import { SYSTEM_DOC_HREF } from '@/lib/documents/org-system'
 import { managementReviewDue } from '@/lib/iso/management-review'
 import { byChapter, sgaiTotalChanged } from '@/lib/iso/management-system'
 
@@ -184,7 +185,7 @@ function Datos({ view: { facts: f } }: { view: SgaiView }) {
 function Alcance({ view }: { view: SgaiView }) {
   const router = useRouter()
   const [pending, start] = useTransition()
-  const { scope, facts: { scopeDocument } } = view
+  const { scope, facts: { scopeDocument, systemDocument } } = view
   const [text, setText] = useState(scope.text)
   const [tags, setTags] = useState(scope.tags)
   const [mensaje, setMensaje] = useState<{ error: boolean; texto: string } | null>(null)
@@ -213,6 +214,16 @@ function Alcance({ view }: { view: SgaiView }) {
           </>
         ) : (
           <>Lo que se describe aquí es el resumen que lleva la Declaración. El alcance completo se redacta y se aprueba en el <Link href={SCOPE_DOC_HREF} className={enlace}>documento de alcance</Link>, todavía sin versión vigente.</>
+        )}
+      </p>
+      <p className="font-sora text-[12.5px] text-ltt2">
+        {systemDocument ? (
+          <>
+            <Link href={SYSTEM_DOC_HREF} className={enlace}>Descripción del sistema de gestión</Link>, versión {systemDocument.version}, aprobada el {dia(systemDocument.approvedAt)}.
+            {systemDocument.changes && <span className="text-or"> Ha habido cambios después. {systemDocument.changes}</span>}
+          </>
+        ) : (
+          <>Los procesos y quién responde de cada uno se redactan y se aprueban en la <Link href={SYSTEM_DOC_HREF} className={enlace}>descripción del sistema de gestión</Link>, todavía sin versión vigente.</>
         )}
       </p>
       {bloqueado && (

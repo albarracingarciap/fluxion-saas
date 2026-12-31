@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { applicabilityFacts, documentApplicability } from '@/lib/documents/applicability'
+import { loadQualitySystemFact } from '@/lib/documents/org-policy'
 import { createComplianceClient } from '@/lib/supabase/compliance'
 import { loadLogRetentionStatus } from '@/lib/governance/logs-server'
 import { loadOversightStatus } from '@/lib/governance/oversight-server'
@@ -71,12 +72,18 @@ export async function loadProposalFacts(fluxion: FluxionClient, aiSystemId: stri
   // Datos de entrada y vigilancia del funcionamiento (B28): proponen los Art. 26.4 y 26.5.
   const operacion = orgId ? (await loadOperationStatuses(fluxion, orgId, [aiSystemId])).get(aiSystemId) : undefined
 
+  // Gestión de la calidad del proveedor (C-09): propone el Art. 17.
+  const papel = sistema ? applicabilityFacts(sistema as Record<string, unknown>) : null
+  const qualitySystem = orgId && papel?.level === 'high' && papel.valueChainRoles.includes('provider')
+    ? await loadQualitySystemFact(fluxion, orgId) : null
+
   const e = (evaluaciones ?? [])[0] as { version: number; approved_at: string | null } | undefined
   return {
     oversightDocumented: supervision?.documented ?? false,
     logsComplete: logs?.complete ?? false,
     inputDataComplete: Boolean(operacion?.declaredInput && operacion.inputData.complete),
     monitoringComplete: Boolean(operacion?.declaredMonitoring && operacion.monitoring.complete),
+    qualitySystem,
     mandatoryEvidenceTypes,
     approvedEvaluation: e ? { version: Number(e.version), approvedAt: e.approved_at ?? new Date().toISOString() } : null,
     approvedDocuments,

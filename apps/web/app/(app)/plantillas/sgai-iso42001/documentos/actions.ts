@@ -11,8 +11,10 @@ import { documentAuthors } from '@/lib/documents/lifecycle-rules'
 import {
   ORG_DOCUMENT_EDIT_ROLES, orgVersions, reviewDueOn, stepsWithoutApprover, type ApprovalStep,
 } from '@/lib/documents/org-documents'
-import { SCOPE_DOC_KEY, SCOPE_TEXT_REF, scopeChange, type ScopeChange } from '@/lib/documents/org-scope'
+import { SCOPE_DOC_KEY, SCOPE_TEXT_REF, scopeChange, scopeChangeText, type FrozenDocumentData } from '@/lib/documents/org-scope'
 import { loadScopeSystems } from '@/lib/documents/org-scope-server'
+import { SYSTEM_DOC_KEY, SYSTEM_DOC_STARTER, systemChangeText } from '@/lib/documents/org-system'
+import { loadSystemDocumentData } from '@/lib/documents/org-system-server'
 import { generateRender } from '@/lib/documents/render'
 import {
   ORG_TEMPLATE_KEYS, ORG_TEMPLATE_META, isOrgTemplateKey, type OrgTemplateKey,
@@ -23,7 +25,8 @@ import { createNoCacheAdminClient } from '@/lib/supabase/ingest'
 
 /**
  * Documentos de la organización (C-04): los que no pertenecen a un sistema,
- * la política de IA (ISO/IEC 42001, §5.2) y el alcance (§4.3, C-07).
+ * la política de IA (ISO/IEC 42001, §5.2), el alcance (§4.3, C-07) y la
+ * descripción del sistema de gestión (§4.4, C-09).
  *
  * Abrir la vista no crea nada. La versión aprobada sigue vigente mientras se
  * prepara la siguiente; la sustitución la hace la base de datos al aprobar.
@@ -127,8 +130,8 @@ export type OrgDocumentView = {
   currentId: string | null
   workingId: string | null
   reviewDue: string | null
-  /** Alcance (C-07): sistemas que han cambiado desde que se envió la versión que se muestra. */
-  scopeChange: ScopeChange | null
+  /** Qué datos de los que pone la aplicación han cambiado desde que se envió la versión que se muestra (C-07, C-09). */
+  change: string | null
   /** La versión que se muestra; null si no se ha empezado. */
   doc: ComposedDocument | null
 }
@@ -148,7 +151,7 @@ export async function getOrgDocument(key: string, version?: number): Promise<Org
   if (elegida && !doc) return { error: 'No se pudo componer el documento.' }
   // En borrador los datos son los de ahora, y una versión sustituida ya no tiene que coincidir.
   const comparable = doc?.orgData && (doc.document.status === 'in_review' || doc.document.status === 'approved')
-  const alcance = comparable ? await loadScopeSystems(c.fluxion, c.profile.organization_id) : null
+  const change = comparable ? await cambiosDesde(c, key, doc.orgData!) : null
 
   return {
     key,
@@ -160,9 +163,20 @@ export async function getOrgDocument(key: string, version?: number): Promise<Org
     currentId: current?.id ?? null,
     workingId: working?.id ?? null,
     reviewDue: revision(current, plantilla),
-    scopeChange: alcance && doc?.orgData ? scopeChange(doc.orgData.systems, alcance.systems) : null,
+    change,
     doc,
   }
+}
+
+async function cambiosDesde(c: Ctx, key: OrgTemplateKey, enviado: FrozenDocumentData): Promise<string | null> {
+  if (key === SYSTEM_DOC_KEY) {
+    const ahora = await loadSystemDocumentData(c.fluxion, c.profile.organization_id)
+    const texto = ahora && systemChangeText(enviado, ahora)
+    return texto && `Han cambiado datos de la organización desde entonces. ${texto}`
+  }
+  const alcance = await loadScopeSystems(c.fluxion, c.profile.organization_id)
+  const cambio = alcance && scopeChange(enviado.systems, alcance.systems)
+  return cambio && `Los sistemas del alcance han cambiado desde entonces. ${scopeChangeText(cambio)}`
 }
 
 function auditar(c: Ctx, key: OrgTemplateKey, documentId: string | null, change: string, version: number) {
@@ -221,6 +235,9 @@ export async function startOrgDocument(key: string): Promise<Resultado> {
     // El alcance parte del texto de la Declaración (C-07). Si no se puede leer, no se empieza sin él.
     const alcance = key === SCOPE_DOC_KEY ? await loadScopeSystems(c.fluxion, c.profile.organization_id) : null
     if (key === SCOPE_DOC_KEY && !alcance) return { error: 'No se pudo leer el alcance actual. Inténtalo de nuevo.' }
+    const inicial: Record<string, string> = key === SYSTEM_DOC_KEY ? SYSTEM_DOC_STARTER
+      : alcance?.text ? { [SCOPE_TEXT_REF]: alcance.text } : {}
+    const autoria = { author_id: c.profile.id, updated_at: new Date().toISOString() }
     const { data, error } = await c.fluxion
       .from('documents')
       .insert({
@@ -230,8 +247,8 @@ export async function startOrgDocument(key: string): Promise<Resultado> {
         template_version: plantilla.version,
         title: plantilla.title,
         created_by: c.profile.id,
-        ...(alcance?.text
-          ? { content: { [SCOPE_TEXT_REF]: { text: alcance.text, author_id: c.profile.id, updated_at: new Date().toISOString() } } }
+        ...(Object.keys(inicial).length > 0
+          ? { content: Object.fromEntries(Object.entries(inicial).map(([ref, text]) => [ref, { text, ...autoria }])) }
           : {}),
       })
       .select('id')

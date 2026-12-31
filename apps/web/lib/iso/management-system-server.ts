@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { loadPolicyFact, loadScopeDocumentFact } from '@/lib/documents/org-policy'
+import { loadPolicyFact, loadScopeDocumentFact, loadSystemDocumentFact } from '@/lib/documents/org-policy'
 import { scopeChange, systemsInScope } from '@/lib/documents/org-scope'
 import { hasAnyRole } from '@/lib/auth/roles'
 import { hasValidLiteracy } from '@/lib/governance/oversight'
@@ -23,7 +23,7 @@ const MITIGACION_ABIERTA = ['pending', 'in_progress', 'evidence_pending']
  * alcance; sin etiquetas, todos), sin los sistemas retirados.
  */
 export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: string): Promise<SgaiFacts> {
-  const [{ data: meta }, { data: sistemas }, { data: miembros }, trainings, { data: revisiones }, { data: politica }, policy, contexto, documento] = await Promise.all([
+  const [{ data: meta }, { data: sistemas }, { data: miembros }, trainings, { data: revisiones }, { data: politica }, policy, contexto, documento, systemDocument] = await Promise.all([
     fluxion.from('organization_soa_metadata').select('scope_system_tags, lifecycle_status').eq('organization_id', organizationId).maybeSingle(),
     fluxion.from('ai_systems').select('id, name, tags, status').eq('organization_id', organizationId),
     fluxion.from('profiles').select('id, is_active, full_name, display_name, role, roles').eq('organization_id', organizationId),
@@ -35,6 +35,7 @@ export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: stri
     loadPolicyFact(fluxion, organizationId),
     loadContextRegistry(fluxion, organizationId),
     loadScopeDocumentFact(fluxion, organizationId),
+    loadSystemDocumentFact(fluxion, organizationId),
   ])
   const etiquetas: string[] = (meta?.scope_system_tags as string[] | null) ?? []
   const dentro = systemsInScope((sistemas ?? []) as Array<{ id: string; name: string; tags: string[] | null; status: string | null }>, etiquetas)
@@ -71,6 +72,7 @@ export async function loadSgaiFacts(fluxion: FluxionClient, organizationId: stri
       version: documento.version, approvedAt: documento.approvedAt, reviewDue: documento.reviewDue,
       sameSystems: scopeChange(documento.systems, dentro) === null,
     },
+    systemDocument,
     soaApproved: meta?.lifecycle_status === 'approved',
     planApproved: conPlan.size,
     planApplied: Array.from(conPlan).filter((s) => !sistemasConAbiertas.has(s)).length,

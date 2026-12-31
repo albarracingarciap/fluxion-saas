@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { byChapter, SGAI_CLAUSES, SGAI_CLAUSE_INFO, sgaiClauseSummary, sgaiTotalChanged, sgaiDataProposal, type SgaiFacts } from '../lib/iso/management-system'
 
 const AHORA = '2026-10-28T10:00:00Z'
-const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, policy: null, context: null, sgaiManagers: [], scopeDocument: null, soaApproved: false, planApproved: 0, planApplied: 0, aisiaCurrent: 0 }
+const base: SgaiFacts = { inScopeSystems: 3, riskEvaluationApproved: 3, aisiaApproved: 2, activeMembers: 5, literacyMembers: 5, lastManagementReviewAt: null, policyControlImplemented: false, policy: null, context: null, sgaiManagers: [], scopeDocument: null, systemDocument: null, soaApproved: false, planApproved: 0, planApplied: 0, aisiaCurrent: 0 }
 
 test('§8.2 y §6.1.4 con todos los sistemas del alcance aprobados', () => {
   assert.match(sgaiDataProposal('ISO42001-8.2', base, AHORA)!.reason, /3 sistemas del alcance/)

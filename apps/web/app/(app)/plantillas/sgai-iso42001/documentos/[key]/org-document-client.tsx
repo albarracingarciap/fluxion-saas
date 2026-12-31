@@ -9,7 +9,8 @@ import {
   DocumentGaps, DocumentRenders, DocumentSection, type DocumentRenderRow,
 } from '@/components/documents/document-parts'
 import { DOCUMENT_STATUS_LABELS } from '@/lib/documents/templates'
-import { SCOPE_DOC_KEY, scopeChangeText } from '@/lib/documents/org-scope'
+import { SCOPE_DOC_KEY } from '@/lib/documents/org-scope'
+import { SYSTEM_DOC_KEY } from '@/lib/documents/org-system'
 import {
   generateOrgDocumentPdf, newOrgDocumentVersion, returnOrgDocument, saveOrgDocumentSection,
   startOrgDocument, submitOrgDocument, type OrgDocumentView,
@@ -74,6 +75,7 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
             Se redacta por apartados, con una guía en cada uno. Puedes guardarlo a medias y enviarlo a aprobación cuando
             estén los obligatorios.
             {view.key === SCOPE_DOC_KEY && ' El texto de alcance de la Declaración de Aplicabilidad, si lo hay, se copia en el primer apartado; los sistemas y el contexto los pone la aplicación.'}
+            {view.key === SYSTEM_DOC_KEY && ' Los procesos empiezan con un texto de partida que tienes que revisar y adaptar a la organización; los comités, las funciones y las aprobaciones los pone la aplicación.'}
           </p>
           {canEdit ? (
             <button type="button" className={botonPrincipal} disabled={pending} onClick={() => run(() => startOrgDocument(view.key))}>
@@ -94,6 +96,7 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
   const enPreparacion = view.versions.find((v) => v.id === view.workingId)
   const readOnly = !canEdit || status !== 'draft'
   const pct = Math.round(doc.completeness * 100)
+  const datos = view.key === SYSTEM_DOC_KEY ? 'Los comités, las funciones, las aprobaciones y los documentos vigentes' : 'Los sistemas del alcance y el contexto'
   const vencida = view.reviewDue !== null && view.reviewDue < new Date().toISOString().slice(0, 10)
 
   function nuevaVersion() {
@@ -167,15 +170,15 @@ export function OrgDocumentClient({ view, renders, inApprovalCircuit }: {
         {doc.orgData && (
           <p className="font-sora text-[12.5px] text-lttm">
             {status === 'draft'
-              ? 'Los sistemas del alcance y el contexto son los de ahora. Se fijan al enviar el documento a aprobación.'
-              : `Los sistemas del alcance y el contexto son los del ${fecha(doc.orgData.frozen_at)}, cuando se envió a aprobación.`}
+              ? `${datos} son los de ahora. Se fijan al enviar el documento a aprobación.`
+              : `${datos} son los del ${fecha(doc.orgData.frozen_at)}, cuando se envió a aprobación.`}
           </p>
         )}
-        {view.scopeChange && (
+        {view.change && (
           <p role="status" className="font-sora text-[12.5px] text-or flex items-start gap-1.5">
             <AlertTriangle aria-hidden="true" size={13} className="shrink-0 mt-0.5" />
             <span>
-              Los sistemas del alcance han cambiado desde entonces. {scopeChangeText(view.scopeChange)}{' '}
+              {view.change}{' '}
               {!canEdit ? null : status === 'in_review' ? 'Vuelve a borrador y envíalo de nuevo para recogerlo.'
                 : enPreparacion ? 'La versión en preparación lo recoge.' : 'Prepara una versión nueva para recogerlo.'}
             </span>

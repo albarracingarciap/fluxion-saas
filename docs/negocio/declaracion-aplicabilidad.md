@@ -124,6 +124,7 @@ flowchart TD
 | ISO/IEC 42001 | Anexo A | Los 38 controles de referencia (A.2 a A.10) |
 | ISO/IEC 42001 | §6.1.4 | Uso de las evaluaciones de impacto como base de la aplicabilidad |
 | ISO/IEC 42001 | §4.3 | Alcance del sistema de gestión, mediante las etiquetas de alcance y un documento de alcance que se aprueba |
+| ISO/IEC 42001 | §4.4 | Descripción del sistema de gestión: sus procesos, quién responde de ellos y quién aprueba |
 
 ## Módulos relacionados
 

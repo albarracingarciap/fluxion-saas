@@ -699,17 +699,24 @@ No usar: «usuario» para responsable del despliegue (término de borradores ant
 - **En el código:** vista `/inventario/[id]/expediente/[key]`.
 
 ### Documento de la organización
-- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. Hay dos: la **Política de IA** y el **Alcance del sistema de gestión** ([documento de alcance](#documento-de-alcance)). Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y, al aprobarse, genera un PDF que queda como evidencia válida y se vincula a su cláusula. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en los dos).
+- **Definición:** documento que ISO/IEC 42001 pide a la organización y que no pertenece a un sistema de IA. Hay tres: la **Política de IA**, el **Alcance del sistema de gestión** ([documento de alcance](#documento-de-alcance)) y la **Descripción del sistema de gestión** ([ver su entrada](#descripción-del-sistema-de-gestión)). Se redacta por apartados con plantilla, se aprueba en [Flujos de aprobación](#flujos-de-aprobación) y, al aprobarse, genera un PDF que queda como evidencia válida y se vincula a su cláusula. La **versión vigente** es la aprobada: lo sigue siendo mientras se prepara la siguiente y pasa a «Sustituido» al aprobarse esta. La **próxima revisión** se cuenta desde la aprobación (12 meses en los tres).
 - La Política de IA aprobada propone «Resuelta» en §5.2 e «Implantado» en los controles A.2.2 y A.2.3 de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001), y en A.2.4 desde su segunda versión aprobada. Las propuestas las acepta una persona. El PDF de la versión anterior pasa a «Sustituida» (ver [Estado de la evidencia](#estado-de-la-evidencia)).
 - **No usar:** «expediente» (reservado para los documentos de un sistema), «política corporativa».
-- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key` `ai_policy` o `aims_scope`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
-- **Normativa:** ISO/IEC 42001, §4.3 (alcance), §5.2 (Política de IA) y §7.5.
+- **En el código:** `fluxion.documents` sin `ai_system_id`, con `template_key` `ai_policy`, `aims_scope` o `aims_description`; `ORG_TEMPLATE_KEYS` en `lib/documents/templates.ts`; vista `/plantillas/sgai-iso42001/documentos`.
+- **Normativa:** ISO/IEC 42001, §4.3 (alcance), §4.4 (descripción), §5.2 (Política de IA) y §7.5.
 
 ### Documento de alcance
 - **Definición:** [documento de la organización](#documento-de-la-organización) que fija qué cubre el [SGAI](#sgai-sistema-de-gestión-de-la-ia): actividades, ubicaciones, papel frente a la IA, límites con terceros y exclusiones justificadas. En la aplicación se titula **Alcance del sistema de gestión**. Los sistemas de IA incluidos y el contexto considerado los pone CompaaS IA y quedan fijados al enviarlo a aprobación. Aprobado, propone «Resuelta» en §4.3 mientras no venza su revisión y los sistemas del alcance sean los mismos.
 - No sustituye al texto de alcance de la [Declaración de Aplicabilidad](#declaración-de-aplicabilidad-iso-42001), que queda como resumen, ni a las etiquetas, que deciden qué sistemas entran.
 - **En el código:** `template_key = 'aims_scope'`; `documents.frozen_data`; `lib/documents/org-scope.ts`.
 - **Normativa:** ISO/IEC 42001, §4.3.
+
+### Descripción del sistema de gestión
+- **Definición:** [documento de la organización](#documento-de-la-organización) que explica qué procesos forman el [SGAI](#sgai-sistema-de-gestión-de-la-ia), con sus entradas, salidas y responsables, cómo se relacionan y cómo se mantienen. Los comités, las funciones designadas, las políticas de aprobación y los documentos vigentes los pone CompaaS IA y quedan fijados al enviarlo a aprobación. Aprobada, propone «Resuelta» en §4.4 mientras no venza su revisión. Si después cambian los comités, las funciones o las políticas, se avisa y la propuesta se mantiene.
+- Si la organización es proveedora de algún sistema de alto riesgo, incluye un bloque opcional con los aspectos de la gestión de la calidad del AI Act, Art. 17.1. Con todos redactados y el documento vigente, propone «Resuelta» en la obligación del Art. 17 de esos sistemas.
+- **No usar:** «manual del sistema de gestión», «manual de calidad».
+- **En el código:** `template_key = 'aims_description'`; `documents.frozen_data`; `lib/documents/org-system.ts`.
+- **Normativa:** ISO/IEC 42001, §4.4; AI Act, Art. 17 (bloque opcional).
 
 ### Aplicabilidad de un documento
 - **Definición:** si un documento del expediente se exige a un sistema y cómo, según el [rol en la cadena de valor](#rol-en-la-cadena-de-valor) de la organización y la clasificación AI Act del sistema (DP-11). Tiene tres modos:

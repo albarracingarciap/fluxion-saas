@@ -117,6 +117,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-05 · Política de IA: evidencia y propuestas al aprobar (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230120000_evidencias_sustituidas.sql` |
 | C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
 | C-07 · Documento de alcance (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231100000_documento_alcance.sql` |
+| C-09 · Descripción del sistema de gestión (plan ISO 42001 y RIA) | Implementado, pendiente de integrar | — | 2026-12-31 | **Sí** · `20261231110000_descripcion_sistema_gestion.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -153,6 +154,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261230120000_evidencias_sustituidas.sql` | C-05 | Estado `superseded` de las evidencias y de su historial. Un usuario no lo pone ni lo modifica. No cambia datos | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231100000_documento_alcance.sql` | C-07 | Plantilla `aims_scope` y su política de aprobación en cada organización, columna `documents.frozen_data` y reglas de C-04 para cualquier documento de la organización. No cambia documentos ni alcances | Aplicada el 2026-12-31 |
+| `supabase/migrations/20261231110000_descripcion_sistema_gestion.sql` | C-09 | Plantilla `aims_description` y su política de aprobación en cada organización. Rehace la restricción y los dos índices de los documentos de la organización. No cambia documentos | **Pendiente** (antes de desplegar) |
 
 ---
 
@@ -3627,3 +3629,33 @@ local con las anteriores: permisos por rol, separación entre organizaciones, da
 sin comité. Recorrido en navegador con datos simulados, como Administrador y como Lector. El responsable comprobó en producción el
 2026-12-31 la política de aprobación en todas las organizaciones, el inicio del documento con sus datos, el PDF vinculado a §4.3 al
 aprobarlo y que los expedientes de los sistemas se abren como antes.
+
+---
+
+## C-09 · Descripción del sistema de gestión
+
+**Fecha:** 2026-12-31 · **Migración:** sí, `20261231110000_descripcion_sistema_gestion.sql` (antes de desplegar) · **Origen:** plan ISO 42001 y RIA (§4.4; AI Act, Art. 17).
+
+**Problema.** La aplicación seguía las cláusulas, pero ningún documento describía los procesos del sistema de gestión, quién responde de
+ellos ni cómo se relacionan. La obligación del Art. 17 no tenía relación con el módulo ISO 42001.
+
+**Cambios.**
+- **ISO 42001 › Documentos:** documento nuevo, «Descripción del sistema de gestión», con apartados, aprobación, versiones y PDF.
+- **Texto de partida:** los procesos que cubre la aplicación y su relación, para revisarlos y adaptarlos.
+- **Datos que pone la aplicación:** comités, funciones designadas, políticas de aprobación y documentos vigentes. Se fijan al enviar.
+- **Aviso** de qué comité, función o política ha cambiado después. No retira la propuesta de §4.4.
+- **§4.4:** se propone con el documento vigente. Antes no se proponía nunca.
+- **Art. 17:** bloque opcional con sus trece aspectos, solo si hay sistemas de alto riesgo de los que la organización es proveedora. Con
+  todos redactados y el documento vigente, propone la obligación en esos sistemas.
+- **Aprobación por defecto:** el Responsable del SGAI, que no puede ser quien redacta o envía.
+
+**Efecto en los clientes.** Cada organización recibe una política de aprobación nueva. No cambia ninguna cláusula ni obligación.
+
+**Hallazgo.** Al ampliar `is_org_document_template`, las conexiones abiertas seguían aplicando la regla anterior en los índices y admitían
+dos borradores. La migración rehace los índices y la restricción. C-25 tendrá que hacer lo mismo.
+
+**Fuera de alcance.** Procedimientos (C-25), evaluación de la conformidad (C-35), diagramas de procesos y borrador con IA.
+
+**Verificación.** 371 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres local
+con las anteriores: permisos por rol, separación entre organizaciones, un solo borrador, datos fijados, versiones y política de
+aprobación. Recorrido en navegador con datos simulados, como Administrador (hasta aprobar, con las propuestas de §4.4 y del Art. 17) y como Lector.

@@ -63,7 +63,7 @@ export const DOCUMENT_NOTIFICATION: Partial<Record<TemplateKey, {
  * Documentos de la organización (C-04): no pertenecen a ningún sistema y no
  * salen en los expedientes.
  */
-export const ORG_TEMPLATE_KEYS = ['ai_policy', 'aims_scope'] as const
+export const ORG_TEMPLATE_KEYS = ['ai_policy', 'aims_scope', 'aims_description'] as const
 
 export type OrgTemplateKey = (typeof ORG_TEMPLATE_KEYS)[number]
 
@@ -74,6 +74,7 @@ export function isOrgTemplateKey(v: string): v is OrgTemplateKey {
 export const ORG_TEMPLATE_META: Record<OrgTemplateKey, { label: string; legalRef: string; slug: string; clause: string }> = {
   ai_policy: { label: 'Política de IA', legalRef: 'ISO/IEC 42001 · §5.2 · Anexo A.2', slug: 'politica-ia', clause: 'ISO42001-5.2' },
   aims_scope: { label: 'Alcance del sistema de gestión', legalRef: 'ISO/IEC 42001 · §4.3', slug: 'alcance-sistema-gestion', clause: 'ISO42001-4.3' },
+  aims_description: { label: 'Descripción del sistema de gestión', legalRef: 'ISO/IEC 42001 · §4.4', slug: 'descripcion-sistema-gestion', clause: 'ISO42001-4.4' },
 }
 
 export function templateMeta(key: string) {

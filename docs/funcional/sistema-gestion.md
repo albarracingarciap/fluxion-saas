@@ -35,6 +35,9 @@ fuente:
   - apps/web/lib/documents/org-scope.ts
   - apps/web/lib/documents/org-scope-server.ts
   - supabase/migrations/20261231100000_documento_alcance.sql
+  - apps/web/lib/documents/org-system.ts
+  - apps/web/lib/documents/org-system-server.ts
+  - supabase/migrations/20261231110000_descripcion_sistema_gestion.sql
 ---
 
 # Sistema de gestión (ISO 42001)
@@ -104,7 +107,8 @@ ya resuelto no cambia (C-03, D-1).
 
 Es el mismo dato que la cabecera de la Declaración de Aplicabilidad. Sirve de resumen y decide qué sistemas entran. El alcance
 completo se redacta y se aprueba en el [documento de alcance](#documento-de-alcance), y la vista indica su versión vigente y si los
-sistemas han cambiado desde entonces. Aprobarlo no modifica este dato.
+sistemas han cambiado desde entonces. Aprobarlo no modifica este dato. También indica la versión vigente de la
+[descripción del sistema de gestión](#descripción-del-sistema-de-gestión) y lo que ha cambiado después.
 
 ### Cláusulas
 
@@ -128,6 +132,7 @@ de obligaciones; el texto de las demás está en `lib/iso/management-system.ts`.
 | §4.1 | Hay al menos una cuestión externa y una interna vigentes, el cambio climático está valorado y no hay revisiones vencidas |
 | §4.2 | Hay al menos una parte interesada vigente, todas tienen requisitos y todos los requisitos tienen decidido si se atienden |
 | §4.3 | Hay un documento de alcance aprobado, con su PDF como evidencia válida, sin pasar su revisión y con los mismos sistemas que hay ahora en el alcance (C-07) |
+| §4.4 | Hay una descripción del sistema de gestión aprobada, con su PDF como evidencia válida y sin pasar su revisión. Si después han cambiado los comités, las funciones o las aprobaciones, se sigue proponiendo y el motivo dice qué ha cambiado (C-09) |
 | §5.2 | Hay una Política de IA aprobada, con su PDF como evidencia válida y sin pasar su revisión. El motivo recuerda que falta acreditar su comunicación. También si el control A.2.2 (Política de IA) está implantado en la Declaración, o hay vinculada una evidencia válida de tipo «Política de IA» |
 | §5.3 | Hay al menos un miembro activo con el rol Responsable del SGAI |
 | §6.1.2 | Todos los sistemas del alcance tienen aprobada la evaluación de riesgos |
@@ -224,11 +229,11 @@ La base de datos aplica la misma restricción (`can_edit_org_documents`). Nadie 
 
 ### Documentos de la organización
 
-Los que pide la norma y no pertenecen a un sistema de IA (C-04): la **Política de IA** (§5.2) y el
-**Alcance del sistema de gestión** (§4.3, C-07).
+Los que pide la norma y no pertenecen a un sistema de IA (C-04): la **Política de IA** (§5.2), el
+**Alcance del sistema de gestión** (§4.3, C-07) y la **Descripción del sistema de gestión** (§4.4, C-09).
 
-- **Ruta:** `/plantillas/sgai-iso42001/documentos` (lista), `/documentos/ai_policy` y `/documentos/aims_scope`. `?version=` abre una versión.
-- **Navegación:** **ISO 42001 › Documentos**, las cláusulas 4.3 y 5.2, la cabecera de la Declaración (alcance) y la solicitud en [Aprobaciones](aprobaciones.md).
+- **Ruta:** `/plantillas/sgai-iso42001/documentos` (lista), `/documentos/ai_policy`, `/documentos/aims_scope` y `/documentos/aims_description`. `?version=` abre una versión.
+- **Navegación:** **ISO 42001 › Documentos**, las cláusulas 4.3, 4.4 y 5.2, la cabecera de la Declaración (alcance) y la solicitud en [Aprobaciones](aprobaciones.md).
 
 | Rol | Ver | Acciones permitidas |
 |---|---|---|
@@ -241,8 +246,8 @@ La base de datos aplica la misma restricción de redacción (`can_edit_org_docum
 |---|---|---|
 | Estado | **Sin empezar**, **Borrador**, **En revisión** o **Vigente**, con la versión en preparación si la hay | `documents.status` |
 | **Versión vigente** | Número y fecha de aprobación | `documents.version`, `approved_at` |
-| **Próxima revisión** | Aprobación más la vigencia de la plantilla: 12 meses en las dos. En rojo si ha vencido | `document_templates.validity_months` |
-| Apartados | Texto con una guía en cada uno. En la política, once obligatorios y uno opcional, «Usos no permitidos». En el alcance, ocho obligatorios | `documents.content` |
+| **Próxima revisión** | Aprobación más la vigencia de la plantilla: 12 meses en todas. En rojo si ha vencido | `document_templates.validity_months` |
+| Apartados | Texto con una guía en cada uno. En la política, once obligatorios y uno opcional, «Usos no permitidos». En el alcance, ocho obligatorios. En la descripción, siete obligatorios, uno opcional y, si procede, los trece del Art. 17 | `documents.content` |
 | **Entregables** | PDF de todas las versiones | `document_renders` |
 | **Versiones** | Estado y fecha de cada versión, con enlace para verla | `documents` |
 
@@ -250,15 +255,16 @@ La base de datos aplica la misma restricción de redacción (`can_edit_org_docum
   - «Política de IA (DP-01)»: consulta al Comité de IA y aprobación del rol Directivo. Sin Comité de IA, la consulta se omite
     y consta en la solicitud.
   - «Alcance del sistema de gestión (DP-01)»: la Revisión por la Dirección o, si no está constituida, el rol Directivo.
+  - «Descripción del sistema de gestión (DP-01)»: el rol Responsable del SGAI. Si solo hay uno, tiene que prepararla y enviarla otra persona con permiso.
 - **Versión nueva:** copia el contenido en un borrador. La aprobada sigue vigente hasta que se aprueba la nueva; entonces
   queda **Sustituido**. Solo puede haber una versión en preparación.
-- **PDF:** evidencia de la organización. El de la política es de tipo `EVT-DOC-01`; el del alcance no lleva tipo del catálogo. Si la versión está aprobada nace válida y caduca en la
+- **PDF:** evidencia de la organización. El de la política es de tipo `EVT-DOC-01`; los otros dos no llevan tipo del catálogo. Si la versión está aprobada nace válida y caduca en la
   próxima revisión del documento; si no, queda pendiente de revisión.
 
 **Al aprobarse una versión (C-05):**
 
 1. Se genera su PDF. El responsable de la evidencia es quien envió el documento: recibe los avisos de caducidad de 30 y 7 días.
-2. El PDF se vincula a su cláusula (§5.2 o §4.3), que propone «Resuelta».
+2. El PDF se vincula a su cláusula (§5.2, §4.3 o §4.4), que propone «Resuelta».
 3. Los PDF aprobados anteriores pasan a **Sustituida** y dejan de estar vinculados a la cláusula.
 4. Solo con la política: la [Declaración](declaracion-aplicabilidad.md#propuesta-desde-la-política-de-ia) propone los controles A.2.2 a A.2.4. Los que ya
    citaban un PDF anterior pasan a citar el nuevo si la Declaración está en borrador; si no, al volver a borrador.
@@ -280,6 +286,28 @@ aplica los mismos pasos. Es también lo que hay que hacer con una política apro
   volver a borrador, se recomponen.
 - **Si después entra o sale un sistema**, la versión en revisión o vigente avisa de cuáles son, y §4.3 deja de proponerse hasta
   aprobar una versión nueva. Un cambio de nombre no cuenta. Una cláusula ya resuelta no cambia.
+
+#### Descripción del sistema de gestión
+
+| Apartado | Origen |
+|---|---|
+| **Procesos, entradas, salidas y responsables**, **Interacción entre los procesos** | Se redactan. Al empezar se copia un texto de partida con los ocho procesos que cubre la aplicación (`SYSTEM_DOC_STARTER`), que hay que revisar y adaptar. Quien empieza el documento consta como su autor y no puede aprobarlo |
+| **Procesos externos o de terceros**, **Mantenimiento y mejora** | Se redactan |
+| **Comités** | Los pone la aplicación: comités activos, con sus miembros activos, quórum y periodicidad |
+| **Responsable del SGAI y funciones designadas** | Los pone la aplicación. Una función sin nadie figura como «sin designar» |
+| **Quién aprueba qué** | Lo pone la aplicación, con las políticas activas de [Flujos de aprobación](ajustes.md) |
+| **Documentos de la organización vigentes** | Los pone la aplicación. Opcional |
+| **Gestión de la calidad del proveedor** (AI Act, Art. 17) | Trece apartados, uno por cada aspecto del Art. 17.1. Se redactan y son opcionales |
+
+- Los datos de la aplicación se fijan al enviarlo, como en el documento de alcance.
+- **Si después cambian los comités, las funciones o las aprobaciones**, la versión en revisión o vigente dice cuáles se han añadido,
+  quitado o cambiado. No avisa de los cambios en los documentos vigentes. §4.4 se sigue proponiendo.
+- **El bloque del Art. 17** solo aparece si hay algún sistema de alto riesgo, no retirado, del que la organización sea proveedora, o si ya
+  tiene texto. No impide enviar el documento.
+- **Obligación del Art. 17:** con los trece apartados redactados y el documento vigente, se propone «Resuelta» en la ficha de los
+  sistemas de alto riesgo de los que la organización es proveedora. La acepta una persona.
+
+> TODO: confirmar con normativa el texto de partida de los procesos, los apartados de la plantilla frente a §4.4 y la lista de aspectos del AI Act, Art. 17.1.
 
 ## Acciones
 

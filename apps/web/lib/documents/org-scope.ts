@@ -20,11 +20,19 @@ export const SCOPE_TEXT_REF = 'ALC.1.1'
 
 export type ScopeSystem = { id: string; name: string }
 
+/** Un dato con nombre, para decir después cuál ha cambiado (C-09). */
+export type FrozenItem = { id: string; label: string; detail: string }
+
 export type FrozenDocumentData = {
   frozen_at: string
   /** Texto de cada apartado que pone la aplicación; null si no había datos. */
   sections: Record<string, string | null>
+  /** Solo en el documento de alcance; vacío en los demás. */
   systems: ScopeSystem[]
+  /** Descripción del sistema de gestión (C-09): comités, funciones y políticas. */
+  items?: Record<string, FrozenItem[]>
+  /** Descripción del sistema de gestión: había algún sistema de alto riesgo del que la organización es proveedora. */
+  quality_system?: boolean
 }
 
 /**

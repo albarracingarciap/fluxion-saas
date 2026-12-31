@@ -13,6 +13,7 @@
 
 import { CONTEXT_HREF, contextProposalReason, PARTIES_HREF, type ContextFacts } from './context'
 import { SCOPE_DOC_HREF, type ScopeDocumentFact } from '../documents/org-scope'
+import { SYSTEM_DOC_HREF, type SystemDocumentFact } from '../documents/org-system'
 import { isPolicyCurrent, type PolicyFact } from '../soa/proposals'
 
 /** Cláusulas en el orden de la norma. */
@@ -48,7 +49,8 @@ export const SGAI_CLAUSE_INFO: Record<SgaiClause, ClauseInfo> = {
     description: 'Límites del sistema de gestión, documentados y coherentes con el contexto y las partes interesadas.',
     links: [{ label: 'Documento de alcance', href: SCOPE_DOC_HREF }] },
   'ISO42001-4.4': { clause: '§4.4', title: 'Sistema de gestión de la IA',
-    description: 'El sistema de gestión está establecido, se mantiene y se mejora, con sus procesos y la relación entre ellos.' },
+    description: 'El sistema de gestión está establecido, se mantiene y se mejora, con sus procesos y la relación entre ellos.',
+    links: [{ label: 'Descripción del sistema de gestión', href: SYSTEM_DOC_HREF }] },
   'ISO42001-5.1': { clause: '§5.1', title: 'Liderazgo y compromiso',
     description: 'La dirección integra el sistema de gestión en la actividad, aporta recursos y comunica su importancia.',
     links: [{ label: 'Comités', href: '/organizacion?tab=comites' }] },
@@ -165,6 +167,8 @@ export type SgaiFacts = {
   sgaiManagers: string[]
   /** Documento de alcance vigente (C-07), y si tiene los mismos sistemas que hay ahora en el alcance; null si no lo hay. */
   scopeDocument: (Omit<ScopeDocumentFact, 'systems'> & { sameSystems: boolean }) | null
+  /** Descripción del sistema de gestión vigente (C-09); null si no la hay. */
+  systemDocument: SystemDocumentFact | null
   soaApproved: boolean
   /** Sistemas del alcance con el plan de tratamiento aprobado. */
   planApproved: number
@@ -197,6 +201,12 @@ export function sgaiDataProposal(code: string, f: SgaiFacts, nowIso: string): Sg
       const d = f.scopeDocument
       if (!d || !d.sameSystems || f.inScopeSystems === 0 || (d.reviewDue !== null && d.reviewDue < nowIso.slice(0, 10))) return null
       return { status: 'resolved', reason: `Documento de alcance, versión ${d.version}, aprobado el ${new Date(d.approvedAt).toLocaleDateString('es-ES')}, con ${f.inScopeSystems === 1 ? 'el mismo sistema de IA que hay ahora' : `los mismos ${f.inScopeSystems} sistemas de IA que hay ahora`} dentro.` }
+    }
+    case 'ISO42001-4.4': {
+      // Un relevo de personas no invalida la descripción: se avisa y se sigue proponiendo.
+      const d = f.systemDocument
+      if (!d || (d.reviewDue !== null && d.reviewDue < nowIso.slice(0, 10))) return null
+      return { status: 'resolved', reason: `Descripción del sistema de gestión, versión ${d.version}, aprobada el ${new Date(d.approvedAt).toLocaleDateString('es-ES')}.${d.changes ? ` Ha habido cambios después: ${d.changes}` : ''}` }
     }
     case 'ISO42001-6.1.2':
       return propone(enTodos(f.riskEvaluationApproved), `El proceso se ha aplicado en ${alcance}, con la evaluación de riesgos aprobada.`)

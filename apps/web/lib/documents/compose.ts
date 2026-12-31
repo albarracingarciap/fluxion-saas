@@ -6,6 +6,8 @@ import { deriveEuRegistry, euRegistrySectionFilter, type EuRegistryContext } fro
 import { applicabilityFacts, documentApplicability } from './applicability'
 import { SCOPE_DOC_KEY, type FrozenDocumentData } from './org-scope'
 import { loadScopeDocumentData } from './org-scope-server'
+import { isQualityRef, showsQualityBlock, SYSTEM_DOC_KEY } from './org-system'
+import { loadSystemDocumentData } from './org-system-server'
 import { deriveFriaDpia, deriveFriaRisks, type FriaRiskItem } from './derive-fria'
 
 import { pickReferenceEvaluation } from '@/lib/fmea/lifecycle-rules'
@@ -33,6 +35,8 @@ export type SectionSource =
   | 'derived:approval'
   // Documento de alcance (C-07): sistemas del alcance y registro de Contexto.
   | 'derived:scope' | 'derived:context'
+  // Descripción del sistema de gestión (C-09): comités, funciones, políticas y documentos.
+  | 'derived:org'
 
 export type TemplateSection = {
   ref: string
@@ -66,7 +70,7 @@ export type ComposedDocument = {
   gaps: Array<{ ref: string; title: string }>
   completeness: number
   staleSince: string | null
-  /** Lo que pone la aplicación en el documento de alcance (C-07): lo de ahora en borrador; después, lo congelado al enviarlo. */
+  /** Lo que pone la aplicación en el alcance (C-07) y en la descripción del sistema de gestión (C-09): lo de ahora en borrador; después, lo congelado al enviarlo. */
   orgData?: FrozenDocumentData
 }
 
@@ -537,13 +541,18 @@ export async function composeDocument(documentId: string): Promise<ComposedDocum
 
   // Sin los datos no se compone: un fallo de lectura parecería un apartado vacío.
   let orgData: FrozenDocumentData | null = null
-  if (doc.template_key === SCOPE_DOC_KEY) {
+  const loadOrgData = doc.template_key === SCOPE_DOC_KEY ? loadScopeDocumentData
+    : doc.template_key === SYSTEM_DOC_KEY ? loadSystemDocumentData : null
+  if (loadOrgData) {
     orgData = (doc.status !== 'draft' && (doc.frozen_data as FrozenDocumentData | null))
-      || await loadScopeDocumentData(fluxion, doc.organization_id)
+      || await loadOrgData(fluxion, doc.organization_id)
     if (!orgData) return null
   }
 
-  const sections: ComposedSection[] = sectionsDef.map((def) => {
+  // El bloque del AI Act, Art. 17, solo sale si hay algún sistema que lo pida (C-09).
+  const sinCalidad = doc.template_key === SYSTEM_DOC_KEY && orgData !== null && !showsQualityBlock(orgData, content)
+
+  const sections: ComposedSection[] = sectionsDef.filter((def) => !(sinCalidad && isQualityRef(def.ref))).map((def) => {
     let derived: string | null = null
     const esAisia = def.ref.startsWith('AISIA.')
     if (fria && def.ref === '27.1.d') {
@@ -561,7 +570,7 @@ export async function composeDocument(documentId: string): Promise<ComposedDocum
     }
     else if (def.source === 'derived:history') derived = deriveFromHistory(def.ref, history)
     else if (def.source === 'derived:approval') derived = deriveFromApproval(def.ref, aprobacion)
-    else if (def.source === 'derived:scope' || def.source === 'derived:context') derived = orgData?.sections[def.ref] ?? null
+    else if (def.source === 'derived:scope' || def.source === 'derived:context' || def.source === 'derived:org') derived = orgData?.sections[def.ref] ?? null
 
     // Anexo IV 2(e) y FRIA 27.1.e piden las medidas de vigilancia humana. Si
     // hay decisiones registradas, se añaden a lo que ya diga la ficha: una

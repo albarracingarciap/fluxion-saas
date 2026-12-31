@@ -14,6 +14,7 @@
  * | Supervisión humana documentada: competencia, formación, autoridad y medidas | Art. 26.2 resuelta (B24) |
  * | Registro de logs completo: ubicación, conservación mínima, evidencia válida y verificación vigente | Art. 26.6 resuelta (B25c) |
  * | Plan de vigilancia poscomercialización aprobado | Art. 72 resuelta (B26) |
+ * | Descripción del sistema de gestión vigente, con todos los aspectos del Art. 17.1, en un sistema del que se es proveedor | Art. 17 resuelta (C-09) |
  *
  * Módulo puro.
  */
@@ -40,6 +41,8 @@ export type ProposalFacts = {
   inputDataComplete?: boolean
   /** Plan de vigilancia con la revisión del funcionamiento en plazo (B28). */
   monitoringComplete?: boolean
+  /** Descripción del sistema de gestión con todos los aspectos del Art. 17.1; solo en los sistemas de alto riesgo del proveedor (C-09). */
+  qualitySystem?: { version: number; approvedAt: string } | null
   /** Tipos de evidencia obligatorios del catálogo, por código de obligación (B17e1). */
   mandatoryEvidenceTypes?: Record<string, Array<{ id: string; name: string }>>
 }
@@ -92,6 +95,10 @@ function proposalFromApprovals(code: string, facts: ProposalFacts): ObligationPr
     case 'AI-ACT-ART11': {
       const d = doc.annex_iv
       return d ? { status: 'resolved', reason: `Documentación técnica (Anexo IV) v${d.version} aprobada el ${fecha(d.approvedAt)}.` } : null
+    }
+    case 'AI-ACT-ART17': {
+      const d = facts.qualitySystem
+      return d ? { status: 'resolved', reason: `Descripción del sistema de gestión, versión ${d.version}, aprobada el ${fecha(d.approvedAt)}, con todos los aspectos de la gestión de la calidad del Art. 17.1 redactados.` } : null
     }
     case 'AI-ACT-ART27': {
       const d = doc.fria

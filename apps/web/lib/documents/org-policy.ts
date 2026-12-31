@@ -4,6 +4,8 @@ import { linkEvidenceToClause } from '@/lib/iso/clause-evidence'
 import { POLICY_CONTROLS, type PolicyFact } from '@/lib/soa/proposals'
 import { reviewDueOn } from './org-documents'
 import type { FrozenDocumentData, ScopeDocumentFact } from './org-scope'
+import { qualityComplete, systemChangeText, SYSTEM_DOC_KEY, type SystemDocumentFact } from './org-system'
+import { loadSystemDocumentData } from './org-system-server'
 import { ORG_TEMPLATE_META, isOrgTemplateKey, type OrgTemplateKey } from './templates'
 
 /**
@@ -18,10 +20,10 @@ type FluxionClient = any
 /** Documento de la organización aprobado con su PDF como evidencia válida; null si falta algo. */
 async function loadOrgDocumentFact(
   client: FluxionClient, organizationId: string, key: OrgTemplateKey,
-): Promise<(PolicyFact & { frozen: FrozenDocumentData | null }) | null> {
+): Promise<(PolicyFact & { frozen: FrozenDocumentData | null; content: Record<string, { text?: string }> }) | null> {
   const { data: doc } = await client
     .from('documents')
-    .select('id, version, approved_at, template_version, frozen_data')
+    .select('id, version, approved_at, template_version, frozen_data, content')
     .eq('organization_id', organizationId)
     .eq('template_key', key)
     .eq('status', 'approved')
@@ -48,6 +50,7 @@ async function loadOrgDocumentFact(
     reviewDue: meses ? reviewDueOn(doc.approved_at, meses) : null,
     evidenceId: evidencia.id,
     frozen: (doc.frozen_data as FrozenDocumentData | null) ?? null,
+    content: (doc.content as Record<string, { text?: string }> | null) ?? {},
   }
 }
 
@@ -62,6 +65,25 @@ export async function loadPolicyFact(client: FluxionClient, organizationId: stri
 export async function loadScopeDocumentFact(client: FluxionClient, organizationId: string): Promise<ScopeDocumentFact | null> {
   const hecho = await loadOrgDocumentFact(client, organizationId, 'aims_scope')
   return hecho?.frozen ? { version: hecho.version, approvedAt: hecho.approvedAt, reviewDue: hecho.reviewDue, systems: hecho.frozen.systems } : null
+}
+
+/** Descripción del sistema de gestión vigente y qué ha cambiado desde que se envió (C-09). */
+export async function loadSystemDocumentFact(client: FluxionClient, organizationId: string): Promise<SystemDocumentFact | null> {
+  const hecho = await loadOrgDocumentFact(client, organizationId, SYSTEM_DOC_KEY)
+  if (!hecho?.frozen) return null
+  const ahora = await loadSystemDocumentData(client, organizationId)
+  return {
+    version: hecho.version, approvedAt: hecho.approvedAt, reviewDue: hecho.reviewDue,
+    changes: ahora && systemChangeText(hecho.frozen, ahora),
+  }
+}
+
+/** Sistema de gestión de la calidad del proveedor (AI Act, Art. 17): la descripción vigente, si cubre todos sus aspectos (C-09). */
+export async function loadQualitySystemFact(client: FluxionClient, organizationId: string): Promise<{ version: number; approvedAt: string } | null> {
+  const hecho = await loadOrgDocumentFact(client, organizationId, SYSTEM_DOC_KEY)
+  const hoy = new Date().toISOString().slice(0, 10)
+  if (!hecho || !qualityComplete(hecho.content) || (hecho.reviewDue !== null && hecho.reviewDue < hoy)) return null
+  return { version: hecho.version, approvedAt: hecho.approvedAt }
 }
 
 type OrgDocument = { id: string; organization_id: string; template_key: string; version: number | null }
