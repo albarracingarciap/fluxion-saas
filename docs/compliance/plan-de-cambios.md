@@ -452,7 +452,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 - **Datos.** Plantilla `aims_description`: procesos, entradas y salidas, responsables e interacción. Aprueba el Responsable del SGAI.
 - **Backend.** Derivar de la aplicación los comités, las funciones designadas y las políticas de aprobación; el resto se redacta. Propuesta de §4.4.
 - **Ambas normas.** Un bloque opcional para proveedores de alto riesgo recogería lo propio del art. 17 del RIA. Normativa define los aspectos del art. 17.1 que faltan. Con el documento aprobado, propone esa obligación.
-- **Implementado el 2026-12-31**, con la migración `20261231110000` pendiente de aplicar. El bloque lleva los trece aspectos del art. 17.1; normativa debe validarlos. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+- **Hecho el 2026-12-31**, con la migración `20261231110000` aplicada. El bloque lleva los trece aspectos del art. 17.1; normativa debe validarlos. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 ### C-10 · Comunicación y acuse de lectura · M
 
