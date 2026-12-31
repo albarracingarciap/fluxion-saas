@@ -434,7 +434,7 @@ Rutas web relativas a `apps/web/`; las de pantallas, a `apps/web/app/(app)/`. To
 
 ### C-07 · Documento de alcance · S
 
-> **Implementado el 2026-12-31**, con la migración `20261231100000`, pendiente de aplicar y desplegar. Decisiones del responsable: aprueba la Revisión por la Dirección, con un Directivo como respaldo; los datos que pone la aplicación se fijan al enviar a aprobación; §4.3 se propone solo con el documento vigente y los mismos sistemas; el texto de alcance de la Declaración se conserva como resumen. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
+> **Hecho el 2026-12-31**, con la migración `20261231100000` aplicada. Decisiones del responsable: aprueba la Revisión por la Dirección, con un Directivo como respaldo; los datos que pone la aplicación se fijan al enviar a aprobación; §4.3 se propone solo con el documento vigente y los mismos sistemas; el texto de alcance de la Declaración se conserva como resumen. Detalle en el [registro de cambios](../producto/registro-de-cambios.md).
 
 - **Datos.** Plantilla `aims_scope`: límites, unidades, ubicaciones, papeles frente a la IA, exclusiones justificadas, y cuestiones y partes consideradas (de C-06). Aprueba Revisión por la Dirección.
 - **Backend.** La lista de sistemas se deriva de `scope_system_tags`, que sigue siendo la única fuente: la usan los indicadores y la Declaración. El texto de `scope` actual se ofrece como punto de partida. Propuesta de §4.3.

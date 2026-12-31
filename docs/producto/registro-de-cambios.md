@@ -116,7 +116,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | C-04 · Documentos de la organización y Política de IA (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230110000_documentos_organizacion.sql` |
 | C-05 · Política de IA: evidencia y propuestas al aprobar (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-30 | **Sí** · `20261230120000_evidencias_sustituidas.sql` |
 | C-06 · Contexto y partes interesadas (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231090000_contexto_partes_interesadas.sql` |
-| C-07 · Documento de alcance (plan ISO 42001 y RIA) | Listo, sin integrar | — | — | **Sí** · `20261231100000_documento_alcance.sql` |
+| C-07 · Documento de alcance (plan ISO 42001 y RIA) | Integrado en `main` | — | 2026-12-31 | **Sí** · `20261231100000_documento_alcance.sql` |
 
 ## Migraciones pendientes de aplicar
 
@@ -152,7 +152,7 @@ resuelve. Se actualiza al cerrar cada bloque, antes de integrarlo en `main`.
 | `supabase/migrations/20261230110000_documentos_organizacion.sql` | C-04 | Plantilla `ai_policy`, reglas de los documentos sin sistema, política de aprobación por defecto en cada organización y enlace en la bandeja. No cambia documentos | Aplicada el 2026-12-30 |
 | `supabase/migrations/20261230120000_evidencias_sustituidas.sql` | C-05 | Estado `superseded` de las evidencias y de su historial. Un usuario no lo pone ni lo modifica. No cambia datos | Aplicada el 2026-12-31 |
 | `supabase/migrations/20261231090000_contexto_partes_interesadas.sql` | C-06 | Cuatro tablas nuevas: cuestiones, cambio climático, partes interesadas y requisitos, con sus reglas de acceso. No cambia datos | Aplicada el 2026-12-31 |
-| `supabase/migrations/20261231100000_documento_alcance.sql` | C-07 | Plantilla `aims_scope` y su política de aprobación en cada organización, columna `documents.frozen_data` y reglas de C-04 para cualquier documento de la organización. No cambia documentos ni alcances | **Antes** de desplegar la web |
+| `supabase/migrations/20261231100000_documento_alcance.sql` | C-07 | Plantilla `aims_scope` y su política de aprobación en cada organización, columna `documents.frozen_data` y reglas de C-04 para cualquier documento de la organización. No cambia documentos ni alcances | Aplicada el 2026-12-31 |
 
 ---
 
@@ -3624,4 +3624,6 @@ está pendiente, deja de proponerse hasta que se apruebe el documento.
 
 **Verificación.** 364 pruebas, tipos, lint, `check-server-actions.sh` y compilación. Migración aplicada dos veces en un Postgres
 local con las anteriores: permisos por rol, separación entre organizaciones, datos fijados, versiones y política de aprobación con y
-sin comité. Recorrido en navegador con datos simulados, como Administrador y como Lector.
+sin comité. Recorrido en navegador con datos simulados, como Administrador y como Lector. El responsable comprobó en producción el
+2026-12-31 la política de aprobación en todas las organizaciones, el inicio del documento con sus datos, el PDF vinculado a §4.3 al
+aprobarlo y que los expedientes de los sistemas se abren como antes.
